@@ -2,7 +2,7 @@ export default function HomePage() {
   return (
     <div className="max-w-3xl mx-auto text-center mt-10 px-4">
       <h1 className="text-4xl font-bold text-blue-800 dark:text-white mb-4">
-        వాజసనేయీసంధ్యా (Vajasaneya Sandhya)
+        వాజసనేయీసంధ్యా 
       </h1>
       <p className="text-lg text-gray-700 dark:text-gray-300 mb-6">
         ఓ సంప్రదాయబద్ధమైన యజ్ఞసాధన — వేదాలలో పేర్కొన్న ప్రకారంగా సూర్యునికి నమస్కారం,

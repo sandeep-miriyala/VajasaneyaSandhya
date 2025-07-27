@@ -1,12 +1,16 @@
-import withPWA from 'next-pwa'
-import type { NextConfig } from 'next'
-
-const nextConfig: NextConfig = {
-  output: 'export', // 🔁 for static site generation
-}
-
-export default withPWA({
+/** @type {import('next').NextConfig} */
+const withPWA = require('next-pwa')({
   dest: 'public',
   register: true,
-  skipWaiting: true,
-})(nextConfig)
+  skipWaiting: true
+});
+
+const nextConfig = {
+  output: 'standalone', // ✅ required for deployment with PWA
+  reactStrictMode: true,
+  experimental: {
+    serverActions: {}
+  }
+};
+
+module.exports = withPWA(nextConfig);

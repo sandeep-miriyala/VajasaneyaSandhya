@@ -1,0 +1,85 @@
+'use client';
+
+import Link from 'next/link';
+import { useState, useEffect, useRef } from 'react';
+import { rituals } from '@/data/rituals';
+import { Menu, Download } from 'lucide-react';
+import Image from 'next/image';
+import { useInstallApp } from '@/components/InstallAppContext'; // ✅ import context
+
+export default function NavBar() {
+  const [isOpen, setIsOpen] = useState(false);
+  const ritualLinks = Object.keys(rituals);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const { triggerPopup } = useInstallApp(); // ✅ get trigger function
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleMenuClick = () => {
+    setIsOpen(!isOpen);
+  };
+
+  return (
+    <nav className="bg-[#b71c1c] text-white p-4 sticky top-0 z-50 shadow-lg">
+      <div className="container mx-auto flex justify-between items-center">
+
+        {/* Logo + Title */}
+        <Link href="/" className="flex items-center gap-3">
+          <Image
+            src="/icons/Logo.png"
+            alt="Logo"
+            width={36}
+            height={36}
+            className="rounded-full border border-yellow-400 shadow"
+          />
+          <span className="text-xl font-extrabold tracking-wide">వాజసనేయీసంధ్యా</span>
+        </Link>
+
+        <div className="flex items-center gap-4">
+          {/* Install App Button */}
+          <button
+            onClick={triggerPopup} // ✅ triggers popup
+            className="flex items-center gap-1 bg-yellow-100 text-[#4e342e] px-3 py-1 rounded-lg font-medium hover:bg-yellow-200 transition"
+          >
+            <Download className="w-4 h-4" />
+            <span className="hidden sm:inline">యాప్ ఇన్‌స్టాల్</span>
+          </button>
+
+          {/* Dropdown Menu */}
+          <div className="relative" ref={dropdownRef}>
+            <button
+              onClick={handleMenuClick}
+              className="flex items-center gap-2 bg-[#880e4f] px-4 py-2 rounded-lg hover:bg-[#ad1457] transition"
+            >
+              <Menu className="w-5 h-5" />
+              <span className="hidden sm:inline">అధ్యాయాలు</span>
+            </button>
+
+            {isOpen && (
+              <div className="absolute right-0 mt-2 w-56 bg-[#fff8e1] text-[#4e342e] rounded-md shadow-lg py-2 z-50">
+                {ritualLinks.map((slug) => (
+                  <Link
+                    key={slug}
+                    href={`/rituals/${slug}`}
+                    onClick={() => setIsOpen(false)}
+                    className="block px-4 py-2 hover:bg-yellow-100 hover:text-[#b71c1c] transition font-medium"
+                  >
+                    {rituals[slug].title}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
