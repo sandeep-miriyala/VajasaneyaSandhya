@@ -28,7 +28,7 @@ export default function Chatbot() {
     const userMessage: Message = { text: input, sender: 'user' };
     setMessages(prev => [userMessage, ...prev]);
 
-    let botResponseText = '🙏 క్షమించండి, మీ ప్రశ్న అర్థం కాలేదు. దయచేసి "యాజ్ఞవల్క్య ప్రార్థన" లేదా "మానస స్నానము" వంటి పేరు ప్రయత్నించండి.';
+    let botResponseText = '🙏 క్షమించండి, మీ ప్రశ్న అర్థం కాలేదు. దయచేసి "యాజ్ఞవల్క్య ప్రార్థన" లేదా "మానస స్నానము"  "భూమి ప్రార్థనము" వంటి పేరు ప్రయత్నించండి.';
     const normalizedInput = input.toLowerCase();
 
     for (const slug in rituals) {

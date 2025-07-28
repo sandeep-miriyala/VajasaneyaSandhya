@@ -2,21 +2,14 @@ from gtts import gTTS
 import os
 
 # The shloka provided by the user
-shloka = """ఓం వందేఽహం మంగళాత్మానం భాస్వంతం వేద విగ్రహమ్ |
-యజ్ఞవల్క్యం మునిశ్రేష్ఠం జిష్ణుం హరిహర ప్రభుమ్ ||
-జితేంద్రియం జితక్రోధం సదా ధ్యాన పరాయణమ్ |
-ఆనందనిలయం వందే యోగానంద మునీశ్వరమ్ ||
-ఏవం ద్వాదశ నామాని త్రిసంధ్యా యః పఠేన్నరః |
-యోగీశ్వర ప్రసాదేన విద్యావాన్ ధనవాన్ భవేత్ ||
-ఓం శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః |
-కణ్వకాత్యాయనాది మహర్షిభ్యో నమః |"""
+shloka = "పృధ్వీత్యస్య : మేరు పృష్ఠ ఋషిః । కూర్మోదేవతా । సుతలం ఛందః । ఆసనే వినియోగః |ఓం పృధ్వి! త్వయా ధృతాలోకా । దేవి | త్వం విష్ణునాధృతా । త్వం చ ధారయ మాం దేవి | పవిత్రం కురు చాసనమ్ ॥"
 
 # Set the language to Telugu
 language = 'te'
 
 # Define the output directory and filename
 output_dir = 'shloka-audio'
-filename = os.path.join(output_dir, "yajnavalkya_shloka.mp3")
+filename = os.path.join(output_dir, "bhumiPrarthana.mp3")
 
 # Create the output directory if it doesn't exist
 if not os.path.exists(output_dir):

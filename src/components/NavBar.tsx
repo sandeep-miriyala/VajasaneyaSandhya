@@ -40,13 +40,13 @@ export default function NavBar() {
             height={36}
             className="rounded-full border border-yellow-400 shadow"
           />
-          <span className="text-xl font-extrabold tracking-wide">వాజసనేయీసంధ్యా</span>
+          <span className="text-xl font-extrabold tracking-wide">వాజసనేయీ సంధ్యావందనం</span>
         </Link>
 
         <div className="flex items-center gap-4">
           {/* Install App Button */}
           <button
-            onClick={triggerPopup} // ✅ triggers popup
+            onClick={triggerPopup} 
             className="flex items-center gap-1 bg-yellow-100 text-[#4e342e] px-3 py-1 rounded-lg font-medium hover:bg-yellow-200 transition"
           >
             <Download className="w-4 h-4" />
@@ -60,7 +60,7 @@ export default function NavBar() {
               className="flex items-center gap-2 bg-[#880e4f] px-4 py-2 rounded-lg hover:bg-[#ad1457] transition"
             >
               <Menu className="w-5 h-5" />
-              <span className="hidden sm:inline">అధ్యాయాలు</span>
+              <span className="hidden sm:inline">సంధ్యావందనం</span>
             </button>
 
             {isOpen && (

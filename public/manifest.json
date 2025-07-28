@@ -1,13 +1,16 @@
 {
-  "name": "SYSsandhyavadnamu",
-  "short_name": "Sandhyavadnamu",
+  "name": "VajasaneyaSandhya",
+  "short_name": "Vajasaneya",
+  "description": "వాజసనేయీ సంధ్యావందనము",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#fff8e1",
   "theme_color": "#8b4513",
   "scope": "/",
-  "description": "వాజసనేయీ సంధ్యావందనము వివరణతో కూడిన యాప్",
+  "id": "/",
+  "lang": "te",
+  "dir": "ltr",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
@@ -16,7 +19,7 @@
       "purpose": "any maskable"
     },
     {
-      "src": "/icons/icon-512x512.png", 
+      "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

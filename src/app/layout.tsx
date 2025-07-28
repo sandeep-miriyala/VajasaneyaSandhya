@@ -11,24 +11,34 @@ import InstallAppPopup from '@/components/InstallAppPopup';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'వాజసనేయీసంధ్యా',
-  description: 'వాజసనేయీసంధ్యా పద్ధతులు, శ్లోకాల వివరణ.',
+  title: 'వాజసనేయీ సంధ్యావందనం',
+  description: 'వాజసనేయీ సంధ్యావందనం పద్ధతులు, శ్లోకాల వివరణ.',
   manifest: '/manifest.json',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#fff8e1', // Creamy temple-style
+  themeColor: '#fff8e1',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html >
+    <html lang="te">
       <head>
-        {/* PWA: manifest + icons */}
+        {/* ✅ PWA: Manifest & Icons */}
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/icons/icon-192x192.png" />
         <link rel="apple-touch-icon" href="/icons/icon-512x512.png" />
         <meta name="theme-color" content="#fff8e1" />
+
+        {/* ✅ iOS/Android Meta */}
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="Vajasaneya" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+        />
       </head>
       <body className={inter.className}>
         <ThemeProvider attribute="class" defaultTheme="light">
@@ -41,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </InstallAppProvider>
         </ThemeProvider>
 
-        {/* ✅ PWA Service Worker registration script */}
+        {/* ✅ PWA Service Worker registration */}
         <script
           dangerouslySetInnerHTML={{
             __html: `

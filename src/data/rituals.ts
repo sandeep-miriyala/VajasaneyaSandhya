@@ -46,7 +46,7 @@ description: 'ప్రాచీన వేదసారం గల యాజ్ఞ
     ],
     instructions: [
       {
-        mantra: "ఓం వందేఽహం మంగళాత్మానం భాస్వంతం వేద విగ్రహమ్ | యజ్ఞవల్క్యం మునిశ్రేష్ఠం జిష్ణుం హరిహర ప్రభుమ్ ||",
+        mantra: "ఓం వందేఽహం మంగళాత్మానం భాస్వంతం వేద విగ్రహమ్ |",
         action: "ప్రారంభ ప్రార్థన చేయవలయును.",
         audioUrl: "/audios/yajnavalkya_shloka.mp3",
       }
@@ -177,6 +177,27 @@ description: 'ప్రాచీన వేదసారం గల యాజ్ఞ
         audioUrl: "/audios/manasa-snana-audio/22.mp3",
       }
     ],
+    
   },
-  // Sandhyavandanam is intentionally left out to show how the app handles missing data
+   bhumiPrarthana: {
+    title: "భూమి ప్రార్థనము",
+    description: "భూమిని ప్రార్థిస్తూ ఆసనంలో స్థిరంగా కూర్చోవడాన్ని సూచించే శ్లోకాలు.",
+    preliminaryVerses: [
+      {
+        verse: "పృధ్వీత్యస్య : మేరు పృష్ఠ ఋషిః । కూర్మోదేవతా । సుతలం ఛందః । ఆసనే వినియోగః |"
+      },
+      {
+        verse: "ఓం పృధ్వి! త్వయా ధృతాలోకా । దేవి | త్వం విష్ణునాధృతా । త్వం చ ధారయ మాం దేవి | పవిత్రం కురు చాసనమ్ ॥",
+   
+      }
+    ],
+    instructions: [
+      {
+        mantra: "ఓం పృధ్వి! త్వయా ధృతాలోకా । దేవి...",
+   
+          audioUrl: "/audios/bhumiPrarthana.mp3",
+      }
+    ]
+  }
+///
 };
