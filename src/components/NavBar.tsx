@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, MouseEvent } from 'react'; // Import MouseEvent
 import { rituals } from '@/data/rituals';
 import { Menu, Download, ExternalLink } from 'lucide-react';
 import Image from 'next/image';
@@ -11,17 +11,18 @@ import { downloadFile } from '@/components/DownloadFile';
 export default function NavBar() {
   const [isOpen, setIsOpen] = useState(false);
   const ritualLinks = Object.keys(rituals);
-  const dropdownRef = useRef(null);
+  const dropdownRef = useRef<HTMLDivElement>(null); // Optional: Add a type for the ref
   const { triggerPopup } = useInstallApp();
 
   useEffect(() => {
-    function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+    // Add the MouseEvent type to the 'event' parameter
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside as unknown as EventListener);
+    return () => document.removeEventListener('mousedown', handleClickOutside as unknown as EventListener);
   }, []);
 
   const handleMenuClick = () => {
