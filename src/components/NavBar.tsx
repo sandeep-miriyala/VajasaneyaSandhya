@@ -6,7 +6,7 @@ import { rituals } from '@/data/rituals';
 import { Menu, Download, ExternalLink } from 'lucide-react';
 import Image from 'next/image';
 import { useInstallApp } from '@/components/InstallAppContext';
-import { downloadFile } from '@/components/DownloadFile';
+
 
 export default function NavBar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -73,7 +73,7 @@ export default function NavBar() {
                 id="sandhya-menu"
                 className="absolute right-0 mt-2 w-56 bg-[#fff8e1] text-[#4e342e] rounded-md shadow-lg py-2 z-50"
               >
-                {/* Download option in dropdown */}
+                {/* Download option in dropdown 
                 <a
                   onClick={() => {
                     downloadFile();
@@ -84,7 +84,7 @@ export default function NavBar() {
                   <Download className="w-4 h-4" />
                   పుస్తకం డౌన్‌లోడ్
                 </a>
-                
+                */}
                 {/* Ritual links */}
                 {ritualLinks.map((slug) => (
                   <Link

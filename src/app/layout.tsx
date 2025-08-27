@@ -22,7 +22,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="te">
+    <html >
       <head>
         {/* ✅ PWA: Manifest & Icons */}
         <link rel="manifest" href="/manifest.json" />
