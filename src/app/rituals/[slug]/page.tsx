@@ -22,7 +22,7 @@ export async function generateStaticParams() {
   }));
 }
 
-// ✅ Await the Promise for params in metadata
+// ✅ Await the params object here
 export async function generateMetadata(
   { params }: { params: Promise<PageParams> }
 ): Promise<Metadata> {
@@ -38,20 +38,27 @@ export async function generateMetadata(
 
   return {
     title: ritual.title
-    
   };
 }
 
-// ✅ ALSO await Promise<PageParams> in main component!
+// ✅ Await the params object here as well
 export default async function RitualPage(
-  { params }: { params: Promise<PageParams> }  
+  { params }: { params: Promise<PageParams> }
 ) {
-  const { slug } = await params;            
+  const { slug } = await params;
   const ritual = getRitualData(slug);
+  const ritualLinks = Object.keys(rituals);
 
   if (!ritual) {
     notFound();
   }
 
-  return <RitualClientContent ritual={ritual} />;
+  // Calculate previous and next slugs
+  const currentIndex = ritualLinks.indexOf(slug);
+  const prevSlug = currentIndex > 0 ? ritualLinks[currentIndex - 1] : null;
+  const nextSlug = currentIndex < ritualLinks.length - 1 ? ritualLinks[currentIndex + 1] : null;
+
+  return (
+    <RitualClientContent ritual={ritual} prevSlug={prevSlug} nextSlug={nextSlug} />
+  );
 }

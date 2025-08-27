@@ -2,12 +2,16 @@
 
 import { RitualData } from '@/data/rituals';
 import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 interface RitualClientContentProps {
   ritual: RitualData;
+  prevSlug: string | null;
+  nextSlug: string | null;
 }
 
-export const RitualClientContent = ({ ritual }: RitualClientContentProps) => {
+export const RitualClientContent = ({ ritual, prevSlug, nextSlug }: RitualClientContentProps) => {
   return (
     <div className="max-w-4xl mx-auto p-4">
       {/* ✅ Optimized Image */}
@@ -72,7 +76,7 @@ export const RitualClientContent = ({ ritual }: RitualClientContentProps) => {
                   {instruction.mantra}
                 </p>
               )}
-              {instruction.audioUrl ? (
+              {/* {instruction.audioUrl ? (
                 <audio
                   controls
                   src={instruction.audioUrl}
@@ -82,7 +86,7 @@ export const RitualClientContent = ({ ritual }: RitualClientContentProps) => {
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   No audio
                 </p>
-              )}
+              )} */}
             </div>
             {instruction.action && (
               <p className="text-base font-semibold text-blue-800 dark:text-blue-300 mt-1">
@@ -91,6 +95,26 @@ export const RitualClientContent = ({ ritual }: RitualClientContentProps) => {
             )}
           </div>
         ))}
+      </div>
+
+      {/* Next/Previous Buttons */}
+      <div className="flex justify-between mt-8 mb-4">
+        {prevSlug ? (
+          <Link href={`/rituals/${prevSlug}`} className="flex items-center gap-1 bg-blue-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-600 transition">
+            <ArrowLeft className="w-4 h-4" />
+            <span>వెనుక</span>
+          </Link>
+        ) : (
+          <div></div>
+        )}
+        {nextSlug ? (
+          <Link href={`/rituals/${nextSlug}`} className="flex items-center gap-1 bg-blue-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-600 transition">
+            <span>తరువాత</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        ) : (
+          <div></div>
+        )}
       </div>
     </div>
   );
