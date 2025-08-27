@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import DedicationSection from './DedicationSection';
 import DownloadFile from './DownloadFile';
+import YagnavalkyaInfo from './YagnavalkyaInfo';
 
-type TabName = 'home' | 'dedication' | 'downloads';
+type TabName = 'home' | 'yagnavalkyaInfo' | 'downloads' | 'dedication';
 
 const tabData: { name: TabName; label: string; content: React.ReactNode }[] = [
   {
@@ -26,16 +27,20 @@ const tabData: { name: TabName; label: string; content: React.ReactNode }[] = [
       </div>
     ),
   },
-  
   {
-    name: 'downloads',
-    label: 'డౌన్లోడ్లు',
-    content: <DownloadFile />,
-  },
+    name: 'yagnavalkyaInfo',
+    label: 'యాజ్ఞవల్క్య మహర్షి',
+    content: <YagnavalkyaInfo />,
+  }, 
   {
     name: 'dedication',
     label: 'అంకితం',
     content: <DedicationSection />,
+  },
+  {
+    name: 'downloads',
+    label: 'డౌన్లోడ్లు',
+    content: <DownloadFile />,
   },
 ];
 

@@ -1,3 +1,5 @@
+// Corrected code for RootLayout.tsx
+
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
@@ -22,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html >
+    <html suppressHydrationWarning>
       <head>
         {/* ✅ PWA: Manifest & Icons */}
         <link rel="manifest" href="/manifest.json" />
