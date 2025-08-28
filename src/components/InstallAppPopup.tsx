@@ -1,29 +1,27 @@
 'use client';
-
 import { useEffect, useState } from 'react';
 import { usePWAInstallPrompt } from './usePWAInstallPrompt';
 import { useInstallApp } from './InstallAppContext';
 
-// Optional interface for standalone support (iOS Safari)
 interface NavigatorWithStandalone extends Navigator {
   standalone?: boolean;
 }
 
 export default function InstallAppPopup() {
-  const { isReadyToPrompt, promptInstall } = usePWAInstallPrompt();
+  const { isReadyToPrompt, promptInstall, isInstalled: pwaInstalled } = usePWAInstallPrompt();
   const { show, closePopup } = useInstallApp();
   const [visible, setVisible] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
-    // Detect if app is already installed
+    // Detect if app is already installed on load (including outside hook state)
     const alreadyInstalled =
       window.matchMedia('(display-mode: standalone)').matches ||
-      ((window.navigator as NavigatorWithStandalone).standalone === true);
+      (window.navigator as NavigatorWithStandalone).standalone === true ||
+      pwaInstalled;
 
     setIsInstalled(alreadyInstalled);
 
-    // Listen for appinstalled event (all platforms)
     const handleAppInstalled = () => {
       setIsInstalled(true);
       setVisible(false);
@@ -35,13 +33,14 @@ export default function InstallAppPopup() {
     return () => {
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
-  }, [closePopup]);
+  }, [closePopup, pwaInstalled]);
 
   useEffect(() => {
     if (show && isReadyToPrompt && !isInstalled) {
       setVisible(true);
-    } else if (show && !isReadyToPrompt) {
-      alert('ఇన్‌స్టాలేషన్‌కు బ్రౌజర్ సిద్ధంగా లేదు.');
+    } else {
+      // Silently close popup if prompt unavailable or app already installed
+      setVisible(false);
       closePopup();
     }
   }, [show, isReadyToPrompt, isInstalled, closePopup]);
@@ -54,7 +53,7 @@ export default function InstallAppPopup() {
         <div>
           <p className="font-bold">యాప్‌ను ఇన్‌స్టాల్ చేయాలా?</p>
           <p className="text-sm text-white/80">
-            ఇది వేగంగా ఓపెన్ అవుతుంది మరియు ఆఫ్‌లైన్‌లో కూడా పనిచేస్తుంది
+            ఇది వేగంగా ఓపెన్ అవుతుంది.
           </p>
         </div>
         <button
@@ -63,7 +62,12 @@ export default function InstallAppPopup() {
             closePopup();
             setVisible(false);
           }}
-          className="bg-white text-yellow-800 font-bold px-3 py-1 rounded hover:bg-gray-100 transition"
+          disabled={isInstalled}
+          className={`font-bold px-3 py-1 rounded hover:bg-gray-100 transition ${
+            isInstalled
+              ? 'bg-gray-400 text-gray-700 cursor-not-allowed'
+              : 'bg-white text-yellow-800'
+          }`}
         >
           Install
         </button>
