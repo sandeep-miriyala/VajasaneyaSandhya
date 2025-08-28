@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { rituals } from '@/data/rituals';
+
 
 interface Message {
   text: string;
