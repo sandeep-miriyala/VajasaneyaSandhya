@@ -11,6 +11,10 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
+interface NavigatorWithStandalone extends Navigator {
+  standalone?: boolean;
+}
+
 export function usePWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
@@ -19,7 +23,7 @@ export function usePWAInstallPrompt() {
     // Check if app is installed initially
     const checkInstalled = () => {
       const standalone = window.matchMedia('(display-mode: standalone)').matches;
-      const iosStandalone = (navigator as any).standalone === true;
+      const iosStandalone = (navigator as NavigatorWithStandalone).standalone === true;
       setIsInstalled(standalone || iosStandalone);
     };
 

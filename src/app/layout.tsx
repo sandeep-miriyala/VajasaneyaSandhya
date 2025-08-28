@@ -9,7 +9,7 @@ import ScrollToTopButton from '@/components/ScrollToTopButton';
 import Chatbot from '@/components/Chatbot';
 import { InstallAppProvider } from '@/components/InstallAppContext';
 import InstallAppPopup from '@/components/InstallAppPopup';
-import DedicationSection from '@/components/DedicationSection';
+
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {

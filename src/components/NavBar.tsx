@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState, useEffect, useRef, MouseEvent } from 'react'; // Import MouseEvent
 import { rituals } from '@/data/rituals';
-import { Menu, Download, ExternalLink } from 'lucide-react';
+import { Menu, ExternalLink } from 'lucide-react';
 import Image from 'next/image';
 import { useInstallApp } from '@/components/InstallAppContext';
 
