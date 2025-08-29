@@ -102,14 +102,14 @@ export const RitualClientContent = ({ ritual, prevSlug, nextSlug }: RitualClient
         {prevSlug ? (
           <Link href={`/rituals/${prevSlug}`} className="flex items-center gap-1 bg-blue-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-600 transition">
             <ArrowLeft className="w-4 h-4" />
-            <span>వెనుక</span>
+          {/*   <span>వెనుక</span> */}
           </Link>
         ) : (
           <div></div>
         )}
         {nextSlug ? (
           <Link href={`/rituals/${nextSlug}`} className="flex items-center gap-1 bg-blue-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-600 transition">
-            <span>తరువాత</span>
+          {/*   <span>తరువాత</span> */}
             <ArrowRight className="w-4 h-4" />
           </Link>
         ) : (
