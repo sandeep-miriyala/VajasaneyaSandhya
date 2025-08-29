@@ -107,6 +107,11 @@ a {
 
   /* ➡️ Scroll To Top Button fixed at top right */
   .scroll-to-top {
-    @apply fixed top-4 right-4 z-50;
-  }
+  @apply fixed top-4 right-4 z-50;
+}
+.scroll-to-top {
+  @apply fixed right-4 bottom-4 z-50;
+}
+
+   
 }

@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
 
-
 export default function ScrollToTopButton() {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -26,12 +25,13 @@ export default function ScrollToTopButton() {
   if (!isVisible) return null;
 
   return (
-    <button
-      onClick={scrollToTop}
-      className="scroll-to-top-button"
-      aria-label="Scroll to top"
-    >
-      <ArrowUp className="icon" />
-    </button>
+ <button
+  onClick={scrollToTop}
+  className="scroll-to-top"
+  aria-label="Scroll to top"
+>
+  <ArrowUp className="w-5 h-5" />
+</button>
+
   );
 }
