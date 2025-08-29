@@ -2,13 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+
 /* 🌺 Temple-style base look */
 body {
   font-family: ui-serif, Georgia, "Times New Roman", serif;
   background-color: #fff8e1; /* soft cream */
   color: #4e342e; /* earthy brown */
 }
-
 
 a {
   text-decoration: none;
@@ -21,7 +21,7 @@ a {
   }
 }
 
-/* ➡️ Custom Navigation Button Component */
+/* ➡️ Custom Navigation Button Component and Other Styles */
 @layer components {
   .nav-btn {
     @apply flex items-center gap-1 bg-yellow-100 text-[#4e342e] px-3 py-1 rounded-lg font-medium transition;
@@ -99,8 +99,14 @@ a {
   .dropdown-link {
     @apply block px-4 py-2 font-medium text-[#4e342e] transition hover:bg-yellow-100 hover:text-[#b71c1c];
   }
+
   /* Dropdown menu container for Sandhyavandanam menu */
   #sandhya-menu {
     @apply absolute right-0 mt-2 w-56 bg-[#fff8e1] text-[#4e342e] rounded-md shadow-lg py-2 z-50;
+  }
+
+  /* ➡️ Scroll To Top Button fixed at top right */
+  .scroll-to-top {
+    @apply fixed top-4 right-4 z-50;
   }
 }
