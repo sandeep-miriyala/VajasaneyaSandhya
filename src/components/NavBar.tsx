@@ -69,10 +69,11 @@ export default function NavBar() {
             </button>
 
             {isOpen && (
-              <div
-                id="sandhya-menu"
-                className="dropdown-menu"
-              >
+             <div
+  id="sandhya-menu"
+  className="dropdown-menu max-h-64 w-56 sm:w-56 overflow-y-auto rounded-md shadow-lg py-2 z-50 bg-[#fff8e1] text-[#4e342e] absolute right-0 mt-2"
+>
+
                 {ritualLinks.map((slug) => (
                   <Link
                     key={slug}
