@@ -14,7 +14,6 @@ export default function InstallAppPopup() {
   const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
-    // Detect if app is already installed on load (including outside hook state)
     const alreadyInstalled =
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as NavigatorWithStandalone).standalone === true ||
@@ -39,7 +38,6 @@ export default function InstallAppPopup() {
     if (show && isReadyToPrompt && !isInstalled) {
       setVisible(true);
     } else {
-      // Silently close popup if prompt unavailable or app already installed
       setVisible(false);
       closePopup();
     }
@@ -48,13 +46,11 @@ export default function InstallAppPopup() {
   if (!visible || isInstalled) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 bg-yellow-800 text-white px-4 py-3 rounded-lg shadow-lg z-50 max-w-sm">
-      <div className="flex items-center justify-between gap-4">
+    <div className="install-app-popup">
+      <div className="popup-content">
         <div>
-          <p className="font-bold">యాప్‌ను ఇన్‌స్టాల్ చేయాలా?</p>
-          <p className="text-sm text-white/80">
-            ఇది వేగంగా ఓపెన్ అవుతుంది.
-          </p>
+          <p className="popup-title">యాప్‌ను ఇన్‌స్టాల్ చేయాలా?</p>
+          <p className="popup-subtitle">ఇది వేగంగా ఓపెన్ అవుతుంది.</p>
         </div>
         <button
           onClick={() => {
@@ -63,11 +59,7 @@ export default function InstallAppPopup() {
             setVisible(false);
           }}
           disabled={isInstalled}
-          className={`font-bold px-3 py-1 rounded hover:bg-gray-100 transition ${
-            isInstalled
-              ? 'bg-gray-400 text-gray-700 cursor-not-allowed'
-              : 'bg-white text-yellow-800'
-          }`}
+          className="install-button"
         >
           Install
         </button>

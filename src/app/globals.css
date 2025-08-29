@@ -29,4 +29,77 @@ a {
   .nav-btn:hover {
     @apply bg-yellow-200;
   }
+  
+  /* ➡️ Install App Popup Styles */
+  .install-app-popup {
+    @apply fixed top-16 right-4 bg-yellow-800 text-white px-6 py-4 rounded-lg shadow-lg z-50 max-w-sm font-sans;
+  }
+
+  .popup-content {
+    @apply flex items-center justify-between gap-4;
+  }
+
+  .popup-title {
+    @apply font-bold text-lg m-0;
+  }
+
+  .popup-subtitle {
+    @apply text-sm text-white/80 m-0;
+  }
+
+  .install-button {
+    @apply font-bold px-3 py-1 rounded cursor-pointer bg-white text-yellow-800 transition hover:bg-yellow-100 disabled:bg-gray-400 disabled:text-gray-700 disabled:cursor-not-allowed;
+  }
+
+  /* ➡️ NavBar Styles */
+  .navbar {
+    @apply bg-[#b71c1c] text-white p-4 sticky top-0 z-50 shadow-lg;
+  }
+
+  .navbar-container {
+    @apply container mx-auto flex justify-between items-center;
+  }
+
+  .logo-title {
+    @apply flex items-center gap-3;
+  }
+
+  .logo-img {
+    @apply rounded-full border border-yellow-400 shadow;
+    width: 36px;
+    height: 36px;
+  }
+
+  .title-text {
+    @apply text-xl font-extrabold tracking-wide;
+  }
+
+  .right-items {
+    @apply flex items-center gap-4;
+  }
+
+  .install-link {
+    @apply cursor-pointer flex items-center gap-1 bg-yellow-100 text-[#4e342e] px-3 py-1 rounded-lg font-medium transition hover:bg-yellow-200;
+  }
+
+  .icon-external-link {
+    width: 1rem; /* 16px */
+    height: 1rem; /* 16px */
+  }
+
+  .dropdown-button {
+    @apply flex items-center gap-2 bg-[#880e4f] px-4 py-2 rounded-lg text-white transition hover:bg-[#ad1457];
+  }
+
+  .dropdown-menu {
+    @apply absolute right-0 mt-2 w-56 bg-[#fff8e1] text-[#4e342e] rounded-md shadow-lg py-2 z-50;
+  }
+
+  .dropdown-link {
+    @apply block px-4 py-2 font-medium text-[#4e342e] transition hover:bg-yellow-100 hover:text-[#b71c1c];
+  }
+  /* Dropdown menu container for Sandhyavandanam menu */
+  #sandhya-menu {
+    @apply absolute right-0 mt-2 w-56 bg-[#fff8e1] text-[#4e342e] rounded-md shadow-lg py-2 z-50;
+  }
 }
