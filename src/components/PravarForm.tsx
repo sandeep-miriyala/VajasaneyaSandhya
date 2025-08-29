@@ -104,15 +104,13 @@ const GOTRA_GANA_MAP: GotraData[] = [
   },
 ];
 
-
-
 export default function PravarForm() {
   const [name, setName] = useState("");
   const [surname, setSurname] = useState("");
   const [gotra, setGotra] = useState("");
   const [gana, setGana] = useState("");
   const [maritalStatus, setMaritalStatus] = useState("unmarried");
-  const [finalMessage, setFinalMessage] = useState<JSX.Element | null>(null);
+  const [finalMessage, setFinalMessage] = useState<React.ReactNode>(null);
   const [error, setError] = useState("");
 
   const filteredGana = GOTRA_GANA_MAP.filter((item) => item.gotra === gotra);
@@ -157,14 +155,15 @@ export default function PravarForm() {
     );
 
     if (!match) {
-      setError("తప్పు ఎంపిక");
+      setError("తప్పుడు ఎంపిక");
       return;
     }
+
 
     const spousePhrase = maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేతస్య,";
 
     buildMessage({ name, surname, gotra, gana, details: match.details, spousePhrase });
-    
+
     localStorage.setItem(
       "veda_pravar_profile",
       JSON.stringify({ name, surname, gotra, gana, maritalStatus, finalMessage: "" })
@@ -174,19 +173,12 @@ export default function PravarForm() {
   function buildMessage(data: { name: string; surname: string; gotra: string; gana: string; details: string; spousePhrase: string }) {
     setFinalMessage(
       <>
-        నమస్కారం{" "}
-        <strong>
-          {data.name} {data.surname}
-        </strong>{" "}
-        గారికి,
-        <br />
-        <br />
-        <strong>మీ గొత్రం: </strong> {data.gotra} &nbsp;&nbsp; <strong>గణము: </strong> {data.gana}
-        <br />
-         మీ  ప్రవర్ :<br />
-        చతుస్సాగరపర్యంతం, గోబ్రాణేభ్యః, శుభంభవతు. ప్రవరాన్విత {data.details},
-        <br />
-        శుక్లయజుర్వేద, అంతర్జత, కాణ్వశాఢ్యాయీ, కాత్యయనీ సూత్ర:"   <strong>  {data.name} {data.surname}</strong>    నామధేయస్య, {data.spousePhrase} అహంభో, అభివాదయే, అభివాదయామి.
+        నమస్కారం <strong>{data.name} {data.surname}</strong> గారికి,<br /><br />
+        <strong>మీ గొత్రం: </strong> {data.gotra} &nbsp;&nbsp;
+        <strong>గణము: </strong> {data.gana}<br /><br />
+        చతుస్సాగరపర్యంతం, గోబ్రాణేభ్యః, శుభంభవతు. ప్రవరాన్విత {data.details},<br />
+        శుక్లయజుర్వేద, అంతర్జత, కాణ్వశాఢ్యాయీ, కాత్యయనీ సూత్ర:{" "}
+        <strong>{data.name} {data.surname}</strong> నామధేయస్య, {data.spousePhrase} అహంభో, అభివాదయే, అభివాదయామి.
       </>
     );
   }
@@ -221,12 +213,12 @@ export default function PravarForm() {
       </label>
 
       <label className="block mb-4">
-       ఇంటి పేరు<span className="text-red-600">*</span>:
+          మీ  ఇంటి పేరు<span className="text-red-600">*</span>:
         <input
           type="text"
           value={surname}
           onChange={(e) => setSurname(e.target.value)}
-          placeholder="మీ ఇంటి పేరు నమోదు చేయండి"
+          placeholder="మీ  లేదా ఇంటి పేరు నమోదు చేయండి"
           className="w-full p-2 border border-gray-400 rounded mt-1"
         />
       </label>
@@ -303,7 +295,7 @@ export default function PravarForm() {
         onClick={handleReset}
         className="mt-6 w-full bg-red-600 text-white font-semibold py-2 rounded hover:bg-red-700"
       >
-        డాటా తొలగించు / రీసెట్
+        డేటా తొలగించు / రీసెట్
       </button>
     </div>
   );
