@@ -13,7 +13,6 @@ export default function NavBar() {
   const ritualLinks = Object.keys(rituals);
   const dropdownRef = useRef<HTMLDivElement>(null);
   
-  // Get install popup trigger and install status
   const { triggerPopup } = useInstallApp();
   const { isInstalled } = usePWAInstallPrompt();
 
@@ -45,16 +44,27 @@ export default function NavBar() {
         </Link>
 
         <div className="right-items">
-          {/* Show install app link only if not installed */}
+          {/* Install App link */}
           {!isInstalled && (
             <a
               onClick={triggerPopup}
-              className="install-link"
+              className="install-link flex items-center gap-1"
+              role="button"
+              tabIndex={0}
             >
               <ExternalLink className="icon-external-link" />
               <span>యాప్ ఇన్‌స్టాల్</span>
             </a>
           )}
+
+          {/* Practice Tracker link */}
+          <Link
+            href="/practicetracker"
+            className="install-link flex items-center gap-1 ml-4 px-3 py-1 rounded-lg bg-yellow-100 text-[#4e342e] font-medium transition hover:bg-yellow-200"
+          >
+            {/* Optional icon here */}
+            <span>సాధనా ట్రాకర్</span>
+          </Link>
 
           {/* Sandhyavandanam Dropdown */}
           <div className="relative" ref={dropdownRef}>
@@ -63,17 +73,17 @@ export default function NavBar() {
               className="dropdown-button"
               aria-expanded={isOpen}
               aria-controls="sandhya-menu"
+              type="button"
             >
               <Menu className="w-5 h-5" />
-              <span className="hidden sm:inline">సంధ్యావందనం</span>
+              <span className="hidden sm:inline ml-1">సంధ్యావందనం</span>
             </button>
 
             {isOpen && (
-             <div
-  id="sandhya-menu"
-  className="dropdown-menu max-h-64 w-56 sm:w-56 overflow-y-auto rounded-md shadow-lg py-2 z-50 bg-[#fff8e1] text-[#4e342e] absolute right-0 mt-2"
->
-
+              <div
+                id="sandhya-menu"
+                className="dropdown-menu max-h-64 w-56 sm:w-56 overflow-y-auto rounded-md shadow-lg py-2 z-50 bg-[#fff8e1] text-[#4e342e] absolute right-0 mt-2"
+              >
                 {ritualLinks.map((slug) => (
                   <Link
                     key={slug}
