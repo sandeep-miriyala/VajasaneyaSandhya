@@ -59,11 +59,11 @@ export default function NavBar() {
 
           {/* Practice Tracker link */}
           <Link
-            href="/practicetracker"
+            href="/PravarForm"
             className="install-link flex items-center gap-1 ml-4 px-3 py-1 rounded-lg bg-yellow-100 text-[#4e342e] font-medium transition hover:bg-yellow-200"
           >
             {/* Optional icon here */}
-            <span>సాధనా ట్రాకర్</span>
+            <span>ప్రవర</span>
           </Link>
 
           {/* Sandhyavandanam Dropdown */}
