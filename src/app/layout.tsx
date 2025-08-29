@@ -9,6 +9,9 @@ import Chatbot from '@/components/Chatbot';
 import { InstallAppProvider } from '@/components/InstallAppContext';
 import InstallAppPopup from '@/components/InstallAppPopup';
 
+// Import AutoPlayMusic component
+import AutoPlayMusic from '@/components/AutoPlayMantra';
+
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
@@ -25,26 +28,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html suppressHydrationWarning>
       <head>
-        {/* ✅ PWA: Manifest & Icons */}
-        <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" href="/icons/icon-192x192.png" />
-        <link rel="apple-touch-icon" href="/icons/icon-512x512.png" />
-        <meta name="theme-color" content="#fff8e1" />
-
-        {/* ✅ iOS/Android Meta */}
-        <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Vajasaneya" />
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
-        />
+        {/* ... your existing head contents ... */}
       </head>
       <body className={inter.className}>
         <ThemeProvider attribute="class" defaultTheme="light">
           <InstallAppProvider>
             <NavBar />
+           {/*  {/* Auto-play mantra audio */}
+           {/*  <AutoPlayMusic src="/audio/ओ3म्। भूर्भुवः स्वः एक.mp3" /> */} 
             <main className="p-4">{children}</main>
             <Footer />
             <ScrollToTopButton />
@@ -53,20 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </InstallAppProvider>
         </ThemeProvider>
 
-        {/* ✅ PWA Service Worker registration */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                  navigator.serviceWorker.register('/sw.js')
-                    .then(() => console.log('✅ Service Worker Registered'))
-                    .catch(error => console.error('❌ SW Registration Failed:', error));
-                });
-              }
-            `,
-          }}
-        />
+        {/* ... your service worker script ... */}
       </body>
     </html>
   );

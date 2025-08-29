@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
+import { FaPlay, FaPause, FaStop, FaDownload } from 'react-icons/fa';
 import DedicationSection from './DedicationSection';
 import DownloadFile from './DownloadFile';
 import YagnavalkyaInfo from './YagnavalkyaInfo';
@@ -38,7 +39,7 @@ const audioFiles = [
   "सुमित्रियान एक (1).mp3"
 ];
 
-// Audio item component
+// Audio item component with icons only (no text), Telugu titles and aria-labels for accessibility
 const AudioItem = ({
   file,
   onPlay,
@@ -55,30 +56,37 @@ const AudioItem = ({
     <div className="mt-4 sm:mt-0 space-x-2 flex flex-wrap justify-center sm:justify-end">
       <button
         onClick={onPlay}
-        className="px-4 py-2 bg-[#b71c1c] text-white rounded hover:bg-[#861313] focus:outline-none focus:ring-2 focus:ring-[#b71c1c]"
+        aria-label="ప్లే"
+        title="ప్లే"
+        className="p-2 bg-[#b71c1c] text-white rounded hover:bg-[#861313] focus:outline-none focus:ring-2 focus:ring-[#b71c1c]"
       >
-        ప్లే
+        <FaPlay size={18} />
       </button>
       <button
         onClick={onPause}
-        className="px-4 py-2 bg-[#f44336] text-white rounded hover:bg-[#d32f2f] focus:outline-none focus:ring-2 focus:ring-[#f44336]"
+        aria-label="ఆగు"
+        title="ఆగు"
+        className="p-2 bg-[#f44336] text-white rounded hover:bg-[#d32f2f] focus:outline-none focus:ring-2 focus:ring-[#f44336]"
       >
-        ఆగు
+        <FaPause size={18} />
       </button>
       <button
         onClick={onStop}
-        className="px-4 py-2 bg-[#d32f2f] text-white rounded hover:bg-[#b71c1c] focus:outline-none focus:ring-2 focus:ring-[#d32f2f]"
+        aria-label="నిలిపివేయి"
+        title="నిలిపివేయి"
+        className="p-2 bg-[#d32f2f] text-white rounded hover:bg-[#b71c1c] focus:outline-none focus:ring-2 focus:ring-[#d32f2f]"
       >
-        నిలిపివేయి
+        <FaStop size={18} />
       </button>
       <a
         href={`/audio/${file}`}
         download
-        aria-label={`Download ${file}`}
-        className="px-4 py-2 bg-[#4a148c] text-white rounded hover:bg-[#38006b] focus:outline-none focus:ring-2 focus:ring-[#4a148c]"
+        aria-label={`డౌన్లోడ్ ${file}`}
+        title="డౌన్లోడ్"
+        className="p-2 bg-[#4a148c] text-white rounded hover:bg-[#38006b] focus:outline-none focus:ring-2 focus:ring-[#4a148c]"
         style={{ marginLeft: '10px' }}
       >
-        డౌన్లోడ్
+        <FaDownload size={18} />
       </a>
     </div>
   </li>
