@@ -7,13 +7,14 @@ import React, { useState, useEffect, useRef } from "react";
 import { Menu, ExternalLink, X, Home, User } from "lucide-react";
 
 import { rituals } from '@/data/rituals';
+
 import { useInstallApp } from '@/components/InstallAppContext';
 import { usePWAInstallPrompt } from '@/components/usePWAInstallPrompt'; // Adjust path
 type Tab = {
   name: "home" | "pravar";
   label: string;
   href: string;
-  Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+ 
 };
 
 export default function NavBar() {
@@ -21,7 +22,6 @@ export default function NavBar() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [installVisible, setInstallVisible] = useState(true);
 
-  const ritualKeys = Object.keys(rituals);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const { triggerPopup } = useInstallApp();
@@ -29,12 +29,15 @@ export default function NavBar() {
 
   const pathname = usePathname() || '/';
 
-  const tabs: Tab[] = [
-    { name: "home", label: "ముఖద్వారం", href: "/", Icon: Home },
-    { name: "pravar", label: "ప్రవర", href: "/PravarForm", Icon: User },
-  ];
+  const ritualKeys = Object.keys(rituals);
 
-  const activeTab = tabs.find(tab => pathname === tab.href || pathname.startsWith(tab.href + '/')) || tabs[0];
+ const tabs: Omit<Tab, "Icon">[] = [
+  { name: "home", label: "Home", href: "/" },
+  { name: "pravar", label: "ప్రవర", href: "/PravarForm" },
+];
+
+
+  const activeTab = tabs.find(tab => pathname === tab.href || pathname.startsWith(tab.href + '/')) ?? tabs[0];
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -42,10 +45,8 @@ export default function NavBar() {
         setDropdownOpen(false);
       }
     }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const toggleDropdown = () => setDropdownOpen(o => !o);
@@ -55,132 +56,145 @@ export default function NavBar() {
     setMobileMenu(false);
   };
 
-  const handleInstallMouseEnter = () => setInstallVisible(false);
-  const handleInstallMouseLeave = () => setInstallVisible(true);
+  const handleInstallClick = () => {
+    triggerPopup();
+    setInstallVisible(false);
+    closeMenus();
+  };
+
+  const handleMouseEnterInstall = () => setInstallVisible(false);
+  const handleMouseLeaveInstall = () => {
+    if (!isInstalled) setInstallVisible(true);
+  };
 
   return (
-    <nav className="navbar">
-      <div className="navbar-container">
-
+    <nav className="bg-white shadow-md">
+      <div className="max-w-7xl mx-auto flex items-center justify-between p-4">
         {/* Logo and Title */}
-        <Link href="/" className="logo-title" aria-label="వాజసనేయీ సంధ్యావందనం">
-          <Image src="/icons/Logo.png" alt="Logo" width={36} height={36} className="logo-img" />
-          <span className="title-text select-none">వాజసనేయీ సంధ్యావందనం</span>
+        <Link href="/" className="flex items-center space-x-3" aria-label="వాజసనేయీ సంధ్యావందనం">
+          <Image src="/icons/Logo.png" alt="Logo" width={40} height={40} />
+          <span className="text-xl font-bold text-yellow-800 select-none">వాజసనేయీ సంధ్యావందనం</span>
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="flex items-center space-x-4">
-
-          {/* Tabs */}
-          <div className="hidden md:flex space-x-8">
-            {tabs.map(({ name, label, href, Icon }) => {
-              const isActive = activeTab.name === name;
-              return (
-                <Link
-                  key={name}
-                  href={href}
-                  className={`navbtn flex items-center gap-2 ${isActive ? 'text-yellow-400 border-b-2 border-yellow-400 font-semibold' : 'text-brown-800'}`}
-                  aria-current={isActive ? 'page' : undefined}
-                >
-                  <Icon height={18} width={18} />
-                  {label}
-                </Link>
-              );
-            })}
-
-            {/* Install Button */}
-            {!isInstalled && installVisible && (
-              <button
-                onClick={triggerPopup}
-                onMouseEnter={handleInstallMouseEnter}
-                onMouseLeave={handleInstallMouseLeave}
-                className="install-btn ml-4 flex items-center gap-1 text-yellow-700 hover:text-yellow-600 transition-colors"
-                aria-label="యాప్ ఇన్‌స్టాల్"
+        <div className="hidden md:flex items-center space-x-8">
+          {tabs.map(({ name, label, href }) => {
+            const isActive = name === activeTab.name;
+            return (
+              <Link
+                key={name}
+                href={href}
+                className={`flex items-center gap-1 px-3 py-2 rounded-md cursor-pointer text-base font-semibold ${
+                  isActive ? "bg-yellow-200 text-yellow-900 border-b-2 border-yellow-600" : "text-gray-700 hover:bg-yellow-100 hover:text-yellow-900"
+                }`}
+                aria-current={isActive ? "page" : undefined}
               >
-                <ExternalLink className="icon" />
-                యాప్ ఇన్‌స్టాల్
-              </button>
-            )}
+             {/*    <Icon height={20} width={20} /> */}
+                <span>{label}</span>
+              </Link>
+            );
+          })}
 
-            {/* Rituals Dropdown */}
-            <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={toggleDropdown}
-                aria-haspopup="true"
-                aria-expanded={dropdownOpen}
-                className="dropdown-btn flex items-center gap-2 text-yellow-700 hover:text-yellow-600 transition-colors"
-                type="button"
-              >
-                <Menu height={18} width={18} />
-                <span className="hidden md:inline"> సంధ్యా వందనం</span>
-              </button>
-              {dropdownOpen && (
-                <div className="dropdown-menu max-h-64 overflow-auto" role="menu" aria-orientation="vertical">
-                  {ritualKeys.map(k => (
-                    <Link key={k} href={`/rituals/${k}`} onClick={() => setDropdownOpen(false)} className="dropdown-link" role="menuitem" tabIndex={0}>
-                      {rituals[k].title}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Mobile Toggle */}
-          <div className="md:hidden">
+          {/* Install App Button */}
+          {(!isInstalled && installVisible) && (
             <button
-              onClick={toggleMobile}
-              className="p-2 rounded-md text-yellow-700 hover:text-yellow-600 transition-colors"
-              aria-label="మెను టోగ్గుల్"
-              aria-expanded={mobileMenu}
+              onClick={handleInstallClick}
+              onMouseEnter={handleMouseEnterInstall}
+              onMouseLeave={handleMouseLeaveInstall}
+              className="flex items-center gap-1 bg-yellow-500 text-white px-3 py-2 rounded-md hover:bg-yellow-600 transition"
+              aria-label="యాప్ ఇన్;స్టాల్"
             >
-              {mobileMenu ? <X height={24} width={24} /> : <Menu height={24} width={24} />}
+              <ExternalLink height={18} width={18} />
+              <span>యాప్ ఇన్;స్టాల్</span>
             </button>
+          )}
+
+          {/* Rituals Dropdown */}
+          <div ref={dropdownRef} className="relative">
+            <button
+              onClick={toggleDropdown}
+              className="flex items-center gap-1 text-yellow-700 hover:text-yellow-900 focus:outline-yellow-600"
+              aria-haspopup="true"
+              aria-expanded={dropdownOpen}
+              type="button"
+            >
+              <Menu height={20} width={20} />
+              <span>సంధ్యావందనం</span>
+            </button>
+            {dropdownOpen && (
+              <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg max-h-64 overflow-auto z-30">
+                {ritualKeys.map(k => (
+                  <Link
+                    key={k}
+                    href={`/rituals/${k}`}
+                    onClick={() => setDropdownOpen(false)}
+                    className="block px-4 py-2 text-gray-700 hover:bg-yellow-100 hover:text-yellow-900"
+                  >
+                    {rituals[k].title}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
+        </div>
+
+        {/* Mobile menu button */}
+        <div className="md:hidden">
+          <button
+            onClick={toggleMobile}
+            aria-label="Toggle menu"
+            aria-expanded={mobileMenu}
+            className="p-2 rounded-md text-yellow-700 hover:text-yellow-900 focus:outline-yellow-600"
+          >
+            {mobileMenu ? <X height={24} width={24} /> : <Menu height={24} width={24} />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile menu */}
       {mobileMenu && (
-        <div className="mobile-menu bg-cream rounded shadow-lg mt-2 p-4">
-
-          {/* Tabs */}
-          {tabs.map(({ name, label, href, Icon }) => (
-            <Link
-              key={name}
-              href={href}
-              onClick={closeMenus}
-              className={`mobile-link flex items-center gap-2 mb-2 ${activeTab.name === name ? 'text-yellow-400 font-semibold' : 'text-brown-800'}`}
-            >
-              <Icon height={18} width={18} />
-              {label}
-            </Link>
-          ))}
-
-          {/* Rituals List */}
+        <div className="bg-cream p-4 border-t border-gray-200 shadow-lg">
+          {tabs.map(({ name, label, href }) => {
+            const isActive = name === activeTab.name;
+            return (
+              <Link
+                key={name}
+                href={href}
+                onClick={closeMenus}
+                className={`flex items-center gap-1 px-3 py-2 rounded-md mb-2 cursor-pointer ${
+                  isActive ? "bg-yellow-200 text-yellow-900" : "text-gray-700 hover:bg-yellow-100 hover:text-yellow-900"
+                }`}
+              >
+              {/*   <Icon height={18} width={18} /> */}
+                <span>{label}</span>
+              </Link>
+            );
+          })}
           <div className="mt-4">
-            <h4 className="text-yellow-700 font-semibold mb-2">సంధ్యా వందనం</h4>
+            <h3 className="text-yellow-800 font-semibold mb-1">సంధ్యావందనం</h3>
             {ritualKeys.map(k => (
               <Link
                 key={k}
                 href={`/rituals/${k}`}
                 onClick={closeMenus}
-                className="block mb-1 text-yellow-700 hover:text-yellow-600"
+                className="block px-3 py-2 rounded-md text-yellow-900 hover:bg-yellow-100"
               >
                 {rituals[k].title}
               </Link>
             ))}
           </div>
-
-          {/* Mobile Install Button */}
-          {!isInstalled && (
+          {(!isInstalled && installVisible) && (
             <button
-              onClick={() => { triggerPopup(); closeMenus(); }}
-              className="install-btn mt-4 flex items-center gap-1 text-yellow-700 hover:text-yellow-600 transition-colors"
-              aria-label="యాప్ ఇన్‌స్టాల్"
+              onClick={() => {
+                triggerPopup();
+                setInstallVisible(false);
+                closeMenus();
+              }}
+              className="flex items-center gap-1 bg-yellow-500 text-white px-4 py-2 rounded-md mt-4 w-full justify-center hover:bg-yellow-600 transition"
+              aria-label="యాప్ ఇన్;స్టాల్"
             >
-              <ExternalLink className="icon" />
-              యాప్ ఇన్‌స్టాల్
+              <ExternalLink height={18} width={18} />
+              <span>యాప్ ఇన్;స్టాల్</span>
             </button>
           )}
         </div>
