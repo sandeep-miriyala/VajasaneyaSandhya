@@ -9,8 +9,7 @@ import Chatbot from '@/components/Chatbot';
 import { InstallAppProvider } from '@/components/InstallAppContext';
 import InstallAppPopup from '@/components/InstallAppPopup';
 
-// Import AutoPlayMusic component
-import AutoPlayMusic from '@/components/AutoPlayMantra';
+
 
 const inter = Inter({ subsets: ['latin'] });
 
