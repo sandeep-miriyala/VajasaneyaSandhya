@@ -45,7 +45,7 @@ export default function PravarForm() {
       if (data.name) {
         setWelcomeText(
           <p className="mb-4 p-3 bg-green-100 text-green-800 rounded max-w-lg mx-auto text-center font-medium">
-            {data.name} గారు, ప్రవర్ వివరాలు లోడ్ అయ్యాయి.
+            {data.name} గారు, ప్రవర వివరాలు లోడ్ అయ్యాయి.
           </p>
         );
       }
@@ -125,7 +125,7 @@ ${name} శర్మాఽహం భో అభివాదయే ॥
 
     setWelcomeText(
       <p className="mb-4 p-3 bg-green-100 rounded max-w-lg mx-auto text-center font-medium text-green-800">
-        {name} గారి ప్రవర్ వివరాలు సృష్టించబడ్డాయి.
+        {name} గారి ప్రవర  వివరాలు సృష్టించబడ్డాయి.
       </p>
     );
 
@@ -295,7 +295,7 @@ ${name} శర్మాఽహం భో అభివాదయే ॥
         onClick={handleGenerate}
         className="w-full bg-yellow-400 text-[#4e342e] font-semibold py-2 rounded hover:bg-yellow-500 transition"
       >
-        ప్రవర్ వివరాలు చూపించు
+        ప్రవర వివరాలు చూపించు
       </button>
 
       {finalMessage && (
