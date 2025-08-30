@@ -16,7 +16,7 @@ a {
 
 @layer base {
   body {
-    /* Use explicit background and text colors to avoid dependency on custom Tailwind colors */
+    /* Explicit background and text colors */
     @apply bg-[#fff8e1] text-[#4e342e];
   }
 }
@@ -111,38 +111,30 @@ a {
   }
 
   /* Scrollable submenu container with styled scrollbar */
-.scrollable-submenu {
-  max-height: 60vh; /* Limit to 60% of viewport height */
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #b59c00 transparent; /* thumb color and track transparent */
-  -webkit-overflow-scrolling: touch; /* smooth scrolling on iOS */
-}
+  .scrollable-submenu {
+    max-height: 60vh; /* Limit to 60% of viewport height */
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #b59c00 transparent; /* thumb color and track transparent */
+    -webkit-overflow-scrolling: touch; /* smooth scrolling on iOS */
+  }
 
-/* Webkit scrollbar styling */
-.scrollable-submenu::-webkit-scrollbar {
-  width: 6px;
-}
+  /* Webkit scrollbar styling */
+  .scrollable-submenu::-webkit-scrollbar {
+    width: 6px;
+  }
 
-.scrollable-submenu::-webkit-scrollbar-track {
-  background: transparent;
-}
+  .scrollable-submenu::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-.scrollable-submenu::-webkit-scrollbar-thumb {
-  background-color: #b59c00;
-  border-radius: 3px;
-}
+  .scrollable-submenu::-webkit-scrollbar-thumb {
+    background-color: #b59c00;
+    border-radius: 3px;
+  }
 
-/* Optional: On hover, make scrollbar slightly darker */
-.scrollable-submenu:hover::-webkit-scrollbar-thumb {
-  background-color: #a17f00;
-}
-
-
-.scrollable-submenu {
-  max-height: 60vh;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch; /* smooth scrolling on iOS */
-}
-
+  /* Optional: On hover, make scrollbar slightly darker */
+  .scrollable-submenu:hover::-webkit-scrollbar-thumb {
+    background-color: #a17f00;
+  }
 }
