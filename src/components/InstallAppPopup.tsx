@@ -8,7 +8,7 @@ interface NavigatorWithStandalone extends Navigator {
 }
 
 export default function InstallAppPopup() {
-  const { isReadyToPrompt, promptInstall, isInstalled: pwaInstalled } = usePWAInstallPrompt();
+  const { isReady, promptInstall, isInstalled: pwaInstalled } = usePWAInstallPrompt();
   const { show, closePopup } = useInstallApp();
   const [visible, setVisible] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
@@ -35,13 +35,13 @@ export default function InstallAppPopup() {
   }, [closePopup, pwaInstalled]);
 
   useEffect(() => {
-    if (show && isReadyToPrompt && !isInstalled) {
+    if (show && isReady && !isInstalled) {
       setVisible(true);
     } else {
       setVisible(false);
       closePopup();
     }
-  }, [show, isReadyToPrompt, isInstalled, closePopup]);
+  }, [show, isReady, isInstalled, closePopup]);
 
   if (!visible || isInstalled) return null;
 

@@ -4,17 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import React, { useState, useEffect, useRef } from "react";
-import { Menu, ExternalLink, X, Home, User } from "lucide-react";
+import { Menu, ExternalLink, X } from "lucide-react";
 
 import { rituals } from '@/data/rituals';
-
 import { useInstallApp } from '@/components/InstallAppContext';
 import { usePWAInstallPrompt } from '@/components/usePWAInstallPrompt'; // Adjust path
+
 type Tab = {
-  name: "home" | "pravar";
+  name: string;
   label: string;
-  href: string;
- 
+  href?: string;
+  isInstall?: boolean;
 };
 
 export default function NavBar() {
@@ -25,29 +25,44 @@ export default function NavBar() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const { triggerPopup } = useInstallApp();
-  const { isInstalled } = usePWAInstallPrompt();
+  const { isInstalled, isReady } = usePWAInstallPrompt();
 
   const pathname = usePathname() || '/';
 
   const ritualKeys = Object.keys(rituals);
 
- const tabs: Omit<Tab, "Icon">[] = [
-  { name: "home", label: "Home", href: "/" },
-  { name: "pravar", label: "ప్రవర", href: "/PravarForm" },
-];
+  // Compose tabs array dynamically: include install button as a tab if appropriate
+  const tabs: Tab[] = [
+    { name: 'home', label: 'Home', href: '/' },
+    { name: 'pravar', label: 'ప్రవర', href: '/PravarForm' },
+  ];
 
+  if (!isInstalled && isReady && installVisible) {
+    tabs.push({ name: 'install', label: 'Install App', isInstall: true });
+  }
 
-  const activeTab = tabs.find(tab => pathname === tab.href || pathname.startsWith(tab.href + '/')) ?? tabs[0];
+  const activeTab = tabs.find(tab => tab.href && (pathname === tab.href || pathname.startsWith(tab.href))) || tabs[0];
 
   useEffect(() => {
+    // Close dropdown on outside click
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setDropdownOpen(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // Persist dismiss status to localStorage
+  useEffect(() => {
+    const dismissed = localStorage.getItem('pwa-install-dismissed');
+    if (dismissed === 'true' || isInstalled) {
+      setInstallVisible(false);
+    } else {
+      setInstallVisible(true);
+    }
+  }, [isInstalled]);
 
   const toggleDropdown = () => setDropdownOpen(o => !o);
   const toggleMobile = () => setMobileMenu(o => !o);
@@ -58,56 +73,49 @@ export default function NavBar() {
 
   const handleInstallClick = () => {
     triggerPopup();
+    localStorage.setItem('pwa-install-dismissed', 'true');
     setInstallVisible(false);
     closeMenus();
-  };
-
-  const handleMouseEnterInstall = () => setInstallVisible(false);
-  const handleMouseLeaveInstall = () => {
-    if (!isInstalled) setInstallVisible(true);
   };
 
   return (
     <nav className="bg-white shadow-md">
       <div className="max-w-7xl mx-auto flex items-center justify-between p-4">
-        {/* Logo and Title */}
+        {/* Logo and title */}
         <Link href="/" className="flex items-center space-x-3" aria-label="వాజసనేయీ సంధ్యావందనం">
           <Image src="/icons/Logo.png" alt="Logo" width={40} height={40} />
           <span className="text-xl font-bold text-yellow-800 select-none">వాజసనేయీ సంధ్యావందనం</span>
         </Link>
 
-        {/* Desktop Navigation */}
+        {/* Desktop Nav */}
         <div className="hidden md:flex items-center space-x-8">
-          {tabs.map(({ name, label, href }) => {
-            const isActive = name === activeTab.name;
-            return (
-              <Link
-                key={name}
-                href={href}
-                className={`flex items-center gap-1 px-3 py-2 rounded-md cursor-pointer text-base font-semibold ${
-                  isActive ? "bg-yellow-200 text-yellow-900 border-b-2 border-yellow-600" : "text-gray-700 hover:bg-yellow-100 hover:text-yellow-900"
-                }`}
-                aria-current={isActive ? "page" : undefined}
+          {tabs.map(tab => (
+            tab.isInstall ? (
+              <button
+                key="install"
+                onClick={handleInstallClick}
+                className="flex items-center gap-1 bg-yellow-500 text-white px-3 py-2 rounded-md hover:bg-yellow-600 transition text-base font-semibold"
+                aria-label="Install App"
+                type="button"
               >
-             {/*    <Icon height={20} width={20} /> */}
-                <span>{label}</span>
+                <ExternalLink />
+                <span>{tab.label}</span>
+              </button>
+            ) : (
+              <Link
+                key={tab.name}
+                href={tab.href!}
+                className={`flex items-center gap-1 px-3 py-2 rounded-md cursor-pointer text-base font-semibold ${
+                  activeTab.name === tab.name
+                    ? 'bg-yellow-200 text-yellow-900 border-b-2 border-yellow-600'
+                    : 'text-gray-700 hover:bg-yellow-100 hover:text-yellow-900'
+                }`}
+                aria-current={activeTab.name === tab.name ? 'page' : undefined}
+              >
+                <span>{tab.label}</span>
               </Link>
-            );
-          })}
-
-          {/* Install App Button */}
-          {(!isInstalled && installVisible) && (
-            <button
-              onClick={handleInstallClick}
-              onMouseEnter={handleMouseEnterInstall}
-              onMouseLeave={handleMouseLeaveInstall}
-              className="flex items-center gap-1 bg-yellow-500 text-white px-3 py-2 rounded-md hover:bg-yellow-600 transition"
-              aria-label="యాప్ ఇన్;స్టాల్"
-            >
-              <ExternalLink height={18} width={18} />
-              <span>యాప్ ఇన్;స్టాల్</span>
-            </button>
-          )}
+            )
+          ))}
 
           {/* Rituals Dropdown */}
           <div ref={dropdownRef} className="relative">
@@ -118,7 +126,7 @@ export default function NavBar() {
               aria-expanded={dropdownOpen}
               type="button"
             >
-              <Menu height={20} width={20} />
+              <Menu />
               <span>సంధ్యావందనం</span>
             </button>
             {dropdownOpen && (
@@ -138,38 +146,51 @@ export default function NavBar() {
           </div>
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile Menu Toggle */}
         <div className="md:hidden">
           <button
             onClick={toggleMobile}
             aria-label="Toggle menu"
             aria-expanded={mobileMenu}
             className="p-2 rounded-md text-yellow-700 hover:text-yellow-900 focus:outline-yellow-600"
+            type="button"
           >
-            {mobileMenu ? <X height={24} width={24} /> : <Menu height={24} width={24} />}
+            {mobileMenu ? <X /> : <Menu />}
           </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile Menu */}
       {mobileMenu && (
         <div className="bg-cream p-4 border-t border-gray-200 shadow-lg">
-          {tabs.map(({ name, label, href }) => {
-            const isActive = name === activeTab.name;
-            return (
+          {tabs.map(tab => (
+            tab.isInstall ? (
+              <button
+                key="install-mobile"
+                onClick={handleInstallClick}
+                className="flex items-center gap-1 bg-yellow-500 text-white px-3 py-2 rounded-md mb-2 w-full justify-center hover:bg-yellow-600 transition text-base font-semibold"
+                aria-label="Install App"
+                type="button"
+              >
+                <ExternalLink />
+                <span>{tab.label}</span>
+              </button>
+            ) : (
               <Link
-                key={name}
-                href={href}
+                key={tab.name}
+                href={tab.href!}
                 onClick={closeMenus}
-                className={`flex items-center gap-1 px-3 py-2 rounded-md mb-2 cursor-pointer ${
-                  isActive ? "bg-yellow-200 text-yellow-900" : "text-gray-700 hover:bg-yellow-100 hover:text-yellow-900"
+                className={`flex items-center gap-1 px-3 py-2 rounded-md mb-2 cursor-pointer text-base font-semibold ${
+                  activeTab.name === tab.name
+                    ? 'bg-yellow-200 text-yellow-900'
+                    : 'text-gray-700 hover:bg-yellow-100 hover:text-yellow-900'
                 }`}
               >
-              {/*   <Icon height={18} width={18} /> */}
-                <span>{label}</span>
+                <span>{tab.label}</span>
               </Link>
-            );
-          })}
+            )
+          ))}
+
           <div className="mt-4">
             <h3 className="text-yellow-800 font-semibold mb-1">సంధ్యావందనం</h3>
             {ritualKeys.map(k => (
@@ -183,20 +204,6 @@ export default function NavBar() {
               </Link>
             ))}
           </div>
-          {(!isInstalled && installVisible) && (
-            <button
-              onClick={() => {
-                triggerPopup();
-                setInstallVisible(false);
-                closeMenus();
-              }}
-              className="flex items-center gap-1 bg-yellow-500 text-white px-4 py-2 rounded-md mt-4 w-full justify-center hover:bg-yellow-600 transition"
-              aria-label="యాప్ ఇన్;స్టాల్"
-            >
-              <ExternalLink height={18} width={18} />
-              <span>యాప్ ఇన్;స్టాల్</span>
-            </button>
-          )}
         </div>
       )}
     </nav>
