@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-
 /* 🌺 Temple-style base look */
 body {
   font-family: ui-serif, Georgia, "Times New Roman", serif;
@@ -17,20 +16,21 @@ a {
 
 @layer base {
   body {
-    @apply bg-background text-foreground;
+    /* Use explicit background and text colors to avoid dependency on custom Tailwind colors */
+    @apply bg-[#fff8e1] text-[#4e342e];
   }
 }
 
 /* ➡️ Custom Navigation Button Component and Other Styles */
 @layer components {
   .nav-btn {
-    @apply flex items-center gap-1 bg-yellow-100 text-[#4e342e] px-3 py-1 rounded-lg font-medium transition;
+    @apply flex items-center gap-1 bg-yellow-100 text-[#4e342e] px-3 py-1 rounded-lg font-medium transition-colors duration-300;
   }
 
   .nav-btn:hover {
     @apply bg-yellow-200;
   }
-  
+
   /* ➡️ Install App Popup Styles */
   .install-app-popup {
     @apply fixed top-16 right-4 bg-yellow-800 text-white px-6 py-4 rounded-lg shadow-lg z-50 max-w-sm font-sans;
@@ -49,7 +49,7 @@ a {
   }
 
   .install-button {
-    @apply font-bold px-3 py-1 rounded cursor-pointer bg-white text-yellow-800 transition hover:bg-yellow-100 disabled:bg-gray-400 disabled:text-gray-700 disabled:cursor-not-allowed;
+    @apply font-bold px-3 py-1 rounded cursor-pointer bg-white text-yellow-800 transition-colors duration-300 hover:bg-yellow-100 disabled:bg-gray-400 disabled:text-gray-700 disabled:cursor-not-allowed;
   }
 
   /* ➡️ NavBar Styles */
@@ -80,7 +80,7 @@ a {
   }
 
   .install-link {
-    @apply cursor-pointer flex items-center gap-1 bg-yellow-100 text-[#4e342e] px-3 py-1 rounded-lg font-medium transition hover:bg-yellow-200;
+    @apply cursor-pointer flex items-center gap-1 bg-yellow-100 text-[#4e342e] px-3 py-1 rounded-lg font-medium transition-colors duration-300 hover:bg-yellow-200;
   }
 
   .icon-external-link {
@@ -89,29 +89,60 @@ a {
   }
 
   .dropdown-button {
-    @apply flex items-center gap-2 bg-[#880e4f] px-4 py-2 rounded-lg text-white transition hover:bg-[#ad1457];
+    @apply flex items-center gap-2 bg-[#880e4f] px-4 py-2 rounded-lg text-white transition-colors duration-300 hover:bg-[#ad1457];
   }
 
   .dropdown-menu {
-    @apply absolute right-0 mt-2 w-56 bg-[#fff8e1] text-[#4e342e] rounded-md shadow-lg py-2 z-50;
+    @apply absolute right-0 mt-2 w-56 bg-[#fff8e1] text-[#4e342e] rounded-md shadow-lg py-2 z-50 max-h-80 overflow-y-auto;
   }
 
   .dropdown-link {
-    @apply block px-4 py-2 font-medium text-[#4e342e] transition hover:bg-yellow-100 hover:text-[#b71c1c];
+    @apply block px-4 py-2 font-medium text-[#4e342e] transition-colors duration-300 hover:bg-yellow-100 hover:text-[#b71c1c];
   }
 
   /* Dropdown menu container for Sandhyavandanam menu */
   #sandhya-menu {
-    @apply absolute right-0 mt-2 w-56 bg-[#fff8e1] text-[#4e342e] rounded-md shadow-lg py-2 z-50;
+    @apply absolute right-0 mt-2 w-56 bg-[#fff8e1] text-[#4e342e] rounded-md shadow-lg py-2 z-50 max-h-80 overflow-y-auto;
   }
 
-  /* ➡️ Scroll To Top Button fixed at top right */
+  /* ➡️ Scroll To Top Button fixed bottom right */
   .scroll-to-top {
-  @apply fixed top-4 right-4 z-50;
-}
-.scroll-to-top {
-  @apply fixed right-4 bottom-4 z-50;
+    @apply fixed right-4 bottom-4 z-50;
+  }
+
+  /* Scrollable submenu container with styled scrollbar */
+.scrollable-submenu {
+  max-height: 60vh; /* Limit to 60% of viewport height */
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b59c00 transparent; /* thumb color and track transparent */
+  -webkit-overflow-scrolling: touch; /* smooth scrolling on iOS */
 }
 
-   
+/* Webkit scrollbar styling */
+.scrollable-submenu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollable-submenu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollable-submenu::-webkit-scrollbar-thumb {
+  background-color: #b59c00;
+  border-radius: 3px;
+}
+
+/* Optional: On hover, make scrollbar slightly darker */
+.scrollable-submenu:hover::-webkit-scrollbar-thumb {
+  background-color: #a17f00;
+}
+
+
+.scrollable-submenu {
+  max-height: 60vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* smooth scrolling on iOS */
+}
+
 }
