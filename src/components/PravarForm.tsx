@@ -290,31 +290,50 @@ export default function PravarForm() {
     }
   };
 
-  // Download final message as TXT file
-  const handleDownload = () => {
-    if (!finalMessage) return;
-    const details = GOTRA_GANA_MAP.find((i) => i.gotra === gotra)?.details || "";
+ const handleDownload = () => {
+  if (!finalMessage) return;
+  const details = GOTRA_GANA_MAP.find((i) => i.gotra === gotra)?.details || "";
 
-    const text = `
+  const now = new Date();
+  const formattedDate = now.toLocaleString('te-IN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+  });
+
+  const note = `వాజసనేయీ సంధ్యావందనం సాఫ్ట్‌వేర్ ద్వారా సృష్టించబడిన నమూనా మాత్రమే.\nదయచేసి మీ జ్ఞానాన్ని అనుసరించి ఏమైనా సవరణలు ఉంటే వాటిని పరిశీలించండి.\n\nప్రవర వివరాలు తేదీ మరియు సమయము: ${formattedDate}\n\n`;
+
+  const text = `
 నమస్కారం ${name} ${surname} గారికి
 
 గోత్రం: ${gotra}
 గణము: ${gana}
 
 ప్రవర వివరాలు:
-చతుస్సాగరపర్యంతం, గోబ్రాణేభ్యః, శుభంభవతు.  ${details}, ప్రవరాన్విత
-శుక్లయజుర్వేద, అంతర్జత, కాణ్వశాఢ్యాయీ, కాత్యయనీ సూత్ర: ${surname} ${name} శర్మ నామధేయస్య,
-అహంభో, అభివాదయే, అభివాదయామి.
-    `.trim();
 
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "pravar_details.txt";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+చతుస్సాగరపర్యంతం, గోబ్రాణేభ్యః, శుభంభవతు.
+${details}
+ప్రవరాన్విత
+
+శుక్లయజుర్వేద, అంతర్జత, కాణ్వశాఢ్యాయీ, కాత్యయనీ సూత్ర:
+${surname} ${name} శర్మ నామధేయస్య,
+అహంభో, అభివాదయే, అభివాదయామి.
+
+${note}
+`.trim();
+
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${name} ${surname}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+
 
   // Play audio readout using Web Speech API with male Telugu voice
   const handlePlay = () => {
