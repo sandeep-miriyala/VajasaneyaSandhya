@@ -120,7 +120,6 @@ export default function PravarForm() {
   const [surname, setSurname] = useState("");
   const [gotra, setGotra] = useState("");
   const [gana, setGana] = useState("");
-  const [maritalStatus, setMaritalStatus] = useState("");
   // UI states
   const [finalMessage, setFinalMessage] = useState<React.ReactNode>(null);
   const [welcomeText, setWelcomeText] = useState<React.ReactNode>(null);
@@ -130,17 +129,16 @@ export default function PravarForm() {
   const [errorSurname, setErrorSurname] = useState("");
   const [errorGotra, setErrorGotra] = useState("");
   const [errorGana, setErrorGana] = useState("");
-  const [errorMaritalStatus, setErrorMaritalStatus] = useState("");
 
   // Automatically update gana when gotra changes
-  React.useEffect(() => {
+  useEffect(() => {
     const matched = GOTRA_GANA_MAP.find((item) => item.gotra === gotra);
     if (matched) setGana(matched.gana);
     else setGana("");
   }, [gotra]);
 
   // Load saved profile from localStorage on mount
-  React.useEffect(() => {
+  useEffect(() => {
     if (typeof window === "undefined") return;
 
     const saved = localStorage.getItem("veda_pravar_profile");
@@ -150,7 +148,6 @@ export default function PravarForm() {
       setSurname(data.surname || "");
       setGotra(data.gotra || "");
       setGana(data.gana || "");
-      setMaritalStatus(data.maritalStatus || "");
       if (data.name && data.surname) {
         setWelcomeText(
           <p className="mb-4 p-3 bg-green-100 text-green-800 rounded max-w-lg mx-auto text-center font-medium">
@@ -158,14 +155,13 @@ export default function PravarForm() {
           </p>
         );
       }
-      if (data.finalMessageDetails !== undefined && data.spousePhrase !== undefined) {
+      if (data.finalMessageDetails) {
         buildMessage(
           data.name,
           data.surname,
           data.gotra,
           data.gana,
-          data.finalMessageDetails,
-          data.spousePhrase
+          data.finalMessageDetails
         );
       }
     }
@@ -177,7 +173,6 @@ export default function PravarForm() {
     setErrorSurname("");
     setErrorGotra("");
     setErrorGana("");
-    setErrorMaritalStatus("");
   };
 
   // Validate inputs, build message and save profile
@@ -201,24 +196,18 @@ export default function PravarForm() {
       setErrorGana("గణము తప్పనిసరి");
       hasError = true;
     }
-    if (!maritalStatus) {
-      setErrorMaritalStatus("పెళ్లి పరిస్థితి తప్పనిసరి");
-      hasError = true;
-    }
     if (hasError) return;
 
     const match = GOTRA_GANA_MAP.find(
       (item) => item.gotra === gotra && item.gana === gana
     );
+
     if (!match) {
       setErrorGotra("తప్పు గోత్రం లేదా గణము");
       return;
     }
 
-    // Only add spouse phrase if unmarried
-    const spousePhrase = maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేతస్య";
-
-    buildMessage(name, surname, gotra, gana, match.details, spousePhrase);
+    buildMessage(name, surname, gotra, gana, match.details);
 
     setWelcomeText(
       <p className="mb-4 p-3 bg-green-100 text-green-800 rounded max-w-lg mx-auto text-center font-medium">
@@ -234,21 +223,18 @@ export default function PravarForm() {
         surname,
         gotra,
         gana,
-        maritalStatus,
         finalMessageDetails: match.details,
-        spousePhrase,
       })
     );
   };
 
-  // Compose final message JSX with highlights
+  // Compose final message JSX without spouse phrase
   const buildMessage = (
     name: string,
     surname: string,
     gotra: string,
     gana: string,
-    details: string,
-    spousePhrase: string
+    details: string
   ) => {
     setFinalMessage(
       <>
@@ -274,13 +260,13 @@ export default function PravarForm() {
           <strong className="text-xl font-semibold text-[#4e342e]">
             {surname} {name}
           </strong>{" "}
-          శర్మ నామధేయస్య, {spousePhrase} అహంభో, అభివాదయే, అభివాదయామి.
+          శర్మ నామధేయస్య, అహంభో, అభివాదయే, అభివాదయామి.
         </p>
       </>
     );
   };
 
-  // Copy message text to clipboard
+  // Copy final message text to clipboard
   const handleCopy = async () => {
     if (!finalMessage) return;
     try {
@@ -295,7 +281,6 @@ export default function PravarForm() {
 ప్రవర వివరాలు:
 చతుస్సాగరపర్యంతం, గోబ్రాణేభ్యః, శుభంభవతు. ప్రవరాన్విత ${details},
 శుక్లయజుర్వేద, అంతర్జత, కాణ్వశాఢ్యాయీ, కాత్యయనీ సూత్ర: ${surname} ${name} శర్మ నామధేయస్య,
-${maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేతస్య"}
 అహంభో, అభివాదయే, అభివాదయామి.
       `.trim();
 
@@ -306,7 +291,7 @@ ${maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేత�
     }
   };
 
-  // Download message as TXT file
+  // Download final message as TXT file
   const handleDownload = () => {
     if (!finalMessage) return;
     const details = GOTRA_GANA_MAP.find((i) => i.gotra === gotra)?.details || "";
@@ -320,18 +305,15 @@ ${maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేత�
 ప్రవర వివరాలు:
 చతుస్సాగరపర్యంతం, గోబ్రాణేభ్యః, శుభంభవతు. ప్రవరాన్విత ${details},
 శుక్లయజుర్వేద, అంతర్జత, కాణ్వశాఢ్యాయీ, కాత్యయనీ సూత్ర: ${surname} ${name} శర్మ నామధేయస్య,
-${maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేతస్య"}
 అహంభో, అభివాదయే, అభివాదయామి.
     `.trim();
 
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-
     const a = document.createElement("a");
     a.href = url;
     a.download = "pravar_details.txt";
     a.click();
-
     URL.revokeObjectURL(url);
   };
 
@@ -348,9 +330,7 @@ ${maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేత�
 గోత్రం: ${gotra}, గణము: ${gana}.
 ప్రవర వివరాలు:
 చతుస్సాగరపర్యంతం, గోబ్రాణేభ్యః, శుభంభవతు. ప్రవరాన్విత ${details},
-శుక్లయజుర్వేద, అంతర్జత, కాణ్వశాఢ్యాయీ, కాత్యయనీ సూత్ర: ${surname} ${name} శర్మ నామధేయస్య,
-${maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేతస్య"}
-అహంభో, అభివాదయే, అభివాదయామి.
+శుక్లయజుర్వేద, అంతర్జత, కాణ్వశాఢ్యాయీ, కాత్యయనీ సూత్ర: ${surname} ${name} శర్మ నామధేయస్య,అహంభో, అభివాదయే, అభివాదయామి.
     `.trim();
 
     const utterance = new SpeechSynthesisUtterance(textToSpeak);
@@ -368,7 +348,7 @@ ${maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేత�
     utterance.onend = () => setAudioPlaying(false);
     utterance.onerror = () => {
       setAudioPlaying(false);
-      alert("ఆడియో ప్లేబ్యాక్ లో లోపం, దయచేసి మళ్లీ ప్రయత్నించండి");
+      alert("ఆడియో ప్లేబ్యాక్ లో లోపం, దయచేసి మళ్ళీ ప్రయత్నించండి");
     };
 
     window.speechSynthesis.speak(utterance);
@@ -388,7 +368,6 @@ ${maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేత�
       setSurname("");
       setGotra("");
       setGana("");
-      setMaritalStatus("");
       setFinalMessage(null);
       clearErrors();
       setAudioPlaying(false);
@@ -413,7 +392,7 @@ ${maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేత�
 ప్రవర వివరాలు:
 చతుస్సాగరపర్యంతం, గోబ్రాణేభ్యః, శుభoభవతు. ప్రవరాన్విత ${details},
 శుక్లవేద, అంతర్జత, కాణాధ, కాత్యనీస్: ${surname} ${name},
-${maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేతస్య"} సమేత.
+ధర్మపత్నీ సమేతస్య సమేత.
     `.trim();
 
     const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
@@ -425,129 +404,46 @@ ${maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేత�
       {welcomeText}
       <h2 className="text-2xl font-bold mb-6 text-center">ప్రవర వివరాలు</h2>
 
-      {(errorName || errorSurname || errorGotra || errorGana || errorMaritalStatus) && (
+      {(errorName || errorSurname || errorGotra || errorGana) && (
         <div className="mb-4 space-y-1 text-red-700 font-semibold">
-          {errorName && (
-            <p className="flex items-center gap-2">
-              <FiXCircle /> {errorName}
-            </p>
-          )}
-          {errorSurname && (
-            <p className="flex items-center gap-2">
-              <FiXCircle /> {errorSurname}
-            </p>
-          )}
-          {errorGotra && (
-            <p className="flex items-center gap-2">
-              <FiXCircle /> {errorGotra}
-            </p>
-          )}
-          {errorGana && (
-            <p className="flex items-center gap-2">
-              <FiXCircle /> {errorGana}
-            </p>
-          )}
-          {errorMaritalStatus && (
-            <p className="flex items-center gap-2">
-              <FiXCircle /> {errorMaritalStatus}
-            </p>
-          )}
+          {errorName && <p className="flex items-center gap-2"><FiXCircle /> {errorName}</p>}
+          {errorSurname && <p className="flex items-center gap-2"><FiXCircle /> {errorSurname}</p>}
+          {errorGotra && <p className="flex items-center gap-2"><FiXCircle /> {errorGotra}</p>}
+          {errorGana && <p className="flex items-center gap-2"><FiXCircle /> {errorGana}</p>}
         </div>
       )}
 
       <label className="block mb-4" htmlFor="name">
-        <div className="flex items-center gap-2 mb-1 font-semibold">
-          <FiUser /> పేరు <span className="text-red-600">*</span>
-        </div>
-        <input
-          id="name"
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="మీ పేరు నమోదు చేయండి"
-          className="w-full p-2 border border-gray-400 rounded"
-          maxLength={30}
-        />
+        <div className="flex items-center gap-2 mb-1 font-semibold"><FiUser /> పేరు <span className="text-red-600">*</span></div>
+        <input id="name" type="text" value={name} onChange={e => setName(e.target.value)} placeholder="మీ పేరు నమోదు చేయండి" className="w-full p-2 border border-gray-400 rounded" maxLength={30} />
       </label>
 
       <label className="block mb-4" htmlFor="surname">
-        <div className="flex items-center gap-2 mb-1 font-semibold">
-          <FiHome /> మీ ఇంటి పేరు <span className="text-red-600">*</span>
-        </div>
-        <input
-          id="surname"
-          type="text"
-          value={surname}
-          onChange={(e) => setSurname(e.target.value)}
-          placeholder="మీ ఇంటి పేరు నమోదు చేయండి"
-          className="w-full p-2 border border-gray-400 rounded"
-          maxLength={30}
-        />
+        <div className="flex items-center gap-2 mb-1 font-semibold"><FiHome /> మీ ఇంటి పేరు <span className="text-red-600">*</span></div>
+        <input id="surname" type="text" value={surname} onChange={e => setSurname(e.target.value)} placeholder="మీ ఇంటి పేరు నమోదు చేయండి" className="w-full p-2 border border-gray-400 rounded" maxLength={30} />
       </label>
 
       <label className="block mb-4" htmlFor="gotra">
-        <div className="flex items-center gap-2 mb-1 font-semibold">
-          <FiMapPin /> గొత్రం <span className="text-red-600">*</span>
-        </div>
-        <select
-          id="gotra"
-          value={gotra}
-          onChange={(e) => setGotra(e.target.value)}
-          className="w-full p-2 border border-gray-400 rounded"
-        >
+        <div className="flex items-center gap-2 mb-1 font-semibold"><FiMapPin /> గొత్రం <span className="text-red-600">*</span></div>
+        <select id="gotra" value={gotra} onChange={e => setGotra(e.target.value)} className="w-full p-2 border border-gray-400 rounded">
           <option value="">ఎంచుకోండి</option>
-          {[...new Set(GOTRA_GANA_MAP.map((item) => item.gotra))].map(
-            (g, idx) => (
-              <option key={idx} value={g}>
-                {g}
-              </option>
-            )
+          {[...new Set(GOTRA_GANA_MAP.map(item => item.gotra))].map((g, idx) =>
+            <option key={idx} value={g}>{g}</option>
           )}
         </select>
       </label>
 
-      <label className="block mb-4" htmlFor="gana">
-        <div className="flex items-center gap-2 mb-1 font-semibold">
-          <FiList /> గణము <span className="text-red-600">*</span>
-        </div>
-        <select
-          id="gana"
-          value={gana}
-          disabled
-          className="w-full p-2 border border-gray-400 rounded bg-gray-200 cursor-not-allowed"
-        >
+      <label className="block mb-6" htmlFor="gana">
+        <div className="flex items-center gap-2 mb-1 font-semibold"><FiList /> గణము <span className="text-red-600">*</span></div>
+        <select id="gana" value={gana} disabled className="w-full p-2 border border-gray-400 rounded bg-gray-200 cursor-not-allowed">
           <option value="">ఎంచుకోండి</option>
-          {gotra &&
-            GOTRA_GANA_MAP.filter((item) => item.gotra === gotra).map(
-              (item, idx) => (
-                <option key={idx} value={item.gana}>
-                  {item.gana}
-                </option>
-              )
-            )}
+          {gotra && GOTRA_GANA_MAP.filter(item => item.gotra === gotra).map((item, idx) =>
+            <option key={idx} value={item.gana}>{item.gana}</option>
+          )}
         </select>
       </label>
 
-      <label className="block mb-6" htmlFor="maritalStatus">
-        <div className="flex items-center gap-2 mb-1 font-semibold">
-          <FiInfo /> పెళ్లి స్థితి <span className="text-red-600">*</span>
-        </div>
-        <select
-          id="maritalStatus"
-          value={maritalStatus}
-          onChange={(e) => setMaritalStatus(e.target.value)}
-          className="w-full p-2 border border-gray-400 rounded"
-        >
-          <option value="">ఎంచుకోండి</option>
-          <option value="unmarried">అవివాహిత</option>
-          <option value="married">వివాహితం</option>
-        </select>
-      </label>
-
-      <button
-        onClick={handleGenerate}
-        className="w-full bg-yellow-400 text-[#4e342e] font-semibold py-2 rounded hover:bg-yellow-500 transition"
-      >
+      <button onClick={handleGenerate} className="w-full bg-yellow-400 text-[#4e342e] font-semibold py-2 rounded hover:bg-yellow-500 transition">
         ప్రవర్ వివరాలు చూపించు
       </button>
 
@@ -555,60 +451,16 @@ ${maritalStatus === "married" ? "" : "ధర్మపత్నీ సమేత�
         <div className="mt-6 p-4 bg-yellow-100 rounded text-[#4e342e] leading-relaxed whitespace-pre-wrap">
           {finalMessage}
           <div className="flex flex-wrap gap-3 mt-4">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="flex-grow sm:flex-grow-0 bg-blue-500 hover:bg-blue-600 transition text-white py-2 px-4 rounded"
-              aria-label="కాపీ చేయి"
-            >
-              📋 కాపీ చేయి
-            </button>
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="flex-grow sm:flex-grow-0 bg-green-500 hover:bg-green-600 transition text-white py-2 px-4 rounded"
-              aria-label="TXT డౌన్లోడ్"
-            >
-              ⬇️ TXT డౌన్లోడ్
-            </button>
-            <button
-              type="button"
-              onClick={handlePlay}
-              disabled={audioPlaying}
-              className="flex-grow sm:flex-grow-0 bg-purple-600 disabled:bg-purple-400 hover:bg-purple-700 transition text-white py-2 px-4 rounded"
-              aria-label="ఆడియో ప్లే"
-            >
-              🔊 ఆడియో
-            </button>
-            <button
-              type="button"
-              onClick={handleStop}
-              disabled={!audioPlaying}
-              className="flex-grow sm:flex-grow-0 bg-gray-700 disabled:bg-gray-500 hover:bg-gray-800 transition text-white py-2 px-4 rounded"
-              aria-label="ఆడియో ఆపు"
-            >
-              ⏹ ఆడియో ఆపు
-            </button>
-            <button
-              type="button"
-              onClick={handleWhatsAppShare}
-              className="flex-grow sm:flex-grow-0 bg-green-700 hover:bg-green-800 transition text-white py-2 px-4 rounded"
-              aria-label="WhatsAppలో పంచుకోండి"
-            >
-              📲 WhatsAppలో పంచుకోండి
-            </button>
+            <button type="button" onClick={handleCopy} className="flex-grow sm:flex-grow-0 bg-blue-500 hover:bg-blue-600 transition text-white py-2 px-4 rounded" aria-label="కాపీ చేయి">📋 కాపీ చేయి</button>
+            <button type="button" onClick={handleDownload} className="flex-grow sm:flex-grow-0 bg-green-500 hover:bg-green-600 transition text-white py-2 px-4 rounded" aria-label="TXT డౌన్లోడ్">⬇️ TXT డౌన్లోడ్</button>
+            <button type="button" onClick={handlePlay} disabled={audioPlaying} className="flex-grow sm:flex-grow-0 bg-purple-600 disabled:bg-purple-400 hover:bg-purple-700 transition text-white py-2 px-4 rounded" aria-label="ఆడియో ప్లే">🔊 ఆడియో</button>
+            <button type="button" onClick={handleStop} disabled={!audioPlaying} className="flex-grow sm:flex-grow-0 bg-gray-700 disabled:bg-gray-500 hover:bg-gray-800 transition text-white py-2 px-4 rounded" aria-label="ఆడియో ఆపు">⏹ ఆడియో ఆపు</button>
+            <button type="button" onClick={handleWhatsAppShare} className="flex-grow sm:flex-grow-0 bg-green-700 hover:bg-green-800 transition text-white py-2 px-4 rounded" aria-label="WhatsAppలో పంచుకోండి">📲 WhatsAppలో పంచుకోండి</button>
           </div>
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={handleReset}
-        className="mt-6 w-full bg-red-600 hover:bg-red-700 transition text-white py-2 rounded"
-        aria-label="డేటా తొలగించు / రీసెట్"
-      >
-        డాటా తొలగించు / రీసెట్
-      </button>
+      <button onClick={handleReset} className="mt-6 w-full bg-red-600 hover:bg-red-700 transition text-white py-2 rounded" aria-label="డేటా తొలగించు / రీసెట్">డాటా తొలగించు / రీసెట్</button>
     </div>
   );
 }
