@@ -6,7 +6,6 @@ import {
   FiHome,
   FiMapPin,
   FiList,
-  FiInfo,
   FiXCircle,
 } from "react-icons/fi";
 

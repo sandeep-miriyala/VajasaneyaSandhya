@@ -8,6 +8,15 @@ import { Menu, ExternalLink, X } from "lucide-react";
 
 import { rituals } from '@/data/rituals';
 
+
+
+// Define typing for PWA beforeinstallprompt event
+interface BeforeInstallPromptEvent extends Event {
+  readonly platforms: string[];
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
 type Tab = {
   name: string;
   label: string;
@@ -19,40 +28,33 @@ export default function NavBar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [installVisible, setInstallVisible] = useState(false);
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname() || '/';
   const ritualKeys = Object.keys(rituals);
 
-  // Basic tabs
   const tabs: Tab[] = [
     { name: 'home', label: 'Home', href: '/' },
     { name: 'pravar', label: 'ప్రవర', href: '/PravarForm' },
   ];
 
-  // Listen for beforeinstallprompt to enable install button
   useEffect(() => {
-    function handleBeforeInstallPrompt(e: any) {
+    function handleBeforeInstallPrompt(e: BeforeInstallPromptEvent) {
       e.preventDefault();
       setDeferredPrompt(e);
       setInstallVisible(true);
     }
 
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt as EventListener);
 
-    // Check if app is installed (this event doesn't exist on all browsers)
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone === true;
-    if (isStandalone) {
-      setInstallVisible(false);
-    }
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt as EventListener);
     };
   }, []);
 
-  // Hide install button if user previously dismissed it or app is installed
   useEffect(() => {
     const dismissed = localStorage.getItem('pwa-install-dismissed') === 'true';
     if (dismissed) {
@@ -61,7 +63,6 @@ export default function NavBar() {
     }
   }, []);
 
-  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -83,18 +84,12 @@ export default function NavBar() {
     if (!deferredPrompt) return;
 
     deferredPrompt.prompt();
-    const choiceResult = await deferredPrompt.userChoice;
-    if (choiceResult.outcome === 'accepted') {
-      // User accepted install
-      setInstallVisible(false);
-      setDeferredPrompt(null);
-      localStorage.setItem('pwa-install-dismissed', 'true');
-    } else {
-      // User dismissed install
-      setInstallVisible(false);
-      setDeferredPrompt(null);
-      localStorage.setItem('pwa-install-dismissed', 'true');
-    }
+    // You can await and handle the user's choice if needed:
+    // const choiceResult = await deferredPrompt.userChoice;
+
+    setInstallVisible(false);
+    setDeferredPrompt(null);
+    localStorage.setItem('pwa-install-dismissed', 'true');
     closeMenus();
   };
 
@@ -103,13 +98,13 @@ export default function NavBar() {
   return (
     <nav className="navbar">
       <div className="navbar-container">
-        {/* Logo and title */}
+        {/* Logo and site title */}
         <Link href="/" className="logo-title" aria-label="వాజసనేయీ సంధ్యావందనం">
           <Image src="/icons/Logo.png" alt="Logo" width={36} height={36} className="logo-img" />
           <span className="title-text select-none">వాజసనేయీ సంధ్యావందనం</span>
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop nav */}
         <div className="hidden md:flex right-items">
           {tabs.map(tab => (
             <Link
@@ -126,7 +121,6 @@ export default function NavBar() {
             </Link>
           ))}
 
-          {/* Install App Button */}
           {installVisible && deferredPrompt && (
             <button
               onClick={handleInstallClick}
@@ -168,7 +162,7 @@ export default function NavBar() {
           </div>
         </div>
 
-        {/* Mobile Menu Toggle */}
+        {/* Mobile menu toggle */}
         <div className="md:hidden">
           <button
             onClick={toggleMobile}
@@ -182,7 +176,7 @@ export default function NavBar() {
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile menu */}
       {mobileMenu && (
         <div className="bg-[#fff8e1] p-4 border-t border-yellow-300 shadow-lg">
           {tabs.map(tab => (
@@ -200,7 +194,6 @@ export default function NavBar() {
             </Link>
           ))}
 
-          {/* Install App Button */}
           {installVisible && deferredPrompt && (
             <button
               onClick={handleInstallClick}

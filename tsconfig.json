@@ -15,9 +15,10 @@
     "incremental": true,
     "baseUrl": "src",
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+       "include": ["src"]
     },
-    "typeRoots": ["types", "node_modules/@types"],  // ✅ Added
+    "typeRoots": ["types", "node_modules/@types"],  // 
     "plugins": [
       {
         "name": "next"
