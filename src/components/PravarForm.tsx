@@ -176,9 +176,10 @@ export default function PravarForm() {
         నమస్కారం <strong>{data.name} {data.surname}</strong> గారికి,<br /><br />
         <strong>మీ గొత్రం: </strong> {data.gotra} &nbsp;&nbsp;
         <strong>గణము: </strong> {data.gana}<br /><br />
+        <strong> మీ ప్రవర వివరాలు:</strong><br />
         చతుస్సాగరపర్యంతం, గోబ్రాణేభ్యః, శుభంభవతు. ప్రవరాన్విత {data.details},<br />
         శుక్లయజుర్వేద, అంతర్జత, కాణ్వశాఢ్యాయీ, కాత్యయనీ సూత్ర:{" "}
-        <strong>{data.name} {data.surname}</strong> నామధేయస్య, {data.spousePhrase} అహంభో, అభివాదయే, అభివాదయామి.
+        <strong> {data.surname} {data.name} </strong> శర్మ నామధేయస్య, {data.spousePhrase} అహంభో, అభివాదయే, అభివాదయామి.
       </>
     );
   }
@@ -218,7 +219,7 @@ export default function PravarForm() {
           type="text"
           value={surname}
           onChange={(e) => setSurname(e.target.value)}
-          placeholder="మీ  లేదా ఇంటి పేరు నమోదు చేయండి"
+          placeholder="మీ   ఇంటి పేరు నమోదు చేయండి"
           className="w-full p-2 border border-gray-400 rounded mt-1"
         />
       </label>
