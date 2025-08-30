@@ -130,14 +130,14 @@ export default function PracticeTracker() {
   return(
     <>
       <div className="max-w-md mx-auto bg-yellow-50 p-6 rounded-lg shadow space-y-6 font-sans text-[#4a2c00]">
-        <h1 className="text-3xl font-extrabold text-center mb-6">సంస్కారిక వందనం ట్రాకర్</h1>
+        <h1 className="text-3xl font-extrabold text-center mb-6">సంధ్యావందనం  ట్రాకర్</h1>
         {toast && <div role="alert" aria-live="assertive" className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-700 text-white py-2 px-6 rounded shadow-lg z-50">{toast}</div>}
         <div className="text-center text-lg font-semibold mb-4"> ఎంపిక చేసిన తేదీ: {selectedDate.toLocaleDateString('te-IN',{year:'numeric', month:'long', day:'numeric'})} </div>
 
         <div className="bg-yellow-200 rounded p-4 shadow mb-4 text-center space-y-1">
-          <p>ఈ రోజు: <b>{dayTotal}</b> జపాలు</p>
-          <p>ఈ నెల: <b>{monthTotal}</b> జపాలు</p>
-          <p>ఈ సంవత్సరం: <b>{yearTotal}</b> జపాలు</p>
+          <p>ఈ రోజు: <b>{dayTotal}</b> జపాలు సంఖ్య</p>
+          <p>ఈ నెల: <b>{monthTotal}</b> జపాలు సంఖ్య</p>
+          <p>ఈ సంవత్సరం: <b>{yearTotal}</b> జపాలు సంఖ్య</p>
           <p>స్ట్రీక్స్: <b>{streak}</b> రోజు</p>
         </div>
 
@@ -153,7 +153,7 @@ export default function PracticeTracker() {
           locale="te-IN"
         />
 
-        <p className="text-center my-4">ఎంపిక చేసిన తేదీ కి జపాల సంఖ్య నమోదు చేయండి మరియు సేవ్ క్లిక్ చేయండి.</p>
+        <p className="text-center my-4">ఎంపిక చేసిన తేదీకి జపాల సంఖ్య నమోదు చేయండి మరియు సేవ్ క్లిక్ చేయండి.</p>
 
         {SESSIONS.map(sess=>{
           const key = sess.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g,'').trim();
