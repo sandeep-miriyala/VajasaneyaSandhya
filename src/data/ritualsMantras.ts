@@ -48,7 +48,7 @@ export const ritualsMantras: { [slug: string]: RitualData } = {
             { char: " " },
             { char: "య" },
             { char: "త్కిం" },
-            { char: "చ", pitch: "low" },
+            { char: "చ", pitch: "high" },
             { char: " " },
             { char: "దు" },
             { char: "రి", pitch: "low" },
