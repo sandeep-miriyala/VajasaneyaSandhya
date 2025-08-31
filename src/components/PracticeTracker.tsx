@@ -67,32 +67,6 @@ export default function PracticeTracker() {
   const yearTotal = totalYear(dateKey.slice(0,4));
   const streak = calculateStreak();
 
-  const onInputChange = (sess: string, val: string) => {
-    if(/^\d*$/.test(val)){
-      setInputs(prev => ({ ...prev, [sess]: val }));
-    } else {
-      setToast("నమోదు సంఖ్యలు అঙ্কాలా ఉండాలి");
-      setTimeout(() => setToast(null), 2000);
-    }
-  };
-
-  const saveHandler = () => {
-    if(Object.values(inputs).some(val => val !== "" && !/^\d+$/.test(val))){
-      setAlertMsg("సక్రమమైన సంఖ్యలు నమోదు చేయండి");
-      setShowAlert(true);
-      return;
-    }
-    const updated = {...sessions};
-    if(!updated[dateKey]) updated[dateKey] = {};
-    Object.entries(inputs).forEach(([sess, val]) => {
-      updated[dateKey][sess] = val === "" ? 0 : Number(val);
-    });
-    setSessions(updated);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    setToast("డేటా విజయవంతంగా సేవ్ అయ్యింది");
-    setTimeout(() => setToast(null), 3000);
-  };
-
   const disableBefore2025Aug = ({date, view}: {date: Date, view: string})=>(view==="month" && date < new Date("2025-08-01"));
 
   const tileContent = ({date, view}: {date: Date, view: string}) => {
@@ -107,7 +81,7 @@ export default function PracticeTracker() {
         <div className="flex gap-1">
           {SESSIONS.map(sess=>{
             const k = sess.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g,"").trim();
-            return <span key={k} className="text-[0.5rem] opacity-80" title={`${sess.trim()}: ${dayData[k] ?? 0} జపాలు`}>{dayData[k] > 0 ? "🕉️" : "⚪"}</span>
+            return <span key={k} className="text-[0.6rem] opacity-80" title={`${sess.trim()}: ${dayData[k] ?? 0} జపాలు`}>{dayData[k] > 0 ? "🕉️" : "⚪"}</span>
           })}
         </div>
       </div>
@@ -125,59 +99,68 @@ export default function PracticeTracker() {
     return "bg-green-300 rounded font-semibold";
   };
 
-  const closeAlert = () => setShowAlert(false);
-
   return(
     <>
       <div className="max-w-md mx-auto bg-yellow-50 p-6 rounded-lg shadow space-y-6 font-sans text-[#4a2c00]">
-        <h1 className="text-3xl font-extrabold text-center mb-6">సంధ్యావందనం  ట్రాకర్</h1>
+        <h1 className="text-3xl font-extrabold text-center mb-6">అనుష్ఠానం డేటా </h1>
         {toast && <div role="alert" aria-live="assertive" className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-700 text-white py-2 px-6 rounded shadow-lg z-50">{toast}</div>}
         <div className="text-center text-lg font-semibold mb-4"> ఎంపిక చేసిన తేదీ: {selectedDate.toLocaleDateString('te-IN',{year:'numeric', month:'long', day:'numeric'})} </div>
 
-        <div className="bg-yellow-200 rounded p-4 shadow mb-4 text-center space-y-1">
-          <p>ఈ రోజు: <b>{dayTotal}</b> జపాలు సంఖ్య</p>
-          <p>ఈ నెల: <b>{monthTotal}</b> జపాలు సంఖ్య</p>
-          <p>ఈ సంవత్సరం: <b>{yearTotal}</b> జపాలు సంఖ్య</p>
-          <p>స్ట్రీక్స్: <b>{streak}</b> రోజు</p>
+        {/* Summary Box */}
+        <div className="bg-yellow-200 rounded p-4 shadow mb-4 text-center space-y-1 text-sm sm:text-base">
+          <p>ఈ రోజు: <b>{dayTotal}</b> జపాలు</p>
+          <p>ఈ నెల: <b>{monthTotal}</b> జపాలు</p>
+          <p>ఈ సంవత్సరం: <b>{yearTotal}</b> జపాలు</p>
+          <p>స్ట్రీక్స్: <b>{streak}</b> రోజులు</p>
         </div>
 
-        <Calendar
-          value={selectedDate}
-          onChange={(value) => {
-            if(value instanceof Date) setSelectedDate(value);
-            else if(Array.isArray(value) && value[0] instanceof Date) setSelectedDate(value[0]);
-          }}
-          tileDisabled={disableBefore2025Aug}
-          tileContent={tileContent}
-          tileClassName={tileClassName}
-          locale="te-IN"
-        />
+        {/* Calendar styled for mobile responsiveness */}
+        <div className="overflow-x-auto mb-6 -mx-6 px-6">
+          <Calendar
+            value={selectedDate}
+            onChange={(value) => {
+              if(value instanceof Date) setSelectedDate(value);
+              else if(Array.isArray(value) && value[0] instanceof Date) setSelectedDate(value[0]);
+            }}
+            tileDisabled={disableBefore2025Aug}
+            tileContent={tileContent}
+            tileClassName={tileClassName}
+            locale="te-IN"
+          />
+        </div>
 
-        <p className="text-center my-4">ఎంపిక చేసిన తేదీకి జపాల సంఖ్య నమోదు చేయండి మరియు సేవ్ క్లిక్ చేయండి.</p>
+        <p className="text-center my-4 text-sm sm:text-base">ఎంపిక చేసిన తేదీకి జపాల సంఖ్య నమోదు చేయండి మరియు సేవ్ క్లిక్ చేయండి.</p>
 
-        {SESSIONS.map(sess=>{
-          const key = sess.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g,'').trim();
-          return (
-            <div key={key} className="flex justify-between items-center bg-yellow-100 p-3 rounded mb-2">
-              <div className="flex items-center gap-2"><span>{sess.split(' ')[0]}</span> <span>{key}</span></div>
-              <input
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={6}
-                placeholder="0"
-                value={inputs[key]??''}
-                onChange={e=>{
-                  const val = e.target.value;
-                  if(/^\d*$/.test(val)) setInputs(prev=>({...prev,[key]: val}));
-                }}
-                className="w-20 p-1 rounded border border-gray-400 text-center"
-                aria-label={`${key} యొక్క జపాల సంఖ్య`}
-              />
-            </div>
-          )
-        })}
+        {/* Input entries - full width inputs with spacing */}
+        <div className="space-y-3">
+          {SESSIONS.map(sess=>{
+            const key = sess.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g,'').trim();
+            return (
+              <div key={key} className="flex flex-col sm:flex-row justify-between items-center gap-2 bg-yellow-100 p-3 rounded">
+                <div className="flex items-center gap-3 text-base font-semibold">
+                  <span>{sess.split(' ')[0]}</span> 
+                  <span className="text-sm text-gray-600">{key}</span>
+                </div>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={6}
+                  placeholder="0"
+                  value={inputs[key]??''}
+                  onChange={e=>{
+                    const val = e.target.value;
+                    if(/^\d*$/.test(val)) setInputs(prev=>({...prev,[key]: val}));
+                  }}
+                  className="w-full sm:w-24 p-2 rounded border border-gray-400 text-center text-lg"
+                  aria-label={`${key} యొక్క జపాల సంఖ్య`}
+                />
+              </div>
+            )
+          })}
+        </div>
 
+        {/* Save and Delete buttons - Larger buttons for mobile */}
         <button
           onClick={()=>{
             if(Object.values(inputs).some(val=> val!=="" && !/^\d+$/.test(val))) {
@@ -191,41 +174,51 @@ export default function PracticeTracker() {
               updated[dateKey][key] = val === "" ? 0 : Number(val);
             });
             setSessions(updated);
-            localStorage.setItem('sandyam_practice_sessions', JSON.stringify(updated));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
             setToast("డేటా విజయవంతంగా సేవ్ అయ్యింది");
             setTimeout(() => setToast(null), 3000);
           }}
-          className="w-full bg-green-700 text-white p-3 rounded mt-6"
-        >సేవ్ చేయి</button>
+          className="w-full bg-green-700 text-white p-3 rounded mt-6 text-lg font-semibold hover:bg-green-800 transition"
+        >
+          సేవ్ చేయి
+        </button>
 
         <button 
           onClick={() => setShowConfirm(true)} 
-          className="w-full bg-red-600 text-white p-3 rounded mt-4"
-        >డేటాను డిలీట్ చేయి</button>
+          className="w-full bg-red-600 text-white p-3 rounded mt-4 text-lg font-semibold hover:bg-red-700 transition"
+        >
+          డేటాను డిలీట్ చేయి
+        </button>
 
+        {/* Alert Modal */}
         {showAlert && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" role="alert" aria-live="assertive">
-            <div className="bg-yellow-50 p-4 rounded shadow max-w-xs">
+            <div className="bg-yellow-50 p-6 rounded shadow max-w-xs text-center">
               <p>{alertMsg}</p>
-              <button onClick={() => setShowAlert(false)} className="mt-3 bg-green-700 text-white p-2 rounded hover:bg-green-800">సరే</button>
+              <button onClick={() => setShowAlert(false)} className="mt-4 bg-green-700 text-white p-2 rounded hover:bg-green-800 w-full font-semibold">
+                సరే
+              </button>
             </div>
           </div>
         )}
 
+        {/* Confirmation Modal */}
         {showConfirm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-            <div className="bg-yellow-50 p-4 rounded shadow max-w-xs">
-              <h2 id="confirm-title" className="text-xl font-semibold mb-2">డిలీట్ నిర్ధారణ</h2>
-              <p>మీరు డేటాను సరిగా క్యాబిన్ చేయాలనుకుంటున్నారా? ఇది తిరిగి సాధ్యం కాదు.</p>
-              <div className="flex justify-end gap-3 mt-3">
-                <button onClick={() => setShowConfirm(false)} className="px-3 py-1 rounded bg-gray-400 hover:bg-gray-500">రద్దు</button>
+            <div className="bg-yellow-50 p-6 rounded shadow max-w-xs">
+              <h2 id="confirm-title" className="text-xl font-semibold mb-4 text-center">డిలీట్ నిర్ధారణ</h2>
+              <p>మీరు డేటాను సరిగా తొలగించాలనుకుంటున్నారా? ఇది తిరిగి సాధ్యం కాదు.</p>
+              <div className="flex justify-end gap-4 mt-6">
+                <button onClick={() => setShowConfirm(false)} className="px-4 py-2 rounded bg-gray-400 hover:bg-gray-500 font-semibold">రద్దు</button>
                 <button onClick={() => {
-                  localStorage.removeItem('sandyam_practice_sessions');
+                  localStorage.removeItem(STORAGE_KEY);
                   setSessions({});
                   setShowConfirm(false);
-                  setToast("డేటా ఉచితంగా తొలగించబడింది");
-                  setTimeout(()=>setToast(null), 3000);
-                }} className="px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white">అంగీకరించు</button>
+                  setToast("డేటా సరిపోయేలా తొలగించబడింది");
+                  setTimeout(() => setToast(null), 3000);
+                }} className="px-4 py-2 rounded bg-red-600 hover:bg-red-700 text-white font-semibold">
+                  అంగీకరించు
+                </button>
               </div>
             </div>
           </div>
@@ -234,5 +227,4 @@ export default function PracticeTracker() {
       </div>
     </>
   );
-
 }
