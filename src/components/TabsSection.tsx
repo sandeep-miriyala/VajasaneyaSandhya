@@ -21,6 +21,7 @@ const TabsSection: React.FC = () => {
 
   return (
     <section className="min-h-screen flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-8 bg-gray-50">
+      <h1>స్వరాలు </h1>
       <div className="max-w-full mx-auto w-full flex flex-col md:flex-row gap-8">
         {/* Ritual list - left side on desktop, top on mobile */}
         <nav
@@ -28,6 +29,7 @@ const TabsSection: React.FC = () => {
           className="md:w-1/3 md:min-h-screen md:sticky md:top-0 border-gray-300 md:border-r pr-4 overflow-auto md:overflow-visible"
           style={{ scrollbarWidth: 'auto', msOverflowStyle: 'auto' }}
         >
+          <h1> స్వరాలు </h1>
           <ul className="space-y-2">
             {ritualKeys.map((key) => (
               <li key={key}>
