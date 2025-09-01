@@ -6,15 +6,12 @@ import Image from "next/image";
 import React, { useState, useEffect, useRef } from "react";
 import { Menu, ExternalLink, X } from "lucide-react";
 
-import { rituals } from '@/data/rituals';
+import { ritualsMantras } from "@/data/ritualsMantras";
 
-
-
-// Define typing for PWA beforeinstallprompt event
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
   prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
 type Tab = {
@@ -28,16 +25,17 @@ export default function NavBar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [installVisible, setInstallVisible] = useState(false);
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [deferredPrompt, setDeferredPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const pathname = usePathname() || '/';
-  const ritualKeys = Object.keys(rituals);
+  const pathname = usePathname() || "/";
+  const ritualKeys = Object.keys(ritualsMantras);
 
   const tabs: Tab[] = [
-    { name: 'home', label: 'Home', href: '/' },
-    { name: 'pravar', label: 'ప్రవర', href: '/PravarForm' },
-    { name: 'PracticeTracker', label: 'అనుష్ఠానం డేటా ', href: '/practicetracker' },
+    { name: "home", label: "Home", href: "/" },
+    { name: "pravar", label: "ప్రవర", href: "/PravarForm" },
+    { name: "PracticeTracker", label: "సాధన రోజువారి ట్రాకింగ్", href: "/practicetracker" },
   ];
 
   useEffect(() => {
@@ -47,17 +45,15 @@ export default function NavBar() {
       setInstallVisible(true);
     }
 
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt as EventListener);
-
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt as EventListener);
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt as EventListener);
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt as EventListener);
     };
   }, []);
 
   useEffect(() => {
-    const dismissed = localStorage.getItem('pwa-install-dismissed') === 'true';
+    const dismissed = localStorage.getItem("pwa-install-dismissed") === "true";
     if (dismissed) {
       setInstallVisible(false);
       setDeferredPrompt(null);
@@ -70,12 +66,12 @@ export default function NavBar() {
         setDropdownOpen(false);
       }
     }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const toggleDropdown = () => setDropdownOpen(o => !o);
-  const toggleMobile = () => setMobileMenu(o => !o);
+  const toggleDropdown = () => setDropdownOpen((o) => !o);
+  const toggleMobile = () => setMobileMenu((o) => !o);
   const closeMenus = () => {
     setDropdownOpen(false);
     setMobileMenu(false);
@@ -85,16 +81,15 @@ export default function NavBar() {
     if (!deferredPrompt) return;
 
     deferredPrompt.prompt();
-    // You can await and handle the user's choice if needed:
-    // const choiceResult = await deferredPrompt.userChoice;
-
     setInstallVisible(false);
     setDeferredPrompt(null);
-    localStorage.setItem('pwa-install-dismissed', 'true');
+    localStorage.setItem("pwa-install-dismissed", "true");
     closeMenus();
   };
 
-  const activeTab = tabs.find(tab => tab.href && (pathname === tab.href || pathname.startsWith(tab.href))) || tabs[0];
+  const activeTab =
+    tabs.find((tab) => tab.href && (pathname === tab.href || pathname.startsWith(tab.href))) ||
+    tabs[0];
 
   return (
     <nav className="navbar">
@@ -107,16 +102,16 @@ export default function NavBar() {
 
         {/* Desktop nav */}
         <div className="hidden md:flex right-items">
-          {tabs.map(tab => (
+          {tabs.map((tab) => (
             <Link
               key={tab.name}
               href={tab.href!}
               className={`nav-btn ${
                 activeTab.name === tab.name
-                  ? 'bg-yellow-200 text-yellow-900 border-b-2 border-yellow-600'
-                  : 'text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900'
+                  ? "bg-yellow-200 text-yellow-900 border-b-2 border-yellow-600"
+                  : "text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900"
               }`}
-              aria-current={activeTab.name === tab.name ? 'page' : undefined}
+              aria-current={activeTab.name === tab.name ? "page" : undefined}
             >
               <span>{tab.label}</span>
             </Link>
@@ -147,15 +142,18 @@ export default function NavBar() {
               <span>సంధ్యావందనం</span>
             </button>
             {dropdownOpen && (
-              <div className="dropdown-menu scrollable-submenu" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
-                {ritualKeys.map(k => (
+              <div
+                className="dropdown-menu scrollable-submenu"
+                style={{ maxHeight: "60vh", overflowY: "auto" }}
+              >
+                {ritualKeys.map((k) => (
                   <Link
                     key={k}
-                    href={`/rituals/${k}`}
+                    href={`/ritualsMantras/${k}`}
                     onClick={() => setDropdownOpen(false)}
                     className="dropdown-link"
                   >
-                    {rituals[k].title}
+                    {ritualsMantras[k].title}
                   </Link>
                 ))}
               </div>
@@ -180,15 +178,15 @@ export default function NavBar() {
       {/* Mobile menu */}
       {mobileMenu && (
         <div className="bg-[#fff8e1] p-4 border-t border-yellow-300 shadow-lg">
-          {tabs.map(tab => (
+          {tabs.map((tab) => (
             <Link
               key={tab.name}
               href={tab.href!}
               onClick={closeMenus}
               className={`block px-3 py-2 rounded-md mb-2 font-semibold ${
                 activeTab.name === tab.name
-                  ? 'bg-yellow-200 text-yellow-900'
-                  : 'text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900'
+                  ? "bg-yellow-200 text-yellow-900"
+                  : "text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900"
               }`}
             >
               {tab.label}
@@ -207,16 +205,16 @@ export default function NavBar() {
             </button>
           )}
 
-          <div className="mt-4 scrollable-submenu" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+          <div className="mt-4 scrollable-submenu" style={{ maxHeight: "60vh", overflowY: "auto" }}>
             <h3 className="text-yellow-800 font-semibold mb-2">సంధ్యావందనం</h3>
-            {ritualKeys.map(k => (
+            {ritualKeys.map((k) => (
               <Link
                 key={k}
-                href={`/rituals/${k}`}
+                href={`/ritualsMantras/${k}`}
                 onClick={closeMenus}
                 className="block px-3 py-2 rounded-md text-yellow-900 hover:bg-yellow-100"
               >
-                {rituals[k].title}
+                {ritualsMantras[k].title}
               </Link>
             ))}
           </div>
