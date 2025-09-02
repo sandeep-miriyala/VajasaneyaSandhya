@@ -47,7 +47,7 @@ const AudioItem = ({
   onPlay,
   onPause,
   onStop,
-  isPlaying
+  isPlaying,
 }: {
   file: string;
   onPlay: () => void;
@@ -100,39 +100,93 @@ const AudioItem = ({
   </li>
 );
 
+// Tab texts for TTS reading
+const tabTexts: Record<TabName, string> = {
+  home: `వాజసనేయీ సంధ్యావందనం. ఓ సంప్రదాయబద్ధమైన యజ్ఞసాధన — వేదాలలో ప్రచారమైన ప్రకారంగా సూర్యునికి నమస్కారం, ఆత్మచింతన మరియు ధర్మాచరణకు మార్గం. ఇది మన ప్రాచీన సంధ్యావందన విధానం, విశిష్టమైన వాజసనేయీ యజుర్వేదానికి అనుసంధానించబడింది.`,
+  yagnavalkyaInfo: `యాజ్ఞవల్క్య మహర్షి గురించి వివరాలు. మీరు ఈ విభాగంలో యాజ్ఞవల్క్య మహర్షి జీవిత చరిత్ర, ఆయన యొక్క యజ్ఞపద్ధతులు మరియు విజ్ఞానాన్ని చదవవచ్చు.`,
+  downloads: `డౌన్లోడ్ల విభాగంలో మీరు వివిధ ఫైళ్ళను డౌన్లోడ్ చేసుకోవచ్చు. ఇవి వాజసనీయీ సంధ్యావందన, మంత్రాలు, మరియు ఇతర సంబంధిత ఉన్న అనేక సాంస్కృతిక వనరులు.`,
+  dedication: `అంకితం విభాగంలో, మీరు వేదపూజలకు అంకితం చేయబడిన ప్రత్యేక వివరాలు మరియు వ్యక్తుల సందేశాలు, అభ్యర్థనలు చదవవచ్చు.`,
+  audio: `ఆడియో ప్లేయర్ విభాగంలో వివిధ మంత్రాలు, పూజల ఆడియోలు ఉన్నాయి. మీరు ఇక్కడ ఆడియోలను ప్లే చేయవచ్చు మరియు సులభంగా శ్రవణం చేసుకోవచ్చు.`,
+};
+
 const TabsSection: React.FC = () => {
-  // State for active tab, loading from localStorage if possible
-  const [activeTab, setActiveTab] = useState<TabName>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('activeTab') as TabName) || 'home';
-    }
-    return 'home';
-  });
+  // Initialize activeTab to 'home' to avoid hydration mismatch
+  const [activeTab, setActiveTab] = useState<TabName>('home');
 
-  // Index of currently playing audio file
-  const [currentAudioIndex, setCurrentAudioIndex] = useState<number | null>(null);
+  // Load saved tab from localStorage after mount
+  useEffect(() => {
+    const storedTab = localStorage.getItem('activeTab') as TabName | null;
+    if (storedTab) setActiveTab(storedTab);
+  }, []);
 
-  // Text for filtering audio files by search
-  const [audioSearch, setAudioSearch] = useState('');
-
-  // Reference to audio element for playback control
-  const audioRef = useRef<HTMLAudioElement>(null);
-
-  // Save active tab in localStorage on changes to persist between visits
+  // Save active tab whenever it changes
   useEffect(() => {
     localStorage.setItem('activeTab', activeTab);
   }, [activeTab]);
 
-  // Define tabs with labels, icons, and tooltip titles
-  const tabs: { name: TabName; label: string; icon: React.ReactElement; title: string }[] = [
-    { name: 'home', label: 'home', icon: <FiHome size={20} aria-hidden="true" />, title: 'ముఖ పేజీ' },
-    { name: 'yagnavalkyaInfo', label: 'యాజ్ఞవల్క్య', icon: <FaUserTie size={20} aria-hidden="true" />, title: 'యాజ్ఞవల్క్య మహర్షి సమాచారం' },
-    { name: 'downloads', label: 'డౌన్లోడ్లు', icon: <FiDownload size={20} aria-hidden="true" />, title: 'ఫైళ్ళు డౌన్లోడ్ చేసుకోండి' },
-    { name: 'audio', label: 'ఆడియో', icon: <FiMusic size={20} aria-hidden="true" />, title: 'ఆడియో ప్లేయర్' },
-    { name: 'dedication', label: 'అంకితం', icon: <FiHeart size={20} aria-hidden="true" />, title: 'అంకితం వివరాలు' },
-  ];
+  const [currentAudioIndex, setCurrentAudioIndex] = useState<number | null>(null);
+  const [audioSearch, setAudioSearch] = useState('');
+  const audioRef = useRef<HTMLAudioElement>(null);
 
-  // Play selected audio, handles switching to new audio file if index changes
+  // TTS related state
+  const [speaking, setSpeaking] = useState(false);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  // Handle TTS speech when activeTab changes
+  useEffect(() => {
+    // Cancel any prior speech
+    if (utteranceRef.current) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      utteranceRef.current = null;
+    }
+
+    const text = tabTexts[activeTab];
+    if (text) {
+      const voices = window.speechSynthesis.getVoices();
+      const teluguVoice = voices.find(v => v.lang.toLowerCase().startsWith('te')) || voices[0];
+      const utterance = new SpeechSynthesisUtterance(text);
+
+      utterance.lang = teluguVoice?.lang || 'te-IN';
+      utterance.voice = teluguVoice;
+      utterance.rate = 1;
+      utterance.pitch = 1;
+
+      utterance.onstart = () => {
+        setSpeaking(true);
+      };
+
+      utterance.onend = () => {
+        setSpeaking(false);
+      };
+
+      utterance.onerror = () => {
+        setSpeaking(false);
+      };
+
+      utteranceRef.current = utterance;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    return () => {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      utteranceRef.current = null;
+    };
+  }, [activeTab]);
+
+  // TTS manual toggle button
+  const toggleTTS = () => {
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      utteranceRef.current = null;
+    } else if (utteranceRef.current) {
+      window.speechSynthesis.speak(utteranceRef.current);
+      setSpeaking(true);
+    }
+  };
+
   const handlePlay = (index: number) => {
     if (currentAudioIndex !== index) {
       setCurrentAudioIndex(index);
@@ -142,12 +196,10 @@ const TabsSection: React.FC = () => {
     }
   };
 
-  // Pause audio playback
   const handlePause = () => {
     audioRef.current?.pause();
   };
 
-  // Stop audio playback and reset to start
   const handleStop = () => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -155,32 +207,28 @@ const TabsSection: React.FC = () => {
     }
   };
 
-  // Keyboard controls for tab navigation, includes Alt+number shortcuts
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, tab: TabName) => {
     const currentIndex = tabs.findIndex(t => t.name === tab);
-    if (e.key === 'Enter' || e.key === ' ') {
-      setActiveTab(tab);
-    } else if (e.altKey && ['1', '2', '3', '4', '5'].includes(e.key)) {
-      const index = Number(e.key) - 1;
-      if (index >= 0 && index < tabs.length) {
-        setActiveTab(tabs[index].name);
-      }
-    } else if (e.key === 'ArrowRight') {
-      const next = (currentIndex + 1) % tabs.length;
-      setActiveTab(tabs[next].name);
-    } else if (e.key === 'ArrowLeft') {
-      const prev = (currentIndex - 1 + tabs.length) % tabs.length;
-      setActiveTab(tabs[prev].name);
-    }
+    if (e.key === 'Enter' || e.key === ' ') setActiveTab(tab);
+    else if (e.altKey && ['1', '2', '3', '4', '5'].includes(e.key)) setActiveTab(tabs[Number(e.key) - 1].name);
+    else if (e.key === 'ArrowRight') setActiveTab(tabs[(currentIndex + 1) % tabs.length].name);
+    else if (e.key === 'ArrowLeft') setActiveTab(tabs[(currentIndex - 1 + tabs.length) % tabs.length].name);
   };
 
-  // Filter audio files by search query (case-insensitive)
   const filteredAudioFiles = audioFiles.filter(file => file.toLowerCase().includes(audioSearch.toLowerCase()));
+
+  const tabs: { name: TabName; label: string; icon: React.ReactElement; title: string }[] = [
+    { name: 'home', label: 'ముఖద్వారం', icon: <FiHome size={20} aria-hidden="true" />, title: 'ముఖ పేజీ' },
+    { name: 'yagnavalkyaInfo', label: 'యాజ్ఞవల్క్య', icon: <FaUserTie size={20} aria-hidden="true" />, title: 'యాజ్ఞవల్క్య మహర్షి సమాచారం' },
+    { name: 'downloads', label: 'డౌన్లోడ్లు', icon: <FiDownload size={20} aria-hidden="true" />, title: 'ఫైళ్ళు డౌన్లోడ్ చేసుకోండి' },
+    { name: 'audio', label: 'ఆడియో', icon: <FiMusic size={20} aria-hidden="true" />, title: 'ఆడియో ప్లేయర్' },
+    { name: 'dedication', label: 'అంకితం', icon: <FiHeart size={20} aria-hidden="true" />, title: 'అంకితం వివరాలు' },
+  ];
 
   return (
     <section className="mt-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
-        {/* Tab buttons */}
+        {/* Tab headers */}
         <div role="tablist" aria-label="Content Tabs" className="flex flex-wrap justify-center border-b border-gray-200">
           {tabs.map(tab => (
             <button
@@ -205,7 +253,19 @@ const TabsSection: React.FC = () => {
           ))}
         </div>
 
-        {/* Tab panels */}
+        {/* TTS control button */}
+        <div className="flex justify-center my-4">
+          <button
+            onClick={toggleTTS}
+            className="px-4 py-2 rounded bg-[#b71c1c] text-white hover:bg-[#861313] focus:outline-none focus:ring-2 focus:ring-[#b71c1c]"
+            aria-live="polite"
+            aria-pressed={speaking}
+          >
+            {speaking ? 'ఆడియో ఆపు' : 'ఆడియో ప్లే'}
+          </button>
+        </div>
+
+        {/* Tab Panels */}
         <div className="mt-8">
           {activeTab === 'home' && (
             <div role="tabpanel" aria-labelledby="tab-home" className="focus:outline-none text-[#4e342e] text-center">
@@ -242,7 +302,6 @@ const TabsSection: React.FC = () => {
           {activeTab === 'audio' && (
             <div role="tabpanel" aria-labelledby="tab-audio" className="focus:outline-none bg-[#fff8e1] py-12 px-4 sm:px-6 lg:px-8 text-[#4e342e] rounded-lg shadow-lg">
               <h2 className="text-3xl font-extrabold sm:text-4xl mb-4 text-center">ఆడియో ప్లేయర్</h2>
-              {/* Currently playing audio file name or default message */}
               <p className="mb-4 text-center font-semibold">
                 {currentAudioIndex !== null ? `ప్రస్తుతం ప్లే అవుతోంది: ${audioFiles[currentAudioIndex]}` : 'ఏ ఆడియో ప్లే అవుతోంది కాదు'}
               </p>
@@ -253,7 +312,6 @@ const TabsSection: React.FC = () => {
                 className="w-full mb-6 rounded-md shadow-md"
                 controls
               />
-              {/* Audio search box */}
               <input
                 type="text"
                 aria-label="ఆడియో శోధన"
@@ -262,7 +320,6 @@ const TabsSection: React.FC = () => {
                 onChange={e => setAudioSearch(e.target.value)}
                 className="w-full mb-6 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-400"
               />
-              {/* List filtered audios */}
               <ul className="max-w-3xl mx-auto text-left space-y-6">
                 {filteredAudioFiles.length > 0 ? (
                   filteredAudioFiles.map(file => {
