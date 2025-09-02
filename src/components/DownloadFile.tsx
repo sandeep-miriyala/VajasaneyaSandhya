@@ -4,7 +4,7 @@ const DownloadFile = () => {
   // Array of file objects with label and href for download links
   const files: { label: string; href: string }[] = [
     { label: 'Sandhya Vandanam English.pdf', href: '/Sandhya Vandanam English.pdf' },
-    { label: 'SandhyaVamdanam.pdf', href: '/SandhyaVamdanamTelugu.pdf' },
+ 
     { label: 'కాణ్వీయ_శతపథ_బ్రాహ్మణము.pdf', href: '/కాణ్వీయ_శతపథ_బ్రాహ్మణము.pdf' },
     { label: 'శుక్ల యజుర్వేద సంహిత.pdf', href: '/శుక్ల యజుర్వేద సంహిత.pdf' },
     { label: 'శ్రీ యాజ్ఞవల్క్య శతకము.pdf', href: '/శ్రీ యాజ్ఞవల్క్య శతకము.pdf' }

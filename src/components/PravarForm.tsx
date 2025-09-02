@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useState, useEffect } from "react";
 import {
   FiUser,
@@ -11,8 +10,8 @@ import {
   FiShare2,
   FiVolume2,
   FiStopCircle,
+  FiStar,
 } from "react-icons/fi";
-
 import { GotraData, GOTRA_GANA_MAP } from "./GotraData";
 
 export default function PravarForm() {
@@ -50,12 +49,7 @@ export default function PravarForm() {
         );
       }
       if (data.finalMessageDetails) {
-        buildMessage(
-          data.name,
-          data.gotra,
-          data.gana,
-          data.finalMessageDetails
-        );
+        buildMessage(data.name, data.gotra, data.gana, data.finalMessageDetails);
       }
     }
   }, []);
@@ -66,33 +60,21 @@ export default function PravarForm() {
     setErrorGana("");
   };
 
-const getPravarText = (
-    name: string,
-    gotra: string,
-    gana: string,
-    details: string
-): string => {
+  const getPravarText = (name: string, gotra: string, gana: string, details: string): string => {
     return `
-${name} గారికి నమస్కారము,
+    
+నమస్కారము ${name} గారికి ,
+పేరు : ${name}
 గోత్రః: ${gotra}
 గణః: ${gana}
-
-చతుస్సాగర పర్యంతం గోబ్రాహ్మణేభ్యః శుభం భవతు ।${details} ప్రవరాన్విత ${gotra}గోత్రః:శుక్ల యజుర్వేదాంతర్గత కాణ్వ శాఖాధ్యాయీ కాత్యాయన సూత్రః${name} శర్మాఽహం భో అభివాదయే ॥
-
+చతుస్సాగర పర్యంతం గోబ్రాహ్మణేభ్యః శుభం భవతు ।${details} ప్రవరాన్విత ${gotra} గోత్రః: శుక్ల యజుర్వేదాంతర్గత కాణ్వ శాఖాధ్యాయీ కాత్యాయన సూత్రః ${name} శర్మాఽహం భో అభివాదయే ॥
+    
 ధన్యవాదాలు,
 ఇది వాజసనేయీ సంధ్యావందనం ప్రోగ్రామ్ ద్వారా స్వయంచాలకంగా రూపొందించబడింది.
     `.trim();
-};
+  };
 
-
-
-
-  const buildMessage = (
-    name: string,
-    gotra: string,
-    gana: string,
-    details: string
-  ) => {
+  const buildMessage = (name: string, gotra: string, gana: string, details: string) => {
     const pravarText = getPravarText(name, gotra, gana, details);
     setFinalMessage(
       <pre className="whitespace-pre-wrap bg-yellow-100 p-4 rounded text-[#4e342e] font-semibold max-w-xl mx-auto">
@@ -119,9 +101,7 @@ ${name} గారికి నమస్కారము,
     }
     if (hasError) return;
 
-    const match = GOTRA_GANA_MAP.find(
-      (item) => item.gotra === gotra && item.gana === gana
-    );
+    const match = GOTRA_GANA_MAP.find((item) => item.gotra === gotra && item.gana === gana);
     if (!match) {
       setErrorGotra("తప్పు గొత్రము లేదా గణము");
       return;
@@ -131,18 +111,13 @@ ${name} గారికి నమస్కారము,
 
     setWelcomeText(
       <p className="mb-4 p-3 bg-green-100 rounded max-w-lg mx-auto text-center font-medium text-green-800">
-        {name} గారి ప్రవర  వివరాలు సృష్టించబడ్డాయి.
+        {name} గారి ప్రవర  వివరాలు సృష్టించబడ్డాయి.
       </p>
     );
 
     localStorage.setItem(
       "veda_pravar_profile",
-      JSON.stringify({
-        name,
-        gotra,
-        gana,
-        finalMessageDetails: match.details,
-      })
+      JSON.stringify({ name, gotra, gana, finalMessageDetails: match.details })
     );
   };
 
@@ -271,16 +246,14 @@ ${name} గారికి నమస్కారము,
           id="gotra"
           value={gotra}
           onChange={(e) => setGotra(e.target.value)}
-          className="w-full p-2 border border-gray-400 rounded"
+          className="w-full p-2 border border-gray-400 rounded max-h-40 overflow-y-auto"
         >
           <option value="">ఎంచుకోండి</option>
-          {[...new Set(GOTRA_GANA_MAP.map((item) => item.gotra))].map(
-            (g, idx) => (
-              <option key={idx} value={g}>
-                {g}
-              </option>
-            )
-          )}
+          {[...new Set(GOTRA_GANA_MAP.map((item) => item.gotra))].map((g, idx) => (
+            <option key={idx} value={g}>
+              {g}
+            </option>
+          ))}
         </select>
       </label>
 
@@ -306,6 +279,10 @@ ${name} గారికి నమస్కారము,
 
       {finalMessage && (
         <div className="mt-6 p-4 bg-yellow-100 rounded text-[#4e342e] leading-relaxed whitespace-pre-wrap">
+          <div className="flex items-center gap-2 mb-2 text-yellow-800">
+            <FiStar size={24} />
+            <span className="font-semibold text-lg">ప్రవర వివరాలు:</span>
+          </div>
           {finalMessage}
           <div className="flex flex-wrap gap-3 mt-4">
             <button
@@ -358,7 +335,7 @@ ${name} గారికి నమస్కారము,
       <button
         onClick={handleReset}
         className="mt-6 w-full bg-red-600 hover:bg-red-700 transition text-white py-2 rounded"
-        aria-label="డేటా తొలగించు / రీసెట్"
+        aria-label="డాటా తొలగించు / రీసెట్"
       >
         డాటా తొలగించు / రీసెట్
       </button>

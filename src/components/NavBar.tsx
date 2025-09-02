@@ -35,7 +35,7 @@ export default function NavBar() {
   const tabs: Tab[] = [
     { name: "home", label: "Home", href: "/" },
     { name: "pravar", label: "ప్రవర", href: "/PravarForm" },
-    { name: "PracticeTracker", label: "అనుష్ఠానం సాధన", href: "/practicetracker" },
+    { name: "PracticeTracker", label: "అనుష్ఠానం", href: "/practicetracker" },
   ];
 
   useEffect(() => {
