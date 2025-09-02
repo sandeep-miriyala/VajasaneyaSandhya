@@ -125,8 +125,8 @@ const TabsSection: React.FC = () => {
 
   // Define tabs with labels, icons, and tooltip titles
   const tabs: { name: TabName; label: string; icon: React.ReactElement; title: string }[] = [
-    { name: 'home', label: 'ముఖద్వారం', icon: <FiHome size={20} aria-hidden="true" />, title: 'ముఖ పేజీ' },
-    { name: 'yagnavalkyaInfo', label: 'యాజ్ఞవల్క్య మహర్షి', icon: <FaUserTie size={20} aria-hidden="true" />, title: 'యాజ్ఞవల్క్య మహర్షి సమాచారం' },
+    { name: 'home', label: 'home', icon: <FiHome size={20} aria-hidden="true" />, title: 'ముఖ పేజీ' },
+    { name: 'yagnavalkyaInfo', label: 'యాజ్ఞవల్క్య', icon: <FaUserTie size={20} aria-hidden="true" />, title: 'యాజ్ఞవల్క్య మహర్షి సమాచారం' },
     { name: 'downloads', label: 'డౌన్లోడ్లు', icon: <FiDownload size={20} aria-hidden="true" />, title: 'ఫైళ్ళు డౌన్లోడ్ చేసుకోండి' },
     { name: 'audio', label: 'ఆడియో', icon: <FiMusic size={20} aria-hidden="true" />, title: 'ఆడియో ప్లేయర్' },
     { name: 'dedication', label: 'అంకితం', icon: <FiHeart size={20} aria-hidden="true" />, title: 'అంకితం వివరాలు' },
