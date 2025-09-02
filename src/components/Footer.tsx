@@ -6,14 +6,14 @@ export default function Footer() {
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
-    // సెకండ్లు కాకుండా, 1 నిమిషం పాటు అప్డేట్ చేస్తాం
+  
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 60000); // 60000 ms = 1 నిమిషం
     setCurrentTime(new Date());
     return () => clearInterval(timer);
   }, []);
-  // తేదీ సమయం తెలుగులో ఫార్మాట్ చేస్తాం (సెకండ్లు లేకుండా)
+ 
   const options: Intl.DateTimeFormatOptions = {
     year: 'numeric',
     month: 'long',
