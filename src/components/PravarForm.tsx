@@ -66,20 +66,26 @@ export default function PravarForm() {
     setErrorGana("");
   };
 
-  const getPravarText = (
+const getPravarText = (
     name: string,
     gotra: string,
     gana: string,
     details: string
-  ): string => {
+): string => {
     return `
-చతుస్సాగర పర్యంతం గోబ్రాహ్మణేభ్యః శుభం భవతు ।
-${details} ప్రవరాన్విత ${gotra}
-గోత్రః 
-శుక్ల యజుర్వేదాంతర్గత కాణ్వ శాఖాధ్యాయీ కాత్యాయన సూత్రః
-${name} శర్మాఽహం భో అభివాదయే ॥
+${name} గారికి నమస్కారము,
+గోత్రః: ${gotra}
+గణః: ${gana}
+
+చతుస్సాగర పర్యంతం గోబ్రాహ్మణేభ్యః శుభం భవతు ।${details} ప్రవరాన్విత ${gotra}గోత్రః:శుక్ల యజుర్వేదాంతర్గత కాణ్వ శాఖాధ్యాయీ కాత్యాయన సూత్రః${name} శర్మాఽహం భో అభివాదయే ॥
+
+ధన్యవాదాలు,
+ఇది వాజసనేయీ సంధ్యావందనం ప్రోగ్రామ్ ద్వారా స్వయంచాలకంగా రూపొందించబడింది.
     `.trim();
-  };
+};
+
+
+
 
   const buildMessage = (
     name: string,
