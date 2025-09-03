@@ -12,6 +12,22 @@ import {
   FiSave,
 } from "react-icons/fi";
 
+// Declare panchang on global window
+declare global {
+  interface Window {
+    panchang?: {
+      calculate: (date: Date, callback: () => void) => void;
+      Day?: { name: string };
+      Tithi?: { name: string };
+      Nakshatra?: { name: string };
+      Karna?: { name: string };
+      Yoga?: { name: string };
+      Raasi?: { name: string };
+      Ayanamsa?: { name: string };
+    };
+  }
+}
+
 const STORAGE_KEY = "sandyam_practice_sessions";
 
 const SESSIONS = [
@@ -20,10 +36,24 @@ const SESSIONS = [
   { label: "🌇 సాయంత్రం", icon: <FiSunset className="inline mr-1 text-orange-500" /> },
 ];
 
-// Clean key utility
 const cleanLabelKey = (label: string) => label.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, "").trim();
 
+interface PanchangData {
+  Day?: string;
+  Tithi?: string;
+  Nakshatra?: string;
+  Karna?: string;
+  Yoga?: string;
+  Raasi?: string;
+  Ayanamsa?: string;
+}
+
 export default function PracticeTracker() {
+  // Panchang state for selected date
+  const [panchangData, setPanchangData] = useState<PanchangData>({});
+  const [panchangLoaded, setPanchangLoaded] = useState(false);
+
+  // Tracker session state
   const [sessions, setSessions] = useState<Record<string, Record<string, number>>>({});
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [inputs, setInputs] = useState<Record<string, string>>({});
@@ -33,7 +63,42 @@ export default function PracticeTracker() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Load sessions from storage
+  // Panchang loader script on mount
+  useEffect(() => {
+    if (!document.querySelector('script[src="/panchang.js"]')) {
+      const script = document.createElement('script');
+      script.src = '/panchang.js';
+      script.async = true;
+      script.onload = () => setPanchangLoaded(true);
+      script.onerror = () => setPanchangLoaded(false);
+      document.body.appendChild(script);
+    } else {
+      setPanchangLoaded(true);
+    }
+  }, []);
+
+  // Re-calculate Panchangam on selectedDate or loader
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.panchang?.calculate
+    ) {
+      window.panchang.calculate(selectedDate, () => {
+        const panchang = window.panchang!;
+        setPanchangData({
+          Day: panchang.Day?.name,
+          Tithi: panchang.Tithi?.name,
+          Nakshatra: panchang.Nakshatra?.name,
+          Karna: panchang.Karna?.name,
+          Yoga: panchang.Yoga?.name,
+          Raasi: panchang.Raasi?.name,
+          Ayanamsa: panchang.Ayanamsa?.name,
+        });
+      });
+    }
+  }, [selectedDate, panchangLoaded]);
+
+  // Tracker logic unchanged
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) setSessions(JSON.parse(stored));
@@ -41,7 +106,6 @@ export default function PracticeTracker() {
 
   const dateKey = useMemo(() => selectedDate.toISOString().slice(0, 10), [selectedDate]);
 
-  // Update inputs on date/session change
   useEffect(() => {
     if (sessions[dateKey]) {
       const newInputs: Record<string, string> = {};
@@ -53,7 +117,6 @@ export default function PracticeTracker() {
     } else setInputs({});
   }, [dateKey, sessions]);
 
-  // Totals
   const totalDay = (day: string) =>
     sessions[day] ? Object.values(sessions[day]).reduce((a, b) => a + b, 0) : 0;
   const totalMonth = (month: string) =>
@@ -65,7 +128,6 @@ export default function PracticeTracker() {
       .filter(([date]) => date.startsWith(year))
       .reduce((sum, [, sess]) => sum + Object.values(sess).reduce((a, b) => a + b, 0), 0);
 
-  // Streaks
   const calculateStreak = () => {
     let count = 0;
     let day = new Date();
@@ -88,11 +150,9 @@ export default function PracticeTracker() {
   const yearTotal = totalYear(dateKey.slice(0, 4));
   const streak = calculateStreak();
 
-  // Calendar limits
   const disableBefore2025Aug = ({ date, view }: { date: Date; view: string }) =>
     view === "month" && date < new Date("2025-08-01");
 
-  // Calendar tile content
   const tileContent = ({ date, view }: { date: Date; view: string }) => {
     if (view !== "month") return null;
     const key = date.toISOString().slice(0, 10);
@@ -116,7 +176,6 @@ export default function PracticeTracker() {
     );
   };
 
-  // Calendar tile style
   const tileClassName = ({ date, view }: { date: Date; view: string }) => {
     if (view !== "month") return "";
     const key = date.toISOString().slice(0, 10);
@@ -128,7 +187,6 @@ export default function PracticeTracker() {
     return "bg-green-300 rounded transition-colors font-semibold";
   };
 
-  // Save button enable/disable logic
   const isSaveDisabled = useMemo(() => {
     if (!sessions[dateKey]) {
       return Object.values(inputs).every((val) => val === "");
@@ -140,7 +198,6 @@ export default function PracticeTracker() {
     });
   }, [inputs, sessions, dateKey]);
 
-  // Save data handler
   const handleSave = () => {
     if (Object.values(inputs).some((val) => val !== "" && !/^\d+$/.test(val))) {
       setAlertMsg("దయచేసి సరైన సంఖ్యలను మాత్రమే నమోదు చేయండి");
@@ -160,9 +217,43 @@ export default function PracticeTracker() {
     setIsSaving(false);
   };
 
+  // For header display
+  const formattedSelectedDate = selectedDate.toLocaleDateString('te-IN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long',
+  });
+
+  const panchangItems: Array<[string, string | undefined]> = [
+    ['రోజు (Day)', panchangData.Day],
+    ['తి (Tithi)', panchangData.Tithi],
+    ['నక్షత్రం (Nakshatra)', panchangData.Nakshatra],
+    ['కర్ణ (Karna)', panchangData.Karna],
+    ['యోగం (Yoga)', panchangData.Yoga],
+    ['రాశి (Raasi)', panchangData.Raasi],
+    ['అయానంస (Ayanamsa)', panchangData.Ayanamsa],
+  ];
+
   return (
     <>
       <div className="max-w-md mx-auto bg-yellow-50 p-6 rounded-lg shadow space-y-6 font-sans text-[#4a2c00]">
+
+        {/* Panchangam header */}
+        <div className="mb-4 pb-2 border-b border-yellow-300">
+          <div className="font-bold text-yellow-800 text-base mb-2">
+            {`${formattedSelectedDate} పంచాంగము`}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-sm">
+            {panchangItems.map(([label, value]) => (
+              <div key={label} className="flex gap-1 whitespace-nowrap">
+                <span className="font-semibold">{label}:</span>
+                <span>{value ?? '-'}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <h1 className="text-3xl font-extrabold flex items-center justify-center gap-2 text-center">
           <FiCheckCircle className="text-green-600" />
           అనుష్ఠానం ట్రాకర్
