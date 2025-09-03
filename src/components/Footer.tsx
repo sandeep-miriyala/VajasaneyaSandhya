@@ -26,8 +26,7 @@ export default function Footer() {
   return (
     <footer className="bg-[#fff8e1] text-[#4e342e] font-serif text-center p-6 mt-10 shadow-inner border-t border-yellow-300 select-none">
       <p className="text-sm mb-1"> ప్రస్తుత సమయం:  {formattedDateTime}  </p>
-      <p className="text-base font-semibold">
-  వాజసనేయీ విజ్ఞానబృందం {new Date().getFullYear()}
+      <p className="text-base font-semibold"> {new Date().getFullYear()}
 </p> 
     </footer>
   );

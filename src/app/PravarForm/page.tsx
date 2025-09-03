@@ -11,10 +11,6 @@ export default function PravarsPage() {
       </p>
 
       <PravarForm />
-
-    {/*   <p className="max-w-md text-center text-sm text-[#4e342e] bg-yellow-100 px-6 py-4 rounded-lg shadow-md border border-yellow-300 leading-relaxed">
-        గమనిక: ఈ అప్లికేషన్ ఏవైనా మీ వ్యక్తిగత సమాచారాన్ని మా సర్వర్‌లలో నిల్వ చేయలేదు. మీ వివరాలు మీ బ్రౌజర్‌లోని IndexedDB (ఉన్నతమైన లోకల్ స్టోరేజ్)లో మాత్రమే భద్రపరచబడతాయి. ఇది మీ ఫోన్ లేదా కంప్యూటర్‌లోనే ఉంటాయి మరియు మీ గోప్యతకు పూర్తి గౌరవం ఇవ్వబడుతుంది.
-      </p> */}
     </main>
   );
 }
