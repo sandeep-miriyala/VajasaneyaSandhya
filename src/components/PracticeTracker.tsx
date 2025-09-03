@@ -1,16 +1,20 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import { FiSunrise, FiSun, FiSunset, FiCheckCircle, FiTrash2, FiSave } from 'react-icons/fi';
 
 const STORAGE_KEY = 'sandyam_practice_sessions';
+
 const SESSIONS = [
   { label: "🌅 ఉదయం", icon: <FiSunrise className="inline mr-1 text-yellow-500" /> },
   { label: "☀️ మధ్యాహ్నం", icon: <FiSun className="inline mr-1 text-yellow-600" /> },
   { label: "🌇 సాయంత్రం", icon: <FiSunset className="inline mr-1 text-orange-500" /> }
 ];
+
+// Utility function to clean label keys
+const cleanLabelKey = (label: string) => label.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '').trim();
 
 export default function PracticeTracker() {
   const [sessions, setSessions] = useState<Record<string, Record<string, number>>>({});
@@ -20,19 +24,22 @@ export default function PracticeTracker() {
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
   const [showAlert, setShowAlert] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
+  // Load sessions from localStorage on mount
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) setSessions(JSON.parse(stored));
   }, []);
 
-  const dateKey = selectedDate.toISOString().slice(0, 10);
+  const dateKey = useMemo(() => selectedDate.toISOString().slice(0, 10), [selectedDate]);
 
+  // Update inputs when sessions or dateKey change
   useEffect(() => {
     if (sessions[dateKey]) {
       const newInputs: Record<string, string> = {};
       SESSIONS.forEach(({ label }) => {
-        const key = label.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, "").trim();
+        const key = cleanLabelKey(label);
         newInputs[key] = sessions[dateKey][key]?.toString() ?? "";
       });
       setInputs(newInputs);
@@ -41,6 +48,7 @@ export default function PracticeTracker() {
     }
   }, [dateKey, sessions]);
 
+  // Totals calculations
   const totalDay = (day: string) =>
     sessions[day] ? Object.values(sessions[day]).reduce((a, b) => a + b, 0) : 0;
   const totalMonth = (month: string) =>
@@ -52,6 +60,7 @@ export default function PracticeTracker() {
       .filter(([date]) => date.startsWith(year))
       .reduce((sum, [, sess]) => sum + Object.values(sess).reduce((a, b) => a + b, 0), 0);
 
+  // Calculate streak of days with all sessions > 0
   const calculateStreak = () => {
     let count = 0;
     let day = new Date();
@@ -61,7 +70,7 @@ export default function PracticeTracker() {
       if (
         data &&
         SESSIONS.every(
-          ({ label }) => data[label.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, "").trim()] > 0
+          ({ label }) => data[cleanLabelKey(label)] > 0
         )
       ) {
         count++;
@@ -76,9 +85,11 @@ export default function PracticeTracker() {
   const yearTotal = totalYear(dateKey.slice(0, 4));
   const streak = calculateStreak();
 
+  // Disable calendar tiles before Aug 1, 2025
   const disableBefore2025Aug = ({ date, view }: { date: Date; view: string }) =>
     view === "month" && date < new Date("2025-08-01");
 
+  // Tile content to show total counts with session icons
   const tileContent = ({ date, view }: { date: Date; view: string }) => {
     if (view !== "month") return null;
     const key = date.toISOString().slice(0, 10);
@@ -89,8 +100,8 @@ export default function PracticeTracker() {
       <div className="text-xs mt-1 flex flex-col items-center select-none">
         <span className="text-green-700 font-semibold">{total} జపాలు</span>
         <div className="flex gap-1" aria-label="జపాల సెషన్లు">
-          {SESSIONS.map(({ label }, idx) => {
-            const k = label.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, "").trim();
+          {SESSIONS.map(({ label }) => {
+            const k = cleanLabelKey(label);
             return (
               <span
                 key={k}
@@ -107,6 +118,7 @@ export default function PracticeTracker() {
     );
   };
 
+  // Tile background colors based on session data completeness
   const tileClassName = ({ date, view }: { date: Date; view: string }) => {
     if (view !== "month") return "";
     const key = date.toISOString().slice(0, 10);
@@ -116,6 +128,38 @@ export default function PracticeTracker() {
     if (total === 0) return "bg-gray-100 rounded transition-colors";
     if (total < SESSIONS.length) return "bg-yellow-200 rounded transition-colors";
     return "bg-green-300 rounded font-semibold transition-colors";
+  };
+
+  // Check if inputs changed compared to saved data to enable/disable save button
+  const isSaveDisabled = useMemo(() => {
+    if (!sessions[dateKey]) {
+      return Object.values(inputs).every(val => val === '');
+    }
+    return SESSIONS.every(({ label }) => {
+      const key = cleanLabelKey(label);
+      const savedVal = sessions[dateKey][key]?.toString() ?? "";
+      return savedVal === inputs[key];
+    });
+  }, [inputs, sessions, dateKey]);
+
+  const handleSave = () => {
+    if (Object.values(inputs).some((val) => val !== "" && !/^\d+$/.test(val))) {
+      setAlertMsg("దయచేసి సక్రమమైన సంఖ్యలను ఎంటర్ చేయండి");
+      setShowAlert(true);
+      return;
+    }
+    setIsSaving(true);
+
+    const updated = { ...sessions };
+    if (!updated[dateKey]) updated[dateKey] = {};
+    Object.entries(inputs).forEach(([key, val]) => {
+      updated[dateKey][key] = val === "" ? 0 : Number(val);
+    });
+    setSessions(updated);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    setToast("డేటా విజయవంతంగా సేవ్ అయింది");
+    setTimeout(() => setToast(null), 3000);
+    setIsSaving(false);
   };
 
   return (
@@ -130,7 +174,7 @@ export default function PracticeTracker() {
           <div
             role="alert"
             aria-live="assertive"
-            className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-700 text-white py-2 px-6 rounded shadow-lg z-50"
+            className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-700 text-white py-2 px-6 rounded shadow-lg z-50 animate-fadeInOut"
           >
             {toast}
           </div>
@@ -147,18 +191,10 @@ export default function PracticeTracker() {
 
         {/* Summary Box */}
         <div className="bg-yellow-200 rounded p-4 shadow mb-4 text-center space-y-1 text-sm sm:text-base">
-          <p>
-            ఈ రోజు: <b>{dayTotal}</b> జపాలు
-          </p>
-          <p>
-            ఈ నెల: <b>{monthTotal}</b> జపాలు
-          </p>
-          <p>
-            ఈ సంవత్సరం: <b>{yearTotal}</b> జపాలు
-          </p>
-          <p>
-            స్ట్రీక్స్: <b>{streak}</b> రోజులు
-          </p>
+          <p>ఈ రోజు: <b>{dayTotal}</b> జపాలు</p>
+          <p>ఈ నెల: <b>{monthTotal}</b> జపాలు</p>
+          <p>ఈ సంవత్సరం: <b>{yearTotal}</b> జపాలు</p>
+          <p>స్ట్రీక్స్: <b>{streak}</b> రోజులు</p>
         </div>
 
         {/* Responsive Calendar */}
@@ -183,7 +219,7 @@ export default function PracticeTracker() {
         {/* Inputs with icons */}
         <div className="space-y-3">
           {SESSIONS.map(({ label, icon }) => {
-            const key = label.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, "").trim();
+            const key = cleanLabelKey(label);
             return (
               <div
                 key={key}
@@ -194,22 +230,21 @@ export default function PracticeTracker() {
                   className="flex items-center gap-3 text-base font-semibold cursor-pointer"
                 >
                   {icon}
-                  <span>{label.split(' ')[0]}</span> 
+                  <span>{label.split(' ')[0]}</span>
                   <span className="text-sm text-gray-600">{key}</span>
                 </label>
                 <input
                   id={`input-${key}`}
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={6}
+                  type="number"
+                  min={0}
+                  step={1}
                   placeholder="0"
                   value={inputs[key] ?? ""}
                   onChange={(e) => {
                     const val = e.target.value;
                     if (/^\d*$/.test(val)) setInputs((prev) => ({ ...prev, [key]: val }));
                   }}
-                  className="w-full sm:w-24 p-2 rounded border border-gray-400 text-center text-lg focus:outline-yellow-400"
+                  className="w-full sm:w-24 p-2 rounded border border-gray-400 text-center text-lg focus:outline-yellow-400 focus:ring-2 focus:ring-yellow-400 transition"
                   aria-label={`${key} యొక్క జపాల సంఖ్య`}
                 />
               </div>
@@ -219,26 +254,13 @@ export default function PracticeTracker() {
 
         {/* Save and Delete Buttons */}
         <button
-          onClick={() => {
-            if (Object.values(inputs).some((val) => val !== "" && !/^\d+$/.test(val))) {
-              setAlertMsg("దయచేసి సక్రమమైన సంఖ్యలను ఎంటర్ చేయండి");
-              setShowAlert(true);
-              return;
-            }
-            const updated = { ...sessions };
-            if (!updated[dateKey]) updated[dateKey] = {};
-            Object.entries(inputs).forEach(([key, val]) => {
-              updated[dateKey][key] = val === "" ? 0 : Number(val);
-            });
-            setSessions(updated);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-            setToast("డేటా విజయవంతంగా సేవ్ అయ్యింది");
-            setTimeout(() => setToast(null), 3000);
-          }}
-          className="w-full bg-green-700 text-white p-3 rounded mt-6 text-lg font-semibold hover:bg-green-800 transition flex justify-center items-center gap-2"
+          onClick={handleSave}
+          disabled={isSaveDisabled || isSaving}
+          className={`w-full bg-green-700 text-white p-3 rounded mt-6 text-lg font-semibold hover:bg-green-800 transition flex justify-center items-center gap-2 disabled:bg-green-400 disabled:cursor-not-allowed`}
           aria-label="డేటా సేవ్ చేయి"
         >
-          <FiSave /> సేవ్ చేయి
+          <FiSave />
+          {isSaving ? "సేవ్ అవుతోంది..." : "సేవ్ చేయి"}
         </button>
 
         <button
@@ -252,7 +274,7 @@ export default function PracticeTracker() {
         {/* Alert Modal */}
         {showAlert && (
           <div
-            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+            className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
             role="alert"
             aria-live="assertive"
           >
@@ -261,6 +283,7 @@ export default function PracticeTracker() {
               <button
                 onClick={() => setShowAlert(false)}
                 className="mt-4 bg-green-700 text-white p-2 rounded hover:bg-green-800 w-full font-semibold"
+                autoFocus
               >
                 సరే
               </button>
@@ -271,7 +294,7 @@ export default function PracticeTracker() {
         {/* Confirmation Modal */}
         {showConfirm && (
           <div
-            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+            className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
             role="dialog"
             aria-modal="true"
             aria-labelledby="confirm-title"
@@ -280,13 +303,12 @@ export default function PracticeTracker() {
               <h2 id="confirm-title" className="text-xl font-semibold mb-4 text-center">
                 డిలీట్ నిర్ధరణ
               </h2>
-              <p>
-                మీరు డేటాను సరిగా తొలగించాలనుకుంటున్నారా? ఇది తిరిగి సాధ్యం కాదు.
-              </p>
+              <p>మీరు డేటాను సరిగా తొలగించాలనుకుంటున్నారా? ఇది తిరిగి సాధ్యం కాదు.</p>
               <div className="flex justify-end gap-4 mt-6">
                 <button
                   onClick={() => setShowConfirm(false)}
                   className="px-4 py-2 rounded bg-gray-400 hover:bg-gray-500 font-semibold"
+                  autoFocus
                 >
                   రద్దు
                 </button>
@@ -307,6 +329,17 @@ export default function PracticeTracker() {
           </div>
         )}
       </div>
+
+      {/* Toast fadeInOut animation style */}
+      <style jsx>{`
+        @keyframes fadeInOut {
+          0%, 100% { opacity: 0; }
+          10%, 90% { opacity: 1; }
+        }
+        .animate-fadeInOut {
+          animation: fadeInOut 3s ease forwards;
+        }
+      `}</style>
     </>
   );
 }
