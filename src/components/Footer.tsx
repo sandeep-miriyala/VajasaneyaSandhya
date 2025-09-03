@@ -82,7 +82,7 @@ export default function Footer() {
 
   const panchangItems: Array<[string, string | undefined]> = [
     ['రోజు (Day)', panchangData.Day],
-    ['తిత్తి (Tithi)', panchangData.Tithi],
+    ['తి (Tithi)', panchangData.Tithi],
     ['నక్షత్రం (Nakshatra)', panchangData.Nakshatra],
     ['కర్ణ (Karna)', panchangData.Karna],
     ['యోగం (Yoga)', panchangData.Yoga],
@@ -102,6 +102,10 @@ export default function Footer() {
           </div>
         ))}
       </div>
+
+      <p className="mt-6 text-xs italic text-[#6b5b3b]">
+        ఈ వెబ్‌సైట్‌కు అభివృద్ధి సహాయం AI టూల్స్ మరియు ఆధునిక సాంకేతిక విజ్ఞానంతో చేయబడింది.
+      </p>
     </footer>
   );
 }
