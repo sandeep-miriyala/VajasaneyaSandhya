@@ -12,6 +12,21 @@ interface PanchangData {
   Ayanamsa?: string;
 }
 
+declare global {
+  interface Window {
+    panchang?: {
+      calculate: (date: Date, callback: () => void) => void;
+      Day?: { name: string };
+      Tithi?: { name: string };
+      Nakshatra?: { name: string };
+      Karna?: { name: string };
+      Yoga?: { name: string };
+      Raasi?: { name: string };
+      Ayanamsa?: { name: string };
+    };
+  }
+}
+
 export default function Footer() {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [panchangData, setPanchangData] = useState<PanchangData>({});
@@ -21,56 +36,53 @@ export default function Footer() {
     const timer = setInterval(() => setCurrentTime(new Date()), 60000);
     setCurrentTime(new Date());
 
-    const script = document.createElement('script');
-    script.src = '/panchang.js';
-    script.async = true;
+    if (!document.querySelector('script[src="/panchang.js"]')) {
+      const script = document.createElement('script');
+      script.src = '/panchang.js'; // Ensure file is at public/panchang.js
+      script.async = true;
+      script.onload = () => setScriptLoaded(true);
+      script.onerror = () => console.error('Failed to load panchang.js');
+      document.body.appendChild(script);
+    } else {
+      setScriptLoaded(true);
+    }
 
-    script.onload = () => setScriptLoaded(true);
-    script.onerror = () => console.error('Failed to load panchang.js');
-
-    document.body.appendChild(script);
-
-    return () => {
-      clearInterval(timer);
-      document.body.removeChild(script);
-    };
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
     if (
       scriptLoaded &&
       typeof window !== 'undefined' &&
-      window.panchang &&
-      typeof window.panchang.calculate === 'function'
+      window.panchang?.calculate
     ) {
       window.panchang.calculate(new Date(), () => {
+        const panchang = window.panchang!;
         setPanchangData({
-          Day: window.panchang.Day?.name,
-          Tithi: window.panchang.Tithi?.name,
-          Nakshatra: window.panchang.Nakshatra?.name,
-          Karna: window.panchang.Karna?.name,
-          Yoga: window.panchang.Yoga?.name,
-          Raasi: window.panchang.Raasi?.name,
-          Ayanamsa: window.panchang.Ayanamsa?.name,
+          Day: panchang.Day?.name,
+          Tithi: panchang.Tithi?.name,
+          Nakshatra: panchang.Nakshatra?.name,
+          Karna: panchang.Karna?.name,
+          Yoga: panchang.Yoga?.name,
+          Raasi: panchang.Raasi?.name,
+          Ayanamsa: panchang.Ayanamsa?.name,
         });
       });
     }
   }, [scriptLoaded]);
 
-  const options: Intl.DateTimeFormatOptions = {
+  const formattedDateTime = currentTime.toLocaleString('te-IN', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-  };
+  });
 
-  const formattedDateTime = currentTime.toLocaleString('te-IN', options);
-
-  const panchangItems = [
+  const panchangItems: Array<[string, string | undefined]> = [
     ['రోజు (Day)', panchangData.Day],
-    ['తిథి  (Tithi)', panchangData.Tithi],
+    ['తిత్తి (Tithi)', panchangData.Tithi],
     ['నక్షత్రం (Nakshatra)', panchangData.Nakshatra],
     ['కర్ణ (Karna)', panchangData.Karna],
     ['యోగం (Yoga)', panchangData.Yoga],
@@ -81,7 +93,7 @@ export default function Footer() {
   return (
     <footer className="bg-[#fff8e1] text-[#4e342e] font-serif text-center p-4 mt-10 shadow-inner border-t border-yellow-300 select-none text-sm sm:text-base">
       <p className="mb-4">ప్రస్తుత సమయం: {formattedDateTime}</p>
-      
+
       <div className="max-w-4xl mx-auto flex flex-wrap justify-center gap-x-6 gap-y-1 text-left">
         {panchangItems.map(([label, value]) => (
           <div key={label} className="flex gap-1 whitespace-nowrap">
@@ -90,7 +102,6 @@ export default function Footer() {
           </div>
         ))}
       </div>
- 
     </footer>
   );
 }

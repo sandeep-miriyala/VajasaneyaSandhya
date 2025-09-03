@@ -1,8 +1,4 @@
-import { Injectable } from '@angular/core';
 
-@Injectable({
-    providedIn: 'root'
-})
 export class CalculatorService {
 
     d2r: number = Math.PI / 180;
