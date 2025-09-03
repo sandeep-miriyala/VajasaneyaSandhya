@@ -1,23 +1,33 @@
 'use client';
 
 import React from 'react';
-import { RitualData } from '@/data/ritualsMantras';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Music, BookOpen, CheckCircle } from 'lucide-react';
 import { FaPrayingHands, FaBookmark } from 'react-icons/fa';
+import { RitualData } from '@/data/ritualsMantras';
 import MantraRenderer from '@/components/MantraRenderer';
 
 interface RitualClientContentProps {
   ritual: RitualData;
   prevSlug: string | null;
   nextSlug: string | null;
+  totalRitualsCount?: number;           // total rituals in collection (optional)
+  currentIndex?: number;                 // current ritual index (1-based) for progress display (optional)
+  nextRitualPreview?: RitualData | null;  // preview data for next ritual (optional)
 }
 
-export const RitualClientContent = ({ ritual, prevSlug, nextSlug }: RitualClientContentProps) => {
+export const RitualClientContent = ({
+  ritual,
+  prevSlug,
+  nextSlug,
+  totalRitualsCount,
+  currentIndex,
+  nextRitualPreview,
+}: RitualClientContentProps) => {
   return (
     <div className="max-w-4xl mx-auto p-4">
-      {/* Ritual Image */}
+      {/* Ritual image */}
       {ritual.imageUrl && (
         <div className="flex justify-center mb-6">
           <div className="relative w-full max-w-md h-64">
@@ -25,47 +35,58 @@ export const RitualClientContent = ({ ritual, prevSlug, nextSlug }: RitualClient
               src={ritual.imageUrl}
               alt={ritual.title}
               fill
-              className="object-contain rounded-lg shadow-lg"
+              className="object-contain rounded-lg shadow-lg transition-transform hover:scale-105"
               sizes="(max-width: 768px) 100vw, 50vw"
+              priority
             />
           </div>
         </div>
       )}
 
-      {/* Title and Description */}
+      {/* Title and description */}
       <div className="flex items-center justify-center gap-3 mb-4">
         <FaPrayingHands className="text-blue-600 w-8 h-8" />
-        <h1 className="text-4xl font-bold text-center text-blue-900 dark:text-white">{ritual.title}</h1>
+        <h1 className="text-4xl font-extrabold text-center text-blue-900 dark:text-white">{ritual.title}</h1>
         <FaBookmark className="text-yellow-500 w-6 h-6" />
       </div>
       {ritual.description && (
-        <p className="text-center text-gray-600 dark:text-gray-400 mb-8">{ritual.description}</p>
+        <p className="text-center text-gray-600 dark:text-gray-400 max-w-3xl mx-auto mb-8">
+          {ritual.description}
+        </p>
       )}
 
-      {/* Preliminary Verses */}
+      {/* Progress indicator */}
+      {totalRitualsCount && currentIndex && (
+        <p className="text-center text-sm text-gray-500 mb-6 dark:text-gray-400">
+          అభ్యాసం {currentIndex} / {totalRitualsCount}
+        </p>
+      )}
+
+      {/* Preliminary verses section */}
       {Array.isArray(ritual.preliminaryVerses) && ritual.preliminaryVerses.length > 0 && (
         <>
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <BookOpen className="text-blue-700 w-7 h-7" />
-            <h2 className="text-2xl font-bold text-blue-800 dark:text-blue-300 text-center border-b pb-2">
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <BookOpen className="text-blue-700" size={28} />
+            <h2 className="text-2xl font-semibold text-blue-800 dark:text-blue-300 border-b border-blue-300 dark:border-blue-600 pb-2">
               Preliminary Verses
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-800 dark:text-gray-200">
-            {ritual.preliminaryVerses.map((verse, index) => (
-              <div key={index} className="p-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-4">
+            {ritual.preliminaryVerses.map((verse, i) => (
+              <div
+                key={i}
+                className="p-3 border rounded-md shadow-sm bg-white dark:bg-gray-800"
+                role="region"
+                aria-label={`Verse ${i + 1}`}
+              >
                 {verse.verse && (
-                  <p className="mb-1 flex items-center gap-2">
-                    <Music className="text-green-500 w-5 h-5" />
-                    {typeof verse.verse === 'string' ? (
-                      verse.verse
-                    ) : (
-                      <MantraRenderer content={verse.verse} />
-                    )}
+                  <p className="mb-2 flex items-center gap-2 text-lg font-serif">
+                    <Music className="text-green-500" />
+                    {typeof verse.verse === 'string' ? verse.verse : <MantraRenderer content={verse.verse} />}
                   </p>
                 )}
                 {verse.recitation && (
-                  <p className="italic text-gray-600 dark:text-gray-400">{verse.recitation}</p>
+                  <p className="italic text-gray-600 dark:text-gray-400 text-sm">{verse.recitation}</p>
                 )}
               </div>
             ))}
@@ -75,58 +96,88 @@ export const RitualClientContent = ({ ritual, prevSlug, nextSlug }: RitualClient
 
       {/* Instructions */}
       {Array.isArray(ritual.instructions) && ritual.instructions.length > 0 && (
-        <div className="space-y-4 mt-10">
-          {ritual.instructions.map((instruction, index) => (
-            <div key={index} className="border rounded-lg p-4 shadow-sm bg-white dark:bg-gray-900">
-              <div className="flex items-center justify-between flex-wrap md:flex-nowrap gap-2 mb-1">
-                <CheckCircle className="text-indigo-700 w-5 h-5" />
-                {instruction.mantra ? (
-                  typeof instruction.mantra === 'string' ? (
-                    <p className="text-lg italic text-gray-800 dark:text-gray-200 flex-1">
-                      {instruction.mantra}
-                    </p>
+        <div className="mt-10 space-y-6">
+          {ritual.instructions.map((inst, i) => (
+            <div
+              key={i}
+              className="border rounded-lg p-5 bg-white dark:bg-gray-900 shadow-md"
+              role="region"
+              aria-label={`Instruction ${i + 1}`}
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <CheckCircle className="text-indigo-600 dark:text-indigo-400" />
+                {inst.mantra ? (
+                  typeof inst.mantra === 'string' ? (
+                    <p className="text-xl font-serif italic">{inst.mantra}</p>
                   ) : (
-                    <MantraRenderer content={instruction.mantra} />
+                    <MantraRenderer content={inst.mantra} />
                   )
                 ) : (
-                  <p className="text-sm italic text-gray-500 dark:text-gray-400">Mantra unavailable</p>
+                  <p className="italic text-gray-500 dark:text-gray-400">Mantra unavailable</p>
                 )}
               </div>
-              {instruction.action && (
-                <p className="text-base font-semibold text-blue-800 dark:text-blue-300 mt-1">
-                  {instruction.action}
-                </p>
-              )}
-              {instruction.explanation && (
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{instruction.explanation}</p>
-              )}
+              {inst.action && <p className="text-lg font-semibold text-indigo-700 dark:text-indigo-300">{inst.action}</p>}
+              {inst.explanation && <p className="mt-2 text-gray-700 dark:text-gray-300">{inst.explanation}</p>}
             </div>
           ))}
         </div>
       )}
 
+      {/* Next Ritual Suggestion */}
+      {nextRitualPreview && (
+        <div className="mt-12 p-5 shadow-lg border rounded-lg ring-1 ring-indigo-300 dark:ring-indigo-700 hover:shadow-xl transition cursor-pointer">
+          <Link href={`/ritualsMantras/${nextSlug}`}>
+            <div className="flex items-center gap-4">
+              {nextRitualPreview.imageUrl ? (
+                <Image
+                  src={nextRitualPreview.imageUrl}
+                  alt={nextRitualPreview.title}
+                  width={120}
+                  height={80}
+                  className="rounded-md object-cover"
+                />
+              ) : (
+                <div className="w-32 h-20 bg-gray-200 dark:bg-gray-700 rounded-md" />
+              )}
+              <div>
+                <h3 className="text-xl font-bold text-indigo-700 dark:text-indigo-300 mb-1">
+                  Next: {nextRitualPreview.title}
+                </h3>
+                {nextRitualPreview.description && (
+                  <p className="text-gray-600 dark:text-gray-400 line-clamp-3">
+                    {nextRitualPreview.description}
+                  </p>
+                )}
+              </div>
+              <ArrowRight className="ml-auto text-indigo-600 dark:text-indigo-400" size={32} />
+            </div>
+          </Link>
+        </div>
+      )}
+
       {/* Navigation Buttons */}
-      <div className="flex justify-between mt-8 mb-4">
+      <div className="mt-10 flex justify-between">
         {prevSlug ? (
           <Link
             href={`/ritualsMantras/${prevSlug}`}
-            className="flex items-center gap-1 bg-blue-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-600 transition"
+            className="inline-flex items-center gap-2 px-5 py-3 text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition"
           >
-            <ArrowLeft className="w-4 h-4" />
-            
+            <ArrowLeft />
+          
           </Link>
         ) : (
-          <div />
+          <span />
         )}
         {nextSlug ? (
           <Link
             href={`/ritualsMantras/${nextSlug}`}
-            className="flex items-center gap-1 bg-blue-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-600 transition"
+            className="inline-flex items-center gap-2 px-5 py-3 text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition"
           >
-            <ArrowRight className="w-4 h-4" />
+         
+            <ArrowRight />
           </Link>
         ) : (
-          <div />
+          <span />
         )}
       </div>
     </div>
