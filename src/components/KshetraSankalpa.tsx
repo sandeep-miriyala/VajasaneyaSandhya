@@ -33,12 +33,12 @@ const SECTIONS: Section[] = [
   {
     key: "badrinath",
     title: "బదరీనాధ",
-    content: `అధ్యబ్రహ్మణః.... మేరోః దక్షిణదిగ్భాగే వింధ్యస్యోత్తర దిగ్భాగే ఆర్యావర్తాంతర్భగత హిమాలయ దేశ కేదార బదరీనాధపర్యంతం సర నారాయణయోర్మధ్యే విష్ణుక్షేత్రే బదరీనారాయణ సన్నిధౌ అస్మिन్వర్తమాన ...`,
+    content: `అధ్యబ్రహ్మణః.... మేరోః దక్షిణదిగ్భాగే వింధ్యస్యోత్తర దిగ్భాగే ఆర్యావర్తాంతర్భగత హిమాలయ దేశ కేదార బదరీనాధపర్యంతం సర నారాయణయోర్మధ్యే విష్ణుక్షేత్రే బదరీనారాయణ సన్నిధౌ అస్మిన్వర్తమాన ...`,
   },
   {
     key: "maduranagara",
     title: "మధురానగరే",
-    content: `అధ్య బ్రహ్మణః..... మేరోః దక్షిణదిగ్భాగే వింధ్యస్యోత్తర దిగ్భాగే ఆర్యావర్తాంతర్భగత బ్రహ్మావర్తైక దేశే యమునా నదీ దక్షిణతటే బ్రజమండలధ్యామ్నే మధురానామ్నీ నగరేముక్తేశ్వరక్షేత్రే శ్రీకృష్ణప్రాదుర్భావస్థలే సమస్తదేవతా`,
+    content: `అధ్య బ్రహ్మణః..... మేరోః దక్షిణదిగ్భాగే వింధ్యస్యోత్తర దిగ్భాగే ఆర్యావర్తాంతర్భగత బ్రహ్మావర్తైక దేశే యమునా నదీ దక్షిణతటే బ్రజమండలధామ్నే మధురానామ్నీ నగరేముక్తేశ్వరక్షేత్రే శ్రీకృష్ణప్రాదుర్భావస్థలే సమస్తదేవతా`,
   },
   {
     key: "gokarna",
@@ -53,7 +53,8 @@ const SECTIONS: Section[] = [
   {
     key: "arikesha",
     title: "ఋషీకేష్",
-    content: `అధ్యబ్రహ్మణఃమేరోః దక్షిణ దిగ్భాగే వింధ్యస్యోత్తర దిగ్భాగే ఆధ్యావర్తాంతర్భగత హిమాలయ దేశే కేదారఖండే సరనారాయణ క్షేత్రే మాయాపుర్యాం గంగాతీరే ఆస్మిస్వర్తమానేన శాలివాహనశకే.`,
+    content: `
+అధ్యబ్రహ్మణఃమేరోః దక్షిణ దిగ్భాగే వింధ్యస్యోత్తర దిగ్భాగే ఆర్యావర్తాంతర్భగత హిమాలయ దేశే కేదారఖండే సరనారాయణ క్షేత్రే మాయాపుర్యాం గంగాతీరే ఆస్మిస్వర్తమానేన శాలివాహనశకే.`,
   },
 ];
 
@@ -117,7 +118,7 @@ export default function Kshetra() {
     <section
       style={{
         background: "#fff8e1",
-        padding: "3rem 1rem",
+        padding: "2rem 1rem",
         fontFamily: "'Noto Serif Telugu', serif",
         color: "#4e342e",
         minHeight: "100vh",
@@ -133,7 +134,7 @@ export default function Kshetra() {
           margin: "0 auto",
           display: "flex",
           flexDirection: "column",
-          gap: "1.75rem",
+          gap: "1.25rem",
           padding: "0 1rem",
           background: "#fffdf6",
           boxShadow: "inset 0 0 20px rgba(255, 241, 209, 0.5)",
@@ -142,26 +143,26 @@ export default function Kshetra() {
       >
         <h1
           style={{
-            fontSize: "2.75rem",
+            fontSize: "2.25rem",
             fontWeight: 900,
             textAlign: "center",
-            marginBottom: "2.5rem",
+            marginBottom: "2rem",
             color: "#b71c1c",
             userSelect: "none",
             textShadow: "1px 1px 2px rgba(183, 28, 28, 0.3)",
             letterSpacing: "0.05em",
           }}
         >
-          క్షేత్రసంకల్పాః ({displayedSections.length} క్షేత్రాలు)
+      క్షేత్రాలు {displayedSections.length}
         </h1>
 
         <div
           style={{
             display: "flex",
             flexWrap: "wrap",
-            gap: "1rem",
+            gap: "0.8rem",
             justifyContent: "center",
-            marginBottom: "2.5rem",
+            marginBottom: "2rem",
             userSelect: "none",
           }}
         >
@@ -169,12 +170,12 @@ export default function Kshetra() {
             style={{
               position: "relative",
               width: "100%",
-              maxWidth: 350,
+              maxWidth: 320,
               display: "flex",
               alignItems: "center",
               border: "2px solid #b71c1c",
               borderRadius: 8,
-              paddingLeft: "2.6rem",
+              paddingLeft: "2.4rem",
               boxSizing: "border-box",
               background: "#fffaf0",
               transition: "box-shadow 0.3s ease, border-color 0.3s ease",
@@ -182,12 +183,11 @@ export default function Kshetra() {
           >
             <FiSearch
               aria-hidden="true"
-              size={18}
+              size={16}
               style={{ position: "absolute", left: 10, color: "#b71c1c" }}
             />
             <input
               type="search"
-              className="kshetra-search"
               placeholder="క్షేత్రాలను శోధించండి..."
               value={searchTerm}
               onChange={onSearchChange}
@@ -195,8 +195,8 @@ export default function Kshetra() {
               style={{
                 border: "none",
                 outline: "none",
-                padding: "0.7rem 1rem",
-                fontSize: "1.125rem",
+                padding: "0.6rem 1rem",
+                fontSize: "1rem",
                 fontFamily: "'Noto Serif Telugu', serif",
                 background: "transparent",
                 color: "#4e342e",
@@ -217,7 +217,7 @@ export default function Kshetra() {
                   border: "none",
                   color: "#b71c1c",
                   cursor: "pointer",
-                  fontSize: "1.2rem",
+                  fontSize: "1rem",
                   padding: 0,
                   display: "flex",
                   alignItems: "center",
@@ -226,7 +226,7 @@ export default function Kshetra() {
                   transition: "background-color 0.2s ease",
                 }}
               >
-                <FiX size={18} />
+                <FiX size={16} />
               </button>
             )}
           </div>
@@ -236,9 +236,9 @@ export default function Kshetra() {
             onChange={onDropdownChange}
             aria-label="క్షేత్రం ఎంపిక చేయండి"
             style={{
-              flex: "0 0 260px",
-              padding: "0.75rem 1rem",
-              fontSize: "1.125rem",
+              flex: "0 0 220px",
+              padding: "0.6rem 1rem",
+              fontSize: "1rem",
               border: "2px solid #b71c1c",
               borderRadius: 8,
               background: "white",
@@ -247,6 +247,7 @@ export default function Kshetra() {
               cursor: "pointer",
               boxSizing: "border-box",
               userSelect: "text",
+              minWidth: 150,
             }}
           >
             <option value="">క్షేత్రం ఎంచుకోండి</option>
@@ -264,8 +265,8 @@ export default function Kshetra() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "2rem",
-            maxHeight: "60vh",
+            gap: "1.5rem",
+            maxHeight: "50vh",
             overflowY: "auto",
             paddingRight: 8,
             outline: "none",
@@ -275,11 +276,11 @@ export default function Kshetra() {
           {displayedSections.length === 0 ? (
             <p
               style={{
-                fontSize: "1.125rem",
+                fontSize: "1rem",
                 color: "#b71c1c",
                 textAlign: "center",
                 fontWeight: 700,
-                padding: "4rem 0",
+                padding: "3rem 0",
                 userSelect: "none",
               }}
             >
@@ -301,43 +302,42 @@ export default function Kshetra() {
                 }}
                 style={{
                   background: "white",
-                  borderRadius: 14,
-                  padding: "1.75rem 2.5rem",
+                  borderRadius: 12,
+                  padding: "1.25rem 2rem",
                   cursor: "pointer",
                   transition:
                     "background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease",
-                  outlineOffset: 5,
+                  outlineOffset: 4,
                   userSelect: "text",
-                  border:
-                    selectedKey === sec.key ? "3px solid #b71c1c" : "none",
+                  border: selectedKey === sec.key ? "2.5px solid #b71c1c" : "none",
                   boxShadow:
                     selectedKey === sec.key
-                      ? "0 10px 26px rgba(183, 28, 28, 0.4)"
-                      : "0 6px 14px rgba(183, 28, 28, 0.1)",
+                      ? "0 8px 20px rgba(183, 28, 28, 0.35)"
+                      : "0 4px 10px rgba(183, 28, 28, 0.15)",
                 }}
               >
                 <h2
                   style={{
                     fontWeight: 900,
-                    fontSize: "1.75rem",
+                    fontSize: "1.4rem",
                     color: "#b71c1c",
-                    marginBottom: "1.2rem",
+                    marginBottom: "1rem",
                     userSelect: "text",
-                    textShadow: "1.2px 1.2px 2px rgba(183, 28, 28, 0.3)",
-                    letterSpacing: "0.04em",
+                    textShadow: "1px 1px 2px rgba(183, 28, 28, 0.3)",
+                    letterSpacing: "0.03em",
                   }}
                 >
                   {sec.title.trim()}
                 </h2>
                 <p
                   style={{
-                    fontSize: "1.1875rem",
-                    lineHeight: 1.85,
+                    fontSize: "1rem",
+                    lineHeight: 1.6,
                     whiteSpace: "pre-wrap",
                     color: "#4e342e",
                     userSelect: "text",
                     fontVariantEastAsian: "full-width",
-                    letterSpacing: "0.04em",
+                    letterSpacing: "0.03em",
                   }}
                 >
                   {sec.content}
@@ -353,35 +353,35 @@ export default function Kshetra() {
             aria-label="WhatsAppలో పంచుకోండి"
             onClick={() => shareOnWhatsApp(selectedText)}
             style={{
-              marginTop: "3rem",
+              marginTop: "2.5rem",
               alignSelf: "center",
               backgroundColor: "#25d366",
               border: "none",
               color: "white",
-              fontWeight: 800,
-              fontSize: "1.3rem",
+              fontWeight: 700,
+              fontSize: "1.1rem",
               cursor: "pointer",
               display: "inline-flex",
               alignItems: "center",
-              gap: "0.9rem",
-              padding: "1rem 3rem",
+              gap: "0.7rem",
+              padding: "0.75rem 2rem",
               borderRadius: "9999px",
-              boxShadow: "0 7px 16px rgba(37, 211, 102, 0.5)",
+              boxShadow: "0 6px 14px rgba(37, 211, 102, 0.5)",
               transition: "background-color 0.3s ease, box-shadow 0.3s ease",
               userSelect: "none",
             }}
             onMouseEnter={(e) => {
               (e.currentTarget.style.backgroundColor = "#128c4a");
               (e.currentTarget.style.boxShadow =
-                "0 10px 22px rgba(18, 140, 74, 0.8)");
+                "0 8px 18px rgba(18, 140, 74, 0.8)");
             }}
             onMouseLeave={(e) => {
               (e.currentTarget.style.backgroundColor = "#25d366");
               (e.currentTarget.style.boxShadow =
-                "0 7px 16px rgba(37, 211, 102, 0.5)");
+                "0 6px 14px rgba(37, 211, 102, 0.5)");
             }}
           >
-            <FiShare2 size={24} color="white" aria-hidden="true" />
+            <FiShare2 size={20} color="white" aria-hidden="true" />
             <span>వాట్సాప్ లో పంచుకోండి</span>
           </button>
         )}
