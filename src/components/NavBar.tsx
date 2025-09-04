@@ -44,6 +44,7 @@ export default function NavBar() {
     { name: "home", label: "Home", href: "/" },
     { name: "pravar", label: "ప్రవర", href: "/PravarForm" },
     { name: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker" },
+     { name: "KshetraSankalpa", label: "క్షేత్రసంకల్పాః", href: "/KshetraSankalpa" },
   ];
 
   // Listen for native beforeinstallprompt event to show custom install button

@@ -1,0 +1,187 @@
+.kshetra-section {
+  background: #fff8e1;
+  padding: 3rem 1rem;
+  font-family: "Noto Serif Telugu", serif;
+  color: #4e342e;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.kshetra-container {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 0 1rem;
+}
+
+.kshetra-main-title {
+  font-size: 2.75rem;
+  font-weight: 900;
+  text-align: center;
+  margin-bottom: 2rem;
+  color: #b71c1c;
+  user-select: none;
+}
+
+.kshetra-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.kshetra-controls > * {
+  flex-shrink: 0;
+}
+
+.kshetra-search {
+  flex: 1 1 300px;
+  padding: 0.75rem 1rem;
+  font-size: 1.125rem;
+  border: 2px solid #b71c1c;
+  border-radius: 0.5rem;
+  outline-offset: 2px;
+  font-family: "Noto Serif Telugu", serif;
+  box-sizing: border-box;
+}
+
+.kshetra-search::placeholder {
+  color: #a05240;
+  opacity: 0.7;
+}
+
+.kshetra-search:focus {
+  border-color: #7b1fa2;
+  box-shadow: 0 0 6px #ab47bc;
+}
+
+.kshetra-select {
+  flex: 0 0 250px;
+  padding: 0.75rem 1rem;
+  font-size: 1.125rem;
+  border: 2px solid #b71c1c;
+  border-radius: 0.5rem;
+  background: white;
+  color: #4e342e;
+  font-family: "Noto Serif Telugu", serif;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.kshetra-select:focus {
+  border-color: #7b1fa2;
+  box-shadow: 0 0 6px #ab47bc;
+}
+
+.kshetra-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  outline: none;
+}
+
+.kshetra-no-results {
+  font-size: 1.125rem;
+  color: #b71c1c;
+  text-align: center;
+  font-weight: 700;
+  user-select: none;
+  padding: 2rem 0;
+}
+
+.kshetra-item {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgb(183 28 28 / 0.15);
+  padding: 1.5rem 2rem;
+  cursor: pointer;
+  transition: background-color 0.3s, border-color 0.3s;
+  outline-offset: 3px;
+  user-select: text;
+}
+
+.kshetra-item:hover,
+.kshetra-item:focus-visible {
+  background-color: #fff3e0;
+  border: 2px solid #b71c1c;
+  outline: none;
+}
+
+.kshetra-item.selected {
+  background-color: #fbe9e7;
+  border: 2px solid #b71c1c;
+}
+
+.kshetra-subtitle {
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: #b71c1c;
+  margin-bottom: 0.75rem;
+  user-select: text;
+}
+
+.kshetra-text {
+  font-size: 1.125rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  user-select: text;
+  color: #4e342e;
+}
+
+.kshetra-whatsapp-btn {
+  margin-top: 2rem;
+  align-self: center;
+  background-color: #25d366;
+  border: none;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 2rem;
+  font-size: 1.125rem;
+  border-radius: 9999px;
+  transition: background-color 0.3s ease;
+  user-select: none;
+}
+
+.kshetra-whatsapp-btn:hover,
+.kshetra-whatsapp-btn:focus-visible {
+  background-color: #128c4a;
+  outline: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .kshetra-main-title {
+    font-size: 2rem;
+  }
+
+  .kshetra-search,
+  .kshetra-select {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .kshetra-subtitle {
+    font-size: 1.25rem;
+  }
+
+  .kshetra-text {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .kshetra-item {
+    padding: 1rem 1.25rem;
+  }
+
+  .kshetra-whatsapp-btn {
+    font-size: 1rem;
+    padding: 0.5rem 1.5rem;
+  }
+}
