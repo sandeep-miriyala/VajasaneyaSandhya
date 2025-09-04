@@ -20,10 +20,10 @@ interface PanchangListProps {
 export default function PanchangList({ panchangData }: PanchangListProps) {
   const panchangItems: Array<[string, string | undefined]> = [
    
-    ['తి', panchangData.Tithi],
-    ['తి ప్రా', panchangData.Tithi_Start],
+    ['తి. ', panchangData.Tithi],
+    ['తి.ప్రా', panchangData.Tithi_Start],
     ['తి ము', panchangData.Tithi_End],
-     ['రో', panchangData.Day],
+     ['రోజు', panchangData.Day],
     ['న', panchangData.Nakshatra],
     ['యోగం ', panchangData.Yoga],
     ['కర్ణ ', panchangData.Karna]

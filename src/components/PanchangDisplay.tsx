@@ -16,15 +16,15 @@ interface PanchangDisplayProps {
 
 export default function PanchangDisplay({ panchangData }: PanchangDisplayProps) {
   const panchangItems: Array<[string, string | undefined]> = [
-    ['రోజు (Day)', panchangData.Day],
-    ['తి (Tithi)', panchangData.Tithi],
-    ['తి ప్రారంభం (Tithi Start)', panchangData.Tithi_Start],
-    ['తి ముగింపు (Tithi End)', panchangData.Tithi_End],
-    ['నక్షత్రం (Nakshatra)', panchangData.Nakshatra],
-    ['కర్ణ (Karna)', panchangData.Karna],
-    ['యోగం (Yoga)', panchangData.Yoga],
-    ['రాశి (Raasi)', panchangData.Raasi],
-    ['అయానంస (Ayanamsa)', panchangData.Ayanamsa],
+    ['రోజు ', panchangData.Day],
+    ['తి ', panchangData.Tithi],
+    ['తి ప్రా ', panchangData.Tithi_Start],
+    ['తి.ము ', panchangData.Tithi_End],
+    ['నక్ష', panchangData.Nakshatra],
+    ['కర్ణ', panchangData.Karna],
+    ['యోగం ', panchangData.Yoga],
+   /*  ['రాశి ', panchangData.Raasi],
+    ['అయానంస', panchangData.Ayanamsa], */
   ];
 
   return (
