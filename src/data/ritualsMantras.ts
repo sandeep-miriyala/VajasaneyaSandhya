@@ -31,7 +31,7 @@ export const ritualsMantras: { [slug: string]: RitualData } = {
   // యాజ్ఞవల్క్య ప్రార్థన
   sriGaneshayaNamah: {
     title: "యాజ్ఞవల్క్య ప్రార్థన",
-    description: "యాజ్ఞవల్క్య ప్రార్థన",
+    description: "యాజ్ఞవల్క్య ",
     instructions: [
       {
         mantra: [
@@ -87,7 +87,7 @@ export const ritualsMantras: { [slug: string]: RitualData } = {
   },
 AchmanamMantras:{
   title: " ఆచమన మంత్రం",
-  description: "  ఆచమన మంత్రం",
+  description: " ఆచమన మంత్రం",
   instructions: [
     {
       mantra: [ [ { char: "ఓం" }, { char: "కేశవాయ" }, { char: "స్వాహా" } ] ],
@@ -177,7 +177,7 @@ AchmanamMantras:{
 },
   BrahmaKarma: {
     title: "బ్రహ్మ కర్మ భూమి ప్రార్థనము",
-    description: "బ్రహ్మ కర్మ భూమి ప్రార్థనము",
+    description: "భూమి ప్రార్థనము",
     instructions: [
       {
          mantra: " ఉగ్రభూతపిశాచాస్తే ఇత్యేతే భూమి భారకాః | భూతానామవిరోధేన బ్రహ్మ కర్మ సమారభే ॥"
@@ -267,7 +267,40 @@ AchmanamMantras:{
        { mantra: "గంగే చ ! యమునే ! కృష్ణ ! గోదావరి ! సరస్వతి । నర్మదే ! సింధు ! కావేరి జలేస్మిన్ సన్నిధిం కురు ॥"
     },
     ],
-  }
+  },
+
+  Apohisthati:{  title: "ఆపోహిష్ఠతి",
+  description: "ఆపోహిష్ఠతి",
+   instructions: [
+    {
+      mantra:
+        "ఆపోహిష్ఠతి తిసృణాం సింధుద్వీప ఋషిః|గాయత్రీ ఛన్దః|ఆపో దేవతా।మార్జనే వినియోగః॥",
+    },
+    {
+      mantra: [
+       
+        [ 
+          { char: "ఓం ఆ" },
+         { char: "పో",pitch:"low" },
+          { char: "హిష్ఠా "  },
+          { char: "మ",pitch:"high" },
+          {char : "యో ", pitch:"low"},
+          {char:"భువః"},
+          { char: "ఓమ్ తా" },
+          {char : "న ", pitch:"high"},
+          {char : "ఊ ", pitch:"low"},
+          {char : "ర్జే "},
+          {char : "ద ",pitch:"high"},
+          {char:"ధాతన |"},
+       {char:"ఓమ్ "},
+       {char:"మ ",pitch:"low"},
+        ],
+      ],
+    },
+  ],
+
+}
+
 
 
 };

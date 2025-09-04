@@ -128,7 +128,7 @@ export default function NavBar() {
         >
           <Image
             src="/icons/Logo.png"
-            alt="వాజసనేయీ సంధ్యావందనం లోগో"
+            alt="వాజసనేయీ సంధ్యావందనం లో"
             width={36}
             height={36}
             className="logo-img"
