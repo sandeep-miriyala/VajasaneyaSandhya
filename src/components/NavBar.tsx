@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import React, { useState, useEffect, useRef } from "react";
-import { Menu, ExternalLink, X, Sun, BookOpen, Clock, User } from "lucide-react";
+import { Menu, ExternalLink, X, Sun, BookOpen, Clock, User, CalendarDays } from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
 
@@ -14,16 +14,16 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
-// All tabs
 const individualTabs = [
   { name: "home", label: "Home", href: "/" },
 ];
 
-// Submenu tabs
 const yourTabs = [
   { name: "pravar", label: "ప్రవర", href: "/PravarForm" },
+  { name: "panchangamu", label: "panchangamu", href: "/panchangamu" },
   { name: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker" },
-  { name: "KshetraSankalpa", label: "క్షేత్రసంకల్పాః", href: "/KshetraSankalpa" },
+  { name: "KshetraSankalpa", label: "క్షేత్ర సంకల్పాః", href: "/KshetraSankalpa" },
+  // Removed empty object {} to avoid undefined errors
 ];
 
 export default function NavBar() {
@@ -40,26 +40,22 @@ export default function NavBar() {
   const pathname = usePathname() || "/";
   const ritualKeys = Object.keys(ritualsMantras);
 
-  // Desktop: highlight active tab/subtab
-  const allTabs = [
-    ...individualTabs,
-    // yourTabs will be handled in submenu below
-  ];
   // Identify active tab for highlight
   const activeTab =
     individualTabs.find(tab => tab.href && pathname.startsWith(tab.href)) ||
     yourTabs.find(tab => tab.href && pathname.startsWith(tab.href)) ||
     individualTabs[0];
 
-  // Icons per tab
+  // Icons per tab - added panchangamu with CalendarDays icon
   const tabIcons: Record<string, React.ReactNode> = {
     home: <Sun className="inline mr-1" size={16} aria-hidden="true" />,
     pravar: <BookOpen className="inline mr-1" size={16} aria-hidden="true" />,
     practicetracker: <Clock className="inline mr-1" size={16} aria-hidden="true" />,
     KshetraSankalpa: <BookOpen className="inline mr-1" size={16} aria-hidden="true" />,
+    panchangamu: <CalendarDays className="inline mr-1" size={16} aria-hidden="true" />,
   };
 
-  // Listen for beforeinstallprompt
+  // beforeinstallprompt logic remains unchanged
   useEffect(() => {
     function handleBeforeInstallPrompt(e: BeforeInstallPromptEvent) {
       e.preventDefault();
@@ -71,6 +67,7 @@ export default function NavBar() {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt as EventListener);
     };
   }, []);
+
   useEffect(() => {
     if (localStorage.getItem("pwa-install-dismissed") === "true") {
       setInstallVisible(false);
@@ -78,15 +75,11 @@ export default function NavBar() {
     }
   }, []);
 
-  // Dropdown outside clicks
+  // Click outside dropdown handlers
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (
-        dropdownRef.current && !dropdownRef.current.contains(event.target as Node)
-      ) setDropdownOpen(false);
-      if (
-        yourRef.current && !yourRef.current.contains(event.target as Node)
-      ) setYourOpen(false);
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) setDropdownOpen(false);
+      if (yourRef.current && !yourRef.current.contains(event.target as Node)) setYourOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -127,13 +120,15 @@ export default function NavBar() {
               key={tab.name}
               href={tab.href ?? "#"}
               className={`nav-btn ${
-                activeTab.name === tab.name ? "bg-yellow-200 text-yellow-900 border-b-2 border-yellow-600" : "text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900"
+                activeTab?.name?.toLowerCase() === tab.name?.toLowerCase()
+                  ? "bg-yellow-200 text-yellow-900 border-b-2 border-yellow-600"
+                  : "text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900"
               }`}
-              aria-current={activeTab.name === tab.name ? "page" : undefined}
+              aria-current={activeTab?.name?.toLowerCase() === tab.name?.toLowerCase() ? "page" : undefined}
               role="menuitem"
               tabIndex={0}
             >
-              {tabIcons[tab.name.toLowerCase()] ?? null}
+              {tabIcons[tab.name?.toLowerCase() ?? ""] ?? null}
               <span>{tab.label}</span>
             </Link>
           ))}
@@ -143,7 +138,9 @@ export default function NavBar() {
             <button
               onClick={toggleYour}
               className={`nav-btn flex items-center gap-1 ${
-                yourTabs.some(tab => pathname.startsWith(tab.href)) ? "bg-yellow-200 text-yellow-900 border-b-2 border-yellow-600" : "text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900"
+                yourTabs.some(tab => tab.href && pathname.startsWith(tab.href))
+                  ? "bg-yellow-200 text-yellow-900 border-b-2 border-yellow-600"
+                  : "text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900"
               }`}
               aria-haspopup="true"
               aria-expanded={yourOpen}
@@ -165,12 +162,16 @@ export default function NavBar() {
                   <Link
                     key={tab.name}
                     href={tab.href ?? "#"}
-                    className={`dropdown-link flex items-center gap-2 px-3 py-2 ${pathname.startsWith(tab.href) ? "bg-yellow-100 text-yellow-900" : "text-[#4e342e] hover:bg-yellow-50"}`}
+                    className={`dropdown-link flex items-center gap-2 px-3 py-2 ${
+                      tab.href && pathname.startsWith(tab.href)
+                        ? "bg-yellow-100 text-yellow-900"
+                        : "text-[#4e342e] hover:bg-yellow-50"
+                    }`}
                     onClick={() => setYourOpen(false)}
                     role="menuitem"
                     tabIndex={0}
                   >
-                    {tabIcons[tab.name.toLowerCase()] ?? null}
+                    {tabIcons[tab.name?.toLowerCase() ?? ""] ?? null}
                     {tab.label}
                   </Link>
                 ))}
@@ -254,12 +255,14 @@ export default function NavBar() {
               href={tab.href ?? "#"}
               onClick={closeMenus}
               className={`block px-3 py-2 rounded-md mb-2 font-semibold flex items-center gap-2 ${
-                activeTab.name === tab.name ? "bg-yellow-200 text-yellow-900" : "text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900"
+                activeTab?.name?.toLowerCase() === tab.name?.toLowerCase()
+                  ? "bg-yellow-200 text-yellow-900"
+                  : "text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900"
               }`}
               role="menuitem"
               tabIndex={0}
             >
-              {tabIcons[tab.name.toLowerCase()] ?? null}
+              {tabIcons[tab.name?.toLowerCase() ?? ""] ?? null}
               {tab.label}
             </Link>
           ))}
@@ -275,12 +278,12 @@ export default function NavBar() {
                 href={tab.href ?? "#"}
                 onClick={closeMenus}
                 className={`block px-3 py-2 rounded-md mb-2 flex items-center gap-2 text-[#4e342e] hover:bg-yellow-100${
-                  pathname.startsWith(tab.href) ? " bg-yellow-100 text-yellow-900" : ""
+                  tab.href && pathname.startsWith(tab.href) ? " bg-yellow-100 text-yellow-900" : ""
                 }`}
                 role="menuitem"
                 tabIndex={0}
               >
-                {tabIcons[tab.name.toLowerCase()] ?? null}
+                {tabIcons[tab.name?.toLowerCase() ?? ""] ?? null}
                 {tab.label}
               </Link>
             ))}
