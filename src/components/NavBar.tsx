@@ -20,10 +20,10 @@ const individualTabs = [
 
 const yourTabs = [
   { name: "pravar", label: "ప్రవర", href: "/PravarForm" },
-  { name: "panchangamu", label: "panchangamu", href: "/panchangamu" },
+  { name: "panchangamu", label: "పంచాంగము", href: "/panchangamu" },
   { name: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker" },
   { name: "KshetraSankalpa", label: "క్షేత్ర సంకల్పాః", href: "/KshetraSankalpa" },
-  // Removed empty object {} to avoid undefined errors
+
 ];
 
 export default function NavBar() {
