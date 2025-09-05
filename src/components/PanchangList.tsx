@@ -46,8 +46,8 @@ export default function PanchangList({ panchangData }: PanchangListProps) {
 
     try {
       const canvas = await html2canvas(containerRef.current, {
-        scrollY: -window.scrollY, // to capture visible part correctly
-        scale: 2, // for better resolution
+        scrollY: -window.scrollY,
+        scale: 2,
         useCORS: true,
       });
       const dataUrl = canvas.toDataURL('image/png');
@@ -58,16 +58,17 @@ export default function PanchangList({ panchangData }: PanchangListProps) {
     }
   };
 
-  // Generate text share fallback with Panchang details
+  // Generate WhatsApp share text with Panchang details and date
   const generateShareText = () => {
-    return panchangItems
+    const details = panchangItems
       .map(([label, value]) => `${label}: ${value ?? '-'}`)
       .join('\n');
+
+    // Add date and disclaimer note
+    return `ఈ రోజుకి పంచాంగము: ${formattedDate}\n\n${details}\n\nఇది ప్రోగ్రాము ద్వారా ఆటోమేటిగ్గా తయారు చేయబడింది. తప్పు ఉంటే దయచేసి మానవ మార్గదర్శకాల్లో చూడండి.`;
   };
 
-  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
-    `ఈరోజు పంచాంగము:\n${generateShareText()}`
-  )}`;
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(generateShareText())}`;
 
   return (
     <div className="max-w-4xl mx-auto bg-yellow-50 p-6 rounded-lg shadow-md select-none">
@@ -78,7 +79,11 @@ export default function PanchangList({ panchangData }: PanchangListProps) {
         ఈ రోజు తేదీ: {formattedDate}
       </h2>
 
-      <div ref={containerRef} className="max-w-md mx-auto text-left space-y-4">
+      <div
+        ref={containerRef}
+        className="max-w-md mx-auto text-left space-y-4"
+        aria-label="పంచాంగ వివరాలు"
+      >
         {panchangItems.map(([label, value]) => (
           <div
             key={label}
@@ -96,6 +101,7 @@ export default function PanchangList({ panchangData }: PanchangListProps) {
         <button
           onClick={handleCapture}
           className="px-4 py-2 bg-yellow-700 hover:bg-yellow-800 text-white font-semibold rounded shadow-sm transition"
+          aria-label="పంచాంగ స్క్రీన్ షాట్ తీసుకోండి"
         >
           పంచాంగ స్క్రీన్ షాట్ తీసుకోండి
         </button>
@@ -107,6 +113,9 @@ export default function PanchangList({ panchangData }: PanchangListProps) {
               alt="పంచాంగ స్నాప్ షాట్"
               className="w-72 rounded shadow-lg border border-yellow-300"
             />
+            <p className="mt-2 text-xs text-yellow-700 italic text-center max-w-xs">
+              (ఫొటో ప్రోగ్రాము ద్వారా ఆటోమేటిగ్గా తయారు చేయబడింది. తప్పు ఉంటే దయచేసి మానవ మార్గదర్శకాన్ని చూడండి)
+            </p>
             <a
               href={imgSrc}
               download={`panchang_${formattedDate}.png`}
@@ -127,10 +136,6 @@ export default function PanchangList({ panchangData }: PanchangListProps) {
         >
           WhatsApp ద్వారా పంచాంగం షేర్ చేయండి
         </a>
-
-        <p className="mt-3 text-xs text-yellow-700 italic max-w-sm text-center">
-          (WhatsApp కోసం చిత్రాన్ని ముందుగా డౌన్లోడ్ చేసి, అందులోకి షేర్ చేసుకోండి)
-        </p>
       </div>
     </div>
   );
