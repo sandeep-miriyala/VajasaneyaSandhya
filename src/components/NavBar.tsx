@@ -270,7 +270,7 @@ export default function NavBar() {
           {/* 'Your' submenu for mobile */}
           <div className="mt-2">
             <h3 className="text-yellow-900 font-semibold mb-1 flex items-center gap-1">
-              <User size={16} aria-hidden="true" /> Your
+              <User size={16} aria-hidden="true" /> సద్వినియోగం
             </h3>
             {yourTabs.map(tab => (
               <Link
