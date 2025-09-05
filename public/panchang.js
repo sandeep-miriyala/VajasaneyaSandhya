@@ -13,6 +13,73 @@ var kar = [ "బావ","బలవ","కౌలవ","తైతుల","గరజ"
 var yog = ["విష్కంభ","పృథి","ఆయుష్మాన్","సౌభాగ్య","శోభన","అతిగండ","శుకర్మణ్","ధృతి","సూళ","గంధ","వృద్ధి","ధ్రువ","వ్యాఘట","హర్ష","వజ్ర","సిద్ధి","వ్యతిపాత","వరియాన్","పరిగ్హ","శివ","సిద్ధ","సాధ్య","శుభ","శుక్ల","బ్రమ్హ","ఇంద్ర","వైద్రుతి"];
 var range = [1,31,0,0,-3000,4000,0,23,0,59,-12,12,0,59];
 
+
+
+const teluguYears = [
+  "ప్రభవి",
+  "విభవ",
+  "శుక్ల",
+  "ప్రమోదూత",
+  "ప్రజోత్పత్తి",
+  "అంగీరస",
+  "శ్రీముఖ",
+  "భావ",
+  "యువ",
+  "ధాత",
+  "ఈశ్వర",
+  "బహుధాన్య",
+  "ప్రమాది",
+  "విక్రమ",
+  "వృష",
+  "చిత్రభాను",
+  "స్వభాను",
+  "తారణ",
+  "పార్థివ",
+  "వ్యయ",
+  "సర్వజిత్తు",
+  "సర్వధారి",
+  "విరోధి",
+  "వికృతి",
+  "ఖర",
+  "నందన",
+  "విజయ",
+  "జయ",
+  "మన్మథ",
+  "దుర్ముఖి",
+  "హేవిళంబి",
+  "విళంబి",
+  "వికారి",
+  "శార్వరి",
+  "ప్లవ",
+  "శుభకృతు",
+  "శోభకృతు",
+  "క్రోధి",
+  "విశ్వావసు",
+  "పరాభవ",
+  "ప్లవంగ",
+  "కీలక",
+  "సౌమ్య",
+  "సాధారణ",
+  "విరోధికృతు",
+  "పరీధావి",
+  "ప్రమాదీశ",
+  "ఆనంద",
+  "రాక్షస",
+  "నల",
+  "పింగళ",
+  "కాళయుక్తి",
+  "సిద్ధార్థి",
+  "రౌద్రి",
+  "దుర్మతి",
+  "దుందుభి",
+  "రుధిరోద్గారి",
+  "రక్తాక్షి",
+  "క్రోధన",
+  "అక్షయ"
+];
+
+
+
 /* 
 var zn = ["Mesha","Vrushabha","Mithuna","Karkataka","Simha","Kanya","Tula","Vrushchika","Dhanu","Makara","Kumbha","Meena"];
 var wd = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -757,6 +824,15 @@ wday = Math.floor(jdn - dn1);
 return wday;
 }
 
+function getTeluguYear(d) {
+            const year = d.getFullYear();
+            // 1867 సంవత్సరాన్ని "ప్రభవి" గా తీసుకుని, దాని ప్రకారం ఇండెక్స్ లెక్కించండి.
+            const referenceYear = 1867;
+            let index = (year - referenceYear) % 60;
+            // ప్రతికూల (negative) ఇండెక్స్ ఉంటే సరిచేయండి
+            if (index < 0) index += 60;
+            return teluguYears[index];
+        }
 panchang = {
  Day: {},
  Tithi: {},
@@ -765,6 +841,7 @@ panchang = {
  Yoga: {},
  Ayanamsa: {},
  Raasi:{},
+ Year:{},
  version: "0.2",
  calculate: function(d,cb){
    var n_wday, n_tithi=1, n_naksh=1, n_karana, n_yoga;
@@ -856,6 +933,7 @@ with(Math){
 var z = floor(abs(fix360(Lmoon + ayanamsa))/30);
 }
 
+
     this.Ayanamsa.name = lon2dms(ayanamsa);
     this.Raasi.name = zn[z];
     this.Nakshatra.name =naks[n_naksh];
@@ -870,9 +948,10 @@ var z = floor(abs(fix360(Lmoon + ayanamsa))/30);
     this.Yoga.start = s_yoga.start;
     this.Yoga.end = s_yoga.end;
 
-  this.Tithi.name = paksha + " - " + tith[n_tithi];
+     this.Tithi.name = paksha + " - " + tith[n_tithi];
     this.Tithi.start = s_tithi.start;
     this.Tithi.end = s_tithi.end;
+    this.teluguYears = getTeluguYear(d); // Add this line
     if (cb) { cb();}
 }
 }
