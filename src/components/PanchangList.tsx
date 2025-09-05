@@ -1,4 +1,5 @@
-import PanchangItem from './PanchangItem';
+import React, { useRef, useState } from 'react';
+import html2canvas from 'html2canvas';
 
 interface PanchangData {
   Day?: string;
@@ -17,7 +18,6 @@ interface PanchangListProps {
 }
 
 export default function PanchangList({ panchangData }: PanchangListProps) {
-  // Get today's date formatted in Telugu locale
   const today = new Date();
   const formattedDate = today.toLocaleDateString('te-IN', {
     year: 'numeric',
@@ -27,7 +27,7 @@ export default function PanchangList({ panchangData }: PanchangListProps) {
   });
 
   const panchangItems: Array<[string, string | undefined]> = [
-    ['తిథి.', panchangData.Tithi],
+    ['తిథి', panchangData.Tithi],
     ['తిథి ప్రారంభం', panchangData.Tithi_Start],
     ['తిథి ముగింపు సమయం', panchangData.Tithi_End],
     ['రోజు', panchangData.Day],
@@ -38,21 +38,100 @@ export default function PanchangList({ panchangData }: PanchangListProps) {
     ['అయానంస (Ayanamsa)', panchangData.Ayanamsa],
   ];
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [imgSrc, setImgSrc] = useState<string | null>(null);
+
+  const handleCapture = async () => {
+    if (!containerRef.current) return;
+
+    try {
+      const canvas = await html2canvas(containerRef.current, {
+        scrollY: -window.scrollY, // to capture visible part correctly
+        scale: 2, // for better resolution
+        useCORS: true,
+      });
+      const dataUrl = canvas.toDataURL('image/png');
+      setImgSrc(dataUrl);
+    } catch (error) {
+      alert('Screenshot capture failed.');
+      console.error(error);
+    }
+  };
+
+  // Generate text share fallback with Panchang details
+  const generateShareText = () => {
+    return panchangItems
+      .map(([label, value]) => `${label}: ${value ?? '-'}`)
+      .join('\n');
+  };
+
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
+    `ఈరోజు పంచాంగము:\n${generateShareText()}`
+  )}`;
+
   return (
-    <div className="max-w-4xl mx-auto text-center mb-4">
-      <h2 className="text-xl font-semibold mb-2 text-yellow-900 select-none">
+    <div className="max-w-4xl mx-auto bg-yellow-50 p-6 rounded-lg shadow-md select-none">
+      <h2
+        className="text-2xl font-bold mb-4 text-yellow-900 text-center border-b border-yellow-300 pb-3"
+        aria-label={`ఈ రోజు తేదీ: ${formattedDate}`}
+      >
         ఈ రోజు తేదీ: {formattedDate}
       </h2>
 
-    <div className="max-w-md mx-auto text-left space-y-2">
-  {panchangItems.map(([label, value]) => (
-    <div key={label} className="flex">
-      <span className="font-semibold text-yellow-800 min-w-[140px]">{label}:</span>
-      <span className="text-yellow-900">{value ?? "-"}</span>
-    </div>
-  ))}
-</div>
+      <div ref={containerRef} className="max-w-md mx-auto text-left space-y-4">
+        {panchangItems.map(([label, value]) => (
+          <div
+            key={label}
+            className="flex items-center justify-between bg-yellow-100 rounded-md px-4 py-2 shadow-sm"
+            tabIndex={0}
+            aria-label={`${label} గా: ${value ?? 'లభ్యం లేదు'}`}
+          >
+            <span className="font-semibold text-yellow-800">{label}</span>
+            <span className="text-yellow-900 font-medium">{value ?? '-'}</span>
+          </div>
+        ))}
+      </div>
 
+      <div className="mt-6 flex flex-col items-center gap-3">
+        <button
+          onClick={handleCapture}
+          className="px-4 py-2 bg-yellow-700 hover:bg-yellow-800 text-white font-semibold rounded shadow-sm transition"
+        >
+          పంచాంగ స్క్రీన్ షాట్ తీసుకోండి
+        </button>
+
+        {imgSrc && (
+          <>
+            <img
+              src={imgSrc}
+              alt="పంచాంగ స్నాప్ షాట్"
+              className="w-72 rounded shadow-lg border border-yellow-300"
+            />
+            <a
+              href={imgSrc}
+              download={`panchang_${formattedDate}.png`}
+              className="mt-2 px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded shadow-sm inline-block"
+              aria-label="పంచాంగ చిత్రం డౌన్లోడ్ చేయండి"
+            >
+              చిత్రం డౌన్లోడ్ చేసుకోండి
+            </a>
+          </>
+        )}
+
+        <a
+          href={whatsappShareUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded shadow-sm"
+          aria-label="WhatsApp ద్వారా పంచాంగం షేర్ చేయండి"
+        >
+          WhatsApp ద్వారా పంచాంగం షేర్ చేయండి
+        </a>
+
+        <p className="mt-3 text-xs text-yellow-700 italic max-w-sm text-center">
+          (WhatsApp కోసం చిత్రాన్ని ముందుగా డౌన్లోడ్ చేసి, అందులోకి షేర్ చేసుకోండి)
+        </p>
+      </div>
     </div>
   );
 }
