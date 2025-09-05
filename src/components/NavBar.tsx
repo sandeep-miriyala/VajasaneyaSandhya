@@ -110,40 +110,25 @@ export default function NavBar() {
 
 <Link
   href="/"
-  // Reduced padding and gap for a smaller box size
-  className="flex items-center gap-3 bg-[#fefce8] rounded-xl p-2 shadow-md transition-all hover:shadow-lg"
+  className="flex items-center gap-2.5 rounded-lg bg-[#fefce8] p-2 shadow-sm transition-all hover:shadow-md"
   aria-label="హోమ్ పేజీకి వెళ్ళండి"
 >
   <Image
-    src="/icons/LogoStand.png" // Your logo path
+    src="/icons/LogoStand.png"
     alt="వాజసనేయీ సంధ్యావందనం లోగో"
-    width={64} // Reduced size slightly to fit the smaller box
-    height={46}
+    width={48}
+    height={34}
     priority
-    className="object-contain w-16 h-auto rounded-md"
+    className="object-contain w-12 h-auto"
   />
   
-  <div className="flex flex-col">
-    {/* Unified rich text color for high contrast */}
-    <span
-      className="select-none font-extrabold text-[#b45309] text-xl sm:text-2xl tracking-tight"
-      style={{ fontFamily: "'Noto Sans Telugu', 'Poppins', sans-serif" }}
-    >
-      వాజసనేయీ సంధ్యావందనం
-    </span>
-    
-    {/* Reduced font size for the subtitle and unified color */}
-    <span
-      className="select-none font-semibold text-[#b45309] text-sm sm:text-base mt-1"
-      style={{ fontFamily: "'Noto Sans Telugu', sans-serif" }}
-    >
-      సంధ్యా వందనం చేయండి - చేయించండి
-    </span>
-  </div>
+  <span
+    className="select-none font-bold text-[#b45309] text-xl" // Slightly larger font since there's more vertical space
+    style={{ fontFamily: "'Noto Sans Telugu', 'Poppins', sans-serif" }}
+  >
+    వాజసనేయీ సంధ్యావందనం
+  </span>
 </Link>
-
-
-
 
 
 
