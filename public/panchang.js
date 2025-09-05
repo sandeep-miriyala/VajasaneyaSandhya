@@ -827,6 +827,20 @@ Lsun0 = Lsun;
 if (Lmoon0 < Lsun0)Lmoon0 += 360;
 n_tithi = Math.floor((Lmoon0 - Lsun0)/12);
 var s_tithi = tithi(jd, n_tithi, tzone, 12);
+// Paksha calculation - add this block here
+let paksha = "";
+if (n_tithi >= 0 && n_tithi <= 14) paksha = "శుక్ల పక్షం";
+else if (n_tithi >= 15 && n_tithi <= 29) paksha = "కృష్ణ పక్షం";
+else paksha = "Unknown పక్షం";
+
+// Tithi name with Paksha prefix
+this.Tithi.name = paksha + " - " + tith[n_tithi];
+
+this.Tithi.start = s_tithi.start;
+this.Tithi.end = s_tithi.end;
+
+// Set Paksha explicitly
+this.Paksha = { name: paksha };
 
 // Karana
 Lmoon0 = Lmoon;
@@ -856,7 +870,7 @@ var z = floor(abs(fix360(Lmoon + ayanamsa))/30);
     this.Yoga.start = s_yoga.start;
     this.Yoga.end = s_yoga.end;
 
-    this.Tithi.name =tith[n_tithi];
+  this.Tithi.name = paksha + " - " + tith[n_tithi];
     this.Tithi.start = s_tithi.start;
     this.Tithi.end = s_tithi.end;
     if (cb) { cb();}
