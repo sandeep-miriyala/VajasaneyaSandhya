@@ -107,39 +107,43 @@ export default function NavBar() {
     <nav className="navbar" aria-label="ప్రధాన నావిగేషన్">
       <div className="navbar-container">
        {/* Logo/title */}
+
 <Link
   href="/"
-  className="flex items-center gap-4 bg-[#fff9c4] rounded-xl p-2 pr-6 shadow transition-none"
+  className="flex items-center gap-4 bg-[#fefce8] rounded-xl p-2 pr-6 shadow-md transition-all hover:shadow-lg"
   aria-label="హోమ్ పేజీకి వెళ్ళండి"
-  style={{ minWidth: 0 }}
 >
+  {/* The Image is on the left, as you requested. */}
   <Image
-    src="/icons/LogoStand.png" // Use your actual logo image path
+    src="/icons/LogoStand.png" // Your logo path
     alt="వాజసనేయీ సంధ్యావందనం లోగో"
     width={80}
     height={58}
     priority
     className="object-contain w-20 h-auto rounded-md"
-    // w-20 = 80px, you may adjust as per your needs
   />
-  <div className="flex flex-col min-w-0">
+  
+  {/* Text container */}
+  <div className="flex flex-col">
+    {/* Main Title: Using a deep, rich ochre/gold color for high contrast */}
     <span
-      className="select-none font-extrabold text-[#ffe062] text-xl sm:text-3xl md:text-4xl tracking-tight leading-6 sm:leading-10 drop-shadow"
+      className="select-none font-extrabold text-[#b45309] text-xl sm:text-3xl tracking-tight"
       style={{ fontFamily: "'Noto Sans Telugu', 'Poppins', sans-serif" }}
     >
       వాజసనేయీ సంధ్యావందనం
     </span>
+    
+    {/* Subtitle: Simplified for clarity with a complementary, readable color */}
     <span
-      className="select-none font-semibold text-[#fff8e1] text-base sm:text-xl mt-2 leading-snug bg-yellow-500 bg-opacity-70 rounded px-3 py-1 shadow-md"
-      style={{
-        fontFamily: "'Noto Sans Telugu', sans-serif",
-        textShadow: "0 1px 8px #dfa000, 0 1px 2px rgba(0,0,0,0.08)"
-      }}
+      className="select-none font-semibold text-[#ca8a04] text-base sm:text-xl mt-1"
+      style={{ fontFamily: "'Noto Sans Telugu', sans-serif" }}
     >
       సంధ్యా వందనం చేయండి - చేయించండి
     </span>
   </div>
 </Link>
+
+
 
 
 
