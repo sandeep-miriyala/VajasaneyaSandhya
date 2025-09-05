@@ -1,14 +1,14 @@
 import React from 'react';
 import { Calendar, Sun, Moon, Star, Sunrise, Sunset, Heart, FlaskConical, MapPin, Globe } from 'lucide-react';
-
 const teluguYears = [
   "ప్రభవి", "విభవ", "శుక్ల", "ప్రమోదూత", "ప్రజోత్పత్తి", "అంగీరస", "శ్రీముఖ", "భావ", "యువ", "ధాత",
-  "ఈశ్వర", "బహుధాన్య", "ప్రమాది", "వिक్రమ", "వృష", "చిత్రభాను", "స్వభాను", "తారణ", "పార్థివ", "వ్యయ",
+  "ఈశ్వర", "బహుధాన్య", "ప్రమాది", "విక్రమ", "వృష", "చిత్రభాను", "స్వభాను", "తారణ", "పార్థివ", "వ్యయ",
   "సర్వజిత్తు", "సర్వధారి", "విరోధి", "వికృతి", "ఖర", "నందన", "విజయ", "జయ", "మన్మథ", "దుర్ముఖి",
   "హేవిళంబి", "విళంబి", "వికారి", "శార్వరి", "ప్లవ", "శుభకృతు", "శోభకృతు", "క్రోధి", "విశ్వావసు", "పరాభవ",
   "ప్లవంగ", "కీలక", "సౌమ్య", "సాధారణ", "విరోధికృతు", "పరీధావి", "ప్రమాదీశ", "ఆనంద", "రాక్షస", "నల",
   "పింగళ", "కాళయుక్తి", "సిద్ధార్థి", "రౌద్రి", "దుర్మతి", "దుండుభి", "రుధిరోద్గారి", "రక్తాక్షి", "క్రోధన", "అక్షయ"
 ];
+
 
 function getTeluguYear(d: Date) {
   const year = d.getFullYear();
@@ -74,18 +74,20 @@ export default function PanchangList({ panchangData }: PanchangListProps) {
       </h1>
 
       <div className="grid grid-cols-1 gap-3">
-        {panchangItems.map(({ label, value, icon }) => (
-          <div
-            key={label}
-            className="flex items-center space-x-3 bg-yellow-100 p-3 rounded-md shadow-sm transition-shadow hover:shadow-md cursor-default outline-none"
-            tabIndex={0}
-            aria-label={`${label}: ${value ?? 'లభ్యం లేదు'}`}
-          >
-            <div className="text-yellow-700 flex-shrink-0">{icon}</div>
-            <p className="text-sm font-semibold whitespace-nowrap">{label}:</p>
-            <p className="text-sm font-medium truncate">{value ?? '-'}</p>
-          </div>
-        ))}
+    
+{panchangItems.map(({ label, value, icon }) => (
+  <div
+    key={label}
+    className="flex items-center space-x-1.5 bg-yellow-100 p-3 rounded-md shadow-sm transition-shadow hover:shadow-md cursor-default outline-none break-words"
+    tabIndex={0}
+    aria-label={`${label}: ${value ?? 'లభ్యం లేదు'}`}
+  >
+    <div className="text-yellow-700 flex-shrink-0">{icon}</div>
+    <p className="text-sm font-semibold whitespace-nowrap">{label}:</p>
+    <p className="text-sm font-medium break-words w-full">{value ?? '-'}</p>
+  </div>
+))}
+
       </div>
 
       <div className="mt-8 flex justify-center">
@@ -113,7 +115,7 @@ export default function PanchangList({ panchangData }: PanchangListProps) {
             <path d="M10 13h.01" />
             <path d="M18 13h.01" />
           </svg>
-          WhatsApp ద్వారా పంచాంగం షేర్ చేయండి
+         పంపండి
         </a>
       </div>
     </div>
