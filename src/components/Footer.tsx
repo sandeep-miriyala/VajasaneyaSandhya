@@ -30,7 +30,8 @@ export default function Footer() {
       {error && <p className="text-red-600">Error: {error}</p>}
       {!loading && !error && <PanchangList panchangData={panchangData} />} */}
       <p className="mt-6 text-xs italic text-[#6b5b3b]">
-        ఈ వెబ్‌సైట్‌కు అభివృద్ధి సహాయం AI టూల్స్ మరియు ఆధునిక సాంకేతిక విజ్ఞానంతో చేయబడింది.
+        సంధ్యా వందనం చేయండి - చేయించండి
+
       </p>
     </footer>
   );

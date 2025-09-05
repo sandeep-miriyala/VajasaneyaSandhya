@@ -106,11 +106,43 @@ export default function NavBar() {
   return (
     <nav className="navbar" aria-label="ప్రధాన నావిగేషన్">
       <div className="navbar-container">
-        {/* Logo/title */}
-        <Link href="/" className="logo-title" aria-label="హోమ్ పేజీకి వెళ్ళండి">
-          <Image src="/icons/Logo.png" alt="వాజసనేయీ సంధ్యావందనం లో" width={36} height={36} className="logo-img" />
-          <span className="title-text select-none">వాజసనేయీ సంధ్యావందనం</span>
-        </Link>
+       {/* Logo/title */}
+<Link
+  href="/"
+  className="flex items-center gap-4 bg-[#fff9c4] rounded-xl p-2 pr-6 shadow transition-none"
+  aria-label="హోమ్ పేజీకి వెళ్ళండి"
+  style={{ minWidth: 0 }}
+>
+  <Image
+    src="/icons/LogoStand.png" // Use your actual logo image path
+    alt="వాజసనేయీ సంధ్యావందనం లోగో"
+    width={80}
+    height={58}
+    priority
+    className="object-contain w-20 h-auto rounded-md"
+    // w-20 = 80px, you may adjust as per your needs
+  />
+  <div className="flex flex-col min-w-0">
+    <span
+      className="select-none font-extrabold text-[#ffe062] text-xl sm:text-3xl md:text-4xl tracking-tight leading-6 sm:leading-10 drop-shadow"
+      style={{ fontFamily: "'Noto Sans Telugu', 'Poppins', sans-serif" }}
+    >
+      వాజసనేయీ సంధ్యావందనం
+    </span>
+    <span
+      className="select-none font-semibold text-[#fff8e1] text-base sm:text-xl mt-2 leading-snug bg-yellow-500 bg-opacity-70 rounded px-3 py-1 shadow-md"
+      style={{
+        fontFamily: "'Noto Sans Telugu', sans-serif",
+        textShadow: "0 1px 8px #dfa000, 0 1px 2px rgba(0,0,0,0.08)"
+      }}
+    >
+      సంధ్యా వందనం చేయండి - చేయించండి
+    </span>
+  </div>
+</Link>
+
+
+
 
         {/* Desktop menu */}
         <div className="hidden md:flex right-items" role="menubar">
