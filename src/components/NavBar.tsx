@@ -110,32 +110,31 @@ export default function NavBar() {
 
 <Link
   href="/"
-  className="flex items-center gap-4 bg-[#fefce8] rounded-xl p-2 pr-6 shadow-md transition-all hover:shadow-lg"
+  // Reduced padding and gap for a smaller box size
+  className="flex items-center gap-3 bg-[#fefce8] rounded-xl p-2 shadow-md transition-all hover:shadow-lg"
   aria-label="హోమ్ పేజీకి వెళ్ళండి"
 >
-  {/* The Image is on the left, as you requested. */}
   <Image
     src="/icons/LogoStand.png" // Your logo path
     alt="వాజసనేయీ సంధ్యావందనం లోగో"
-    width={80}
-    height={58}
+    width={64} // Reduced size slightly to fit the smaller box
+    height={46}
     priority
-    className="object-contain w-20 h-auto rounded-md"
+    className="object-contain w-16 h-auto rounded-md"
   />
   
-  {/* Text container */}
   <div className="flex flex-col">
-    {/* Main Title: Using a deep, rich ochre/gold color for high contrast */}
+    {/* Unified rich text color for high contrast */}
     <span
-      className="select-none font-extrabold text-[#b45309] text-xl sm:text-3xl tracking-tight"
+      className="select-none font-extrabold text-[#b45309] text-xl sm:text-2xl tracking-tight"
       style={{ fontFamily: "'Noto Sans Telugu', 'Poppins', sans-serif" }}
     >
       వాజసనేయీ సంధ్యావందనం
     </span>
     
-    {/* Subtitle: Simplified for clarity with a complementary, readable color */}
+    {/* Reduced font size for the subtitle and unified color */}
     <span
-      className="select-none font-semibold text-[#ca8a04] text-base sm:text-xl mt-1"
+      className="select-none font-semibold text-[#b45309] text-sm sm:text-base mt-1"
       style={{ fontFamily: "'Noto Sans Telugu', sans-serif" }}
     >
       సంధ్యా వందనం చేయండి - చేయించండి
