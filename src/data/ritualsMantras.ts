@@ -29,7 +29,7 @@ export type RitualData = {
 
 export const ritualsMantras: { [slug: string]: RitualData } = {
   // యాజ్ఞవల్క్య ప్రార్థన
-  sriGaneshayaNamah: {
+  YajnavalkyaPrarthana: {
     title: "యాజ్ఞవల్క్య ప్రార్థన",
     description: "యాజ్ఞవల్క్య ",
     instructions: [
