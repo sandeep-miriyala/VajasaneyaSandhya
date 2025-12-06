@@ -9,7 +9,7 @@ type Props = {
 };
 
 /* -------------------------------------------------
-   ALL TELUGU FONTS (Google fonts only here)
+   ALL TELUGU FONTS
 ------------------------------------------------- */
 const TELUGU_FONTS = [
   { label: "ఎన్‌టిఆర్", value: "ఎన్‌టిఆర్", family: "NTR" },
@@ -23,7 +23,7 @@ const TELUGU_FONTS = [
   { label: "మల్లాది", value: "మల్లాది", family: "Malladi" },
   { label: "లక్కిరెడ్డి", value: "లక్కిరెడ్డి", family: "LakkiReddy" },
   { label: "కొత్త తెలుగు", value: "కొత్త తెలుగు", family: "Kotta Telugu" },
-  { label: "పొన్నాల", value: "పొన్నాల", family: "Ponnala" },
+  { label: "పొన్నాల", value: "పొన్నాల", family: "Ponnala" },   // ⭐ Default
   { label: "వార్తా", value: "వార్తా", family: "Varta" },
   { label: "గోటు", value: "గోటు", family: "Gotu" },
   { label: "భూతుక ఎక్స్పాండెడ్ వన్", value: "భూతుక ఎక్స్పాండెడ్ వన్", family: "BhuTuka Expanded One" },
@@ -79,10 +79,10 @@ export default function FontControlsTelugu({
           తెలుగు ఫాంట్
         </Typography>
 
-        {/* FONT SELECT */}
+        {/* FONT SELECT — DEFAULT IS PONNALA */}
         <Select
           size="small"
-          value={TELUGU_FONTS.find(f => f.family === fontFamily)?.value || "ఎన్‌టిఆర్"}
+          value={TELUGU_FONTS.find(f => f.family === fontFamily)?.value || "పొన్నాల"}
           onChange={(e) => {
             const selected = TELUGU_FONTS.find(f => f.value === e.target.value);
             if (selected) setFontFamily(selected.family);
@@ -110,16 +110,16 @@ export default function FontControlsTelugu({
           అక్షరాల సైజ్
         </Typography>
 
-        {/* FONT SIZE INPUT */}
+        {/* FONT SIZE FIELD — DEFAULT 2 (Desktop), Range 2–5 */}
         <TextField
           size="small"
           type="number"
-          value={fontSize}
+          value={fontSize || 2}   // ⭐ default 2
           onChange={(e) => setFontSize(Number(e.target.value))}
           sx={{
             width: { xs: "100%", sm: 80 },
           }}
-          inputProps={{ min: 1, max: 5, step: 0.1 }}
+          inputProps={{ min: 2, max: 5, step: 0.1 }}   // ⭐ updated range: 2–5
         />
       </Box>
     </>
