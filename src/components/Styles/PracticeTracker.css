@@ -1,18 +1,66 @@
+/* ---------------------------------------------------------
+   THEME VARIABLES
+--------------------------------------------------------- */
+:root {
+  --bg: #fff9db;
+  --card-bg: #fef3c7;
+  --text: #4a2c00;
+  --text-dark: #1f1500;
+
+  --yellow-border: #fbbf24;
+  --yellow-shadow: rgba(202, 138, 4, 0.12);
+
+  --green: #166534;
+  --green-hover: #14532d;
+  --green-disabled: #86efac;
+
+  --red: #dc2626;
+  --red-hover: #b91c1c;
+
+  --modal-bg: #fff9db;
+
+  --font: 'Inter', 'Segoe UI', sans-serif;
+}
+
+/* DARK MODE */
+.dark {
+  --bg: #1e1e1e;
+  --card-bg: #2a2a2a;
+  --text: #f5f5f5;
+  --text-dark: #eaeaea;
+
+  --yellow-border: #facc15;
+  --yellow-shadow: rgba(255, 255, 255, 0.08);
+
+  --modal-bg: #2a2a2a;
+
+  --green: #22c55e;
+  --green-hover: #16a34a;
+
+  --red: #ef4444;
+  --red-hover: #dc2626;
+}
+
+/* ---------------------------------------------------------
+   MAIN CONTAINER
+--------------------------------------------------------- */
 .container {
-  max-width: 28rem; /* 448px */
-  margin-left: auto;
-  margin-right: auto;
-  background-color: #fff9db; /* Tailwind's yellow-50 approx */
+  max-width: 32rem;
+  margin: auto;
   padding: 1.5rem;
-  border-radius: 0.5rem;
-  box-shadow: 0 10px 15px -3px rgb(202 138 4 / 0.1), 0 4px 6px -4px rgb(202 138 4 / 0.1);
-  color: #4a2c00; /* text-yellow-900 */
-  font-family: 'sans-serif';
+  border-radius: 0.75rem;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 10px 20px -5px var(--yellow-shadow);
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  font-family: var(--font);
 }
 
+/* ---------------------------------------------------------
+   STANDARD TEXT UTILITIES
+--------------------------------------------------------- */
 .text-center {
   text-align: center;
 }
@@ -21,42 +69,49 @@
   font-weight: 600;
 }
 
+/* ---------------------------------------------------------
+   STATS BOX
+--------------------------------------------------------- */
 .stats-box {
-  background-color: #fef3c7; /* yellow-200 */
+  background: var(--card-bg);
   padding: 1rem;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 2px rgb(254 215 170 / 0.8);
-  font-size: 0.875rem; /* sm text */
-  line-height: 1.25rem;
+  border-radius: 0.75rem;
   text-align: center;
+  font-size: 0.9rem;
+  box-shadow: 0 1px 2px var(--yellow-shadow);
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.35rem;
 }
 
+/* ---------------------------------------------------------
+   CALENDAR WRAPPER
+--------------------------------------------------------- */
 .calendar-box {
   overflow-x: auto;
-  margin-bottom: 1.5rem;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
+  padding: 1rem;
   border-radius: 0.5rem;
-  box-shadow: 0 0 0 1px #fbbf24; /* ring-yellow-300 */
+  border: 1px solid var(--yellow-border);
 }
 
+/* ---------------------------------------------------------
+   INPUT ROW
+--------------------------------------------------------- */
 .input-row {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-  background-color: #fef3c7; /* yellow-100 */
+  background: var(--card-bg);
   padding: 0.75rem;
   border-radius: 0.5rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 @media (min-width: 640px) {
   .input-row {
     flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
   }
 }
 
@@ -65,43 +120,49 @@
   align-items: center;
   gap: 0.75rem;
   font-weight: 600;
+  color: var(--text-dark);
   cursor: pointer;
-  font-size: 1rem;
 }
 
-/* Icon colors with margin for spacing */
+/* ICON COLORS */
 .icon-sunrise {
-  color: #ca8a04; /* yellow-500 */
-  margin-right: 0.25rem;
+  color: #facc15;
 }
-
 .icon-sun {
-  color: #d97706; /* yellow-600 */
-  margin-right: 0.25rem;
+  color: #eab308;
 }
-
 .icon-sunset {
-  color: #ea580c; /* orange-500 */
-  margin-right: 0.25rem;
+  color: #fb923c;
 }
 
+/* ---------------------------------------------------------
+   INPUT FIELD
+--------------------------------------------------------- */
 .input-field {
   width: 100%;
-  max-width: 6rem; /* 96px */
-  padding: 0.5rem;
-  border-radius: 0.375rem;
-  border: 1px solid #9ca3af; /* gray-400 */
+  max-width: 6rem;
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid #9ca3af;
   text-align: center;
-  font-size: 1.125rem; /* lg */
-  outline-offset: 2px;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  font-size: 1.125rem;
+  background: white;
+  transition: border 0.3s, box-shadow 0.3s;
+}
+
+.dark .input-field {
+  background: #3a3a3a;
+  color: white;
 }
 
 .input-field:focus {
-  outline-color: #fbbf24; /* yellow-400 */
-  box-shadow: 0 0 0 2px #fbbf24;
+  border-color: var(--yellow-border);
+  box-shadow: 0 0 0 2px var(--yellow-border);
 }
 
+/* ---------------------------------------------------------
+   ACTION BUTTONS
+--------------------------------------------------------- */
 .action-buttons {
   display: flex;
   flex-direction: column;
@@ -114,72 +175,67 @@
   }
 }
 
-.btn-save {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.5rem;
+.btn-save,
+.btn-delete {
+  flex: 1;
   padding: 0.75rem;
-  border-radius: 0.375rem;
-  background-color: #166534; /* green-700 */
+  border-radius: 0.5rem;
   color: white;
   font-weight: 600;
   font-size: 1.125rem;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  transition: 0.3s;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
+.btn-save {
+  background: var(--green);
+}
 .btn-save:hover:not(:disabled) {
-  background-color: #14532d; /* green-800 */
+  background: var(--green-hover);
 }
-
 .btn-save:disabled {
-  background-color: #86efac; /* green-300 */
+  background: var(--green-disabled);
   cursor: not-allowed;
 }
 
 .btn-delete {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border-radius: 0.375rem;
-  background-color: #dc2626; /* red-600 */
-  color: white;
-  font-weight: 600;
-  font-size: 1.125rem;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+  background: var(--red);
 }
-
 .btn-delete:hover {
-  background-color: #b91c1c; /* red-700 */
+  background: var(--red-hover);
 }
 
+/* ---------------------------------------------------------
+   MODAL
+--------------------------------------------------------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.7);
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.75);
+
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 50;
-  flex-direction: column;
+  padding: 1rem;
 }
 
 .modal-content {
-  background-color: #fff9db; /* yellow-50 */
+  background: var(--modal-bg);
   padding: 1.5rem;
-  border-radius: 0.5rem;
-  box-shadow: 0 10px 15px rgba(202, 138, 4, 0.1);
-  max-width: 20rem;
+  border-radius: 0.75rem;
+  width: 90%;
+  max-width: 22rem;
   text-align: center;
+  box-shadow: 0 8px 20px var(--yellow-shadow);
 }
 
 .modal-title {
+  font-size: 1.3rem;
   font-weight: 700;
-  font-size: 1.25rem;
   margin-bottom: 1rem;
 }
 
@@ -187,64 +243,61 @@
   margin-top: 1.5rem;
   display: flex;
   justify-content: space-around;
+  gap: 1rem;
+}
+
+.btn-cancel,
+.btn-confirm {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
 }
 
 .btn-cancel {
-  padding: 0.5rem 1rem;
-  border-radius: 0.375rem;
-  background-color: #d1d5db;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+  background: #d1d5db;
 }
-
 .btn-cancel:hover {
-  background-color: #9ca3af;
+  background: #9ca3af;
 }
 
 .btn-confirm {
-  padding: 0.5rem 1rem;
-  border-radius: 0.375rem;
-  background-color: #dc2626;
+  background: var(--red);
   color: white;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
 }
-
 .btn-confirm:hover {
-  background-color: #b91c1c;
+  background: var(--red-hover);
 }
 
 .btn-ok {
   margin-top: 1rem;
-  background-color: #166534;
+  background: var(--green);
   color: white;
-  padding: 0.5rem 0;
-  border-radius: 0.375rem;
+  padding: 0.6rem;
+  border-radius: 0.5rem;
   cursor: pointer;
   font-weight: 600;
 }
 
+/* ---------------------------------------------------------
+   TOAST
+--------------------------------------------------------- */
 .toast {
   position: fixed;
   top: 1rem;
   left: 50%;
   transform: translateX(-50%);
-  background-color: #166534;
+  background: var(--green);
   color: white;
-  padding: 0.5rem 1.5rem;
-  border-radius: 0.375rem;
-  box-shadow: 0 10px 15px rgba(202, 138, 4, 0.8);
+  padding: 0.65rem 1.5rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 20px var(--yellow-shadow);
   z-index: 9999;
   animation: fadeInOut 3s ease forwards;
 }
 
 @keyframes fadeInOut {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  10%,
-  90% {
-    opacity: 1;
-  }
+  0%, 100% { opacity: 0; }
+  15%, 85% { opacity: 1; }
 }

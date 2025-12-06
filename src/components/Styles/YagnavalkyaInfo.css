@@ -1,10 +1,42 @@
-/* Container and Layout */
+/* ---------------------------------------------------------
+   THEME VARIABLES (LIGHT MODE DEFAULT)
+--------------------------------------------------------- */
+:root {
+  --bg: #fff8e1;
+  --text: #4e342e;
+  --highlight: #b71c1c;
+
+  --card-bg: #ffffff;
+  --card-shadow: rgba(55, 65, 81, 0.15);
+
+  --section-border: #b71c1c;
+
+  --font-main: "Noto Serif Telugu", serif;
+  --trans: 0.3s ease;
+}
+
+/* ---------------------------------------------------------
+   DARK MODE 
+   Add <body class="dark"> to enable
+--------------------------------------------------------- */
+.dark {
+  --bg: #1e1e1f;
+  --text: #e8e8e8;
+  --highlight: #ff6b6b;
+
+  --card-bg: #2a2a2d;
+  --card-shadow: rgba(255, 255, 255, 0.08);
+
+  --section-border: #ff6b6b;
+}
+
+/* ---------------------------------------------------------
+   MAIN SECTION WRAPPER
+--------------------------------------------------------- */
 .yagnavalkya-section {
-  background-color: #fff8e1;
-  padding-top: 3rem;
-  padding-bottom: 3rem;
-  padding-left: 1rem;
-  padding-right: 1rem;
+  background-color: var(--bg);
+  padding: 3rem 1rem;
+  transition: background-color var(--trans);
 }
 
 @media (min-width: 640px) {
@@ -21,176 +53,179 @@
   }
 }
 
+/* ---------------------------------------------------------
+   CONTAINER
+--------------------------------------------------------- */
 .yagnavalkya-container {
-  max-width: 80rem; /* 1280px */
+  max-width: 80rem;
   margin: 0 auto;
-  color: #4e342e;
   text-align: center;
-  font-family: "Noto Serif Telugu", serif;
+  color: var(--text);
+  font-family: var(--font-main);
+  transition: color var(--trans);
 }
 
-/* Headings */
+/* ---------------------------------------------------------
+   TITLE
+--------------------------------------------------------- */
 .yagnavalkya-title {
-  font-size: 2.25rem; /* 3xl */
+  font-size: clamp(2rem, 4vw, 2.5rem);
   font-weight: 800;
   line-height: 1.2;
 }
 
-@media (min-width: 640px) {
-  .yagnavalkya-title {
-    font-size: 2.5rem; /* 4xl */
-  }
-}
-
-/* Intro paragraph */
+/* ---------------------------------------------------------
+   INTRO TEXT
+--------------------------------------------------------- */
 .yagnavalkya-intro {
   margin-top: 1rem;
   max-width: 42rem;
-  margin-left: auto;
-  margin-right: auto;
-  font-size: 1.125rem; /* lg */
-  line-height: 1.6;
+  margin-inline: auto;
+  font-size: 1.125rem;
+  line-height: 1.65;
 }
 
-/* Shlokas container */
+/* ---------------------------------------------------------
+   SHLOKAS WRAPPER
+--------------------------------------------------------- */
 .yagnavalkya-shlokas {
   margin-top: 2rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
   max-width: 48rem;
-  margin-left: auto;
-  margin-right: auto;
-  text-align: center;
+  margin-inline: auto;
 }
 
-/* Shloka text */
+/* SHLOKA TEXT */
 .yagnavalkya-shloka-text {
   font-weight: 600;
-  font-size: 1.125rem; /* lg */
+  font-size: 1.125rem;
   line-height: 1.5;
-  user-select: text;
   cursor: default;
-  transition: color 0.3s ease;
+  transition: color var(--trans);
 }
 
 .yagnavalkya-shloka-text:hover,
 .yagnavalkya-shloka-text:focus {
-  color: #b71c1c;
+  color: var(--highlight);
   outline: none;
 }
 
-/* Meaning container */
+/* ---------------------------------------------------------
+   MEANING BOX
+--------------------------------------------------------- */
 .yagnavalkya-meaning {
   margin-top: 2rem;
-  text-align: left;
   max-width: 48rem;
-  margin-left: auto;
-  margin-right: auto;
-  background-color: #fff;
+  margin-inline: auto;
+  background-color: var(--card-bg);
   border-radius: 0.5rem;
-  box-shadow: 0 8px 24px rgb(55 65 81 / 0.15);
   padding: 1.5rem 2rem;
+  box-shadow: 0 8px 24px var(--card-shadow);
+  transition: background-color var(--trans), box-shadow var(--trans);
 }
 
 .yagnavalkya-meaning-heading {
-  font-size: 1.5rem; /* 2xl */
+  font-size: 1.5rem;
   font-weight: 700;
-  color: #b71c1c;
+  color: var(--highlight);
   margin-bottom: 1rem;
 }
 
 .yagnavalkya-meaning-text {
-  font-size: 1.125rem; /* lg */
+  font-size: 1.125rem;
   line-height: 1.7;
-  user-select: text;
 }
 
-/* Supporting Text Paragraph */
+/* ---------------------------------------------------------
+   SUPPORTING PARAGRAPH
+--------------------------------------------------------- */
 .yagnavalkya-support-text {
   margin-top: 2rem;
   max-width: 42rem;
-  margin-left: auto;
-  margin-right: auto;
+  margin-inline: auto;
   font-size: 1.125rem;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
-/* Second shloka */
+/* ---------------------------------------------------------
+   SECOND SHLOKA
+--------------------------------------------------------- */
 .yagnavalkya-second-shloka {
   margin-top: 1rem;
   max-width: 42rem;
-  margin-left: auto;
-  margin-right: auto;
-  font-weight: 600;
+  margin-inline: auto;
   font-size: 1.125rem;
-  user-select: text;
-  cursor: default;
+  font-weight: 600;
 }
 
-/* Main content sections container */
+/* ---------------------------------------------------------
+   MAIN SECTIONS (ACCORDION)
+--------------------------------------------------------- */
 .yagnavalkya-main-sections {
   margin-top: 3rem;
-  text-align: left;
   max-width: 60rem;
-  margin-left: auto;
-  margin-right: auto;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: 2rem;
 }
 
-/* Section heading with border */
+/* SECTION HEADING (ACCORDION BUTTON) */
 .yagnavalkya-section-heading {
-  font-size: 1.5rem; /* 2xl */
+  font-size: 1.5rem;
   font-weight: 700;
-  border-bottom: 3px solid #b71c1c;
+  border-bottom: 3px solid var(--section-border);
   padding-bottom: 0.5rem;
+
   cursor: pointer;
   user-select: none;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
-  transition: color 0.3s ease;
+
+  transition: color var(--trans), border-color var(--trans);
 }
 
 .yagnavalkya-section-heading:hover,
 .yagnavalkya-section-heading:focus {
-  color: #b71c1c;
-  outline: none;
+  color: var(--highlight);
 }
 
-/* Section content (collapsed and expanded) */
+/* ACCESSIBILITY */
+.yagnavalkya-section-heading:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 4px;
+}
+
+/* ---------------------------------------------------------
+   SECTION CONTENT (COLLAPSIBLE AREA)
+--------------------------------------------------------- */
 .yagnavalkya-section-content {
-  font-size: 1.125rem; /* lg */
+  font-size: 1.125rem;
   line-height: 1.6;
-  margin-top: 1rem;
-  color: #4e342e;
-  transition: max-height 0.5s ease, padding 0.3s ease;
+  color: var(--text);
   overflow: hidden;
-}
 
-.yagnavalkya-font-mono {
-  font-family: monospace;
-  font-size: 0.875rem;
-  color: #6b7280; /* gray-500 */
-}
-
-/* Collapsed state */
-.collapsed {
   max-height: 0;
-  padding: 0 0;
+  padding: 0;
   margin-top: 0;
+
+  transition: max-height 0.45s ease, padding 0.3s ease, margin-top 0.3s ease;
 }
 
 /* Expanded state */
 .expanded {
-  max-height: 1000px; /* large enough */
-  padding: 1rem 0 0;
+  max-height: 1000px;
+  padding-top: 1rem;
+  margin-top: 1rem;
 }
 
-/* Accessibility focus styles */
-.yagnavalkya-section-heading:focus-visible {
-  outline: 2px solid #b71c1c;
-  outline-offset: 2px;
+/* Optional monospace note text */
+.yagnavalkya-font-mono {
+  font-family: monospace;
+  font-size: 0.875rem;
+  color: #6b7280;
 }
