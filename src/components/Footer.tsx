@@ -61,15 +61,6 @@ export default function Footer() {
         </span>
       </p>
 
-      {/* LAST DEPLOYED TIME (Vercel) */}
-      {formattedDeployTime && (
-        <p className="mt-2 text-xs sm:text-sm opacity-70">
-          చివరి నవీకరణ (Vercel):{" "}
-          <span className="text-[var(--highlight)] font-semibold">
-            {formattedDeployTime}
-          </span>
-        </p>
-      )}
 
       {/* SPIRITUAL MESSAGE */}
       <p className="mt-6 text-xs sm:text-sm italic text-[var(--text-dark)] opacity-80 tracking-wide">
