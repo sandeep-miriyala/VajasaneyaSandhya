@@ -11,18 +11,6 @@ export default function Footer() {
       ? new Date(Number(process.env.NEXT_PUBLIC_DEPLOY_TIME))
       : null;
 
-  // Format deploy time (IST)
-  const formattedDeployTime = deployTimestamp
-    ? deployTimestamp.toLocaleString('te-IN', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-        timeZone: 'Asia/Kolkata',
-      })
-    : null;
 
   // Update clock every minute
   useEffect(() => {
