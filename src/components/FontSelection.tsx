@@ -1,5 +1,12 @@
 import React from "react";
-import { Box, Select, MenuItem, TextField, GlobalStyles, Typography } from "@mui/material";
+import {
+  Box,
+  Select,
+  MenuItem,
+  GlobalStyles,
+  Typography,
+  IconButton,
+} from "@mui/material";
 
 type Props = {
   fontFamily: string;
@@ -8,30 +15,24 @@ type Props = {
   setFontSize: (v: number) => void;
 };
 
-/* -------------------------------------------------
-   ALL TELUGU FONTS
-------------------------------------------------- */
 const TELUGU_FONTS = [
-  { label: "ఎన్‌టిఆర్", value: "ఎన్‌టిఆర్", family: "NTR" },
-  { label: "మండలి", value: "మండలి", family: "Mandali" },
-  { label: "గిడుగు", value: "గిడుగు", family: "Gidugu" },
-  { label: "మల్లన్న", value: "మల్లన్న", family: "Mallanna" },
-  { label: "రామభద్ర", value: "రామభద్ర", family: "Ramabhadra" },
-  { label: "తెనాలి రామకృష్ణ", value: "తెనాలి రామకృష్ణ", family: "Tenali Ramakrishna" },
-  { label: "సురన్న", value: "సురన్న", family: "Suranna" },
-  { label: "సురవరం", value: "సురవరం", family: "Suravaram" },
-  { label: "మల్లాది", value: "మల్లాది", family: "Malladi" },
-  { label: "లక్కిరెడ్డి", value: "లక్కిరెడ్డి", family: "LakkiReddy" },
-  { label: "కొత్త తెలుగు", value: "కొత్త తెలుగు", family: "Kotta Telugu" },
-  { label: "పొన్నాల", value: "పొన్నాల", family: "Ponnala" },   // ⭐ Default
-  { label: "వార్తా", value: "వార్తా", family: "Varta" },
-  { label: "గోటు", value: "గోటు", family: "Gotu" },
-  { label: "భూతుక ఎక్స్పాండెడ్ వన్", value: "భూతుక ఎక్స్పాండెడ్ వన్", family: "BhuTuka Expanded One" },
+  { label: "ఎన్‌టిఆర్", value: "NTR", family: "NTR" },
+  { label: "మండలి", value: "Mandali", family: "Mandali" },
+  { label: "గిడుగు", value: "Gidugu", family: "Gidugu" },
+  { label: "మల్లన్న", value: "Mallanna", family: "Mallanna" },
+  { label: "రామభద్ర", value: "Ramabhadra", family: "Ramabhadra" },
+  { label: "తెనాలి రామకృష్ణ", value: "Tenali Ramakrishna", family: "Tenali Ramakrishna" },
+  { label: "సురన్న", value: "Suranna", family: "Suranna" },
+  { label: "సురవరం", value: "Suravaram", family: "Suravaram" },
+  { label: "మల్లాది", value: "Malladi", family: "Malladi" },
+  { label: "లక్కిరెడ్డి", value: "LakkiReddy", family: "LakkiReddy" },
+  { label: "కొత్త తెలుగు", value: "Kotta Telugu", family: "Kotta Telugu" },
+  { label: "పొన్నాల", value: "Ponnala", family: "Ponnala" },
+  { label: "వార్తా", value: "Varta", family: "Varta" },
+  { label: "గోటు", value: "Gotu", family: "Gotu" },
+  { label: "భూతుక ఎక్స్పాండెడ్ వన్", value: "BhuTuka Expanded One", family: "BhuTuka Expanded One" },
 ];
 
-/* -------------------------------------------------
-   GOOGLE FONT IMPORTS
-------------------------------------------------- */
 const GOOGLE_FONT_CSS = `
   @import url('https://fonts.googleapis.com/css2?family=NTR&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Mandali&display=swap');
@@ -56,6 +57,9 @@ export default function FontControlsTelugu({
   fontSize,
   setFontSize,
 }: Props) {
+  const increase = () => setFontSize(Math.min(6, fontSize + 0.2));
+  const decrease = () => setFontSize(Math.max(1, fontSize - 0.2));
+
   return (
     <>
       <GlobalStyles styles={GOOGLE_FONT_CSS} />
@@ -63,64 +67,78 @@ export default function FontControlsTelugu({
       <Box
         display="flex"
         flexDirection={{ xs: "column", sm: "row" }}
-        alignItems={{ xs: "stretch", sm: "center" }}
-        justifyContent="flex-start"
-        gap={{ xs: 1.5, sm: 2 }}
+        alignItems={{ xs: "flex-start", sm: "center" }}
+        gap={2}
         sx={{ mb: 2 }}
       >
-        {/* FONT LABEL */}
-        <Typography
-          sx={{
-            fontSize: "0.95rem",
-            minWidth: { sm: 90 },
-            mb: { xs: 0.5, sm: 0 },
-          }}
-        >
+        <Typography sx={{ fontSize: "0.95rem", minWidth: 90 }}>
           తెలుగు ఫాంట్
         </Typography>
 
-        {/* FONT SELECT — DEFAULT IS PONNALA */}
+        {/* ✔ DEFAULT ALWAYS NTR */}
         <Select
           size="small"
-          value={TELUGU_FONTS.find(f => f.family === fontFamily)?.value || "పొన్నాల"}
-          onChange={(e) => {
-            const selected = TELUGU_FONTS.find(f => f.value === e.target.value);
-            if (selected) setFontFamily(selected.family);
-          }}
+          value={fontFamily && fontFamily !== "" ? fontFamily : "NTR"}
+          onChange={(e) => setFontFamily(e.target.value)}
           sx={{
-            minWidth: { xs: "100%", sm: 200 },
+            minWidth: 200,
             maxWidth: 260,
+            fontFamily,
           }}
         >
           {TELUGU_FONTS.map((f) => (
-            <MenuItem key={f.value} value={f.value}>
+            <MenuItem
+              key={f.value}
+              value={f.value}
+              sx={{ fontFamily: f.family, fontSize: "1.1rem" }}
+            >
               {f.label}
             </MenuItem>
           ))}
         </Select>
 
-        {/* FONT SIZE LABEL */}
-        <Typography
-          sx={{
-            fontSize: "0.95rem",
-            minWidth: { sm: 90 },
-            mt: { xs: 1, sm: 0 },
-          }}
-        >
+        <Typography sx={{ fontSize: "0.95rem", minWidth: 90 }}>
           అక్షరాల సైజ్
         </Typography>
 
-        {/* FONT SIZE FIELD — DEFAULT 2 (Desktop), Range 2–5 */}
-        <TextField
-          size="small"
-          type="number"
-          value={fontSize || 2}   // ⭐ default 2
-          onChange={(e) => setFontSize(Number(e.target.value))}
-          sx={{
-            width: { xs: "100%", sm: 80 },
-          }}
-          inputProps={{ min: 2, max: 5, step: 0.1 }}   // ⭐ updated range: 2–5
-        />
+        <Box display="flex" alignItems="center" gap={1}>
+          <IconButton
+            size="small"
+            onClick={decrease}
+            disabled={fontSize <= 1}
+            sx={{
+              border: "1px solid #ccc",
+              width: 38,
+              height: 38,
+              borderRadius: 2,
+              fontSize: "1.1rem",
+              fontFamily,
+            }}
+          >
+            అ
+          </IconButton>
+
+          <Typography sx={{ minWidth: 40, textAlign: "center" }}>
+            {fontSize.toFixed(1)}
+          </Typography>
+
+          <IconButton
+            size="small"
+            onClick={increase}
+            disabled={fontSize >= 6}
+            sx={{
+              border: "1px solid #ccc",
+              width: 38,
+              height: 38,
+              borderRadius: 2,
+              fontSize: "1.7rem",
+              lineHeight: 1,
+              fontFamily,
+            }}
+          >
+            అ
+          </IconButton>
+        </Box>
       </Box>
     </>
   );
