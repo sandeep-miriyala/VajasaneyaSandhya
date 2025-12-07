@@ -1,5 +1,16 @@
-import React, { useState, useMemo } from "react";
-import { Box, Typography, TextField, Button } from "@mui/material";
+import React, { useState, useMemo, useRef } from "react";
+import {
+  Stack,
+  Paper,
+  Typography,
+  TextField,
+  Button,
+  IconButton,
+} from "@mui/material";
+
+import PlayCircleFilledWhiteIcon from "@mui/icons-material/PlayCircleFilledWhite";
+import PauseCircleFilledIcon from "@mui/icons-material/PauseCircleFilled";
+
 import { Syllable } from "../data/ritualsMantras";
 import FontControlsTelugu from "./FontSelection";
 
@@ -11,9 +22,9 @@ type Props = {
 };
 
 /* ======================================================
-   Pitch Markers
+   PITCH MARKERS — FIXED (TS SAFE)
 ====================================================== */
-const markerSx = (pos: "top" | "bottom") => ({
+const markerSx = (pos: "top" | "bottom"): React.CSSProperties => ({
   position: "absolute",
   left: "50%",
   transform: "translateX(-50%)",
@@ -25,28 +36,18 @@ const markerSx = (pos: "top" | "bottom") => ({
 });
 
 /* ======================================================
-   Syllable Styling
+   SYLLABLE STYLE
 ====================================================== */
-const syllableBoxSx = {
+const syllableBoxSx: React.CSSProperties = {
   position: "relative",
   display: "inline-block",
   textAlign: "center",
   minWidth: "1.15em",
-  mx: "0.03em",
+  marginInline: "0.03em",
   padding: "0 0.05em",
   borderRadius: "4px",
   lineHeight: 1.35,
   transition: "0.15s",
-
-  "&.highlight": { backgroundColor: "rgba(255,210,0,0.45)" },
-  "&:hover": { backgroundColor: "rgba(255,230,150,0.35)" },
-};
-
-const lineBoxSx = {
-  mb: "0.55em",
-  width: "100%",
-  display: "flex",
-  flexWrap: "wrap",
 };
 
 /* ======================================================
@@ -59,26 +60,27 @@ const MantraRenderer: React.FC<Props> = ({
   videoUrl,
 }) => {
   const [fontFamily, setFontFamily] = useState("'Mandali', sans-serif");
-  const [fontSize, setFontSize] = useState(2.0);
+  const [fontSize, setFontSize] = useState(2);
   const [internalSearch, setInternalSearch] = useState("");
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const finalSearch = internalSearch || searchTerm || "";
 
   /* ======================================================
-     Search + Highlight Logic (Optimized, No re-render loops)
+     SEARCH + HIGHLIGHT LOGIC
   ======================================================= */
   const { lines, highlightMap, matchCount } = useMemo(() => {
     if (!content) return { lines: [], highlightMap: new Map(), matchCount: 0 };
 
     let linesArr: Syllable[][] = [];
 
-    if (typeof content === "string")
-      return { lines: [], highlightMap: new Map(), matchCount: 0 };
-
-    if (Array.isArray(content) && Array.isArray(content[0])) {
-      linesArr = content as Syllable[][];
-    } else {
-      linesArr = [content as Syllable[]];
+    if (typeof content !== "string") {
+      if (Array.isArray(content) && Array.isArray(content[0])) {
+        linesArr = content as Syllable[][];
+      } else {
+        linesArr = [content as Syllable[]];
+      }
     }
 
     const highlight = new Map<string, boolean>();
@@ -93,26 +95,20 @@ const MantraRenderer: React.FC<Props> = ({
       while (true) {
         const index = combined.indexOf(search, startIndex);
         if (index === -1) break;
-
         count++;
 
         let globalPos = 0;
-
         linesArr.forEach((line, li) => {
           line.forEach((syll, si) => {
             const len = syll.char.length;
 
-            if (
-              globalPos + len > index &&
-              globalPos < index + search.length
-            ) {
+            if (globalPos + len > index && globalPos < index + search.length) {
               highlight.set(`${li}-${si}`, true);
             }
 
             globalPos += len;
           });
-
-          globalPos++; // newline
+          globalPos++;
         });
 
         startIndex = index + search.length;
@@ -122,99 +118,146 @@ const MantraRenderer: React.FC<Props> = ({
     return { lines: linesArr, highlightMap: highlight, matchCount: count };
   }, [content, finalSearch]);
 
+  /* ======================================================
+     VIDEO CONTROLS
+  ======================================================= */
+  const toggleVideo = () => {
+    if (!videoRef.current) return;
+    if (isPlaying) {
+      videoRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      videoRef.current.play();
+      setIsPlaying(true);
+    }
+  };
+
   return (
-    <Box sx={{ width: "100%" }}>
+    <div style={{ width: "100%", padding: 0, margin: 0 }}>
+      <Stack spacing={2} sx={{ width: "100%" }}>
 
-      {/* FONT CONTROLS */}
-      <Box sx={{ mb: 2 }}>
-        <FontControlsTelugu
-          fontFamily={fontFamily}
-          setFontFamily={setFontFamily}
-          fontSize={fontSize}
-          setFontSize={setFontSize}
-        />
-      </Box>
+        {/* FONT CONTROLS */}
+        <div style={{ width: "100%", paddingInline: "8px" }}>
+          <FontControlsTelugu
+            fontFamily={fontFamily}
+            setFontFamily={setFontFamily}
+            fontSize={fontSize}
+            setFontSize={setFontSize}
+          />
+        </div>
 
-      {/* SEARCH FIELD */}
-      <Box sx={{ mb: 2, display: "flex", gap: 1 }}>
-        <TextField
-          fullWidth
-          size="small"
-          label="మంత్రంలో శోధించండి"
-          value={internalSearch}
-          onChange={(e) => setInternalSearch(e.target.value)}
-        />
-
-        {internalSearch && (
-          <Button
-            variant="outlined"
-            color="error"
-            onClick={() => setInternalSearch("")}
-          >
-            Clear
-          </Button>
-        )}
-      </Box>
-
-      {/* MATCH COUNT */}
-      {finalSearch && (
-        <Typography sx={{ mb: 1, color: "gray" }}>
-          <b>"{finalSearch}"</b> కోసం లభించిన సరిపోలికలు:{" "}
-          <b>{matchCount}</b>
-        </Typography>
-      )}
-
-      {/* NO MATCH FOUND */}
-      {finalSearch && matchCount === 0 && (
-        <Typography sx={{ mb: 2, color: "red", fontWeight: 600 }}>
-          శోధించిన పదం కనిపించలేదు
-        </Typography>
-      )}
-
-      {/* AUDIO */}
-      {audioUrl && (
-        <Box sx={{ mb: 2 }}>
-          {(Array.isArray(audioUrl) ? audioUrl : [audioUrl]).map((url, i) => (
-            <Box key={i} sx={{ mb: 1 }}>
-              <audio controls style={{ width: "100%" }}>
-                <source src={url} />
-              </audio>
-            </Box>
-          ))}
-        </Box>
-      )}
-
-      {/* VIDEO */}
-      {videoUrl && (
-        <Box sx={{ mb: 3 }}>
-          <Box
-            component="iframe"
-            src={videoUrl}
-            allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            sx={{
-              width: "100%",
-              height: "260px",
-              borderRadius: "12px",
-              border: "none",
+        {/* SEARCH FIELD */}
+        <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
+          <TextField
+            size="small"
+            label="మంత్రంలో శోధించండి"
+            value={internalSearch}
+            onChange={(e) => setInternalSearch(e.target.value)}
+            style={{
+              width: "92%",
+              maxWidth: "430px",
             }}
           />
-        </Box>
-      )}
 
-      {/* MANTRA CONTENT */}
-      <Box sx={{ fontFamily, fontSize: `${fontSize}rem` }}>
-        {lines.map((line, li) => (
-          <Box key={li} sx={lineBoxSx}>
-            <SingleLine
-              line={line}
-              highlightMap={highlightMap}
-              lineIndex={li}
+          {internalSearch && (
+            <Button
+              variant="outlined"
+              color="error"
+              onClick={() => setInternalSearch("")}
+              style={{ marginLeft: "6px", height: "40px" }}
+            >
+              Clear
+            </Button>
+          )}
+        </div>
+
+        {/* MATCH COUNT */}
+        {finalSearch && (
+          <Typography sx={{ color: "gray", px: 2 }}>
+            <b>"{finalSearch}"</b> కోసం లభించిన సరిపోలికలు: <b>{matchCount}</b>
+          </Typography>
+        )}
+
+        {finalSearch && matchCount === 0 && (
+          <Typography sx={{ color: "red", fontWeight: 600, px: 2 }}>
+            శోధించిన పదం కనిపించలేదు
+          </Typography>
+        )}
+
+        {/* AUDIO PLAYER */}
+        {audioUrl && (
+          <Stack spacing={1} sx={{ px: 1 }}>
+            {(Array.isArray(audioUrl) ? audioUrl : [audioUrl]).map((url, i) => (
+              <audio key={i} controls style={{ width: "100%" }}>
+                <source src={url} />
+              </audio>
+            ))}
+          </Stack>
+        )}
+
+        {/* VIDEO PLAYER FULL WIDTH */}
+        {videoUrl && (
+          <Paper
+            elevation={2}
+            sx={{
+              width: "100%",
+              borderRadius: 0,
+              position: "relative",
+            }}
+          >
+            <video
+              ref={videoRef}
+              src={videoUrl}
+              style={{
+                width: "100%",
+                background: "#000",
+              }}
+              onPlay={() => setIsPlaying(true)}
+              onPause={() => setIsPlaying(false)}
             />
-          </Box>
-        ))}
-      </Box>
-    </Box>
+
+            {/* PLAY / PAUSE BUTTON */}
+            <IconButton
+              onClick={toggleVideo}
+              sx={{
+                position: "absolute",
+                top: "45%",
+                left: "45%",
+                transform: "translate(-50%, -50%)",
+                color: "white",
+              }}
+            >
+              {isPlaying ? (
+                <PauseCircleFilledIcon sx={{ fontSize: 70 }} />
+              ) : (
+                <PlayCircleFilledWhiteIcon sx={{ fontSize: 70 }} />
+              )}
+            </IconButton>
+          </Paper>
+        )}
+
+        {/* MANTRA TEXT FULL WIDTH */}
+        <div
+          style={{
+            width: "100%",
+            fontFamily,
+            fontSize: `${fontSize}rem`,
+            textAlign: "center",
+            paddingInline: "8px",
+          }}
+        >
+          {lines.map((line, li) => (
+            <div key={li} style={{ marginBottom: "0.55em" }}>
+              <SingleLine
+                line={line}
+                highlightMap={highlightMap}
+                lineIndex={li}
+              />
+            </div>
+          ))}
+        </div>
+      </Stack>
+    </div>
   );
 };
 
@@ -226,22 +269,29 @@ const SingleLine: React.FC<{
   lineIndex: number;
   highlightMap: Map<string, boolean>;
 }> = ({ line, lineIndex, highlightMap }) => (
-  <Box sx={{ display: "inline-flex", flexWrap: "wrap", gap: "0.06em" }}>
+  <div style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.06em" }}>
     {line.map((syll, si) => {
       const key = `${lineIndex}-${si}`;
       const highlight = highlightMap.get(key);
 
       return (
-        <Box key={si} sx={syllableBoxSx} className={highlight ? "highlight" : ""}>
-          {syll.pitch === "high" && <Box sx={markerSx("top")}>◌́</Box>}
-          <Box component="span" sx={{ position: "relative", top: "0.03em" }}>
+        <span
+          key={si}
+          className={highlight ? "highlight" : ""}
+          style={{
+            ...syllableBoxSx,
+            backgroundColor: highlight ? "rgba(255,210,0,0.45)" : undefined,
+          }}
+        >
+          {syll.pitch === "high" && <span style={markerSx("top")}>◌́</span>}
+          <span style={{ position: "relative", top: "0.03em" }}>
             {syll.char}
-          </Box>
-          {syll.pitch === "low" && <Box sx={markerSx("bottom")}>◌̀</Box>}
-        </Box>
+          </span>
+          {syll.pitch === "low" && <span style={markerSx("bottom")}>◌̀</span>}
+        </span>
       );
     })}
-  </Box>
+  </div>
 );
 
 export default MantraRenderer;
