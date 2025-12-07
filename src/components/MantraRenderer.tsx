@@ -65,7 +65,7 @@ const MantraRenderer: React.FC<Props> = ({
   const finalSearch = internalSearch || searchTerm || "";
 
   /* ======================================================
-     FIXED SEARCH + HIGHLIGHT LOGIC — useMemo (NO rerender loop)
+     Search + Highlight Logic (Optimized, No re-render loops)
   ======================================================= */
   const { lines, highlightMap, matchCount } = useMemo(() => {
     if (!content) return { lines: [], highlightMap: new Map(), matchCount: 0 };
@@ -97,14 +97,21 @@ const MantraRenderer: React.FC<Props> = ({
         count++;
 
         let globalPos = 0;
+
         linesArr.forEach((line, li) => {
           line.forEach((syll, si) => {
             const len = syll.char.length;
-            if (globalPos + len > index && globalPos < index + search.length) {
+
+            if (
+              globalPos + len > index &&
+              globalPos < index + search.length
+            ) {
               highlight.set(`${li}-${si}`, true);
             }
+
             globalPos += len;
           });
+
           globalPos++; // newline
         });
 
@@ -151,10 +158,16 @@ const MantraRenderer: React.FC<Props> = ({
 
       {/* MATCH COUNT */}
       {finalSearch && (
-        <Typography sx={{ mb: 2, color: "gray" }}>
-         <b>"{finalSearch}"</b> కోసం శోధనలో లభించిన సరిపోలికలు: <b>{matchCount}</b>
-
+        <Typography sx={{ mb: 1, color: "gray" }}>
+          <b>"{finalSearch}"</b> కోసం లభించిన సరిపోలికలు:{" "}
           <b>{matchCount}</b>
+        </Typography>
+      )}
+
+      {/* NO MATCH FOUND */}
+      {finalSearch && matchCount === 0 && (
+        <Typography sx={{ mb: 2, color: "red", fontWeight: 600 }}>
+          శోధించిన పదం కనిపించలేదు
         </Typography>
       )}
 
