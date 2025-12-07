@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   Box,
   Select,
@@ -6,6 +6,9 @@ import {
   GlobalStyles,
   Typography,
   IconButton,
+  Button,
+  Snackbar,
+  Alert,
 } from "@mui/material";
 
 type Props = {
@@ -57,8 +60,70 @@ export default function FontControlsTelugu({
   fontSize,
   setFontSize,
 }: Props) {
+  const [initialized, setInitialized] = useState(false);
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+
+  /* =====================================================
+     LOAD SAVED SETTINGS (FIRST TIME)
+  ====================================================== */
+  useEffect(() => {
+    if (initialized) return;
+
+    const savedFont = localStorage.getItem("mantraFontFamily");
+    const savedSize = localStorage.getItem("mantraFontSize");
+
+    setFontFamily(savedFont || "NTR");
+
+    if (savedSize) {
+      setFontSize(parseFloat(savedSize));
+    } else {
+      const width = window.innerWidth;
+      setFontSize(width < 600 ? 1.0 : 2.0);
+    }
+
+    setInitialized(true);
+  }, [initialized]);
+
+  /* =====================================================
+     SAVE SETTINGS WHEN CHANGED
+  ====================================================== */
+  useEffect(() => {
+    if (initialized) localStorage.setItem("mantraFontFamily", fontFamily);
+  }, [fontFamily]);
+
+  useEffect(() => {
+    if (initialized) localStorage.setItem("mantraFontSize", fontSize.toString());
+  }, [fontSize]);
+
+  /* ANIMATED FONT RESIZE */
+  const animatedFontStyle = {
+    transition: "all 0.25s ease-in-out",
+  };
+
+  /* SIZE BUTTON HANDLERS */
   const increase = () => setFontSize(Math.min(6, fontSize + 0.2));
   const decrease = () => setFontSize(Math.max(1, fontSize - 0.2));
+
+  /* RESTORE DEFAULTS */
+  const restoreDefaults = () => {
+    const defaultSize = window.innerWidth < 600 ? 1.0 : 2.0;
+
+    setFontFamily("NTR");
+    setFontSize(defaultSize);
+
+    localStorage.setItem("mantraFontFamily", "NTR");
+    localStorage.setItem("mantraFontSize", defaultSize.toString());
+
+    setSnackbarOpen(true);
+  };
+
+  /* SAVE BUTTON */
+  const saveFontSettings = () => {
+    localStorage.setItem("mantraFontFamily", fontFamily);
+    localStorage.setItem("mantraFontSize", fontSize.toString());
+
+    setSnackbarOpen(true);
+  };
 
   return (
     <>
@@ -75,10 +140,9 @@ export default function FontControlsTelugu({
           తెలుగు ఫాంట్
         </Typography>
 
-        {/* ✔ DEFAULT ALWAYS NTR */}
         <Select
           size="small"
-          value={fontFamily && fontFamily !== "" ? fontFamily : "NTR"}
+          value={fontFamily || "NTR"}
           onChange={(e) => setFontFamily(e.target.value)}
           sx={{
             minWidth: 200,
@@ -101,7 +165,7 @@ export default function FontControlsTelugu({
           అక్షరాల సైజ్
         </Typography>
 
-        <Box display="flex" alignItems="center" gap={1}>
+        <Box display="flex" alignItems="center" gap={1} style={animatedFontStyle}>
           <IconButton
             size="small"
             onClick={decrease}
@@ -111,8 +175,6 @@ export default function FontControlsTelugu({
               width: 38,
               height: 38,
               borderRadius: 2,
-              fontSize: "1.1rem",
-              fontFamily,
             }}
           >
             అ
@@ -129,17 +191,38 @@ export default function FontControlsTelugu({
             sx={{
               border: "1px solid #ccc",
               width: 38,
-              height: 38,
+             	height: 38,
               borderRadius: 2,
               fontSize: "1.7rem",
-              lineHeight: 1,
-              fontFamily,
             }}
           >
             అ
           </IconButton>
         </Box>
+
+        {/* BUTTONS IN TELUGU */}
+        <Box display="flex" gap={1} sx={{ ml: { sm: "auto" } }}>
+          <Button variant="contained" color="primary" onClick={saveFontSettings}>
+            సేవ్ చేయండి
+          </Button>
+
+          <Button variant="outlined" color="secondary" onClick={restoreDefaults}>
+            డిఫాల్ట్‌కు మార్చండి
+          </Button>
+        </Box>
       </Box>
+
+      {/* ⭐ SNACKBAR */}
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={2500}
+        onClose={() => setSnackbarOpen(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert severity="success" variant="filled">
+          సెట్టింగులు సేవ్ అయ్యాయి!
+        </Alert>
+      </Snackbar>
     </>
   );
 }
