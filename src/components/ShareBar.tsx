@@ -8,13 +8,13 @@ import DownloadIcon from "@mui/icons-material/Download";
 import html2canvas from "html2canvas";
 
 type Props = {
-  targetRef: React.RefObject<HTMLDivElement>;
+  targetRef: React.RefObject<HTMLDivElement | null>; // ✅ FIXED
 };
 
 export default function ShareButtons({ targetRef }: Props) {
 
   const generateImage = async () => {
-    if (!targetRef.current) return;
+    if (!targetRef.current) return null; // safe
     const canvas = await html2canvas(targetRef.current, {
       scale: 2,
       backgroundColor: "#ffffff",
@@ -31,7 +31,7 @@ export default function ShareButtons({ targetRef }: Props) {
     link.click();
   };
 
-  const shareTo = async (platform: string) => {
+  const shareTo = async () => {
     const img = await generateImage();
     if (!img) return;
 
@@ -41,37 +41,35 @@ export default function ShareButtons({ targetRef }: Props) {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       navigator.share({
         files: [file],
-        title: "Share Mantra",
-        text: "Mantra from AksharaChitra",
+        title: "Mantra",
+        text: "Shared from AksharaChitra",
       });
     } else {
-      alert("Your browser does not support direct image sharing.");
+      alert("Your browser does not support direct sharing.");
     }
   };
 
   return (
     <Stack direction="row" spacing={1} justifyContent="center" sx={{ my: 2 }}>
-
-      <IconButton color="success" onClick={() => shareTo("whatsapp")}>
+      <IconButton color="success" onClick={shareTo}>
         <WhatsAppIcon />
       </IconButton>
 
-      <IconButton color="primary" onClick={() => shareTo("telegram")}>
+      <IconButton color="primary" onClick={shareTo}>
         <TelegramIcon />
       </IconButton>
 
-      <IconButton color="primary" onClick={() => shareTo("facebook")}>
+      <IconButton color="primary" onClick={shareTo}>
         <FacebookIcon />
       </IconButton>
 
-      <IconButton color="primary" onClick={() => shareTo("twitter")}>
+      <IconButton color="primary" onClick={shareTo}>
         <TwitterIcon />
       </IconButton>
 
       <IconButton color="secondary" onClick={downloadPng}>
         <DownloadIcon />
       </IconButton>
-
     </Stack>
   );
 }

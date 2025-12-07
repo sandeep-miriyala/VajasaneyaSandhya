@@ -13,6 +13,7 @@ import PauseCircleFilledIcon from "@mui/icons-material/PauseCircleFilled";
 
 import { Syllable } from "../data/ritualsMantras";
 import FontControlsTelugu from "./FontSelection";
+import ShareButtons from "./ShareBar"; // ⭐ ADDED
 
 type Props = {
   content: string | Syllable[] | Syllable[][] | undefined;
@@ -62,13 +63,16 @@ const MantraRenderer: React.FC<Props> = ({
   const [fontFamily, setFontFamily] = useState("'Mandali', sans-serif");
   const [fontSize, setFontSize] = useState(2);
   const [internalSearch, setInternalSearch] = useState("");
+
   const videoRef = useRef<HTMLVideoElement>(null);
+  const mantraRef = useRef<HTMLDivElement>(null); // ⭐ ADDED FOR SHARE BUTTONS
+
   const [isPlaying, setIsPlaying] = useState(false);
 
   const finalSearch = internalSearch || searchTerm || "";
 
   /* ======================================================
-     SEARCH + HIGHLIGHT LOGIC
+     SEARCH + HIGHLIGHT LOGIC (UNCHANGED)
   ======================================================= */
   const { lines, highlightMap, matchCount } = useMemo(() => {
     if (!content) return { lines: [], highlightMap: new Map(), matchCount: 0 };
@@ -87,7 +91,7 @@ const MantraRenderer: React.FC<Props> = ({
     let count = 0;
 
     if (finalSearch.trim().length > 0) {
-      const combined = linesArr.map(l => l.map(s => s.char).join("")).join("\n");
+      const combined = linesArr.map((l) => l.map((s) => s.char).join("")).join("\n");
 
       let startIndex = 0;
       const search = finalSearch.trim();
@@ -98,14 +102,13 @@ const MantraRenderer: React.FC<Props> = ({
         count++;
 
         let globalPos = 0;
+
         linesArr.forEach((line, li) => {
           line.forEach((syll, si) => {
             const len = syll.char.length;
-
             if (globalPos + len > index && globalPos < index + search.length) {
               highlight.set(`${li}-${si}`, true);
             }
-
             globalPos += len;
           });
           globalPos++;
@@ -119,10 +122,11 @@ const MantraRenderer: React.FC<Props> = ({
   }, [content, finalSearch]);
 
   /* ======================================================
-     VIDEO CONTROLS
+     VIDEO CONTROLS (UNCHANGED)
   ======================================================= */
   const toggleVideo = () => {
     if (!videoRef.current) return;
+
     if (isPlaying) {
       videoRef.current.pause();
       setIsPlaying(false);
@@ -153,10 +157,7 @@ const MantraRenderer: React.FC<Props> = ({
             label="మంత్రంలో శోధించండి"
             value={internalSearch}
             onChange={(e) => setInternalSearch(e.target.value)}
-            style={{
-              width: "92%",
-              maxWidth: "430px",
-            }}
+            style={{ width: "92%", maxWidth: "430px" }}
           />
 
           {internalSearch && (
@@ -184,7 +185,7 @@ const MantraRenderer: React.FC<Props> = ({
           </Typography>
         )}
 
-        {/* AUDIO PLAYER */}
+        {/* AUDIO */}
         {audioUrl && (
           <Stack spacing={1} sx={{ px: 1 }}>
             {(Array.isArray(audioUrl) ? audioUrl : [audioUrl]).map((url, i) => (
@@ -195,28 +196,20 @@ const MantraRenderer: React.FC<Props> = ({
           </Stack>
         )}
 
-        {/* VIDEO PLAYER FULL WIDTH */}
+        {/* VIDEO */}
         {videoUrl && (
           <Paper
             elevation={2}
-            sx={{
-              width: "100%",
-              borderRadius: 0,
-              position: "relative",
-            }}
+            sx={{ width: "100%", borderRadius: 0, position: "relative" }}
           >
             <video
               ref={videoRef}
               src={videoUrl}
-              style={{
-                width: "100%",
-                background: "#000",
-              }}
+              style={{ width: "100%", background: "#000" }}
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
             />
 
-            {/* PLAY / PAUSE BUTTON */}
             <IconButton
               onClick={toggleVideo}
               sx={{
@@ -236,8 +229,9 @@ const MantraRenderer: React.FC<Props> = ({
           </Paper>
         )}
 
-        {/* MANTRA TEXT FULL WIDTH */}
+        {/* MANTRA TEXT */}
         <div
+          ref={mantraRef} // ⭐ THIS IS WHAT SHARE BUTTON USES
           style={{
             width: "100%",
             fontFamily,
@@ -248,14 +242,14 @@ const MantraRenderer: React.FC<Props> = ({
         >
           {lines.map((line, li) => (
             <div key={li} style={{ marginBottom: "0.55em" }}>
-              <SingleLine
-                line={line}
-                highlightMap={highlightMap}
-                lineIndex={li}
-              />
+              <SingleLine line={line} lineIndex={li} highlightMap={highlightMap} />
             </div>
           ))}
         </div>
+
+        {/* ⭐ SHARE BUTTONS BELOW MANTRA ⭐ */}
+        <ShareButtons targetRef={mantraRef} />
+
       </Stack>
     </div>
   );
@@ -277,7 +271,6 @@ const SingleLine: React.FC<{
       return (
         <span
           key={si}
-          className={highlight ? "highlight" : ""}
           style={{
             ...syllableBoxSx,
             backgroundColor: highlight ? "rgba(255,210,0,0.45)" : undefined,
