@@ -63,9 +63,6 @@ export default function FontControlsTelugu({
   const [initialized, setInitialized] = useState(false);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
 
-  /* =====================================================
-     LOAD SAVED SETTINGS (FIRST TIME)
-  ====================================================== */
   useEffect(() => {
     if (initialized) return;
 
@@ -84,9 +81,6 @@ export default function FontControlsTelugu({
     setInitialized(true);
   }, [initialized]);
 
-  /* =====================================================
-     SAVE SETTINGS WHEN CHANGED
-  ====================================================== */
   useEffect(() => {
     if (initialized) localStorage.setItem("mantraFontFamily", fontFamily);
   }, [fontFamily]);
@@ -95,33 +89,21 @@ export default function FontControlsTelugu({
     if (initialized) localStorage.setItem("mantraFontSize", fontSize.toString());
   }, [fontSize]);
 
-  /* ANIMATED FONT RESIZE */
-  const animatedFontStyle = {
-    transition: "all 0.25s ease-in-out",
-  };
-
-  /* SIZE BUTTON HANDLERS */
   const increase = () => setFontSize(Math.min(6, fontSize + 0.2));
   const decrease = () => setFontSize(Math.max(1, fontSize - 0.2));
 
-  /* RESTORE DEFAULTS */
   const restoreDefaults = () => {
     const defaultSize = window.innerWidth < 600 ? 1.0 : 2.0;
-
     setFontFamily("NTR");
     setFontSize(defaultSize);
-
     localStorage.setItem("mantraFontFamily", "NTR");
     localStorage.setItem("mantraFontSize", defaultSize.toString());
-
     setSnackbarOpen(true);
   };
 
-  /* SAVE BUTTON */
   const saveFontSettings = () => {
     localStorage.setItem("mantraFontFamily", fontFamily);
     localStorage.setItem("mantraFontSize", fontSize.toString());
-
     setSnackbarOpen(true);
   };
 
@@ -129,95 +111,112 @@ export default function FontControlsTelugu({
     <>
       <GlobalStyles styles={GOOGLE_FONT_CSS} />
 
+      {/* Compact, modern, teal-colored toolbar */}
       <Box
         display="flex"
-        flexDirection={{ xs: "column", sm: "row" }}
-        alignItems={{ xs: "flex-start", sm: "center" }}
+        flexDirection={{ xs: "column", md: "row" }}
+        alignItems="center"
+        justifyContent="space-between"
         gap={2}
-        sx={{ mb: 2 }}
+        sx={{
+          width: "100%",
+          p: 1,
+        }}
       >
-        <Typography sx={{ fontSize: "0.95rem", minWidth: 90 }}>
-          తెలుగు ఫాంట్
-        </Typography>
+        {/* Font Selector */}
+        <Box display="flex" alignItems="center" gap={1} flex={1}>
+          <Typography sx={{ fontSize: "0.9rem", whiteSpace: "nowrap" }}>
+            తెలుగు ఫాంట్
+          </Typography>
 
-        <Select
-          size="small"
-          value={fontFamily || "NTR"}
-          onChange={(e) => setFontFamily(e.target.value)}
-          sx={{
-            minWidth: 200,
-            maxWidth: 260,
-            fontFamily,
-          }}
-        >
-          {TELUGU_FONTS.map((f) => (
-            <MenuItem
-              key={f.value}
-              value={f.value}
-              sx={{ fontFamily: f.family, fontSize: "1.1rem" }}
-            >
-              {f.label}
-            </MenuItem>
-          ))}
-        </Select>
-
-        <Typography sx={{ fontSize: "0.95rem", minWidth: 90 }}>
-          అక్షరాల సైజ్
-        </Typography>
-
-        <Box display="flex" alignItems="center" gap={1} style={animatedFontStyle}>
-          <IconButton
+          <Select
             size="small"
-            onClick={decrease}
-            disabled={fontSize <= 1}
+            value={fontFamily}
+            onChange={(e) => setFontFamily(e.target.value)}
             sx={{
-              border: "1px solid #ccc",
-              width: 38,
-              height: 38,
-              borderRadius: 2,
+              minWidth: 150,
+              fontFamily,
+              height: 34,
             }}
           >
-            అ
-          </IconButton>
+            {TELUGU_FONTS.map((f) => (
+              <MenuItem key={f.value} value={f.value} sx={{ fontFamily: f.family }}>
+                {f.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </Box>
 
-          <Typography sx={{ minWidth: 40, textAlign: "center" }}>
-            {fontSize.toFixed(1)}
+        {/* Font Size */}
+        <Box display="flex" alignItems="center" gap={1}>
+          <Typography sx={{ fontSize: "0.9rem", whiteSpace: "nowrap" }}>
+            సైజ్
           </Typography>
 
           <IconButton
             size="small"
-            onClick={increase}
-            disabled={fontSize >= 6}
+            onClick={decrease}
             sx={{
               border: "1px solid #ccc",
-              width: 38,
-             	height: 38,
-              borderRadius: 2,
-              fontSize: "1.7rem",
+              width: 30,
+              height: 30,
+              fontSize: "0.8rem",
+            }}
+          >
+            అ
+          </IconButton>
+
+          <Typography>{fontSize.toFixed(1)}</Typography>
+
+          <IconButton
+            size="small"
+            onClick={increase}
+            sx={{
+              border: "1px solid #ccc",
+              width: 30,
+              height: 30,
+              fontSize: "1.2rem",
             }}
           >
             అ
           </IconButton>
         </Box>
 
-        {/* BUTTONS IN TELUGU */}
-        <Box display="flex" gap={1} sx={{ ml: { sm: "auto" } }}>
-          <Button variant="contained" color="primary" onClick={saveFontSettings}>
-            సేవ్ చేయండి
+        {/* Buttons */}
+        <Box display="flex" gap={1}>
+          <Button
+            variant="contained"
+            size="small"
+            sx={{
+              backgroundColor: "#0d9488", // teal-600
+              ":hover": { backgroundColor: "#0f766e" },
+              textTransform: "none",
+            }}
+            onClick={saveFontSettings}
+          >
+            సేవ్
           </Button>
 
-          <Button variant="outlined" color="secondary" onClick={restoreDefaults}>
-            డిఫాల్ట్‌కు మార్చండి
+          <Button
+            variant="outlined"
+            size="small"
+            sx={{
+              color: "#0d9488",
+              borderColor: "#0d9488",
+              textTransform: "none",
+              ":hover": { borderColor: "#0f766e", color: "#0f766e" },
+            }}
+            onClick={restoreDefaults}
+          >
+            డిఫాల్ట్
           </Button>
         </Box>
       </Box>
 
-      {/* ⭐ SNACKBAR */}
       <Snackbar
         open={snackbarOpen}
-        autoHideDuration={2500}
+        autoHideDuration={2000}
         onClose={() => setSnackbarOpen(false)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       >
         <Alert severity="success" variant="filled">
           సెట్టింగులు సేవ్ అయ్యాయి!
