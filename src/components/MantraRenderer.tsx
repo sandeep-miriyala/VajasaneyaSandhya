@@ -1,29 +1,24 @@
-import React, { useState, useMemo, useRef } from "react";
-import {
-  Stack,
-  Paper,
-  Typography,
-  TextField,
-  Button,
-  IconButton,
-} from "@mui/material";
+import React, { useRef, useState, useMemo } from "react";
+import { Stack, Paper, IconButton, TextField, Button, Typography } from "@mui/material";
 
 import PlayCircleFilledWhiteIcon from "@mui/icons-material/PlayCircleFilledWhite";
 import PauseCircleFilledIcon from "@mui/icons-material/PauseCircleFilled";
 
 import { Syllable } from "../data/ritualsMantras";
-import FontControlsTelugu from "./FontSelection";
-import ShareButtons from "./ShareBar"; // ⭐ ADDED
+import ShareButtons from "./ShareBar";
 
 type Props = {
   content: string | Syllable[] | Syllable[][] | undefined;
-  searchTerm?: string;
   audioUrl?: string | string[];
   videoUrl?: string;
+  styleOverride?: React.CSSProperties;
+
+  // ⭐ Optional external search term
+  searchTerm?: string;
 };
 
 /* ======================================================
-   PITCH MARKERS — FIXED (TS SAFE)
+   PITCH MARKERS
 ====================================================== */
 const markerSx = (pos: "top" | "bottom"): React.CSSProperties => ({
   position: "absolute",
@@ -48,110 +43,104 @@ const syllableBoxSx: React.CSSProperties = {
   padding: "0 0.05em",
   borderRadius: "4px",
   lineHeight: 1.35,
-  transition: "0.15s",
 };
 
 /* ======================================================
-   MAIN COMPONENT
+   MAIN COMPONENT WITH SEARCH LOGIC
 ====================================================== */
 const MantraRenderer: React.FC<Props> = ({
   content,
-  searchTerm,
   audioUrl,
   videoUrl,
+  styleOverride,
+  searchTerm,
 }) => {
-  const [fontFamily, setFontFamily] = useState("'Mandali', sans-serif");
-  const [fontSize, setFontSize] = useState(2);
-  const [internalSearch, setInternalSearch] = useState("");
-
   const videoRef = useRef<HTMLVideoElement>(null);
-  const mantraRef = useRef<HTMLDivElement>(null); // ⭐ ADDED FOR SHARE BUTTONS
+  const mantraRef = useRef<HTMLDivElement>(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
+  const [internalSearch, setInternalSearch] = useState("");
 
   const finalSearch = internalSearch || searchTerm || "";
 
+  /* Convert content → lines */
+  let lines: Syllable[][] = [];
+
+  if (content && typeof content !== "string") {
+    if (Array.isArray(content) && Array.isArray(content[0])) {
+      lines = content as Syllable[][];
+    } else {
+      lines = [content as Syllable[]];
+    }
+  }
+
   /* ======================================================
-     SEARCH + HIGHLIGHT LOGIC (UNCHANGED)
+     SEARCH HIGHLIGHT LOGIC
   ======================================================= */
-  const { lines, highlightMap, matchCount } = useMemo(() => {
-    if (!content) return { lines: [], highlightMap: new Map(), matchCount: 0 };
+  const { highlightMap, matchCount } = useMemo(() => {
+    const highlights = new Map<string, boolean>();
+    let matches = 0;
 
-    let linesArr: Syllable[][] = [];
-
-    if (typeof content !== "string") {
-      if (Array.isArray(content) && Array.isArray(content[0])) {
-        linesArr = content as Syllable[][];
-      } else {
-        linesArr = [content as Syllable[]];
-      }
+    if (!finalSearch.trim()) {
+      return { highlightMap: highlights, matchCount: 0 };
     }
 
-    const highlight = new Map<string, boolean>();
-    let count = 0;
+    const search = finalSearch.trim();
+    const fullText = lines.map(line => line.map(s => s.char).join("")).join("\n");
 
-    if (finalSearch.trim().length > 0) {
-      const combined = linesArr.map((l) => l.map((s) => s.char).join("")).join("\n");
+    let index = 0;
+    while (true) {
+      const found = fullText.indexOf(search, index);
+      if (found === -1) break;
+      matches++;
 
-      let startIndex = 0;
-      const search = finalSearch.trim();
-
-      while (true) {
-        const index = combined.indexOf(search, startIndex);
-        if (index === -1) break;
-        count++;
-
-        let globalPos = 0;
-
-        linesArr.forEach((line, li) => {
-          line.forEach((syll, si) => {
-            const len = syll.char.length;
-            if (globalPos + len > index && globalPos < index + search.length) {
-              highlight.set(`${li}-${si}`, true);
-            }
-            globalPos += len;
-          });
-          globalPos++;
+      let pos = 0;
+      lines.forEach((line, li) => {
+        line.forEach((syll, si) => {
+          const len = syll.char.length;
+          if (pos + len > found && pos < found + search.length) {
+            highlights.set(`${li}-${si}`, true);
+          }
+          pos += len;
         });
+        pos++;
+      });
 
-        startIndex = index + search.length;
-      }
+      index = found + search.length;
     }
 
-    return { lines: linesArr, highlightMap: highlight, matchCount: count };
+    return { highlightMap: highlights, matchCount: matches };
   }, [content, finalSearch]);
 
   /* ======================================================
-     VIDEO CONTROLS (UNCHANGED)
+     VIDEO CONTROLS
   ======================================================= */
   const toggleVideo = () => {
-    if (!videoRef.current) return;
+    const v = videoRef.current;
+    if (!v) return;
 
     if (isPlaying) {
-      videoRef.current.pause();
+      v.pause();
       setIsPlaying(false);
     } else {
-      videoRef.current.play();
+      v.play();
       setIsPlaying(true);
     }
   };
 
+  const mergedStyle: React.CSSProperties = {
+    width: "100%",
+    textAlign: "center",
+    paddingInline: "8px",
+    ...(styleOverride || {}),
+  };
+
   return (
-    <div style={{ width: "100%", padding: 0, margin: 0 }}>
+    <div style={{ width: "100%" }}>
       <Stack spacing={2} sx={{ width: "100%" }}>
 
-        {/* FONT CONTROLS */}
-        <div style={{ width: "100%", paddingInline: "8px" }}>
-          <FontControlsTelugu
-            fontFamily={fontFamily}
-            setFontFamily={setFontFamily}
-            fontSize={fontSize}
-            setFontSize={setFontSize}
-          />
-        </div>
-
-        {/* SEARCH FIELD */}
-        <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
+        {/* SEARCH BAR */}
+        <div style={{ display: "flex", justifyContent: "center", marginTop: "5px" }}>
           <TextField
             size="small"
             label="మంత్రంలో శోధించండి"
@@ -174,18 +163,14 @@ const MantraRenderer: React.FC<Props> = ({
 
         {/* MATCH COUNT */}
         {finalSearch && (
-          <Typography sx={{ color: "gray", px: 2 }}>
-            <b>"{finalSearch}"</b> కోసం లభించిన సరిపోలికలు: <b>{matchCount}</b>
+          <Typography sx={{ color: matchCount > 0 ? "gray" : "red", px: 2 }}>
+            {matchCount > 0
+              ? `"${finalSearch}" సరిపోలికలు: ${matchCount}`
+              : `"${finalSearch}" కోసం ఫలితం లేదు`}
           </Typography>
         )}
 
-        {finalSearch && matchCount === 0 && (
-          <Typography sx={{ color: "red", fontWeight: 600, px: 2 }}>
-            శోధించిన పదం కనిపించలేదు
-          </Typography>
-        )}
-
-        {/* AUDIO */}
+        {/* AUDIO PLAYER */}
         {audioUrl && (
           <Stack spacing={1} sx={{ px: 1 }}>
             {(Array.isArray(audioUrl) ? audioUrl : [audioUrl]).map((url, i) => (
@@ -196,16 +181,13 @@ const MantraRenderer: React.FC<Props> = ({
           </Stack>
         )}
 
-        {/* VIDEO */}
+        {/* VIDEO PLAYER */}
         {videoUrl && (
-          <Paper
-            elevation={2}
-            sx={{ width: "100%", borderRadius: 0, position: "relative" }}
-          >
+          <Paper elevation={2} sx={{ width: "100%", position: "relative" }}>
             <video
               ref={videoRef}
               src={videoUrl}
-              style={{ width: "100%", background: "#000" }}
+              style={{ width: "100%", background: "#000", borderRadius: 8 }}
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
             />
@@ -215,7 +197,7 @@ const MantraRenderer: React.FC<Props> = ({
               sx={{
                 position: "absolute",
                 top: "45%",
-                left: "45%",
+                left: "50%",
                 transform: "translate(-50%, -50%)",
                 color: "white",
               }}
@@ -230,16 +212,7 @@ const MantraRenderer: React.FC<Props> = ({
         )}
 
         {/* MANTRA TEXT */}
-        <div
-          ref={mantraRef} // ⭐ THIS IS WHAT SHARE BUTTON USES
-          style={{
-            width: "100%",
-            fontFamily,
-            fontSize: `${fontSize}rem`,
-            textAlign: "center",
-            paddingInline: "8px",
-          }}
-        >
+        <div ref={mantraRef} style={mergedStyle}>
           {lines.map((line, li) => (
             <div key={li} style={{ marginBottom: "0.55em" }}>
               <SingleLine line={line} lineIndex={li} highlightMap={highlightMap} />
@@ -247,16 +220,15 @@ const MantraRenderer: React.FC<Props> = ({
           ))}
         </div>
 
-        {/* ⭐ SHARE BUTTONS BELOW MANTRA ⭐ */}
+        {/* SHARE BUTTONS */}
         <ShareButtons targetRef={mantraRef} />
-
       </Stack>
     </div>
   );
 };
 
 /* ======================================================
-   LINE RENDERER
+   LINE COMPONENT
 ====================================================== */
 const SingleLine: React.FC<{
   line: Syllable[];
@@ -264,22 +236,20 @@ const SingleLine: React.FC<{
   highlightMap: Map<string, boolean>;
 }> = ({ line, lineIndex, highlightMap }) => (
   <div style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.06em" }}>
-    {line.map((syll, si) => {
-      const key = `${lineIndex}-${si}`;
+    {line.map((syll, i) => {
+      const key = `${lineIndex}-${i}`;
       const highlight = highlightMap.get(key);
 
       return (
         <span
-          key={si}
+          key={i}
           style={{
             ...syllableBoxSx,
-            backgroundColor: highlight ? "rgba(255,210,0,0.45)" : undefined,
+            backgroundColor: highlight ? "rgba(255,215,0,0.45)" : undefined,
           }}
         >
           {syll.pitch === "high" && <span style={markerSx("top")}>◌́</span>}
-          <span style={{ position: "relative", top: "0.03em" }}>
-            {syll.char}
-          </span>
+          <span style={{ position: "relative", top: "0.03em" }}>{syll.char}</span>
           {syll.pitch === "low" && <span style={markerSx("bottom")}>◌̀</span>}
         </span>
       );
