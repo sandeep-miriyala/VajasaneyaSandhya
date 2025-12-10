@@ -57,7 +57,6 @@ const SECTIONS: Section[] = [
 అధ్యబ్రహ్మణఃమేరోః దక్షిణ దిగ్భాగే వింధ్యస్యోత్తర దిగ్భాగే ఆర్యావర్తాంతర్భగత హిమాలయ దేశే కేదారఖండే సరనారాయణ క్షేత్రే మాయాపుర్యాం గంగాతీరే ఆస్మిస్వర్తమానేన శాలివాహనశకే.`,
   },
 ];
-
 const shareOnWhatsApp = (text: string) => {
   const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
   window.open(url, "_blank");
@@ -86,104 +85,66 @@ export default function Kshetra() {
     const key = e.target.value;
     setSelectedKey(key);
     const section = SECTIONS.find((s) => s.key === key);
-    if (section) {
-      setSelectedText(`${section.title.trim()}\n${section.content}`);
-    } else {
-      setSelectedText("");
-    }
+    setSelectedText(section ? `${section.title}\n${section.content}` : "");
   };
 
   const onSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
-    if (selectedKey) setSelectedKey("");
+    setSelectedKey("");
   };
-
-  const clearSearch = () => {
-    setSearchTerm("");
-  };
-
-  const onSectionClick = (key: string, title: string, content: string) => {
-    setSelectedKey(key);
-    setSelectedText(`${title.trim()}\n${content}`);
-  };
-
-  useEffect(() => {
-    if (selectedKey) {
-      const el = document.getElementById(`section-${selectedKey}`);
-      el?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  }, [selectedKey]);
 
   return (
     <section
       style={{
-        background: "#fff8e1",
-        padding: "2rem 1rem",
-        fontFamily: "'Noto Serif Telugu', serif",
-        color: "#4e342e",
+        background: "#fff7e6",
         minHeight: "100vh",
-        boxSizing: "border-box",
         display: "flex",
         justifyContent: "center",
+        padding: "1.5rem",
+        fontFamily: "'Noto Serif Telugu', serif",
       }}
     >
-      <div
-        style={{
-          maxWidth: 900,
-          width: "100%",
-          margin: "0 auto",
-          display: "flex",
-          flexDirection: "column",
-          gap: "1.25rem",
-          padding: "0 1rem",
-          background: "#fffdf6",
-          boxShadow: "inset 0 0 20px rgba(255, 241, 209, 0.5)",
-          borderRadius: 12,
-        }}
-      >
+      <div style={{ width: "100%", maxWidth: 900 }}>
+        {/* ------------------ HEADER ------------------ */}
         <h1
           style={{
-            fontSize: "2.25rem",
+            fontSize: "2.4rem",
             fontWeight: 900,
             textAlign: "center",
-            marginBottom: "2rem",
             color: "#b71c1c",
-            userSelect: "none",
-            textShadow: "1px 1px 2px rgba(183, 28, 28, 0.3)",
-            letterSpacing: "0.05em",
+            marginBottom: "1.5rem",
           }}
         >
-      క్షేత్రాలు {displayedSections.length}
+          క్షేత్రాలు ({displayedSections.length})
         </h1>
 
+        {/* ------------------ SEARCH BAR STICKY ------------------ */}
         <div
           style={{
+            position: "sticky",
+            top: 0,
+            zIndex: 40,
+            padding: "1rem",
+            backdropFilter: "blur(8px)",
+            background: "rgba(255,248,225,0.75)",
+            borderRadius: 12,
+            marginBottom: "1rem",
             display: "flex",
-            flexWrap: "wrap",
+            flexDirection: "column",
             gap: "0.8rem",
-            justifyContent: "center",
-            marginBottom: "2rem",
-            userSelect: "none",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
           }}
         >
+          {/* Search */}
           <div
             style={{
               position: "relative",
-              width: "100%",
-              maxWidth: 320,
               display: "flex",
               alignItems: "center",
-              border: "2px solid #b71c1c",
-              borderRadius: 8,
-              paddingLeft: "2.4rem",
-              boxSizing: "border-box",
-              background: "#fffaf0",
-              transition: "box-shadow 0.3s ease, border-color 0.3s ease",
             }}
           >
             <FiSearch
-              aria-hidden="true"
-              size={16}
+              size={18}
               style={{ position: "absolute", left: 10, color: "#b71c1c" }}
             />
             <input
@@ -191,63 +152,41 @@ export default function Kshetra() {
               placeholder="క్షేత్రాలను శోధించండి..."
               value={searchTerm}
               onChange={onSearchChange}
-              aria-label="క్షేత్రాలను శోధించండి"
               style={{
-                border: "none",
-                outline: "none",
-                padding: "0.6rem 1rem",
+                width: "100%",
+                padding: "0.75rem 2.5rem",
                 fontSize: "1rem",
+                borderRadius: 8,
+                border: "2px solid #b71c1c",
+                background: "white",
                 fontFamily: "'Noto Serif Telugu', serif",
-                background: "transparent",
-                color: "#4e342e",
-                flexGrow: 1,
-                userSelect: "text",
               }}
             />
             {searchTerm && (
-              <button
-                aria-label="శోధన క్లియర్ చేయండి"
-                onClick={clearSearch}
+              <FiX
+                size={16}
+                onClick={() => setSearchTerm("")}
                 style={{
                   position: "absolute",
-                  right: 10,
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  background: "transparent",
-                  border: "none",
-                  color: "#b71c1c",
+                  right: 12,
                   cursor: "pointer",
-                  fontSize: "1rem",
-                  padding: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: "50%",
-                  transition: "background-color 0.2s ease",
+                  color: "#b71c1c",
                 }}
-              >
-                <FiX size={16} />
-              </button>
+              />
             )}
           </div>
 
+          {/* Dropdown */}
           <select
             value={selectedKey}
             onChange={onDropdownChange}
-            aria-label="క్షేత్రం ఎంపిక చేయండి"
             style={{
-              flex: "0 0 220px",
-              padding: "0.6rem 1rem",
+              padding: "0.75rem 1rem",
               fontSize: "1rem",
-              border: "2px solid #b71c1c",
               borderRadius: 8,
-              background: "white",
-              color: "#4e342e",
+              border: "2px solid #b71c1c",
               fontFamily: "'Noto Serif Telugu', serif",
-              cursor: "pointer",
-              boxSizing: "border-box",
-              userSelect: "text",
-              minWidth: 150,
+              background: "white",
             }}
           >
             <option value="">క్షేత్రం ఎంచుకోండి</option>
@@ -259,133 +198,84 @@ export default function Kshetra() {
           </select>
         </div>
 
-        <div
-          role="list"
-          tabIndex={-1}
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "1.5rem",
-            maxHeight: "50vh",
-            overflowY: "auto",
-            paddingRight: 8,
-            outline: "none",
-            userSelect: "text",
-          }}
-        >
+        {/* ------------------ CONTENT LIST ------------------ */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
           {displayedSections.length === 0 ? (
             <p
               style={{
-                fontSize: "1rem",
-                color: "#b71c1c",
                 textAlign: "center",
+                color: "#b71c1c",
                 fontWeight: 700,
-                padding: "3rem 0",
-                userSelect: "none",
+                padding: "2rem",
               }}
             >
               ఫలితాలు కనబడలేదు
             </p>
           ) : (
             displayedSections.map((sec) => (
-              <article
+              <div
                 key={sec.key}
-                id={`section-${sec.key}`}
-                role="listitem"
-                tabIndex={0}
-                aria-selected={selectedKey === sec.key}
-                onClick={() => onSectionClick(sec.key, sec.title, sec.content)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    onSectionClick(sec.key, sec.title, sec.content);
-                  }
+                onClick={() => {
+                  setSelectedKey(sec.key);
+                  setSelectedText(`${sec.title}\n${sec.content}`);
                 }}
                 style={{
                   background: "white",
                   borderRadius: 12,
-                  padding: "1.25rem 2rem",
+                  padding: "1.5rem",
                   cursor: "pointer",
-                  transition:
-                    "background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease",
-                  outlineOffset: 4,
-                  userSelect: "text",
-                  border: selectedKey === sec.key ? "2.5px solid #b71c1c" : "none",
+                  border:
+                    selectedKey === sec.key ? "2px solid #b71c1c" : "1px solid #e1c5a8",
                   boxShadow:
-                    selectedKey === sec.key
-                      ? "0 8px 20px rgba(183, 28, 28, 0.35)"
-                      : "0 4px 10px rgba(183, 28, 28, 0.15)",
+                    "0 6px 14px rgba(183, 28, 28, 0.15)",
+                  transition: "0.25s",
                 }}
               >
                 <h2
                   style={{
-                    fontWeight: 900,
-                    fontSize: "1.4rem",
                     color: "#b71c1c",
-                    marginBottom: "1rem",
-                    userSelect: "text",
-                    textShadow: "1px 1px 2px rgba(183, 28, 28, 0.3)",
-                    letterSpacing: "0.03em",
+                    fontWeight: 900,
+                    fontSize: "1.3rem",
+                    marginBottom: "0.8rem",
                   }}
                 >
-                  {sec.title.trim()}
+                  {sec.title}
                 </h2>
-                <p
-                  style={{
-                    fontSize: "1rem",
-                    lineHeight: 1.6,
-                    whiteSpace: "pre-wrap",
-                    color: "#4e342e",
-                    userSelect: "text",
-                    fontVariantEastAsian: "full-width",
-                    letterSpacing: "0.03em",
-                  }}
-                >
+                <p style={{ fontSize: "1rem", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
                   {sec.content}
                 </p>
-              </article>
+              </div>
             ))
           )}
         </div>
 
+        {/* ------------------ FLOATING SHARE BUTTON ------------------ */}
         {selectedKey && (
           <button
-            type="button"
-            aria-label="WhatsAppలో పంచుకోండి"
             onClick={() => shareOnWhatsApp(selectedText)}
             style={{
-              marginTop: "2.5rem",
-              alignSelf: "center",
-              backgroundColor: "#25d366",
-              border: "none",
+              position: "fixed",
+              bottom: 25,
+              right: 25,
+              background: "#25d366",
               color: "white",
-              fontWeight: 700,
-              fontSize: "1.1rem",
-              cursor: "pointer",
-              display: "inline-flex",
+              border: "none",
+              padding: "0.9rem 1.4rem",
+              borderRadius: "50px",
+              display: "flex",
               alignItems: "center",
-              gap: "0.7rem",
-              padding: "0.75rem 2rem",
-              borderRadius: "9999px",
-              boxShadow: "0 6px 14px rgba(37, 211, 102, 0.5)",
-              transition: "background-color 0.3s ease, box-shadow 0.3s ease",
-              userSelect: "none",
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget.style.backgroundColor = "#128c4a");
-              (e.currentTarget.style.boxShadow =
-                "0 8px 18px rgba(18, 140, 74, 0.8)");
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget.style.backgroundColor = "#25d366");
-              (e.currentTarget.style.boxShadow =
-                "0 6px 14px rgba(37, 211, 102, 0.5)");
+              gap: "0.6rem",
+              fontWeight: 700,
+              cursor: "pointer",
+              boxShadow: "0 8px 20px rgba(37,211,102,0.5)",
             }}
           >
-            <FiShare2 size={20} color="white" aria-hidden="true" />
-            <span>వాట్సాప్ లో పంచుకోండి</span>
+            <FiShare2 size={20} />
+            పంచుకోండి
           </button>
         )}
       </div>
     </section>
   );
 }
+// Note: The SECTIONS data remains unchanged and is not included here for brevity.
