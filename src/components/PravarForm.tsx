@@ -1,343 +1,303 @@
 "use client";
+
 import React, { useState, useEffect } from "react";
 import {
-  FiUser,
-  FiMapPin,
-  FiList,
-  FiXCircle,
-  FiCopy,
-  FiDownload,
-  FiShare2,
-  FiVolume2,
-  FiStopCircle,
-  FiStar,
-} from "react-icons/fi";
-import { GotraData, GOTRA_GANA_MAP } from "./GotraData";
+  Person,
+  Place,
+  List,
+  Cancel,
+  ContentCopy,
+  Download,
+  Share,
+  VolumeUp,
+  StopCircle,
+  Star,
+} from "@mui/icons-material";
+
+import { GOTRA_GANA_MAP } from "./GotraData";
 
 export default function PravarForm() {
   const [name, setName] = useState("");
   const [gotra, setGotra] = useState("");
   const [gana, setGana] = useState("");
-  const [finalMessage, setFinalMessage] = useState<React.ReactNode>(null);
-  const [welcomeText, setWelcomeText] = useState<React.ReactNode>(null);
-
-  const [errorName, setErrorName] = useState("");
-  const [errorGotra, setErrorGotra] = useState("");
-  const [errorGana, setErrorGana] = useState("");
-
+  const [finalText, setFinalText] = useState("");
+  const [welcomeText, setWelcomeText] = useState("");
   const [audioPlaying, setAudioPlaying] = useState(false);
 
-  useEffect(() => {
-    const match = GOTRA_GANA_MAP.find((item) => item.gotra === gotra);
-    if (match) setGana(match.gana);
-    else setGana("");
-  }, [gotra]);
+  const [errors, setErrors] = useState({
+    name: "",
+    gotra: "",
+    gana: "",
+  });
 
+  // Load From LocalStorage
   useEffect(() => {
     if (typeof window === "undefined") return;
+
     const saved = localStorage.getItem("veda_pravar_profile");
-    if (saved) {
-      const data = JSON.parse(saved);
-      setName(data.name || "");
-      setGotra(data.gotra || "");
-      setGana(data.gana || "");
-      if (data.name) {
-        setWelcomeText(
-          <p className="mb-4 p-3 bg-green-100 text-green-800 rounded max-w-lg mx-auto text-center font-medium">
-            {data.name} గారు, ప్రవర వివరాలు లోడ్ అయ్యాయి.
-          </p>
-        );
-      }
-      if (data.finalMessageDetails) {
-        buildMessage(data.name, data.gotra, data.gana, data.finalMessageDetails);
-      }
+    if (!saved) return;
+
+    const data = JSON.parse(saved);
+    setName(data.name || "");
+    setGotra(data.gotra || "");
+    setGana(data.gana || "");
+    setFinalText(data.finalText || "");
+
+    if (data.name) {
+      setWelcomeText(`${data.name} గారి వివరాలు లోడ్ అయ్యాయి.`);
     }
   }, []);
 
-  const clearErrors = () => {
-    setErrorName("");
-    setErrorGotra("");
-    setErrorGana("");
-  };
+  // Auto update Gana
+  useEffect(() => {
+    const match = GOTRA_GANA_MAP.find((i) => i.gotra === gotra);
+    setGana(match ? match.gana : "");
+  }, [gotra]);
 
-  const getPravarText = (name: string, gotra: string, gana: string, details: string): string => {
+  // Build Final Text
+  const getPravarText = (
+    name: string,
+    gotra: string,
+    gana: string,
+    details: string
+  ): string => {
     return `
-    
-నమస్కారము ${name} గారికి ,
-పేరు : ${name}
-గోత్రః: ${gotra}
-గణః: ${gana}
-చతుస్సాగర పర్యంతం గోబ్రాహ్మణేభ్యః శుభం భవతు ।${details} ప్రవరాన్విత ${gotra} గోత్రః: శుక్ల యజుర్వేదాంతర్గత కాణ్వ శాఖాధ్యాయీ కాత్యాయన సూత్రః ${name} శర్మాఽహం భో అభివాదయే ॥
-    
-ధన్యవాదాలు,
-ఇది వాజసనేయీ సంధ్యావందనం ప్రోగ్రామ్ ద్వారా స్వయంచాలకంగా రూపొందించబడింది.
+నమస్కారము ${name} గారికి,
+
+పేరు  : ${name}
+గోత్రః : ${gotra}
+గణః   : ${gana}
+
+చతుస్సాగర పర్యంతం గోబ్రాహ్మణేభ్యః శుభం భవతు । 
+
+${details}
+
+ప్రవరాన్విత ${gotra} గోత్రః — శుక్ల యజుర్వేదాంతర్గత కాణ్వ శాఖాధ్యాయీ,
+కాత్యాయన సూత్రః ${name} శర్మాఽహం భో అభివాదయే ॥
+
+ధన్యవాదాలు.
+
+ఇది వాజసనేయీ సంధ్యావందనం ప్రోగ్రామ్ ద్వారా
+స్వయంచాలకంగా రూపొందించబడింది.
     `.trim();
   };
 
-  const buildMessage = (name: string, gotra: string, gana: string, details: string) => {
-    const pravarText = getPravarText(name, gotra, gana, details);
-    setFinalMessage(
-      <pre className="whitespace-pre-wrap bg-yellow-100 p-4 rounded text-[#4e342e] font-semibold max-w-xl mx-auto">
-        {pravarText}
-      </pre>
-    );
+  // Validate
+  const validate = () => {
+    const newErrors = {
+      name: name.trim().length < 3 ? "పేరు కనీసం 3 అక్షరాలు ఉండాలి" : "",
+      gotra: !gotra ? "గోత్రం తప్పనిసరి" : "",
+      gana: !gana ? "గణము తప్పనిసరి" : "",
+    };
+
+    setErrors(newErrors);
+    return !Object.values(newErrors).some(Boolean);
   };
 
   const handleGenerate = () => {
-    clearErrors();
-    let hasError = false;
+    if (!validate()) return;
 
-    if (name.trim().length < 3) {
-      setErrorName("పేరు తప్పనిసరి, కనీసం 3 అక్షరాలు ఉండాలి");
-      hasError = true;
-    }
-    if (!gotra) {
-      setErrorGotra("గోత్రం తప్పనిసరి");
-      hasError = true;
-    }
-    if (!gana) {
-      setErrorGana("గణము తప్పనిసరి");
-      hasError = true;
-    }
-    if (hasError) return;
-
-    const match = GOTRA_GANA_MAP.find((item) => item.gotra === gotra && item.gana === gana);
+    const match = GOTRA_GANA_MAP.find((i) => i.gotra === gotra);
     if (!match) {
-      setErrorGotra("తప్పు గొత్రము లేదా గణము");
+      setErrors((prev) => ({ ...prev, gotra: "గోత్రం సరైనది కాదు" }));
       return;
     }
 
-    buildMessage(name, gotra, gana, match.details);
-
-    setWelcomeText(
-      <p className="mb-4 p-3 bg-green-100 rounded max-w-lg mx-auto text-center font-medium text-green-800">
-        {name} గారి ప్రవర  వివరాలు సృష్టించబడ్డాయి.
-      </p>
-    );
+    const text = getPravarText(name, gotra, gana, match.details);
+    setFinalText(text);
+    setWelcomeText(`${name} గారి ప్రవర వివరాలు సిద్ధమయ్యాయి.`);
 
     localStorage.setItem(
       "veda_pravar_profile",
-      JSON.stringify({ name, gotra, gana, finalMessageDetails: match.details })
+      JSON.stringify({
+        name,
+        gotra,
+        gana,
+        finalText: text,
+      })
     );
   };
 
-  const handleCopy = async () => {
-    if (!finalMessage) return;
-    const detailsObj = GOTRA_GANA_MAP.find((i) => i.gotra === gotra);
-    if (!detailsObj) return;
-    const text = getPravarText(name, gotra, gana, detailsObj.details);
-    try {
-      await navigator.clipboard.writeText(text);
-      alert("ప్రవర వివరాలు కాపీ అయ్యాయి");
-    } catch {
-      alert("కాపీ విఫలమైంది, దయచేసి మళ్లీ ప్రయత్నించండి");
-    }
+  // Copy
+  const copyText = async () => {
+    if (!finalText) return;
+    await navigator.clipboard.writeText(finalText);
+    alert("కాపీ అయింది!");
   };
 
-  const handleDownload = () => {
-    if (!finalMessage) return;
-    const detailsObj = GOTRA_GANA_MAP.find((i) => i.gotra === gotra);
-    if (!detailsObj) return;
-    const text = getPravarText(name, gotra, gana, detailsObj.details);
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  // Download
+  const downloadText = () => {
+    const blob = new Blob([finalText], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
+
     const a = document.createElement("a");
     a.href = url;
     a.download = `${name}_pravar.txt`;
     a.click();
+
     URL.revokeObjectURL(url);
   };
 
-  const handleWhatsAppShare = () => {
-    if (!finalMessage) {
-      alert("దయచేసి ముందుగా వివరాలన్ని పూర్తి చేయండి.");
-      return;
-    }
-    const detailsObj = GOTRA_GANA_MAP.find((i) => i.gotra === gotra);
-    if (!detailsObj) return;
-    const text = getPravarText(name, gotra, gana, detailsObj.details);
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  // WhatsApp
+  const shareWhatsApp = () => {
+    const url = `https://wa.me/?text=${encodeURIComponent(finalText)}`;
     window.open(url, "_blank");
   };
 
-  const handlePlayAudio = () => {
-    if (audioPlaying || !finalMessage) return;
-    const detailsObj = GOTRA_GANA_MAP.find((i) => i.gotra === gotra);
-    if (!detailsObj) return;
-    const textToSpeak = getPravarText(name, gotra, gana, detailsObj.details);
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.lang = "te-IN";
-    utterance.pitch = 0.8;
-    utterance.rate = 0.9;
-    utterance.onend = () => setAudioPlaying(false);
-    utterance.onerror = () => {
-      setAudioPlaying(false);
-      alert("ఆడియో ప్లేబ్యాక్ లో లోపం. దయచేసి తిరిగి ప్రయత్నించండి.");
-    };
-    window.speechSynthesis.speak(utterance);
+  // Audio
+  const playAudio = () => {
+    if (!finalText) return;
+    const u = new SpeechSynthesisUtterance(finalText);
+    u.lang = "te-IN";
+    u.rate = 0.9;
+    u.pitch = 0.9;
+
+    u.onend = () => setAudioPlaying(false);
+    u.onerror = () => setAudioPlaying(false);
+
     setAudioPlaying(true);
+    window.speechSynthesis.speak(u);
   };
 
-  const handleStopAudio = () => {
+  const stopAudio = () => {
     window.speechSynthesis.cancel();
     setAudioPlaying(false);
   };
 
-  const handleReset = () => {
-    if (confirm("మీ వివరాలను పూర్తిగా తొలగించాలా?")) {
-      setName("");
-      setGotra("");
-      setGana("");
-      setFinalMessage(null);
-      setWelcomeText(null);
-      setErrorName("");
-      setErrorGotra("");
-      setErrorGana("");
-      setAudioPlaying(false);
-      localStorage.removeItem("veda_pravar_profile");
-    }
+  // Reset
+  const resetForm = () => {
+    if (!confirm("మీ మొత్తం డేటా తొలగించబడుతుంది. కొనసాగాలా?")) return;
+
+    setName("");
+    setGotra("");
+    setGana("");
+    setFinalText("");
+    setWelcomeText("");
+
+    setErrors({ name: "", gotra: "", gana: "" });
+    localStorage.removeItem("veda_pravar_profile");
   };
 
+  // Responsive UI
   return (
-    <div className="max-w-lg mx-auto p-6 bg-yellow-50 rounded shadow text-[#4e342e] font-sans w-full">
-      {welcomeText}
-      <h2 className="text-2xl font-bold mb-6 text-center">ప్రవర వివరాలు</h2>
+    <div className="max-w-lg mx-auto p-4 sm:p-6 bg-white rounded-lg border shadow-sm text-[#4e342e] w-full">
 
-      {(errorName || errorGotra || errorGana) && (
-        <div className="mb-4 space-y-1 text-red-700 font-semibold">
-          {errorName && (
-            <p className="flex items-center gap-2">
-              <FiXCircle /> {errorName}
-            </p>
-          )}
-          {errorGotra && (
-            <p className="flex items-center gap-2">
-              <FiXCircle /> {errorGotra}
-            </p>
-          )}
-          {errorGana && (
-            <p className="flex items-center gap-2">
-              <FiXCircle /> {errorGana}
-            </p>
-          )}
+      {welcomeText && (
+        <p className="mb-4 p-3 bg-green-100 text-green-800 rounded text-center text-sm sm:text-base font-medium">
+          {welcomeText}
+        </p>
+      )}
+
+      <h2 className="text-xl sm:text-2xl font-bold mb-6 text-center">
+        ప్రవర వివరాలు
+      </h2>
+
+      {/* ERRORS */}
+      {Object.values(errors).some(Boolean) && (
+        <div className="mb-4 space-y-1 text-red-700 font-semibold text-sm sm:text-base">
+          {errors.name && <p><Cancel /> {errors.name}</p>}
+          {errors.gotra && <p><Cancel /> {errors.gotra}</p>}
+          {errors.gana && <p><Cancel /> {errors.gana}</p>}
         </div>
       )}
 
-      <label className="block mb-4" htmlFor="name">
-        <div className="flex items-center gap-2 mb-1 font-semibold">
-          <FiUser /> పేరు <span className="text-red-600">*</span>
-        </div>
+      {/* NAME */}
+      <label className="block mb-4">
+        <span className="flex items-center gap-2 font-semibold mb-1 text-sm sm:text-base">
+          <Person /> పేరు <span className="text-red-600">*</span>
+        </span>
         <input
-          id="name"
-          type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="మీ పేరు నమోదు చేయండి"
-          className="w-full p-2 border border-gray-400 rounded"
-          maxLength={30}
+          placeholder="మీ పేరు"
+          className="w-full p-2 border rounded text-sm sm:text-base"
         />
       </label>
 
-      <label className="block mb-4" htmlFor="gotra">
-        <div className="flex items-center gap-2 mb-1 font-semibold">
-          <FiMapPin /> గొత్రం <span className="text-red-600">*</span>
-        </div>
+      {/* GOTRA */}
+      <label className="block mb-4">
+        <span className="flex items-center gap-2 font-semibold mb-1 text-sm sm:text-base">
+          <Place /> గోత్రం <span className="text-red-600">*</span>
+        </span>
+
         <select
-          id="gotra"
           value={gotra}
           onChange={(e) => setGotra(e.target.value)}
-          className="w-full p-2 border border-gray-400 rounded max-h-40 overflow-y-auto"
+          className="w-full p-2 border rounded text-sm sm:text-base"
         >
           <option value="">ఎంచుకోండి</option>
-          {[...new Set(GOTRA_GANA_MAP.map((item) => item.gotra))].map((g, idx) => (
-            <option key={idx} value={g}>
-              {g}
-            </option>
+          {[...new Set(GOTRA_GANA_MAP.map((i) => i.gotra))].map((g) => (
+            <option key={g} value={g}>{g}</option>
           ))}
         </select>
       </label>
 
-      <label className="block mb-6" htmlFor="gana">
-        <div className="flex items-center gap-2 mb-1 font-semibold">
-          <FiList /> గణము <span className="text-red-600">*</span>
-        </div>
+      {/* GANA */}
+      <label className="block mb-6">
+        <span className="flex items-center gap-2 font-semibold mb-1 text-sm sm:text-base">
+          <List /> గణము
+        </span>
         <input
-          id="gana"
           value={gana}
           readOnly
-          disabled
-          className="w-full p-2 border border-gray-400 rounded bg-gray-200 cursor-not-allowed"
+          className="w-full p-2 border rounded bg-gray-200 text-sm sm:text-base"
         />
       </label>
 
+      {/* GENERATE BUTTON */}
       <button
         onClick={handleGenerate}
-        className="w-full bg-yellow-400 text-[#4e342e] font-semibold py-2 rounded hover:bg-yellow-500 transition"
+        className="w-full bg-yellow-500 hover:bg-yellow-600 text-[#4e342e] font-semibold py-2 rounded text-sm sm:text-base"
       >
         ప్రవర వివరాలు చూపించు
       </button>
 
-      {finalMessage && (
-        <div className="mt-6 p-4 bg-yellow-100 rounded text-[#4e342e] leading-relaxed whitespace-pre-wrap">
-          <div className="flex items-center gap-2 mb-2 text-yellow-800">
-            <FiStar size={24} />
-            <span className="font-semibold text-lg">ప్రవర వివరాలు:</span>
+      {/* FINAL OUTPUT */}
+      {finalText && (
+        <div className="mt-6 bg-yellow-100 p-4 rounded">
+
+          <div className="flex items-center gap-2 text-yellow-800 mb-3">
+            <Star /> <span className="font-semibold text-base sm:text-lg">ప్రవర వివరాలు:</span>
           </div>
-          {finalMessage}
+
+          <pre className="whitespace-pre-wrap text-[#4e342e] font-semibold text-sm sm:text-base">
+            {finalText}
+          </pre>
+
+          {/* ACTION BUTTONS */}
           <div className="flex flex-wrap gap-3 mt-4">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="flex-grow sm:flex-grow-0 bg-blue-600 hover:bg-blue-700 transition text-white py-2 px-4 rounded"
-              aria-label="కాపీ చేయి"
-            >
-              📋 కాపీ చేయి
+
+            <button className="btn-blue flex items-center gap-2 text-sm sm:text-base" onClick={copyText}>
+              <ContentCopy /> కాపీ
             </button>
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="flex-grow sm:flex-grow-0 bg-green-600 hover:bg-green-700 transition text-white py-2 px-4 rounded"
-              aria-label="TXT డౌన్లోడ్"
-            >
-              ⬇️ TXT డౌన్లోడ్
+
+            <button className="btn-green flex items-center gap-2 text-sm sm:text-base" onClick={downloadText}>
+              <Download /> డౌన్లోడ్
             </button>
+
             {!audioPlaying ? (
-              <button
-                type="button"
-                onClick={handlePlayAudio}
-                className="flex-grow sm:flex-grow-0 bg-purple-600 hover:bg-purple-700 transition text-white py-2 px-4 rounded"
-                aria-label="ఆడియో ప్లే"
-              >
-                🔊 ఆడియో
+              <button className="btn-purple flex items-center gap-2 text-sm sm:text-base" onClick={playAudio}>
+                <VolumeUp /> ఆడియో
               </button>
             ) : (
-              <button
-                type="button"
-                onClick={handleStopAudio}
-                className="flex-grow sm:flex-grow-0 bg-gray-700 hover:bg-gray-800 transition text-white py-2 px-4 rounded"
-                aria-label="ఆడియో ఆపు"
-              >
-                ⏹ ఆడియో ఆపు
+              <button className="btn-gray flex items-center gap-2 text-sm sm:text-base" onClick={stopAudio}>
+                <StopCircle /> ఆపు
               </button>
             )}
-            <button
-              type="button"
-              onClick={handleWhatsAppShare}
-              className="flex-grow sm:flex-grow-0 bg-teal-600 hover:bg-teal-700 transition text-white py-2 px-4 rounded"
-              aria-label="WhatsAppలో పంచుకోండి"
-            >
-              📲 WhatsAppలో పంచుకోండి
+
+            <button className="btn-teal flex items-center gap-2 text-sm sm:text-base" onClick={shareWhatsApp}>
+              <Share /> WhatsApp
             </button>
           </div>
         </div>
       )}
 
+      {/* RESET BUTTON */}
       <button
-        onClick={handleReset}
-        className="mt-6 w-full bg-red-600 hover:bg-red-700 transition text-white py-2 rounded"
-        aria-label="డాటా తొలగించు / రీసెట్"
+        className="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded mt-6 text-sm sm:text-base"
+        onClick={resetForm}
       >
-        డాటా తొలగించు / రీసెట్
+        డాటా రీసెట్ చేయి
       </button>
     </div>
   );
