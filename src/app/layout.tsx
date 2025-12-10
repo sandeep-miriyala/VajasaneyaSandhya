@@ -9,8 +9,6 @@ import Chatbot from '@/components/Chatbot';
 import { InstallAppProvider } from '@/components/InstallAppContext';
 import InstallAppPopup from '@/components/InstallAppPopup';
 
-
-
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
@@ -26,24 +24,33 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html suppressHydrationWarning>
-      <head>
-        {/* ... your existing head contents ... */}
-      </head>
+      <head />
       <body className={inter.className}>
         <ThemeProvider attribute="class" defaultTheme="light">
           <InstallAppProvider>
+
+            {/* NAVBAR */}
             <NavBar />
-           {/*  {/* Auto-play mantra audio */}
-           {/*  <AutoPlayMusic src="/audio/ओ3म्। भूर्भुवः स्वः एक.mp3" /> */} 
-            <main className="p-4">{children}</main>
+
+            {/* MAIN CONTENT */}
+            <main className="p-4">
+              {children}
+            </main>
+
+            {/* FOOTER */}
             <Footer />
+
+            {/* SCROLL TO TOP BUTTON */}
             <ScrollToTopButton />
-          
+
+            {/* PWA INSTALL POPUP */}
             <InstallAppPopup />
+
+            {/* ⭐ CHATBOT PLACED PERFECT POSITION */}
+            <Chatbot />
+
           </InstallAppProvider>
         </ThemeProvider>
-
-        {/* ... your service worker script ... */}
       </body>
     </html>
   );

@@ -2,7 +2,12 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ritualsMantras } from '@/data/ritualsMantras';
-import { FaRegSmile, FaTimes, FaTrashAlt } from 'react-icons/fa';
+
+// Material UI Icons
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
+import CloseIcon from "@mui/icons-material/Close";
+import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
+import SendIcon from "@mui/icons-material/Send";
 
 interface Message {
   text: string;
@@ -18,50 +23,47 @@ export default function Chatbot() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Prepare list of rituals for quick suggestions
   const ritualList = Object.values(ritualsMantras)
     .map((ritual) => `<li>${ritual.title}</li>`)
     .join('\n');
 
-  // On open, load message history or initialize welcome message
+  // Load initial messages
   useEffect(() => {
-    if (isOpen) {
-      const saved = localStorage.getItem(CHAT_HISTORY_KEY);
-      if (saved) {
-        setMessages(JSON.parse(saved));
-      } else {
-        setMessages([
-          {
-            text: ` నమస్కారం! ఆసక్తి ఉన్న అంశం ఎంచుకోండి:\n<br/><ul class="list-disc pl-5 mt-1">${ritualList}</ul>`,
-            sender: 'bot',
-          },
-        ]);
-      }
-    } else {
+    if (!isOpen) {
       setMessages([]);
       localStorage.removeItem(CHAT_HISTORY_KEY);
+      return;
+    }
+
+    const saved = localStorage.getItem(CHAT_HISTORY_KEY);
+    if (saved) {
+      setMessages(JSON.parse(saved));
+    } else {
+      setMessages([
+        {
+          text: `🙏 నమస్కారం! క్రింది అంశాలలో ఒకటి ఎంచుకోండి:<br/>
+          <ul class="list-disc pl-5 mt-1">${ritualList}</ul>`,
+          sender: 'bot',
+        },
+      ]);
     }
   }, [isOpen, ritualList]);
 
-  // Save chat history into localStorage on messages change
+  // Save chat history
   useEffect(() => {
     if (messages.length > 0) {
       localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(messages));
     }
   }, [messages]);
 
-  // Scroll smoothly to the newest message (top of reversed list)
+  // Auto-scroll to bottom
   const scrollToTop = useCallback(() => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
-  useEffect(() => {
-    scrollToTop();
-  }, [messages, scrollToTop]);
+  useEffect(scrollToTop, [messages, scrollToTop]);
 
-  // Handle sending user input and generating response
+  // Handle sending
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = input.trim();
@@ -70,15 +72,19 @@ export default function Chatbot() {
     const userMsg: Message = { text: trimmed, sender: 'user' };
     setMessages((prev) => [userMsg, ...prev]);
 
-    // Default reply with options
-    let reply = ` నేను మీ ప్రశ్నకు సరైన సమాధానం ఇవ్వలేకపోయాను.
-     క్రిందివిషయాలలో ఒకటి ఎంచుకోండి:\n<br/><ul class="list-disc pl-5 mt-1">${ritualList}</ul>`;
+    let reply = `
+      నేను మీ ప్రశ్న అర్థం చేసుకోలేకపోయాను.<br/>
+      క్రింది అంశాల్లో ఒకటి ఎంచుకోండి:<br/>
+      <ul class="list-disc pl-5 mt-1">${ritualList}</ul>`;
 
     const lowerInput = trimmed.toLowerCase();
 
     for (const slug in ritualsMantras) {
       const ritual = ritualsMantras[slug];
-      if (ritual.title.toLowerCase().includes(lowerInput) || slug.toLowerCase().includes(lowerInput)) {
+      if (
+        ritual.title.toLowerCase().includes(lowerInput) ||
+        slug.toLowerCase().includes(lowerInput)
+      ) {
         reply = `<strong>🕉️ ${ritual.title}</strong><br/>${ritual.description ?? ''}`;
         break;
       }
@@ -88,12 +94,12 @@ export default function Chatbot() {
 
     setTimeout(() => {
       setMessages((prev) => [botMsg, ...prev]);
-    }, 600);
+    }, 500);
 
     setInput('');
   };
 
-  // Clear chat messages and localStorage data
+  // Clear Chat
   const handleClear = () => {
     setMessages([]);
     localStorage.removeItem(CHAT_HISTORY_KEY);
@@ -101,48 +107,42 @@ export default function Chatbot() {
 
   return (
     <>
-      {/* Button to open chatbot */}
+      {/* Floating Button */}
       {!isOpen && (
         <button
-          type="button"
           onClick={() => setIsOpen(true)}
-          aria-label="Open chat"
-          title="Open chat"
-          className="fixed bottom-6 left-6 z-50 w-14 h-14 rounded-full bg-indigo-600 shadow-lg text-white flex items-center justify-center text-3xl hover:bg-indigo-700 transition"
+          className="fixed bottom-5 left-5 z-50 w-14 h-14 flex items-center justify-center
+                     rounded-full bg-indigo-600 text-white shadow-xl hover:scale-110 transition-all"
         >
-          <FaRegSmile />
+          <ChatBubbleOutlineIcon fontSize="large" />
         </button>
       )}
 
-      {/* Chat window panel */}
+      {/* CHAT WINDOW */}
       {isOpen && (
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Chat with Ritual Assistant"
-          className="fixed bottom-4 right-4 md:bottom-8 md:right-8 w-[90vw] max-w-[400px] h-[90vh] md:h-[600px] bg-white dark:bg-gray-900 rounded-xl shadow-xl flex flex-col border border-indigo-600 overflow-hidden"
+          className="
+          fixed bottom-0 right-0 
+          w-full sm:w-[380px]
+          h-[100dvh] sm:h-[600px]
+          bg-white dark:bg-gray-900
+          rounded-none sm:rounded-2xl
+          shadow-2xl border border-indigo-600
+          flex flex-col overflow-hidden
+          z-[9999]"
         >
           {/* Header */}
-          <header className="flex items-center justify-between bg-indigo-600 px-4 py-3 rounded-t-xl select-none">
-            <h2 className="flex items-center gap-2 text-white text-xl font-semibold">
-              <FaRegSmile /> సహాయం
+          <header className="flex items-center justify-between bg-indigo-600 px-4 py-3 text-white">
+            <h2 className="text-lg font-bold flex items-center gap-2">
+              <ChatBubbleOutlineIcon /> సంభాషణ
             </h2>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleClear}
-                aria-label="Clear chat history"
-                title="Clear chat"
-                className="text-white hover:text-indigo-200 p-2 rounded transition"
-              >
-                <FaTrashAlt size={20} />
+
+            <div className="flex gap-2">
+              <button onClick={handleClear} className="hover:text-indigo-200 transition">
+                <DeleteSweepIcon />
               </button>
-              <button
-                onClick={() => setIsOpen(false)}
-                aria-label="Close chat"
-                title="Close chat"
-                className="text-white hover:text-indigo-200 p-2 rounded transition"
-              >
-                <FaTimes size={20} />
+              <button onClick={() => setIsOpen(false)} className="hover:text-indigo-200 transition">
+                <CloseIcon />
               </button>
             </div>
           </header>
@@ -150,38 +150,46 @@ export default function Chatbot() {
           {/* Messages */}
           <main
             ref={messagesEndRef}
-            className="flex-1 overflow-y-auto p-4 flex flex-col-reverse space-y-4 scrollbar-thin scrollbar-thumb-indigo-500 scrollbar-track-indigo-100 dark:scrollbar-thumb-indigo-700 dark:scrollbar-track-gray-800"
-            role="log"
-            aria-live="polite"
+            className="flex-1 overflow-y-auto p-4 flex flex-col-reverse gap-3 
+                       scrollbar-thin scrollbar-thumb-indigo-500 dark:scrollbar-thumb-indigo-700"
           >
             {messages.map((msg, idx) => (
               <div
                 key={idx}
-                className={`max-w-[75%] rounded-lg p-3 
-                  ${msg.sender === 'user' ? 'bg-indigo-100 self-end text-indigo-900 rounded-br-none' : 'bg-indigo-200 self-start text-indigo-900 rounded-bl-none'}`}
+                className={`max-w-[80%] p-3 rounded-lg shadow 
+                text-sm leading-relaxed
+                ${
+                  msg.sender === 'user'
+                    ? 'self-end bg-indigo-100 text-indigo-900 rounded-br-none'
+                    : 'self-start bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-bl-none'
+                }`}
               >
                 <div dangerouslySetInnerHTML={{ __html: msg.text }} />
               </div>
             ))}
           </main>
 
-          {/* Input form */}
-          <form onSubmit={handleSubmit} className="flex border-t border-indigo-600 px-4 py-3 bg-indigo-50 dark:bg-indigo-900">
+          {/* Input Box */}
+          <form
+            onSubmit={handleSubmit}
+            className="flex items-center gap-2 border-t border-indigo-600 px-3 py-3 
+                       bg-gray-50 dark:bg-gray-800"
+          >
             <input
               type="text"
-              placeholder="మీ సందేశం ఇక్కడ టైప్ చేయండి..."
+              placeholder="మీ సందేశం టైప్ చేయండి..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              required
-              aria-label="Message input"
-              className="flex-grow rounded px-3 py-2 border border-indigo-400 dark:border-indigo-700 text-indigo-900 dark:text-indigo-100 placeholder-indigo-500 dark:placeholder-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              className="flex-grow px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 
+                         bg-white dark:bg-gray-900 text-gray-900 dark:text-white
+                         focus:outline-none focus:ring-2 focus:ring-indigo-600"
             />
+
             <button
               type="submit"
-              className="ml-2 rounded bg-indigo-600 px-5 py-2 text-white font-semibold hover:bg-indigo-700 transition"
-              aria-label="Send message"
+              className="p-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow transition"
             >
-              పంపండి
+              <SendIcon fontSize="small" />
             </button>
           </form>
         </div>
