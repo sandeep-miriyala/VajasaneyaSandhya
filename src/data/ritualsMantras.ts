@@ -119,8 +119,8 @@ PuranaAchamanam: {
   ]
 },
 SmrutyAchamanam: {
-  title: "స్మృత్యాచమనం (స్మార్తాచమనం)",
-  description: "స్మార్త సూత్రగ్రాహ్య ఆచమన క్రమం.",
+  title: "స్మృత్యాచమనం",
+  description: "స్మృత్యాచమనం",
   instructions: [
     {
       mantra: [
