@@ -33,11 +33,13 @@ const TELUGU_FONTS = [
   { label: "పొన్నాల", value: "Ponnala", family: "Ponnala" },
   { label: "వార్తా", value: "Varta", family: "Varta" },
   { label: "గోటు", value: "Gotu", family: "Gotu" },
-  { label: "భూతుక ఎక్స్పాండెడ్ వన్", value: "BhuTuka Expanded One", family: "BhuTuka Expanded One" },
-];
+  { label: "గురజాడ", value: "Gurajada", family: "Gurajada" }
+
+ ];
 
 const GOOGLE_FONT_CSS = `
   @import url('https://fonts.googleapis.com/css2?family=NTR&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Gurajada&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Mandali&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Gidugu&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Mallanna&display=swap');
