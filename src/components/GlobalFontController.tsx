@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import FontControlsTelugu from "@/components/FontSelection";
 
 export default function GlobalFontController() {
-  const [fontFamily, setFontFamily] = useState("NTR");
+  const [fontFamily, setFontFamily] = useState("Gurajada");
   const [fontSize, setFontSize] = useState(1.6);
 
   useEffect(() => {
-    const savedFont = localStorage.getItem("globalFontFamily") || "NTR";
+    const savedFont = localStorage.getItem("globalFontFamily") || "Gurajada";
     const savedSize = parseFloat(localStorage.getItem("globalFontSize") || "1.6");
 
     setFontFamily(savedFont);

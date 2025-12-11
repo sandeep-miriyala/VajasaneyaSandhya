@@ -71,7 +71,7 @@ export default function FontControlsTelugu({
     const savedFont = localStorage.getItem("mantraFontFamily");
     const savedSize = localStorage.getItem("mantraFontSize");
 
-    setFontFamily(savedFont || "NTR");
+    setFontFamily(savedFont || "Gurajada");
 
     if (savedSize) {
       setFontSize(parseFloat(savedSize));
@@ -96,9 +96,9 @@ export default function FontControlsTelugu({
 
   const restoreDefaults = () => {
     const defaultSize = window.innerWidth < 600 ? 1.0 : 2.0;
-    setFontFamily("NTR");
+    setFontFamily("Gurajada");
     setFontSize(defaultSize);
-    localStorage.setItem("mantraFontFamily", "NTR");
+    localStorage.setItem("mantraFontFamily", "గురజాడ");
     localStorage.setItem("mantraFontSize", defaultSize.toString());
     setSnackbarOpen(true);
   };
