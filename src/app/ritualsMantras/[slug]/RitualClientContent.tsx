@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Music, BookOpen, CheckCircle } from 'lucide-reac
 import { FaPrayingHands, FaBookmark } from 'react-icons/fa';
 import { RitualData } from '@/data/ritualsMantras';
 import MantraRenderer from '@/components/MantraRenderer';
-import FontControlsTelugu from "@/components/FontSelection";
+
 
 interface RitualClientContentProps {
   ritual: RitualData;
@@ -39,15 +39,7 @@ export const RitualClientContent = ({
   return (
     <div className="max-w-4xl mx-auto p-4">
 
-      {/* ⭐ TELUGU FONT CONTROLS AT TOP */}
-      <div className="mb-6 bg-white dark:bg-gray-900 p-3 rounded-lg shadow">
-        <FontControlsTelugu
-          fontFamily={fontFamily}
-          setFontFamily={setFontFamily}
-          fontSize={fontSize}
-          setFontSize={setFontSize}
-        />
-      </div>
+    
 
       {/* Ritual image */}
       {ritual.imageUrl && (

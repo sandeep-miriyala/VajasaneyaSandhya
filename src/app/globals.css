@@ -138,3 +138,45 @@ a {
     background-color: #a17f00;
   }
 }
+:root {
+  --telugu-font: "NTR";
+
+  /* Default desktop size */
+  --telugu-size: 1.6rem;
+}
+
+/* GLOBAL FONT APPLIED TO EVERYTHING */
+html, body, * {
+  font-family: var(--telugu-font) !important;
+  font-size: var(--telugu-size);
+}
+
+/* ⭐ RESPONSIVE FONT SCALE FOR ALL DEVICES */
+
+/* Small mobiles (less than 400px width) */
+@media (max-width: 400px) {
+  :root {
+    --telugu-size: 1.2rem; /* Good for elders + readability */
+  }
+}
+
+/* Mobile devices (400–600px) */
+@media (max-width: 600px) {
+  :root {
+    --telugu-size: 1.35rem;
+  }
+}
+
+/* Tablets (600–900px) */
+@media (max-width: 900px) {
+  :root {
+    --telugu-size: 1.45rem;
+  }
+}
+
+/* Large desktops (1200px+) */
+@media (min-width: 1200px) {
+  :root {
+    --telugu-size: 1.7rem;
+  }
+}
