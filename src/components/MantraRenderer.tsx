@@ -234,27 +234,70 @@ const SingleLine: React.FC<{
   line: Syllable[];
   lineIndex: number;
   highlightMap: Map<string, boolean>;
-}> = ({ line, lineIndex, highlightMap }) => (
-  <div style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.06em" }}>
-    {line.map((syll, i) => {
-      const key = `${lineIndex}-${i}`;
-      const highlight = highlightMap.get(key);
+}> = ({ line, lineIndex, highlightMap }) => {
+  return (
+    <div style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.10em" }}>
+      {line.map((syll, i) => {
+        const key = `${lineIndex}-${i}`;
+        const highlight = highlightMap.get(key);
 
-      return (
-        <span
-          key={i}
-          style={{
-            ...syllableBoxSx,
-            backgroundColor: highlight ? "rgba(255,215,0,0.45)" : undefined,
-          }}
-        >
-          {syll.pitch === "high" && <span style={markerSx("top")}>◌́</span>}
-          <span style={{ position: "relative", top: "0.03em" }}>{syll.char}</span>
-          {syll.pitch === "low" && <span style={markerSx("bottom")}>◌̀</span>}
-        </span>
-      );
-    })}
-  </div>
-);
+        return (
+          <span
+            key={i}
+            style={{
+              position: "relative",
+              display: "inline-block",
+              padding: "0 0.12em",
+              textAlign: "center",
+              backgroundColor: highlight ? "rgba(255,215,0,0.45)" : undefined,
+            }}
+          >
+            {/* HIGH Marker (TOP) */}
+            {syll.pitch === "high" && (
+              <span
+                style={{
+                  position: "absolute",
+                  top: "-0.40em",
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  fontSize: "0.70em",
+                  fontWeight: 700,
+                  lineHeight: 1,
+                }}
+              >
+                |
+              </span>
+            )}
+
+            {/* CHARACTER */}
+            <span style={{ display: "inline-block", lineHeight: "1em" }}>
+              {syll.char}
+            </span>
+
+            {/* LOW Marker (BOTTOM) */}
+            {syll.pitch === "low" && (
+              <span
+                style={{
+                  position: "absolute",
+                  bottom: "-0.32em",
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  fontSize: "0.85em",
+                  fontWeight: 900,
+                  lineHeight: 1,
+                }}
+              >
+                _
+              </span>
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
+
+
 
 export default MantraRenderer;
