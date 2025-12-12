@@ -235,64 +235,97 @@ const SingleLine: React.FC<{
   lineIndex: number;
   highlightMap: Map<string, boolean>;
 }> = ({ line, lineIndex, highlightMap }) => {
+  
+  // Extract subheading if present
+  const subheading = line.find((s) => s.subheading)?.subheading;
+
   return (
-    <div style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.10em" }}>
-      {line.map((syll, i) => {
-        const key = `${lineIndex}-${i}`;
-        const highlight = highlightMap.get(key);
+    <div
+      style={{
+        display: "inline-flex",
+        flexDirection: "column",
+        width: "100%",
+        marginBottom: "0.50em",
+      }}
+    >
+      {/* SUBHEADING BLOCK */}
+      {subheading && (
+        <div
+          style={{
+            fontSize: "1.05em",
+            fontWeight: 700,
+            textAlign: "center",
+            marginBottom: "0.20em",
+            color: "#4e342e",
+          }}
+        >
+          {subheading}
+        </div>
+      )}
 
-        return (
-          <span
-            key={i}
-            style={{
-              position: "relative",
-              display: "inline-block",
-              padding: "0 0.12em",
-              textAlign: "center",
-              backgroundColor: highlight ? "rgba(255,215,0,0.45)" : undefined,
-            }}
-          >
-            {/* HIGH Marker (TOP) */}
-            {syll.pitch === "high" && (
-              <span
-                style={{
-                  position: "absolute",
-                  top: "-0.40em",
-                  left: "50%",
-                  transform: "translateX(-50%)",
-                  fontSize: "0.70em",
-                  fontWeight: 700,
-                  lineHeight: 1,
-                }}
-              >
-                |
+      {/* SYLLABLE ROW */}
+      <div style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.10em" }}>
+        {line.map((syll, i) => {
+          if (syll.subheading) return null; // Do not render subheading as a syllable
+
+          const key = `${lineIndex}-${i}`;
+          const highlight = highlightMap.get(key);
+
+          return (
+            <span
+              key={i}
+              style={{
+                position: "relative",
+                display: "inline-block",
+                padding: "0 0.12em",
+                textAlign: "center",
+                backgroundColor: highlight
+                  ? "rgba(255,215,0,0.45)"
+                  : undefined,
+              }}
+            >
+              {/* HIGH Pitch Marker ( | ) */}
+              {syll.pitch === "high" && (
+                <span
+                  style={{
+                    position: "absolute",
+                    top: "-0.40em",
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    fontSize: "0.70em",
+                    fontWeight: 700,
+                    lineHeight: 1,
+                  }}
+                >
+                  |
+                </span>
+              )}
+
+              {/* CHARACTER */}
+              <span style={{ display: "inline-block", lineHeight: "1em" }}>
+                {syll.char}
               </span>
-            )}
 
-            {/* CHARACTER */}
-            <span style={{ display: "inline-block", lineHeight: "1em" }}>
-              {syll.char}
+              {/* LOW Pitch Marker ( _ ) */}
+              {syll.pitch === "low" && (
+                <span
+                  style={{
+                    position: "absolute",
+                    bottom: "-0.32em",
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    fontSize: "0.85em",
+                    fontWeight: 900,
+                    lineHeight: 1,
+                  }}
+                >
+                  _
+                </span>
+              )}
             </span>
-
-            {/* LOW Marker (BOTTOM) */}
-            {syll.pitch === "low" && (
-              <span
-                style={{
-                  position: "absolute",
-                  bottom: "-0.32em",
-                  left: "50%",
-                  transform: "translateX(-50%)",
-                  fontSize: "0.85em",
-                  fontWeight: 900,
-                  lineHeight: 1,
-                }}
-              >
-                _
-              </span>
-            )}
-          </span>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 };
