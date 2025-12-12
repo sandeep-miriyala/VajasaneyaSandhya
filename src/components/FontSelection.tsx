@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useState } from "react";
 import {
   Box,
@@ -9,7 +11,14 @@ import {
   Button,
   Snackbar,
   Alert,
+  Slider,
+  Dialog,
 } from "@mui/material";
+
+import TextFieldsIcon from "@mui/icons-material/TextFields";
+import TuneIcon from "@mui/icons-material/Tune";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
+import SaveIcon from "@mui/icons-material/Save";
 
 type Props = {
   fontFamily: string;
@@ -22,38 +31,20 @@ const TELUGU_FONTS = [
   { label: "ఎన్‌టిఆర్", value: "NTR", family: "NTR" },
   { label: "మండలి", value: "Mandali", family: "Mandali" },
   { label: "గిడుగు", value: "Gidugu", family: "Gidugu" },
-  { label: "మల్లన్న", value: "Mallanna", family: "Mallanna" },
   { label: "రామభద్ర", value: "Ramabhadra", family: "Ramabhadra" },
   { label: "తెనాలి రామకృష్ణ", value: "Tenali Ramakrishna", family: "Tenali Ramakrishna" },
-  { label: "సురన్న", value: "Suranna", family: "Suranna" },
   { label: "సురవరం", value: "Suravaram", family: "Suravaram" },
-  { label: "మల్లాది", value: "Malladi", family: "Malladi" },
-  { label: "లక్కిరెడ్డి", value: "LakkiReddy", family: "LakkiReddy" },
-  { label: "కొత్త తెలుగు", value: "Kotta Telugu", family: "Kotta Telugu" },
-  { label: "పొన్నాల", value: "Ponnala", family: "Ponnala" },
-  { label: "వార్తా", value: "Varta", family: "Varta" },
-  { label: "గోటు", value: "Gotu", family: "Gotu" },
-  { label: "గురజాడ", value: "Gurajada", family: "Gurajada" }
-
- ];
+  { label: "గురజాడ", value: "Gurajada", family: "Gurajada" },
+];
 
 const GOOGLE_FONT_CSS = `
   @import url('https://fonts.googleapis.com/css2?family=NTR&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Gurajada&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Mandali&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Gidugu&display=swap');
-  @import url('https://fonts.googleapis.com/css2?family=Mallanna&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Ramabhadra&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Tenali+Ramakrishna&display=swap');
-  @import url('https://fonts.googleapis.com/css2?family=Suranna&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Suravaram&display=swap');
-  @import url('https://fonts.googleapis.com/css2?family=Malladi&display=swap');
-  @import url('https://fonts.googleapis.com/css2?family=LakkiReddy&display=swap');
-  @import url('https://fonts.googleapis.com/css2?family=Kotta+Telugu&display=swap');
-  @import url('https://fonts.googleapis.com/css2?family=Ponnala&display=swap');
-  @import url('https://fonts.googleapis.com/css2?family=Varta&display=swap');
-  @import url('https://fonts.googleapis.com/css2?family=Gotu&display=swap');
-  @import url('https://fonts.googleapis.com/css2?family=BhuTuka+Expanded+One&display=swap');
 `;
 
 export default function FontControlsTelugu({
@@ -64,7 +55,13 @@ export default function FontControlsTelugu({
 }: Props) {
   const [initialized, setInitialized] = useState(false);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [fontPopup, setFontPopup] = useState(false);
 
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 600;
+  const FONT_MIN = isMobile ? 1.0 : 1.0;
+  const FONT_MAX = isMobile ? 2.2 : 1.5;
+
+  // Load defaults
   useEffect(() => {
     if (initialized) return;
 
@@ -72,36 +69,10 @@ export default function FontControlsTelugu({
     const savedSize = localStorage.getItem("mantraFontSize");
 
     setFontFamily(savedFont || "Gurajada");
-
-    if (savedSize) {
-      setFontSize(parseFloat(savedSize));
-    } else {
-      const width = window.innerWidth;
-      setFontSize(width < 600 ? 1.0 : 2.0);
-    }
+    setFontSize(savedSize ? parseFloat(savedSize) : isMobile ? 1.0 : 1.2);
 
     setInitialized(true);
   }, [initialized]);
-
-  useEffect(() => {
-    if (initialized) localStorage.setItem("mantraFontFamily", fontFamily);
-  }, [fontFamily]);
-
-  useEffect(() => {
-    if (initialized) localStorage.setItem("mantraFontSize", fontSize.toString());
-  }, [fontSize]);
-
-  const increase = () => setFontSize(Math.min(6, fontSize + 0.2));
-  const decrease = () => setFontSize(Math.max(1, fontSize - 0.2));
-
-  const restoreDefaults = () => {
-    const defaultSize = window.innerWidth < 600 ? 1.0 : 2.0;
-    setFontFamily("Gurajada");
-    setFontSize(defaultSize);
-    localStorage.setItem("mantraFontFamily", "గురజాడ");
-    localStorage.setItem("mantraFontSize", defaultSize.toString());
-    setSnackbarOpen(true);
-  };
 
   const saveFontSettings = () => {
     localStorage.setItem("mantraFontFamily", fontFamily);
@@ -109,37 +80,79 @@ export default function FontControlsTelugu({
     setSnackbarOpen(true);
   };
 
+  const restoreDefaults = () => {
+    const defSize = isMobile ? 1.0 : 1.2;
+    setFontFamily("Gurajada");
+    setFontSize(defSize);
+    localStorage.setItem("mantraFontFamily", "Gurajada");
+    localStorage.setItem("mantraFontSize", defSize.toString());
+    setSnackbarOpen(true);
+  };
+
   return (
     <>
       <GlobalStyles styles={GOOGLE_FONT_CSS} />
 
-      {/* Compact, modern, teal-colored toolbar */}
+      {/* ⭐ PREMIUM READER TOOLBAR */}
       <Box
-        display="flex"
-        flexDirection={{ xs: "column", md: "row" }}
-        alignItems="center"
-        justifyContent="space-between"
-        gap={2}
         sx={{
-          width: "100%",
-          p: 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          background: "rgba(255, 248, 225, 0.9)",
+          border: "1px solid #e4c88a",
+          borderRadius: 3,
+          p: 1.5,
+          mb: 2,
+          boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
+          backdropFilter: "blur(6px)",
         }}
       >
-        {/* Font Selector */}
-        <Box display="flex" alignItems="center" gap={1} flex={1}>
-          <Typography sx={{ fontSize: "0.9rem", whiteSpace: "nowrap" }}>
-            తెలుగు ఫాంట్
+        {/* Open Font Popup */}
+        <IconButton onClick={() => setFontPopup(true)}>
+          <TuneIcon sx={{ color: "#b45309" }} />
+        </IconButton>
+
+        {/* Size Slider */}
+        <Slider
+          value={fontSize}
+          min={FONT_MIN}
+          max={FONT_MAX}
+          step={0.1}
+          onChange={(_, value) => setFontSize(value as number)}
+          sx={{
+            width: "70%",
+            color: "#b45309",
+          }}
+        />
+
+        <Typography sx={{ fontSize: "0.9rem", width: 40, textAlign: "center" }}>
+          {fontSize.toFixed(1)}
+        </Typography>
+
+        {/* Save */}
+        <IconButton onClick={saveFontSettings}>
+          <SaveIcon sx={{ color: "#10b981" }} />
+        </IconButton>
+
+        {/* Default */}
+        <IconButton onClick={restoreDefaults}>
+          <RestartAltIcon sx={{ color: "#ef4444" }} />
+        </IconButton>
+      </Box>
+
+      {/* ⭐ FONT FAMILY POPUP */}
+      <Dialog open={fontPopup} onClose={() => setFontPopup(false)}>
+        <Box sx={{ p: 3, width: 300 }}>
+          <Typography variant="h6" sx={{ mb: 2 }}>
+            తెలుగు ఫాంట్ ఎంపిక
           </Typography>
 
           <Select
+            fullWidth
             size="small"
             value={fontFamily}
             onChange={(e) => setFontFamily(e.target.value)}
-            sx={{
-              minWidth: 150,
-              fontFamily,
-              height: 34,
-            }}
           >
             {TELUGU_FONTS.map((f) => (
               <MenuItem key={f.value} value={f.value} sx={{ fontFamily: f.family }}>
@@ -147,73 +160,17 @@ export default function FontControlsTelugu({
               </MenuItem>
             ))}
           </Select>
-        </Box>
 
-        {/* Font Size */}
-        <Box display="flex" alignItems="center" gap={1}>
-          <Typography sx={{ fontSize: "0.9rem", whiteSpace: "nowrap" }}>
-            సైజ్
-          </Typography>
-
-          <IconButton
-            size="small"
-            onClick={decrease}
-            sx={{
-              border: "1px solid #ccc",
-              width: 30,
-              height: 30,
-              fontSize: "0.8rem",
-            }}
-          >
-            అ
-          </IconButton>
-
-          <Typography>{fontSize.toFixed(1)}</Typography>
-
-          <IconButton
-            size="small"
-            onClick={increase}
-            sx={{
-              border: "1px solid #ccc",
-              width: 30,
-              height: 30,
-              fontSize: "1.2rem",
-            }}
-          >
-            అ
-          </IconButton>
-        </Box>
-
-        {/* Buttons */}
-        <Box display="flex" gap={1}>
           <Button
             variant="contained"
-            size="small"
-            sx={{
-              backgroundColor: "#0d9488", // teal-600
-              ":hover": { backgroundColor: "#0f766e" },
-              textTransform: "none",
-            }}
-            onClick={saveFontSettings}
+            fullWidth
+            sx={{ mt: 2 }}
+            onClick={() => setFontPopup(false)}
           >
-            సేవ్
-          </Button>
-
-          <Button
-            variant="outlined"
-            size="small"
-            sx={{
-              color: "#0d9488",
-              borderColor: "#0d9488",
-              textTransform: "none",
-              ":hover": { borderColor: "#0f766e", color: "#0f766e" },
-            }}
-            onClick={restoreDefaults}
-          >
-            డిఫాల్ట్
+            Done
           </Button>
         </Box>
-      </Box>
+      </Dialog>
 
       <Snackbar
         open={snackbarOpen}
