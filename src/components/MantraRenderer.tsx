@@ -236,8 +236,11 @@ const SingleLine: React.FC<{
   highlightMap: Map<string, boolean>;
 }> = ({ line, lineIndex, highlightMap }) => {
   
-  // Extract subheading if present
-  const subheading = line.find((s) => s.subheading)?.subheading;
+  // Extract subheading from ANY object in line
+  const subheading = line.find((s) => s.subheading)?.subheading ?? null;
+
+  // Extract characters/syllables → only those that have `char`
+  const syllables = line.filter((s) => s.char);
 
   return (
     <div
@@ -248,7 +251,7 @@ const SingleLine: React.FC<{
         marginBottom: "0.50em",
       }}
     >
-      {/* SUBHEADING BLOCK */}
+      {/* ------- SUBHEADING RENDER ------- */}
       {subheading && (
         <div
           style={{
@@ -263,11 +266,9 @@ const SingleLine: React.FC<{
         </div>
       )}
 
-      {/* SYLLABLE ROW */}
+      {/* ------- TEXT / SYLLABLE RENDER ------- */}
       <div style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.10em" }}>
-        {line.map((syll, i) => {
-          if (syll.subheading) return null; // Do not render subheading as a syllable
-
+        {syllables.map((syll, i) => {
           const key = `${lineIndex}-${i}`;
           const highlight = highlightMap.get(key);
 
@@ -284,7 +285,7 @@ const SingleLine: React.FC<{
                   : undefined,
               }}
             >
-              {/* HIGH Pitch Marker ( | ) */}
+              {/* HIGH PITCH MARKER ( | ) */}
               {syll.pitch === "high" && (
                 <span
                   style={{
@@ -301,12 +302,12 @@ const SingleLine: React.FC<{
                 </span>
               )}
 
-              {/* CHARACTER */}
+              {/* MAIN CHARACTER */}
               <span style={{ display: "inline-block", lineHeight: "1em" }}>
                 {syll.char}
               </span>
 
-              {/* LOW Pitch Marker ( _ ) */}
+              {/* LOW PITCH MARKER ( _ ) */}
               {syll.pitch === "low" && (
                 <span
                   style={{
@@ -329,8 +330,6 @@ const SingleLine: React.FC<{
     </div>
   );
 };
-
-
 
 
 export default MantraRenderer;
