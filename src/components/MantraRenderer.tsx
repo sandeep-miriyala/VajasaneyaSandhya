@@ -236,38 +236,43 @@ const SingleLine: React.FC<{
   highlightMap: Map<string, boolean>;
 }> = ({ line, lineIndex, highlightMap }) => {
   
-  // Extract subheading from ANY object in line
   const subheading = line.find((s) => s.subheading)?.subheading ?? null;
-
-  // Extract characters/syllables → only those that have `char`
   const syllables = line.filter((s) => s.char);
 
   return (
     <div
       style={{
-        display: "inline-flex",
+        display: "flex",
         flexDirection: "column",
         width: "100%",
-        marginBottom: "0.50em",
+        marginBottom: "0.75em",
       }}
     >
-      {/* ------- SUBHEADING RENDER ------- */}
+      {/* ---------- SUBHEADING ----------- */}
       {subheading && (
         <div
           style={{
-            fontSize: "1.05em",
+            fontSize: "1.1rem",
             fontWeight: 700,
             textAlign: "center",
-            marginBottom: "0.20em",
-            color: "#4e342e",
+            marginBottom: "0.35em",
+            color: "#4E342E",
+            wordBreak: "break-word",
           }}
         >
           {subheading}
         </div>
       )}
 
-      {/* ------- TEXT / SYLLABLE RENDER ------- */}
-      <div style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.10em" }}>
+      {/* ---------- SYLLABLE TEXT ----------- */}
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "0.15em",
+          justifyContent: "center",
+        }}
+      >
         {syllables.map((syll, i) => {
           const key = `${lineIndex}-${i}`;
           const highlight = highlightMap.get(key);
@@ -277,25 +282,28 @@ const SingleLine: React.FC<{
               key={i}
               style={{
                 position: "relative",
-                display: "inline-block",
-                padding: "0 0.12em",
+                padding: "0.18em 0.25em",
+                minWidth: "1.1em",
                 textAlign: "center",
+                borderRadius: "4px",
                 backgroundColor: highlight
                   ? "rgba(255,215,0,0.45)"
                   : undefined,
+                lineHeight: "1.2em",
               }}
             >
-              {/* HIGH PITCH MARKER ( | ) */}
+              {/* HIGH marker → responsive */}
               {syll.pitch === "high" && (
                 <span
                   style={{
                     position: "absolute",
-                    top: "-0.40em",
+                    top: "-0.45em",
                     left: "50%",
                     transform: "translateX(-50%)",
-                    fontSize: "0.70em",
+                    fontSize: "0.75em",
                     fontWeight: 700,
-                    lineHeight: 1,
+                    lineHeight: "1em",
+                    pointerEvents: "none",
                   }}
                 >
                   |
@@ -303,21 +311,20 @@ const SingleLine: React.FC<{
               )}
 
               {/* MAIN CHARACTER */}
-              <span style={{ display: "inline-block", lineHeight: "1em" }}>
-                {syll.char}
-              </span>
+              <span style={{ fontSize: "1.05rem" }}>{syll.char}</span>
 
-              {/* LOW PITCH MARKER ( _ ) */}
+              {/* LOW marker → responsive */}
               {syll.pitch === "low" && (
                 <span
                   style={{
                     position: "absolute",
-                    bottom: "-0.32em",
+                    bottom: "-0.40em",
                     left: "50%",
                     transform: "translateX(-50%)",
-                    fontSize: "0.85em",
+                    fontSize: "1rem",
                     fontWeight: 900,
-                    lineHeight: 1,
+                    lineHeight: "1em",
+                    pointerEvents: "none",
                   }}
                 >
                   _
