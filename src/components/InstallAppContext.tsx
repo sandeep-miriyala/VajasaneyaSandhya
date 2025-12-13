@@ -1,63 +1,39 @@
-'use client';
+"use client";
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useCallback,
-  ReactNode,
-} from 'react';
-
-/* ===== Types ===== */
-type InstallSource = 'navbar' | 'fab' | 'popup' | null;
+import React, { createContext, useContext, useState } from "react";
 
 interface InstallAppContextProps {
   open: boolean;
-  source: InstallSource;
-
-  openInstall: (source?: InstallSource) => void;
+  openInstall: (canInstall: boolean) => void;
   closeInstall: () => void;
 }
 
-/* ===== Context ===== */
 const InstallAppContext = createContext<InstallAppContextProps | undefined>(
   undefined
 );
 
-/* ===== Provider ===== */
-export function InstallAppProvider({ children }: { children: ReactNode }) {
+export function InstallAppProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [source, setSource] = useState<InstallSource>(null);
 
-  const openInstall = useCallback((src: InstallSource = 'popup') => {
-    setSource(src);
+  // ✅ ONLY open if install is allowed
+  const openInstall = (canInstall: boolean) => {
+    if (!canInstall) return;
     setOpen(true);
-  }, []);
+  };
 
-  const closeInstall = useCallback(() => {
-    setOpen(false);
-    setSource(null);
-  }, []);
+  const closeInstall = () => setOpen(false);
 
   return (
-    <InstallAppContext.Provider
-      value={{
-        open,
-        source,
-        openInstall,
-        closeInstall,
-      }}
-    >
+    <InstallAppContext.Provider value={{ open, openInstall, closeInstall }}>
       {children}
     </InstallAppContext.Provider>
   );
 }
 
-/* ===== Hook ===== */
 export function useInstallApp() {
   const context = useContext(InstallAppContext);
   if (!context) {
-    throw new Error('useInstallApp must be used within InstallAppProvider');
+    throw new Error("useInstallApp must be used within InstallAppProvider");
   }
   return context;
 }

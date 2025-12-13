@@ -15,7 +15,7 @@ const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: 'వాజసనేయీ సంధ్యావందనం',
-  description: 'వాజసనేయీ సంధ్యావందనం పద్ధతులు, శ్లోకాల వివరణ.',
+  description: 'వాజసనేయీ సంధ్యావందనం',
   manifest: '/manifest.json',
 };
 
@@ -32,13 +32,13 @@ export default function RootLayout({
     <html lang="te" suppressHydrationWarning>
       <body className={inter.className}>
 
-        {/* Client-side only providers */}
+        {/* ✅ ALL CLIENT PROVIDERS */}
         <ClientProviders>
           {/* Navigation */}
           <NavBar />
-        {/* Global Controls */}
+         {/* Global font + controls */}
           <GlobalFontController />
-          {/* Page Content */}
+          {/* Page content */}
           <main role="main" className="p-4 min-h-[70vh]">
             {children}
           </main>
@@ -46,14 +46,13 @@ export default function RootLayout({
           {/* Footer */}
           <Footer />
 
-          {/* Floating Actions */}
+          {/* Floating UI */}
           <InstallAppFab />
-          <ScrollToTopButton />
-
-          {/* Popups & Utilities */}
+    
+          {/* Popups */}
           <InstallAppPopup />
-          <Chatbot />
-
+              <Chatbot />   
+           <ScrollToTopButton />
         </ClientProviders>
 
       </body>

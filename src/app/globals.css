@@ -3,48 +3,94 @@
 @tailwind utilities;
 
 /* ===============================
-   🌺 BASE / THEME
+   🌗 THEME VARIABLES (GLOBAL)
    =============================== */
 
+:root[data-theme='light'] {
+  --bg-main: #fff8e1;
+  --text-main: #4e342e;
+  --nav-bg: #b71c1c;
+  --card-bg: #ffffff;
+  --border-color: #f1c40f;
+  --input-bg: #ffffff;
+}
+
+:root[data-theme='dark'] {
+  --bg-main: #121212;
+  --text-main: #f5f5f5;
+  --nav-bg: #1e1e1e;
+  --card-bg: #1a1a1a;
+  --border-color: #444;
+  --input-bg: #1e1e1e;
+}
+
+/* ===============================
+   🌺 GLOBAL RESET & FORCE THEME
+   =============================== */
+
+html,
 body {
-  font-family: ui-serif, Georgia, "Times New Roman", serif;
-  background-color: #fff8e1;
-  color: #4e342e;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-a {
-  text-decoration: none;
+/* 🔥 FORCE ALL ELEMENTS TO FOLLOW THEME */
+*,
+*::before,
+*::after {
   color: inherit;
+  border-color: var(--border-color);
 }
 
-@layer base {
-  body {
-    @apply bg-[#fff8e1] text-[#4e342e];
-  }
+/* ===============================
+   🧾 FORM ELEMENTS (FIXED)
+   =============================== */
+
+input,
+textarea,
+select,
+button {
+  background-color: var(--input-bg);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(127, 127, 127, 0.7);
+}
+
+/* ===============================
+   📦 MUI OVERRIDES (IMPORTANT)
+   =============================== */
+
+.MuiPaper-root,
+.MuiDialog-paper,
+.MuiMenu-paper,
+.MuiPopover-paper {
+  background-color: var(--card-bg) !important;
+  color: var(--text-main) !important;
+}
+
+.MuiButton-root {
+  color: var(--text-main) !important;
+}
+
+.MuiInputBase-root {
+  background-color: var(--input-bg) !important;
+  color: var(--text-main) !important;
 }
 
 /* ===============================
    🧱 COMPONENT STYLES
    =============================== */
+
 @layer components {
 
-  /* ---------- NAV BUTTONS ---------- */
-  .nav-btn {
-    @apply flex items-center gap-1
-           bg-yellow-100 text-[#4e342e]
-           px-3 py-1 rounded-lg
-           font-medium
-           transition-colors duration-300;
-  }
-
-  .nav-btn:hover {
-    @apply bg-yellow-200;
-  }
-
-  /* ---------- NAVBAR ---------- */
   .navbar {
-    @apply bg-[#b71c1c] text-white
-           p-4 sticky top-0 z-50 shadow-lg;
+    background-color: var(--nav-bg);
+    @apply text-white p-4 sticky top-0 z-50 shadow-lg;
   }
 
   .navbar-container {
@@ -55,128 +101,56 @@ a {
     @apply flex items-center gap-4;
   }
 
-  /* ---------- INSTALL LINK ---------- */
-  .install-link {
-    @apply cursor-pointer flex items-center gap-1
-           bg-yellow-100 text-[#4e342e]
-           px-3 py-1 rounded-lg
-           font-medium
-           transition-colors duration-300
-           hover:bg-yellow-200;
+  .nav-btn {
+    @apply flex items-center gap-1 px-3 py-1 rounded-lg font-medium transition-colors;
+    background-color: rgba(255, 255, 255, 0.15);
   }
 
-  /* ---------- DROPDOWNS (DESKTOP) ---------- */
-  .dropdown-button {
-    @apply flex items-center gap-2
-           bg-[#880e4f] px-4 py-2
-           rounded-lg text-white
-           transition-colors duration-300
-           hover:bg-[#ad1457];
+  .nav-btn:hover {
+    background-color: rgba(255, 255, 255, 0.25);
   }
 
   .dropdown-menu {
-    @apply absolute right-0 mt-2 w-56
-           bg-[#fff8e1] text-[#4e342e]
-           rounded-md shadow-lg py-2
-           z-50 max-h-80 overflow-y-auto;
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    @apply absolute right-0 mt-2 w-56 rounded-md shadow-lg py-2 z-50;
   }
 
   .dropdown-link {
-    @apply block px-4 py-2
-           font-medium text-[#4e342e]
-           transition-colors duration-200
-           hover:bg-yellow-100 hover:text-[#b71c1c];
+    @apply block px-4 py-2 font-medium transition-colors;
   }
 
-  /* ---------- SCROLLABLE SUBMENU ---------- */
-  .scrollable-submenu {
-    max-height: 60vh;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #b59c00 transparent;
-    -webkit-overflow-scrolling: touch;
+  .dropdown-link:hover {
+    background-color: rgba(255, 215, 0, 0.2);
   }
 
-  .scrollable-submenu::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .scrollable-submenu::-webkit-scrollbar-thumb {
-    background-color: #b59c00;
-    border-radius: 3px;
-  }
-
-  .scrollable-submenu:hover::-webkit-scrollbar-thumb {
-    background-color: #a17f00;
-  }
-
-  /* ---------- INSTALL APP POPUP ---------- */
   .install-app-popup {
-    @apply fixed top-16 right-4
-           bg-yellow-800 text-white
-           px-6 py-4 rounded-lg
-           shadow-lg z-50 max-w-sm;
-  }
-
-  .popup-content {
-    @apply flex items-center justify-between gap-4;
-  }
-
-  .popup-title {
-    @apply font-bold text-lg;
-  }
-
-  .popup-subtitle {
-    @apply text-sm text-white/80;
-  }
-
-  .install-button {
-    @apply font-bold px-3 py-1 rounded
-           bg-white text-yellow-800
-           transition-colors duration-300
-           hover:bg-yellow-100
-           disabled:bg-gray-400 disabled:text-gray-700;
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    @apply fixed top-16 right-4 px-6 py-4 rounded-lg shadow-lg z-50 max-w-sm;
   }
 }
 
 /* ===============================
-   📱 MOBILE MENU (FIXED & CLEAR)
+   📱 MOBILE MENU
    =============================== */
 
 @media (max-width: 768px) {
-
   .mobile-menu {
-    @apply bg-[#fffdf5]
-           border-t border-yellow-300
-           shadow-inner;
-  }
-
-  .mobile-menu-title {
-    @apply font-bold text-[#6d4c41]
-           mb-2 flex items-center gap-2;
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    border-top: 1px solid var(--border-color);
   }
 
   .mobile-menu-item {
-    @apply flex items-center gap-3
-           px-4 py-3 mb-2
-           rounded-xl
-           bg-white
-           text-[#4e342e]
-           border border-yellow-200
-           shadow-sm
-           transition-all duration-200;
+    @apply flex items-center gap-3 px-4 py-3 mb-2 rounded-xl border shadow-sm;
+    background-color: rgba(255, 255, 255, 0.08);
   }
 
   .mobile-menu-item:hover {
-    @apply bg-yellow-100 border-yellow-300;
-  }
-
-  .mobile-menu-item:active {
-    @apply bg-yellow-200;
-  }
-
-  .mobile-menu-scroll {
-    @apply max-h-[50vh] overflow-y-auto pr-1;
+    background-color: rgba(255, 215, 0, 0.25);
   }
 }
 
@@ -189,38 +163,16 @@ a {
   --telugu-size: 1.6rem;
 }
 
-/* Apply globally */
 html, body, * {
   font-family: var(--telugu-font) !important;
   font-size: var(--telugu-size);
 }
 
-/* ---------- RESPONSIVE FONT SCALE ---------- */
+/* ===============================
+   📏 RESPONSIVE FONT SCALE
+   =============================== */
 
-/* Very small mobiles */
-@media (max-width: 400px) {
-  :root {
-    --telugu-size: 1.2rem;
-  }
-}
-
-/* Mobiles */
-@media (max-width: 600px) {
-  :root {
-    --telugu-size: 1.35rem;
-  }
-}
-
-/* Tablets */
-@media (max-width: 900px) {
-  :root {
-    --telugu-size: 1.45rem;
-  }
-}
-
-/* Large desktops */
-@media (min-width: 1200px) {
-  :root {
-    --telugu-size: 1.7rem;
-  }
-}
+@media (max-width: 400px) { :root { --telugu-size: 1.2rem; } }
+@media (max-width: 600px) { :root { --telugu-size: 1.35rem; } }
+@media (max-width: 900px) { :root { --telugu-size: 1.45rem; } }
+@media (min-width: 1200px) { :root { --telugu-size: 1.7rem; } }
