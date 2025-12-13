@@ -6,12 +6,12 @@ import Image from "next/image";
 import React, { useState, useRef, useEffect } from "react";
 import {
   Sun,
-  Moon,
   BookOpen,
   Clock,
   CalendarDays,
   Menu,
   ArrowLeft,
+  User,
 } from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
@@ -29,7 +29,7 @@ const YOUR_TABS = [
   { key: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker", icon: Clock },
 ];
 
-type MobileView = "main" | "rituals";
+type MobileView = "main" | "your" | "rituals";
 
 /* ------------------ COMPONENT ------------------ */
 
@@ -40,29 +40,18 @@ export default function NavBar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileView, setMobileView] = useState<MobileView>("main");
 
+  const [yourOpen, setYourOpen] = useState(false);
   const [ritualOpen, setRitualOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
 
+  const yourRef = useRef<HTMLDivElement>(null);
   const ritualRef = useRef<HTMLDivElement>(null);
 
-  /* ---------- Restore Theme ---------- */
-  useEffect(() => {
-    const saved = localStorage.getItem("theme") as "light" | "dark" | null;
-    const t = saved ?? "light";
-    setTheme(t);
-    document.documentElement.setAttribute("data-theme", t);
-  }, []);
-
-  const toggleTheme = () => {
-    const next = theme === "light" ? "dark" : "light";
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem("theme", next);
-  };
-
-  /* ---------- Close dropdown on outside click (Desktop) ---------- */
+  /* ---------- Close desktop dropdowns on outside click ---------- */
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
+      if (yourRef.current && !yourRef.current.contains(e.target as Node)) {
+        setYourOpen(false);
+      }
       if (ritualRef.current && !ritualRef.current.contains(e.target as Node)) {
         setRitualOpen(false);
       }
@@ -82,19 +71,20 @@ export default function NavBar() {
 
         {/* LOGO */}
         <Link href="/" className="flex items-center gap-2 p-2">
-          <Image src="/icons/LogoStand.png" alt="Logo" width={48} height={34} />
+          <Image
+            src="/icons/LogoStand.png"
+            alt="Logo"
+            width={48}
+            height={34}
+            priority
+          />
           <span className="font-bold text-xl text-[#b45309]">
             వాజసనేయీ సంధ్యావందనం
           </span>
         </Link>
 
-        {/* DESKTOP MENU */}
+        {/* ---------------- DESKTOP MENU ---------------- */}
         <div className="hidden md:flex right-items">
-
-          {/* THEME FIRST */}
-          <button onClick={toggleTheme} className="nav-btn">
-            {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
-          </button>
 
           {/* HOME */}
           {MAIN_TABS.map(tab => {
@@ -111,13 +101,44 @@ export default function NavBar() {
             );
           })}
 
-          {/* RITUALS (DESKTOP DROPDOWN) */}
+          {/* YOUR MENU */}
+          <div ref={yourRef} className="relative">
+            <button
+              onClick={() => setYourOpen(v => !v)}
+              className="nav-btn"
+            >
+              <User size={16} />
+              సద్వినియోగం
+            </button>
+
+            {yourOpen && (
+              <div className="dropdown-menu">
+                {YOUR_TABS.map(tab => {
+                  const Icon = tab.icon;
+                  return (
+                    <Link
+                      key={tab.key}
+                      href={tab.href}
+                      onClick={() => setYourOpen(false)}
+                      className="dropdown-link flex items-center gap-2"
+                    >
+                      <Icon size={14} />
+                      {tab.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* RITUALS */}
           <div ref={ritualRef} className="relative">
             <button
               onClick={() => setRitualOpen(v => !v)}
               className="nav-btn"
             >
-              <Menu size={16} /> సంధ్యావందనం
+              <Menu size={16} />
+              సంధ్యావందనం
             </button>
 
             {ritualOpen && (
@@ -127,7 +148,7 @@ export default function NavBar() {
                     key={k}
                     href={`/ritualsMantras/${k}`}
                     onClick={() => setRitualOpen(false)}
-                    className="dropdown-link"
+                    className="dropdown-link flex items-center gap-2"
                   >
                     <BookOpen size={14} />
                     {ritualsMantras[k].title}
@@ -160,21 +181,17 @@ export default function NavBar() {
               </button>
             )}
             <span className="font-bold">
-              {mobileView === "main" ? "మెనూ" : "సంధ్యావందనం"}
+              {mobileView === "main"
+                ? "మెనూ"
+                : mobileView === "your"
+                ? "సద్వినియోగం"
+                : "సంధ్యావందనం"}
             </span>
           </div>
 
           {/* MAIN VIEW */}
           {mobileView === "main" && (
             <div className="p-4 space-y-2">
-
-              <button
-                onClick={toggleTheme}
-                className="mobile-menu-item justify-center"
-              >
-                {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
-                {theme === "light" ? "Dark Mode" : "Light Mode"}
-              </button>
 
               {MAIN_TABS.map(tab => {
                 const Icon = tab.icon;
@@ -192,12 +209,40 @@ export default function NavBar() {
               })}
 
               <button
+                onClick={() => setMobileView("your")}
+                className="mobile-menu-item"
+              >
+                <User size={18} />
+                సద్వినియోగం
+              </button>
+
+              <button
                 onClick={() => setMobileView("rituals")}
                 className="mobile-menu-item"
               >
                 <BookOpen size={18} />
                 సంధ్యావందనం
               </button>
+            </div>
+          )}
+
+          {/* YOUR VIEW */}
+          {mobileView === "your" && (
+            <div className="p-4 space-y-2">
+              {YOUR_TABS.map(tab => {
+                const Icon = tab.icon;
+                return (
+                  <Link
+                    key={tab.key}
+                    href={tab.href}
+                    onClick={closeMobileMenu}
+                    className="mobile-menu-item"
+                  >
+                    <Icon size={16} />
+                    {tab.label}
+                  </Link>
+                );
+              })}
             </div>
           )}
 

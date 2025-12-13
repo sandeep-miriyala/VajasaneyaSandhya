@@ -2,9 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===============================
-   🌗 THEME VARIABLES (GLOBAL)
-   =============================== */
+/* =========================================================
+   🌗 THEME VARIABLES (GLOBAL – MUST BE FIRST)
+   ========================================================= */
 
 :root[data-theme='light'] {
   --bg-main: #fff8e1;
@@ -24,18 +24,27 @@
   --input-bg: #1e1e1e;
 }
 
-/* ===============================
-   🌺 GLOBAL RESET & FORCE THEME
-   =============================== */
+/* =========================================================
+   🌺 BASE – FORCE THEME EVERYWHERE (TAILWIND SAFE)
+   ========================================================= */
 
-html,
-body {
-  background-color: var(--bg-main);
-  color: var(--text-main);
-  transition: background-color 0.3s ease, color 0.3s ease;
+@layer base {
+  html {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
 }
 
-/* 🔥 FORCE ALL ELEMENTS TO FOLLOW THEME */
+/* =========================================================
+   🔥 FORCE ALL HTML ELEMENTS TO FOLLOW THEME
+   ========================================================= */
+
 *,
 *::before,
 *::after {
@@ -43,9 +52,44 @@ body {
   border-color: var(--border-color);
 }
 
-/* ===============================
-   🧾 FORM ELEMENTS (FIXED)
-   =============================== */
+/* Common structural elements */
+div,
+section,
+main,
+article,
+header,
+footer,
+aside,
+nav,
+form,
+fieldset,
+legend,
+table,
+thead,
+tbody,
+tfoot,
+tr,
+td,
+th,
+ul,
+ol,
+li,
+p,
+span,
+label {
+  background-color: transparent;
+  color: inherit;
+}
+
+/* SVG & Icons */
+svg {
+  color: inherit;
+  fill: currentColor;
+}
+
+/* =========================================================
+   🧾 FORM ELEMENTS (FIXED FOR DARK MODE)
+   ========================================================= */
 
 input,
 textarea,
@@ -61,20 +105,36 @@ textarea::placeholder {
   color: rgba(127, 127, 127, 0.7);
 }
 
-/* ===============================
-   📦 MUI OVERRIDES (IMPORTANT)
-   =============================== */
+/* Chrome autofill fix */
+input:-webkit-autofill,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+  -webkit-text-fill-color: var(--text-main) !important;
+}
+
+/* =========================================================
+   📦 MUI OVERRIDES (CRITICAL)
+   ========================================================= */
 
 .MuiPaper-root,
 .MuiDialog-paper,
 .MuiMenu-paper,
-.MuiPopover-paper {
+.MuiPopover-paper,
+.MuiList-root,
+.MuiListItem-root,
+.MuiDrawer-paper,
+.MuiBackdrop-root {
   background-color: var(--card-bg) !important;
   color: var(--text-main) !important;
 }
 
-.MuiButton-root {
+.MuiSvgIcon-root {
   color: var(--text-main) !important;
+}
+
+.MuiDivider-root {
+  border-color: var(--border-color) !important;
 }
 
 .MuiInputBase-root {
@@ -82,9 +142,13 @@ textarea::placeholder {
   color: var(--text-main) !important;
 }
 
-/* ===============================
+.MuiButton-root {
+  color: var(--text-main) !important;
+}
+
+/* =========================================================
    🧱 COMPONENT STYLES
-   =============================== */
+   ========================================================= */
 
 @layer components {
 
@@ -114,7 +178,7 @@ textarea::placeholder {
     background-color: var(--card-bg);
     color: var(--text-main);
     border: 1px solid var(--border-color);
-    @apply absolute right-0 mt-2 w-56 rounded-md shadow-lg py-2 z-50;
+    @apply absolute right-0 mt-2 w-56 rounded-md shadow-lg py-2 z-50 max-h-80 overflow-y-auto;
   }
 
   .dropdown-link {
@@ -122,7 +186,7 @@ textarea::placeholder {
   }
 
   .dropdown-link:hover {
-    background-color: rgba(255, 215, 0, 0.2);
+    background-color: rgba(255, 215, 0, 0.25);
   }
 
   .install-app-popup {
@@ -133,11 +197,12 @@ textarea::placeholder {
   }
 }
 
-/* ===============================
+/* =========================================================
    📱 MOBILE MENU
-   =============================== */
+   ========================================================= */
 
 @media (max-width: 768px) {
+
   .mobile-menu {
     background-color: var(--card-bg);
     color: var(--text-main);
@@ -145,34 +210,51 @@ textarea::placeholder {
   }
 
   .mobile-menu-item {
-    @apply flex items-center gap-3 px-4 py-3 mb-2 rounded-xl border shadow-sm;
+    @apply flex items-center gap-3 px-4 py-3 mb-2 rounded-xl border shadow-sm transition-all;
     background-color: rgba(255, 255, 255, 0.08);
   }
 
   .mobile-menu-item:hover {
     background-color: rgba(255, 215, 0, 0.25);
   }
+
+  .mobile-menu-scroll {
+    @apply max-h-[50vh] overflow-y-auto pr-1;
+  }
 }
 
-/* ===============================
+/* =========================================================
    🔤 TELUGU FONT SYSTEM
-   =============================== */
+   ========================================================= */
 
 :root {
   --telugu-font: "NTR";
   --telugu-size: 1.6rem;
 }
 
-html, body, * {
+html,
+body,
+* {
   font-family: var(--telugu-font) !important;
   font-size: var(--telugu-size);
 }
 
-/* ===============================
+/* =========================================================
    📏 RESPONSIVE FONT SCALE
-   =============================== */
+   ========================================================= */
 
-@media (max-width: 400px) { :root { --telugu-size: 1.2rem; } }
-@media (max-width: 600px) { :root { --telugu-size: 1.35rem; } }
-@media (max-width: 900px) { :root { --telugu-size: 1.45rem; } }
-@media (min-width: 1200px) { :root { --telugu-size: 1.7rem; } }
+@media (max-width: 400px) {
+  :root { --telugu-size: 1.2rem; }
+}
+
+@media (max-width: 600px) {
+  :root { --telugu-size: 1.35rem; }
+}
+
+@media (max-width: 900px) {
+  :root { --telugu-size: 1.45rem; }
+}
+
+@media (min-width: 1200px) {
+  :root { --telugu-size: 1.7rem; }
+}

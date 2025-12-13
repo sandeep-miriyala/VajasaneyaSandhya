@@ -1,7 +1,6 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
-
 import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
@@ -29,16 +28,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="te" suppressHydrationWarning>
+    // ✅ REQUIRED: data-theme must exist on html
+    <html
+      lang="te"
+      data-theme="light"
+      suppressHydrationWarning
+    >
       <body className={inter.className}>
 
-        {/* ✅ ALL CLIENT PROVIDERS */}
         <ClientProviders>
           {/* Navigation */}
           <NavBar />
-         {/* Global font + controls */}
+ 
           <GlobalFontController />
-          {/* Page content */}
+          {/* Page Content */}
           <main role="main" className="p-4 min-h-[70vh]">
             {children}
           </main>
@@ -47,12 +50,13 @@ export default function RootLayout({
           <Footer />
 
           {/* Floating UI */}
+          <ScrollToTopButton />
           <InstallAppFab />
-    
-          {/* Popups */}
+          <Chatbot />
+
+          {/* Dialogs */}
           <InstallAppPopup />
-              <Chatbot />   
-           <ScrollToTopButton />
+
         </ClientProviders>
 
       </body>
