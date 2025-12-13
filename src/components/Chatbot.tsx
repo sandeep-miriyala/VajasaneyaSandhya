@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { ritualsMantras } from "@/data/ritualsMantras";
 import {
   Box,
@@ -17,7 +17,7 @@ import SendIcon from "@mui/icons-material/Send";
 import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 
 /* =========================================================
-   STEP 1️⃣ : DOMAIN KNOWLEDGE (INTENT → DATA)
+   STEP 1️⃣ : DOMAIN KNOWLEDGE
 ========================================================= */
 const KEYWORD_MAP: Record<string, string> = {
   gayatri: "PuranoktaGayatri_JapaLakshanam",
@@ -52,14 +52,11 @@ const KEYWORD_MAP: Record<string, string> = {
 };
 
 /* =========================================================
-   STEP 2️⃣ : NLP PRE-PROCESSING
+   NLP HELPERS
 ========================================================= */
 const normalize = (t: string) => t.toLowerCase().trim();
 const tokenize = (t: string) => normalize(t).split(/[\s,.-]+/);
 
-/* =========================================================
-   STEP 3️⃣ : SEMANTIC MATCHING
-========================================================= */
 function resolveRitualSlug(input: string): string | null {
   const tokens = tokenize(input);
   const full = normalize(input);
@@ -84,7 +81,7 @@ function resolveRitualSlug(input: string): string | null {
 }
 
 /* =========================================================
-   STEP 4️⃣ : CHATBOT
+   CHATBOT
 ========================================================= */
 export default function AIChatbot() {
   const [open, setOpen] = useState(false);
@@ -99,6 +96,26 @@ export default function AIChatbot() {
     },
   ]);
 
+  /* ---------- AUTO SCROLL ---------- */
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    scrollRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  /* ---------- SWIPE TO CLOSE ---------- */
+  const touchStartY = useRef<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartY.current === null) return;
+    const diff = e.changedTouches[0].clientY - touchStartY.current;
+    if (diff > 120) setOpen(false); // swipe down
+    touchStartY.current = null;
+  };
+
   /* ---------- SEND MESSAGE ---------- */
   const sendMessage = () => {
     if (!input.trim()) return;
@@ -106,15 +123,13 @@ export default function AIChatbot() {
     const userText = input;
     const slug = resolveRitualSlug(userText);
 
-    // ✅ LATEST MESSAGE FIRST
     setMessages((p) => [{ sender: "user", text: userText }, ...p]);
 
     if (!slug || !ritualsMantras[slug]) {
       setMessages((p) => [
         {
           sender: "bot",
-          text:
-            "🤖 అర్థం కాలేదు.\nఉదాహరణ: గాయత్రి / gay / achamanam",
+          text: "🤖 అర్థం కాలేదు.\nఉదాహరణ: గాయత్రి / gay / achamanam",
         },
         ...p,
       ]);
@@ -138,7 +153,7 @@ ${ritual.description ?? ""}
     setInput("");
   };
 
-  /* ---------- CLEAR CHAT ---------- */
+  /* ---------- CLEAR ---------- */
   const clearChat = () => {
     setMessages([
       {
@@ -148,9 +163,6 @@ ${ritual.description ?? ""}
     ]);
   };
 
-  /* =========================================================
-     UI
-  ========================================================= */
   return (
     <>
       {!open && (
@@ -170,12 +182,14 @@ ${ritual.description ?? ""}
 
       {open && (
         <Paper
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
           sx={{
             position: "fixed",
             bottom: 0,
             right: 0,
             width: { xs: "100%", sm: 360 },
-            height: { xs: "100%", sm: 520 },
+            height: { xs: "100dvh", sm: 520 },
             display: "flex",
             flexDirection: "column",
             zIndex: 9999,
@@ -198,10 +212,7 @@ ${ritual.description ?? ""}
               <IconButton onClick={clearChat} sx={{ color: "#fff" }}>
                 <DeleteSweepIcon />
               </IconButton>
-              <IconButton
-                onClick={() => setOpen(false)}
-                sx={{ color: "#fff" }}
-              >
+              <IconButton onClick={() => setOpen(false)} sx={{ color: "#fff" }}>
                 <CloseIcon />
               </IconButton>
             </Box>
@@ -209,6 +220,7 @@ ${ritual.description ?? ""}
 
           {/* MESSAGES */}
           <Box sx={{ flex: 1, p: 1.5, overflowY: "auto" }}>
+            <div ref={scrollRef} />
             {messages.map((m, i) => (
               <Box
                 key={i}
@@ -242,6 +254,12 @@ ${ritual.description ?? ""}
               size="small"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  sendMessage();
+                }
+              }}
               placeholder="gay / గాయత్రి / achamanam"
             />
             <Button variant="contained" onClick={sendMessage}>
