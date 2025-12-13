@@ -1,239 +1,254 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ritualsMantras } from '@/data/ritualsMantras';
+import React, { useState } from "react";
+import { ritualsMantras } from "@/data/ritualsMantras";
+import {
+  Box,
+  Paper,
+  IconButton,
+  Typography,
+  TextField,
+  Button,
+} from "@mui/material";
 
-// MUI Icons
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
-import CloseIcon from '@mui/icons-material/Close';
-import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
-import SendIcon from '@mui/icons-material/Send';
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
+import CloseIcon from "@mui/icons-material/Close";
+import SendIcon from "@mui/icons-material/Send";
+import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 
-interface Message {
-  text: string;
-  sender: 'user' | 'bot';
+/* =========================================================
+   STEP 1️⃣ : DOMAIN KNOWLEDGE (INTENT → DATA)
+========================================================= */
+const KEYWORD_MAP: Record<string, string> = {
+  gayatri: "PuranoktaGayatri_JapaLakshanam",
+  గాయత్రి: "PuranoktaGayatri_JapaLakshanam",
+
+  dhyanam: "TrikalaGayatriDhyanam",
+  ధ్యానం: "TrikalaGayatriDhyanam",
+
+  achamanam: "Achamanam",
+  ఆచమనం: "Achamanam",
+
+  smrutyachamanam: "SmrutyAchamanam",
+  స్మృత్యాచమనం: "SmrutyAchamanam",
+
+  yajnavalkya: "YajnavalkyaPrarthana",
+  యాజ్ఞవల్క్య: "YajnavalkyaPrarthana",
+
+  apavitra: "ApavitrahPavitra",
+  అపవిత్రః: "ApavitrahPavitra",
+
+  bhumi: "BhumiPrarthana",
+  భూమి: "BhumiPrarthana",
+
+  nyasam: "Nyasam",
+  న్యాసం: "Nyasam",
+
+  pravara: "Pravara",
+  ప్రవర: "Pravara",
+
+  japaphalam: "Japaphalam",
+  జపఫలం: "Japaphalam",
+};
+
+/* =========================================================
+   STEP 2️⃣ : NLP PRE-PROCESSING
+========================================================= */
+const normalize = (t: string) => t.toLowerCase().trim();
+const tokenize = (t: string) => normalize(t).split(/[\s,.-]+/);
+
+/* =========================================================
+   STEP 3️⃣ : SEMANTIC MATCHING
+========================================================= */
+function resolveRitualSlug(input: string): string | null {
+  const tokens = tokenize(input);
+  const full = normalize(input);
+
+  for (const t of tokens) {
+    if (KEYWORD_MAP[t]) return KEYWORD_MAP[t];
+  }
+
+  for (const t of tokens) {
+    for (const key in KEYWORD_MAP) {
+      if (key.startsWith(t) || key.includes(t)) {
+        return KEYWORD_MAP[key];
+      }
+    }
+  }
+
+  for (const key in KEYWORD_MAP) {
+    if (full.includes(key)) return KEYWORD_MAP[key];
+  }
+
+  return null;
 }
 
-const CHAT_HISTORY_KEY = 'ritual_chatbot_history';
+/* =========================================================
+   STEP 4️⃣ : CHATBOT
+========================================================= */
+export default function AIChatbot() {
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState("");
 
-export default function Chatbot() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState('');
-  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<
+    { sender: "user" | "bot"; text: string }[]
+  >([
+    {
+      sender: "bot",
+      text: "🙏 నమస్కారం! సంధ్యావందన అంశాన్ని టైప్ చేయండి.",
+    },
+  ]);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  /* ---------- SEND MESSAGE ---------- */
+  const sendMessage = () => {
+    if (!input.trim()) return;
 
-  /* ✅ Dynamic ritual titles (NO hardcoding) */
-  const ritualTitles = Object.values(ritualsMantras).map(
-    (ritual) => ritual.title
-  );
+    const userText = input;
+    const slug = resolveRitualSlug(userText);
 
-  /* ---------- Scroll to bottom ---------- */
-  const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, []);
+    // ✅ LATEST MESSAGE FIRST
+    setMessages((p) => [{ sender: "user", text: userText }, ...p]);
 
-  useEffect(scrollToBottom, [messages, scrollToBottom]);
-
-  /* ---------- Load / Reset chat ---------- */
-  useEffect(() => {
-    if (!isOpen) {
-      setMessages([]);
-      localStorage.removeItem(CHAT_HISTORY_KEY);
+    if (!slug || !ritualsMantras[slug]) {
+      setMessages((p) => [
+        {
+          sender: "bot",
+          text:
+            "🤖 అర్థం కాలేదు.\nఉదాహరణ: గాయత్రి / gay / achamanam",
+        },
+        ...p,
+      ]);
+      setInput("");
       return;
     }
 
-    const saved = localStorage.getItem(CHAT_HISTORY_KEY);
-    if (saved) {
-      setMessages(JSON.parse(saved));
-    } else {
-      setMessages([
-        {
-          text: `🙏 నమస్కారం! పై నుండి ఒక సంధ్యావందన అంశాన్ని ఎంచుకోండి.`,
-          sender: 'bot',
-        },
-      ]);
-    }
-  }, [isOpen]);
+    const ritual = ritualsMantras[slug];
 
-  /* ---------- Persist history ---------- */
-  useEffect(() => {
-    if (messages.length > 0) {
-      localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(messages));
-    }
-  }, [messages]);
+    const response = `
+🕉️ ${ritual.title}
 
-  /* ---------- Core send logic (used everywhere) ---------- */
-  const sendMessage = (text: string) => {
-    const userMsg: Message = { text, sender: 'user' };
-    setMessages((prev) => [userMsg, ...prev]);
+${ritual.description ?? ""}
 
-    let reply = `
-      నేను మీ ప్రశ్న అర్థం చేసుకోలేకపోయాను.<br/>
-      దయచేసి సంధ్యావందన అంశాన్ని ఎంచుకోండి.
-    `;
+🔹 ఇది సంధ్యావందనంలో ముఖ్యమైన భాగం  
+🔹 శుద్ధి మరియు ఏకాగ్రత కోసం  
+🔹 నిత్యం ఆచరించుట శ్రేయస్కరం
+`.trim();
 
-    const lower = text.toLowerCase();
-
-    for (const slug in ritualsMantras) {
-      const ritual = ritualsMantras[slug];
-      if (
-        ritual.title.toLowerCase().includes(lower) ||
-        slug.toLowerCase().includes(lower)
-      ) {
-        reply = `
-          <strong>🕉️ ${ritual.title}</strong><br/>
-          ${ritual.description ?? ''}
-        `;
-        break;
-      }
-    }
-
-    const botMsg: Message = { text: reply, sender: 'bot' };
-
-    setTimeout(() => {
-      setMessages((prev) => [botMsg, ...prev]);
-    }, 400);
+    setMessages((p) => [{ sender: "bot", text: response }, ...p]);
+    setInput("");
   };
 
-  /* ---------- Form submit ---------- */
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim()) return;
-    sendMessage(input.trim());
-    setInput('');
+  /* ---------- CLEAR CHAT ---------- */
+  const clearChat = () => {
+    setMessages([
+      {
+        sender: "bot",
+        text: "🧹 చాట్ క్లియర్ చేయబడింది. కొత్త ప్రశ్న అడగండి.",
+      },
+    ]);
   };
 
-  /* ---------- Clear ---------- */
-  const handleClear = () => {
-    setMessages([]);
-    localStorage.removeItem(CHAT_HISTORY_KEY);
-  };
-
+  /* =========================================================
+     UI
+  ========================================================= */
   return (
     <>
-      {/* ✅ LEFT SIDE FAB */}
-      {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="
-            fixed bottom-5 left-5 z-50
-            w-14 h-14 rounded-full
-            bg-indigo-600 text-white
-            flex items-center justify-center
-            shadow-xl hover:scale-110 transition
-          "
+      {!open && (
+        <IconButton
+          onClick={() => setOpen(true)}
+          sx={{
+            position: "fixed",
+            bottom: 20,
+            right: 20,
+            bgcolor: "primary.main",
+            color: "#fff",
+          }}
         >
-          <ChatBubbleOutlineIcon fontSize="large" />
-        </button>
+          <ChatBubbleOutlineIcon />
+        </IconButton>
       )}
 
-      {/* ✅ CHAT WINDOW – LEFT SIDE */}
-      {isOpen && (
-        <div
-          className="
-            fixed bottom-0 left-0
-            w-full sm:w-[380px]
-            h-[100dvh] sm:h-[600px]
-            bg-white dark:bg-gray-900
-            rounded-none sm:rounded-tr-2xl
-            shadow-2xl border-r border-indigo-600
-            flex flex-col overflow-hidden
-            z-[9999]
-          "
+      {open && (
+        <Paper
+          sx={{
+            position: "fixed",
+            bottom: 0,
+            right: 0,
+            width: { xs: "100%", sm: 360 },
+            height: { xs: "100%", sm: 520 },
+            display: "flex",
+            flexDirection: "column",
+            zIndex: 9999,
+          }}
         >
           {/* HEADER */}
-          <header className="flex justify-between items-center bg-indigo-600 px-4 py-3 text-white">
-            <h2 className="font-bold flex items-center gap-2">
-              <ChatBubbleOutlineIcon /> సంభాషణ
-            </h2>
+          <Box
+            sx={{
+              bgcolor: "primary.main",
+              color: "#fff",
+              p: 1,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <Typography>AI సంధ్యావందన సహాయకుడు</Typography>
 
-            <div className="flex gap-2">
-              <button onClick={handleClear}>
+            <Box>
+              <IconButton onClick={clearChat} sx={{ color: "#fff" }}>
                 <DeleteSweepIcon />
-              </button>
-              <button onClick={() => setIsOpen(false)}>
-                <CloseIcon />
-              </button>
-            </div>
-          </header>
-
-          {/* ✅ DYNAMIC RITUAL SUGGESTIONS */}
-          <div className="px-3 py-2 border-b bg-indigo-50 flex gap-2 overflow-x-auto">
-            {ritualTitles.map((title) => (
-              <button
-                key={title}
-                onClick={() => sendMessage(title)}
-                className="
-                  whitespace-nowrap px-3 py-1
-                  rounded-full text-sm
-                  bg-white border border-indigo-300
-                  hover:bg-indigo-100 transition
-                "
+              </IconButton>
+              <IconButton
+                onClick={() => setOpen(false)}
+                sx={{ color: "#fff" }}
               >
-                {title}
-              </button>
-            ))}
-          </div>
+                <CloseIcon />
+              </IconButton>
+            </Box>
+          </Box>
 
           {/* MESSAGES */}
-          <main
-            className="
-              flex-1 overflow-y-auto
-              p-4 flex flex-col-reverse gap-3
-            "
-          >
-            <div ref={messagesEndRef} />
-
-            {messages.map((msg, i) => (
-              <div
+          <Box sx={{ flex: 1, p: 1.5, overflowY: "auto" }}>
+            {messages.map((m, i) => (
+              <Box
                 key={i}
-                className={`
-                  max-w-[80%] p-3 rounded-lg shadow text-sm
-                  ${
-                    msg.sender === 'user'
-                      ? 'self-end bg-indigo-100 text-indigo-900 rounded-br-none'
-                      : 'self-start bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-bl-none'
-                  }
-                `}
+                sx={{
+                  mb: 1,
+                  textAlign: m.sender === "user" ? "right" : "left",
+                }}
               >
-                <div dangerouslySetInnerHTML={{ __html: msg.text }} />
-              </div>
+                <Paper
+                  sx={{
+                    p: 1,
+                    display: "inline-block",
+                    bgcolor:
+                      m.sender === "user"
+                        ? "primary.light"
+                        : "grey.200",
+                  }}
+                >
+                  <Typography whiteSpace="pre-line" fontSize="0.9rem">
+                    {m.text}
+                  </Typography>
+                </Paper>
+              </Box>
             ))}
-          </main>
+          </Box>
 
           {/* INPUT */}
-          <form
-            onSubmit={handleSubmit}
-            className="
-              flex items-center gap-2
-              border-t border-indigo-600
-              px-3 py-3 bg-gray-50 dark:bg-gray-800
-            "
-          >
-            <input
+          <Box sx={{ p: 1, display: "flex", gap: 1 }}>
+            <TextField
+              fullWidth
+              size="small"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="మీ సందేశం టైప్ చేయండి..."
-              className="
-                flex-grow px-3 py-2 rounded-lg
-                border border-gray-300 dark:border-gray-700
-                bg-white dark:bg-gray-900
-                focus:outline-none focus:ring-2 focus:ring-indigo-600
-              "
+              placeholder="gay / గాయత్రి / achamanam"
             />
-
-            <button
-              type="submit"
-              className="
-                p-2 rounded-lg bg-indigo-600 text-white
-                hover:bg-indigo-700 transition
-              "
-            >
-              <SendIcon fontSize="small" />
-            </button>
-          </form>
-        </div>
+            <Button variant="contained" onClick={sendMessage}>
+              <SendIcon />
+            </Button>
+          </Box>
+        </Paper>
       )}
     </>
   );
