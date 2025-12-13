@@ -2,11 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 🌺 Temple-style base look */
+/* ===============================
+   🌺 BASE / THEME
+   =============================== */
+
 body {
   font-family: ui-serif, Georgia, "Times New Roman", serif;
-  background-color: #fff8e1; /* soft cream */
-  color: #4e342e; /* earthy brown */
+  background-color: #fff8e1;
+  color: #4e342e;
 }
 
 a {
@@ -16,116 +19,86 @@ a {
 
 @layer base {
   body {
-    /* Explicit background and text colors */
     @apply bg-[#fff8e1] text-[#4e342e];
   }
 }
 
-/* ➡️ Custom Navigation Button Component and Other Styles */
+/* ===============================
+   🧱 COMPONENT STYLES
+   =============================== */
 @layer components {
+
+  /* ---------- NAV BUTTONS ---------- */
   .nav-btn {
-    @apply flex items-center gap-1 bg-yellow-100 text-[#4e342e] px-3 py-1 rounded-lg font-medium transition-colors duration-300;
+    @apply flex items-center gap-1
+           bg-yellow-100 text-[#4e342e]
+           px-3 py-1 rounded-lg
+           font-medium
+           transition-colors duration-300;
   }
 
   .nav-btn:hover {
     @apply bg-yellow-200;
   }
 
-  /* ➡️ Install App Popup Styles */
-  .install-app-popup {
-    @apply fixed top-16 right-4 bg-yellow-800 text-white px-6 py-4 rounded-lg shadow-lg z-50 max-w-sm font-sans;
-  }
-
-  .popup-content {
-    @apply flex items-center justify-between gap-4;
-  }
-
-  .popup-title {
-    @apply font-bold text-lg m-0;
-  }
-
-  .popup-subtitle {
-    @apply text-sm text-white/80 m-0;
-  }
-
-  .install-button {
-    @apply font-bold px-3 py-1 rounded cursor-pointer bg-white text-yellow-800 transition-colors duration-300 hover:bg-yellow-100 disabled:bg-gray-400 disabled:text-gray-700 disabled:cursor-not-allowed;
-  }
-
-  /* ➡️ NavBar Styles */
+  /* ---------- NAVBAR ---------- */
   .navbar {
-    @apply bg-[#b71c1c] text-white p-4 sticky top-0 z-50 shadow-lg;
+    @apply bg-[#b71c1c] text-white
+           p-4 sticky top-0 z-50 shadow-lg;
   }
 
   .navbar-container {
     @apply container mx-auto flex justify-between items-center;
   }
 
-  .logo-title {
-    @apply flex items-center gap-3;
-  }
-
-  .logo-img {
-    @apply rounded-full border border-yellow-400 shadow;
-    width: 36px;
-    height: 36px;
-  }
-
-  .title-text {
-    @apply text-xl font-extrabold tracking-wide;
-  }
-
   .right-items {
     @apply flex items-center gap-4;
   }
 
+  /* ---------- INSTALL LINK ---------- */
   .install-link {
-    @apply cursor-pointer flex items-center gap-1 bg-yellow-100 text-[#4e342e] px-3 py-1 rounded-lg font-medium transition-colors duration-300 hover:bg-yellow-200;
+    @apply cursor-pointer flex items-center gap-1
+           bg-yellow-100 text-[#4e342e]
+           px-3 py-1 rounded-lg
+           font-medium
+           transition-colors duration-300
+           hover:bg-yellow-200;
   }
 
-  .icon-external-link {
-    width: 1rem; /* 16px */
-    height: 1rem; /* 16px */
-  }
-
+  /* ---------- DROPDOWNS (DESKTOP) ---------- */
   .dropdown-button {
-    @apply flex items-center gap-2 bg-[#880e4f] px-4 py-2 rounded-lg text-white transition-colors duration-300 hover:bg-[#ad1457];
+    @apply flex items-center gap-2
+           bg-[#880e4f] px-4 py-2
+           rounded-lg text-white
+           transition-colors duration-300
+           hover:bg-[#ad1457];
   }
 
   .dropdown-menu {
-    @apply absolute right-0 mt-2 w-56 bg-[#fff8e1] text-[#4e342e] rounded-md shadow-lg py-2 z-50 max-h-80 overflow-y-auto;
+    @apply absolute right-0 mt-2 w-56
+           bg-[#fff8e1] text-[#4e342e]
+           rounded-md shadow-lg py-2
+           z-50 max-h-80 overflow-y-auto;
   }
 
   .dropdown-link {
-    @apply block px-4 py-2 font-medium text-[#4e342e] transition-colors duration-300 hover:bg-yellow-100 hover:text-[#b71c1c];
+    @apply block px-4 py-2
+           font-medium text-[#4e342e]
+           transition-colors duration-200
+           hover:bg-yellow-100 hover:text-[#b71c1c];
   }
 
-  /* Dropdown menu container for Sandhyavandanam menu */
-  #sandhya-menu {
-    @apply absolute right-0 mt-2 w-56 bg-[#fff8e1] text-[#4e342e] rounded-md shadow-lg py-2 z-50 max-h-80 overflow-y-auto;
-  }
-
-  /* ➡️ Scroll To Top Button fixed bottom right */
-  .scroll-to-top {
-    @apply fixed right-4 bottom-4 z-50;
-  }
-
-  /* Scrollable submenu container with styled scrollbar */
+  /* ---------- SCROLLABLE SUBMENU ---------- */
   .scrollable-submenu {
-    max-height: 60vh; /* Limit to 60% of viewport height */
+    max-height: 60vh;
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: #b59c00 transparent; /* thumb color and track transparent */
-    -webkit-overflow-scrolling: touch; /* smooth scrolling on iOS */
+    scrollbar-color: #b59c00 transparent;
+    -webkit-overflow-scrolling: touch;
   }
 
-  /* Webkit scrollbar styling */
   .scrollable-submenu::-webkit-scrollbar {
     width: 6px;
-  }
-
-  .scrollable-submenu::-webkit-scrollbar-track {
-    background: transparent;
   }
 
   .scrollable-submenu::-webkit-scrollbar-thumb {
@@ -133,48 +106,119 @@ a {
     border-radius: 3px;
   }
 
-  /* Optional: On hover, make scrollbar slightly darker */
   .scrollable-submenu:hover::-webkit-scrollbar-thumb {
     background-color: #a17f00;
   }
+
+  /* ---------- INSTALL APP POPUP ---------- */
+  .install-app-popup {
+    @apply fixed top-16 right-4
+           bg-yellow-800 text-white
+           px-6 py-4 rounded-lg
+           shadow-lg z-50 max-w-sm;
+  }
+
+  .popup-content {
+    @apply flex items-center justify-between gap-4;
+  }
+
+  .popup-title {
+    @apply font-bold text-lg;
+  }
+
+  .popup-subtitle {
+    @apply text-sm text-white/80;
+  }
+
+  .install-button {
+    @apply font-bold px-3 py-1 rounded
+           bg-white text-yellow-800
+           transition-colors duration-300
+           hover:bg-yellow-100
+           disabled:bg-gray-400 disabled:text-gray-700;
+  }
 }
+
+/* ===============================
+   📱 MOBILE MENU (FIXED & CLEAR)
+   =============================== */
+
+@media (max-width: 768px) {
+
+  .mobile-menu {
+    @apply bg-[#fffdf5]
+           border-t border-yellow-300
+           shadow-inner;
+  }
+
+  .mobile-menu-title {
+    @apply font-bold text-[#6d4c41]
+           mb-2 flex items-center gap-2;
+  }
+
+  .mobile-menu-item {
+    @apply flex items-center gap-3
+           px-4 py-3 mb-2
+           rounded-xl
+           bg-white
+           text-[#4e342e]
+           border border-yellow-200
+           shadow-sm
+           transition-all duration-200;
+  }
+
+  .mobile-menu-item:hover {
+    @apply bg-yellow-100 border-yellow-300;
+  }
+
+  .mobile-menu-item:active {
+    @apply bg-yellow-200;
+  }
+
+  .mobile-menu-scroll {
+    @apply max-h-[50vh] overflow-y-auto pr-1;
+  }
+}
+
+/* ===============================
+   🔤 TELUGU FONT SYSTEM
+   =============================== */
+
 :root {
   --telugu-font: "NTR";
-
-  /* Default desktop size */
   --telugu-size: 1.6rem;
 }
 
-/* GLOBAL FONT APPLIED TO EVERYTHING */
+/* Apply globally */
 html, body, * {
   font-family: var(--telugu-font) !important;
   font-size: var(--telugu-size);
 }
 
-/* ⭐ RESPONSIVE FONT SCALE FOR ALL DEVICES */
+/* ---------- RESPONSIVE FONT SCALE ---------- */
 
-/* Small mobiles (less than 400px width) */
+/* Very small mobiles */
 @media (max-width: 400px) {
   :root {
-    --telugu-size: 1.2rem; /* Good for elders + readability */
+    --telugu-size: 1.2rem;
   }
 }
 
-/* Mobile devices (400–600px) */
+/* Mobiles */
 @media (max-width: 600px) {
   :root {
     --telugu-size: 1.35rem;
   }
 }
 
-/* Tablets (600–900px) */
+/* Tablets */
 @media (max-width: 900px) {
   :root {
     --telugu-size: 1.45rem;
   }
 }
 
-/* Large desktops (1200px+) */
+/* Large desktops */
 @media (min-width: 1200px) {
   :root {
     --telugu-size: 1.7rem;

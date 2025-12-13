@@ -1,5 +1,19 @@
 'use client';
-import { useEffect, useState } from 'react';
+
+import { useEffect, useMemo } from 'react';
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Typography,
+  Stack,
+} from '@mui/material';
+
+import InstallMobileIcon from '@mui/icons-material/InstallMobile';
+import CloseIcon from '@mui/icons-material/Close';
+
 import { usePWAInstallPrompt } from './usePWAInstallPrompt';
 import { useInstallApp } from './InstallAppContext';
 
@@ -8,62 +22,86 @@ interface NavigatorWithStandalone extends Navigator {
 }
 
 export default function InstallAppPopup() {
-  const { isReady, promptInstall, isInstalled: pwaInstalled } = usePWAInstallPrompt();
-  const { show, closePopup } = useInstallApp();
-  const [visible, setVisible] = useState(false);
-  const [isInstalled, setIsInstalled] = useState(false);
+  const { canInstall, promptInstall, isInstalled: pwaInstalled } =
+    usePWAInstallPrompt();
 
-  useEffect(() => {
-    const alreadyInstalled =
+  const { open, closeInstall } = useInstallApp();
+
+  /* ---------- Detect already installed ---------- */
+  const isAlreadyInstalled = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+
+    return (
+      pwaInstalled ||
       window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as NavigatorWithStandalone).standalone === true ||
-      pwaInstalled;
+      (window.navigator as NavigatorWithStandalone).standalone === true
+    );
+  }, [pwaInstalled]);
 
-    setIsInstalled(alreadyInstalled);
-
-    const handleAppInstalled = () => {
-      setIsInstalled(true);
-      setVisible(false);
-      closePopup();
-    };
-
-    window.addEventListener('appinstalled', handleAppInstalled);
-
-    return () => {
-      window.removeEventListener('appinstalled', handleAppInstalled);
-    };
-  }, [closePopup, pwaInstalled]);
-
+  /* ---------- Auto-close after install ---------- */
   useEffect(() => {
-    if (show && isReady && !isInstalled) {
-      setVisible(true);
-    } else {
-      setVisible(false);
-      closePopup();
-    }
-  }, [show, isReady, isInstalled, closePopup]);
+    if (typeof window === 'undefined') return;
 
-  if (!visible || isInstalled) return null;
+    const handleInstalled = () => {
+      closeInstall();
+    };
+
+    window.addEventListener('appinstalled', handleInstalled);
+    return () => window.removeEventListener('appinstalled', handleInstalled);
+  }, [closeInstall]);
+
+  /* ---------- Do not render if not needed ---------- */
+  if (!open || !canInstall || isAlreadyInstalled) return null;
 
   return (
-    <div className="install-app-popup">
-      <div className="popup-content">
-        <div>
-          <p className="popup-title">యాప్‌ను ఇన్‌స్టాల్ చేయాలా?</p>
-          <p className="popup-subtitle">ఇది వేగంగా ఓపెన్ అవుతుంది.</p>
-        </div>
-        <button
+    <Dialog
+      open={open}
+      onClose={closeInstall}
+      maxWidth="xs"
+      fullWidth
+      aria-labelledby="install-app-title"
+    >
+      <DialogTitle
+        id="install-app-title"
+        sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+      >
+        <InstallMobileIcon color="primary" />
+        యాప్‌ను ఇన్‌స్టాల్ చేయాలా?
+      </DialogTitle>
+
+      <DialogContent>
+        <Stack spacing={1}>
+          <Typography variant="body1">
+            ఈ యాప్‌ను ఇన్‌స్టాల్ చేస్తే
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            • వేగంగా ఓపెన్ అవుతుంది  
+            • ఆఫ్‌లైన్‌లో కూడా పనిచేస్తుంది  
+            • హోమ్ స్క్రీన్ నుంచే ఉపయోగించవచ్చు
+          </Typography>
+        </Stack>
+      </DialogContent>
+
+      <DialogActions sx={{ px: 3, pb: 2 }}>
+        <Button
+          onClick={closeInstall}
+          startIcon={<CloseIcon />}
+          color="inherit"
+        >
+          తర్వాత
+        </Button>
+
+        <Button
+          variant="contained"
           onClick={() => {
             promptInstall();
-            closePopup();
-            setVisible(false);
+            closeInstall();
           }}
-          disabled={isInstalled}
-          className="install-button"
+          startIcon={<InstallMobileIcon />}
         >
           Install
-        </button>
-      </div>
-    </div>
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }

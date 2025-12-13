@@ -1,40 +1,50 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Fab, Zoom } from "@mui/material";
+import { useState, useEffect, useCallback } from "react";
+import Fab from "@mui/material/Fab";
+import Zoom from "@mui/material/Zoom";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 
+const SCROLL_THRESHOLD = 300;
+
 export default function ScrollToTopButton() {
-  const [isVisible, setIsVisible] = useState(false);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
     const handleScroll = () => {
-      setIsVisible(window.scrollY > 300);
+      setVisible(window.scrollY > SCROLL_THRESHOLD);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll(); // initial check
+
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollToTop = () => {
+  const scrollToTop = useCallback(() => {
+    const prefersReducedMotion =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: prefersReducedMotion ? "auto" : "smooth",
     });
-  };
+  }, []);
 
   return (
-    <Zoom in={isVisible}>
+    <Zoom in={visible} unmountOnExit>
       <Fab
-        onClick={scrollToTop}
         color="primary"
         size="medium"
-        aria-label="Scroll back to top"
+        onClick={scrollToTop}
+        aria-label="పైకి వెళ్ళండి"
         sx={{
           position: "fixed",
           bottom: 24,
           right: 24,
-          zIndex: 9999,
+          zIndex: 1300,
         }}
       >
         <KeyboardArrowUpIcon />

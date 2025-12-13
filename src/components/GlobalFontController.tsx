@@ -1,58 +1,77 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import Box from "@mui/material/Box";
+import Paper from "@mui/material/Paper";
+
 import FontControlsTelugu from "@/components/FontSelection";
 
-export default function GlobalFontController() {
-  const [fontFamily, setFontFamily] = useState("Gurajada");
-  const [fontSize, setFontSize] = useState(1.6);
+const DEFAULT_FONT = "Gurajada";
+const DEFAULT_SIZE = 1.6;
 
+export default function GlobalFontController() {
+  const [fontFamily, setFontFamily] = useState(DEFAULT_FONT);
+  const [fontSize, setFontSize] = useState(DEFAULT_SIZE);
+
+  /* ===== Apply CSS variables ===== */
+  const applyFontSettings = useCallback((family: string, size: number) => {
+    document.documentElement.style.setProperty("--telugu-font", family);
+    document.documentElement.style.setProperty("--telugu-size", `${size}rem`);
+  }, []);
+
+  /* ===== Load saved settings ===== */
   useEffect(() => {
-    const savedFont = localStorage.getItem("globalFontFamily") || "Gurajada";
-    const savedSize = parseFloat(localStorage.getItem("globalFontSize") || "1.6");
+    if (typeof window === "undefined") return;
+
+    const savedFont =
+      localStorage.getItem("globalFontFamily") || DEFAULT_FONT;
+    const savedSize = parseFloat(
+      localStorage.getItem("globalFontSize") || String(DEFAULT_SIZE)
+    );
 
     setFontFamily(savedFont);
     setFontSize(savedSize);
+    applyFontSettings(savedFont, savedSize);
+  }, [applyFontSettings]);
 
-    document.documentElement.style.setProperty("--telugu-font", savedFont);
-    document.documentElement.style.setProperty("--telugu-size", `${savedSize}rem`);
-  }, []);
+  /* ===== Handlers ===== */
+  const handleFontFamilyChange = (value: string) => {
+    setFontFamily(value);
+    applyFontSettings(value, fontSize);
+    localStorage.setItem("globalFontFamily", value);
+  };
+
+  const handleFontSizeChange = (value: number) => {
+    setFontSize(value);
+    applyFontSettings(fontFamily, value);
+    localStorage.setItem("globalFontSize", String(value));
+  };
 
   return (
-    <div
-      style={{
-        maxWidth: "900px",
-        margin: "0 auto",
-        padding: "10px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "12px",
+    <Box
+      sx={{
+        maxWidth: 900,
+        mx: "auto",
+        px: 2,
+        py: 1,
       }}
     >
-      {/* ⭐ Centered row for controls */}
-      <div
-        style={{
+      <Paper
+        elevation={1}
+        sx={{
+          p: 2,
           display: "flex",
           justifyContent: "center",
           flexWrap: "wrap",
-          gap: "16px",
         }}
       >
         <FontControlsTelugu
           fontFamily={fontFamily}
-          setFontFamily={(v) => {
-            setFontFamily(v);
-            document.documentElement.style.setProperty("--telugu-font", v);
-            localStorage.setItem("globalFontFamily", v);
-          }}
+          setFontFamily={handleFontFamilyChange}
           fontSize={fontSize}
-          setFontSize={(v) => {
-            setFontSize(v);
-            document.documentElement.style.setProperty("--telugu-size", `${v}rem`);
-            localStorage.setItem("globalFontSize", String(v));
-          }}
+          setFontSize={handleFontSizeChange}
         />
-      </div>
-    </div>
+      </Paper>
+    </Box>
   );
 }

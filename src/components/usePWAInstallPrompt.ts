@@ -1,15 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 
-// Extend Event interface for beforeinstallprompt
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
+  prompt: () => Promise<void>;
   readonly userChoice: Promise<{
     outcome: 'accepted' | 'dismissed';
     platform: string;
   }>;
-  prompt(): Promise<void>;
 }
 
 interface NavigatorWithStandalone extends Navigator {
@@ -17,57 +16,64 @@ interface NavigatorWithStandalone extends Navigator {
 }
 
 export function usePWAInstallPrompt() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [deferredPrompt, setDeferredPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+
   const [isInstalled, setIsInstalled] = useState(false);
 
+  /* ✅ Detect install state */
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+
     const checkInstalled = () => {
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
-      const isIosStandalone = (navigator as NavigatorWithStandalone).standalone === true;
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches;
+
+      const isIosStandalone =
+        (navigator as NavigatorWithStandalone).standalone === true;
+
       setIsInstalled(isStandalone || isIosStandalone);
     };
 
     checkInstalled();
 
-    const handler = (e: Event) => {
+    const beforeInstallHandler = (e: Event) => {
+      console.log('✅ beforeinstallprompt fired (desktop)');
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
 
-    const appInstalledHandler = () => {
-      setIsInstalled(true);
-    };
+    window.addEventListener('beforeinstallprompt', beforeInstallHandler);
 
-    window.addEventListener('beforeinstallprompt', handler);
-    window.addEventListener('appinstalled', appInstalledHandler);
+    window.addEventListener('appinstalled', () => {
+      console.log('✅ appinstalled');
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+    });
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', handler);
-      window.removeEventListener('appinstalled', appInstalledHandler);
+      window.removeEventListener(
+        'beforeinstallprompt',
+        beforeInstallHandler
+      );
     };
   }, []);
 
-  const promptInstall = async () => {
-    if (isInstalled) {
-      alert("యాప్ ఇప్పటికే ఇన్స్టాల్ అయింది."); // App already installed
-      return;
-    }
-
+  /* ✅ Call from button click */
+  const promptInstall = useCallback(async () => {
     if (!deferredPrompt) {
-      alert("ఇన్‌స్టాలేషన్‌కు బ్రౌజర్ సిద్ధంగా లేదు."); // Browser not ready
+      console.warn('❌ Install not available on this device yet');
       return;
     }
 
     await deferredPrompt.prompt();
-
-    const choiceResult = await deferredPrompt.userChoice;
-    console.log(`User response to the install prompt: ${choiceResult.outcome}`);
+    await deferredPrompt.userChoice;
 
     setDeferredPrompt(null);
-  };
+  }, [deferredPrompt]);
 
   return {
-    isReady: deferredPrompt !== null,
+    canInstall: Boolean(deferredPrompt),
     isInstalled,
     promptInstall,
   };

@@ -1,14 +1,15 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
-import NavBar from '@/components/NavBar';
 
-import ScrollToTopButton from '@/components/ScrollToTopButton';
+import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
+import ScrollToTopButton from '@/components/ScrollToTopButton';
 import Chatbot from '@/components/Chatbot';
-import { InstallAppProvider } from '@/components/InstallAppContext';
 import InstallAppPopup from '@/components/InstallAppPopup';
-import GlobalFontController from "@/components/GlobalFontController"; 
+import GlobalFontController from '@/components/GlobalFontController';
+import ClientProviders from '@/components/ClientProviders';
+import InstallAppFab from '@/components/InstallAppFab';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -22,28 +23,38 @@ export const viewport: Viewport = {
   themeColor: '#fff8e1',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html suppressHydrationWarning>
-      <head />
+    <html lang="te" suppressHydrationWarning>
       <body className={inter.className}>
-          <InstallAppProvider>
 
-            <NavBar />
+        {/* Client-side only providers */}
+        <ClientProviders>
+          {/* Navigation */}
+          <NavBar />
+        {/* Global Controls */}
+          <GlobalFontController />
+          {/* Page Content */}
+          <main role="main" className="p-4 min-h-[70vh]">
+            {children}
+          </main>
 
-            {/* ⭐ GLOBAL Telugu Font Controls */}
-            <GlobalFontController />
+          {/* Footer */}
+          <Footer />
 
-            <main className="p-4">
-              {children}
-            </main>
+          {/* Floating Actions */}
+          <InstallAppFab />
+          <ScrollToTopButton />
 
-            <Footer />
-            <ScrollToTopButton />
-            <InstallAppPopup />
-            <Chatbot />
+          {/* Popups & Utilities */}
+          <InstallAppPopup />
+          <Chatbot />
 
-          </InstallAppProvider>
+        </ClientProviders>
 
       </body>
     </html>

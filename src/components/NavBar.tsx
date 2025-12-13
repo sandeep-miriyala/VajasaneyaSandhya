@@ -3,247 +3,145 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import React, { useState, useEffect, useRef } from "react";
-import { Menu, ExternalLink, X, Sun, BookOpen, Clock, User, CalendarDays } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import {
+  Sun,
+  BookOpen,
+  Clock,
+  User,
+  CalendarDays,
+  Menu,
+} from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
+import { useInstallApp } from "@/components/InstallAppContext";
+import HamburgerIcon from "@/components/HamburgerIcon";
 
-interface BeforeInstallPromptEvent extends Event {
-  readonly platforms: string[];
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
-}
+/* ------------------ MENU DATA ------------------ */
 
-const individualTabs = [
-  { name: "home", label: "Home", href: "/" },
+const MAIN_TABS = [
+  { key: "home", label: "Home", href: "/", icon: Sun },
 ];
 
-const yourTabs = [
-  { name: "pravar", label: "ప్రవర", href: "/PravarForm" },
-  { name: "panchangamu", label: "పంచాంగము", href: "/panchangamu" },
-  { name: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker" },
-  { name: "KshetraSankalpa", label: "క్షేత్ర సంకల్పాః", href: "/KshetraSankalpa" },
-
+const YOUR_TABS = [
+  { key: "pravar", label: "ప్రవర", href: "/PravarForm", icon: BookOpen },
+  { key: "panchangamu", label: "పంచాంగము", href: "/panchangamu", icon: CalendarDays },
+  { key: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker", icon: Clock },
+  { key: "KshetraSankalpa", label: "క్షేత్ర సంకల్పాః", href: "/KshetraSankalpa", icon: BookOpen },
 ];
 
 export default function NavBar() {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [mobileMenu, setMobileMenu] = useState(false);
-  const [yourOpen, setYourOpen] = useState(false);
-
-  const [installVisible, setInstallVisible] = useState(false);
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const yourRef = useRef<HTMLDivElement>(null);
-
   const pathname = usePathname() || "/";
   const ritualKeys = Object.keys(ritualsMantras);
+  const { openInstall } = useInstallApp();
 
-  // Identify active tab for highlight
-  const activeTab =
-    individualTabs.find(tab => tab.href && pathname.startsWith(tab.href)) ||
-    yourTabs.find(tab => tab.href && pathname.startsWith(tab.href)) ||
-    individualTabs[0];
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [yourOpen, setYourOpen] = useState(false);
+  const [ritualOpen, setRitualOpen] = useState(false);
 
-  // Icons per tab - added panchangamu with CalendarDays icon
-  const tabIcons: Record<string, React.ReactNode> = {
-    home: <Sun className="inline mr-1" size={16} aria-hidden="true" />,
-    pravar: <BookOpen className="inline mr-1" size={16} aria-hidden="true" />,
-    practicetracker: <Clock className="inline mr-1" size={16} aria-hidden="true" />,
-    KshetraSankalpa: <BookOpen className="inline mr-1" size={16} aria-hidden="true" />,
-    panchangamu: <CalendarDays className="inline mr-1" size={16} aria-hidden="true" />,
-  };
+  const yourRef = useRef<HTMLDivElement>(null);
+  const ritualRef = useRef<HTMLDivElement>(null);
 
-  // beforeinstallprompt logic remains unchanged
+  /* ---------- Click outside ---------- */
   useEffect(() => {
-    function handleBeforeInstallPrompt(e: BeforeInstallPromptEvent) {
-      e.preventDefault();
-      setDeferredPrompt(e);
-      setInstallVisible(true);
-    }
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt as EventListener);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt as EventListener);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (localStorage.getItem("pwa-install-dismissed") === "true") {
-      setInstallVisible(false);
-      setDeferredPrompt(null);
-    }
-  }, []);
-
-  // Click outside dropdown handlers
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) setDropdownOpen(false);
-      if (yourRef.current && !yourRef.current.contains(event.target as Node)) setYourOpen(false);
+    function handleClickOutside(e: MouseEvent) {
+      if (yourRef.current && !yourRef.current.contains(e.target as Node)) {
+        setYourOpen(false);
+      }
+      if (ritualRef.current && !ritualRef.current.contains(e.target as Node)) {
+        setRitualOpen(false);
+      }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const toggleDropdown = () => setDropdownOpen(open => !open);
-  const toggleYour = () => setYourOpen(open => !open);
-  const toggleMobile = () => setMobileMenu(open => !open);
-  const closeMenus = () => {
-    setDropdownOpen(false);
-    setMobileMenu(false);
-    setYourOpen(false);
-  };
-
-  const handleInstallClick = async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    setInstallVisible(false);
-    setDeferredPrompt(null);
-    localStorage.setItem("pwa-install-dismissed", "true");
-    closeMenus();
-  };
+  const isActive = (href: string) => pathname === href;
 
   return (
-    <nav className="navbar" aria-label="ప్రధాన నావిగేషన్">
+    <nav className="navbar">
       <div className="navbar-container">
-       {/* Logo/title */}
 
-<Link
-  href="/"
-  className="flex items-center gap-2.5 rounded-lg bg-[#fefce8] p-2 shadow-sm transition-all hover:shadow-md"
-  aria-label="హోమ్ పేజీకి వెళ్ళండి"
->
-  <Image
-    src="/icons/LogoStand.png"
-    alt="వాజసనేయీ సంధ్యావందనం లోగో"
-    width={48}
-    height={34}
-    priority
-    className="object-contain w-12 h-auto"
-  />
-  
-  <span
-    className="select-none font-bold text-[#b45309] text-xl" // Slightly larger font since there's more vertical space
-    style={{ fontFamily: "'Noto Sans Telugu', 'Poppins', sans-serif" }}
-  >
-    వాజసనేయీ సంధ్యావందనం
-  </span>
-</Link>
+        {/* LOGO */}
+        <Link href="/" className="flex items-center gap-2 p-2">
+          <Image src="/icons/LogoStand.png" alt="Logo" width={48} height={34} />
+          <span className="font-bold text-xl text-[#b45309]">
+            వాజసనేయీ సంధ్యావందనం
+          </span>
+        </Link>
 
+        {/* DESKTOP MENU */}
+        <div className="hidden md:flex right-items">
 
-
-        {/* Desktop menu */}
-        <div className="hidden md:flex right-items" role="menubar">
-          {/* Home tab */}
-          {individualTabs.map(tab => (
-            <Link
-              key={tab.name}
-              href={tab.href ?? "#"}
-              className={`nav-btn ${
-                activeTab?.name?.toLowerCase() === tab.name?.toLowerCase()
-                  ? "bg-yellow-200 text-yellow-900 border-b-2 border-yellow-600"
-                  : "text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900"
-              }`}
-              aria-current={activeTab?.name?.toLowerCase() === tab.name?.toLowerCase() ? "page" : undefined}
-              role="menuitem"
-              tabIndex={0}
-            >
-              {tabIcons[tab.name?.toLowerCase() ?? ""] ?? null}
-              <span>{tab.label}</span>
-            </Link>
-          ))}
-
-          {/* Your submenu */}
-          <div ref={yourRef} className="relative" role="menu" aria-label="Your submenu">
-            <button
-              onClick={toggleYour}
-              className={`nav-btn flex items-center gap-1 ${
-                yourTabs.some(tab => tab.href && pathname.startsWith(tab.href))
-                  ? "bg-yellow-200 text-yellow-900 border-b-2 border-yellow-600"
-                  : "text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900"
-              }`}
-              aria-haspopup="true"
-              aria-expanded={yourOpen}
-              type="button"
-              aria-controls="your-dropdown"
-            >
-              <User size={16} aria-hidden="true" />
-              <span>సద్వినియోగం</span>
-              <Menu size={14} className="ml-1" aria-hidden="true" />
-            </button>
-            {yourOpen && (
-              <div
-                id="your-dropdown"
-                className="dropdown-menu scrollable-submenu absolute z-10 mt-1 bg-[#fff8e1] border border-yellow-300 shadow-lg rounded"
-                style={{ minWidth: "180px" }}
-                role="menu"
+          {MAIN_TABS.map(tab => {
+            const Icon = tab.icon;
+            return (
+              <Link
+                key={tab.key}
+                href={tab.href}
+                className={`nav-btn ${isActive(tab.href) ? "bg-yellow-200" : ""}`}
               >
-                {yourTabs.map(tab => (
-                  <Link
-                    key={tab.name}
-                    href={tab.href ?? "#"}
-                    className={`dropdown-link flex items-center gap-2 px-3 py-2 ${
-                      tab.href && pathname.startsWith(tab.href)
-                        ? "bg-yellow-100 text-yellow-900"
-                        : "text-[#4e342e] hover:bg-yellow-50"
-                    }`}
-                    onClick={() => setYourOpen(false)}
-                    role="menuitem"
-                    tabIndex={0}
-                  >
-                    {tabIcons[tab.name?.toLowerCase() ?? ""] ?? null}
-                    {tab.label}
-                  </Link>
-                ))}
+                <Icon size={16} />
+                {tab.label}
+              </Link>
+            );
+          })}
+
+          {/* YOUR MENU */}
+          <div ref={yourRef} className="relative">
+            <button
+              onClick={() => setYourOpen(v => !v)}
+              className="nav-btn"
+            >
+              <User size={16} /> సద్వినియోగం <Menu size={14} />
+            </button>
+
+            {yourOpen && (
+              <div className="dropdown-menu">
+                {YOUR_TABS.map(tab => {
+                  const Icon = tab.icon;
+                  return (
+                    <Link
+                      key={tab.key}
+                      href={tab.href}
+                      onClick={() => setYourOpen(false)}
+                      className="dropdown-link"
+                    >
+                      <Icon size={14} /> {tab.label}
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>
 
-          {/* PWA Install button */}
-          {installVisible && deferredPrompt && (
+          {/* INSTALL 
+          <button
+            onClick={() => openInstall("navbar")}
+            className="install-link"
+          >
+            Install App
+          </button>
+*/}
+          {/* RITUALS */}
+          <div ref={ritualRef} className="relative">
             <button
-              onClick={handleInstallClick}
-              className="install-link flex items-center gap-1 px-3 py-1 rounded border border-yellow-600 text-yellow-700 hover:bg-yellow-100 focus:outline-yellow-400 transition"
-              aria-label="అప్ ను ఇన్స్థాల్ చేయండి."
-              title="అప్ ను ఇన్స్థాల్"
-              type="button"
+              onClick={() => setRitualOpen(v => !v)}
+              className="nav-btn"
             >
-              <ExternalLink className="icon-external-link" aria-hidden="true" size={18} />
-              <span>Install App</span>
+              <Menu /> సంధ్యావందనం
             </button>
-          )}
 
-          {/* Rituals dropdown */}
-          <div ref={dropdownRef} className="relative" role="menu" aria-label="సంధ్యావందనం మెను">
-            <button
-              onClick={toggleDropdown}
-              className="dropdown-button focus:outline-yellow-400 flex items-center gap-1"
-              aria-haspopup="true"
-              aria-expanded={dropdownOpen}
-              type="button"
-              aria-controls="ritual-dropdown"
-            >
-              <Menu aria-hidden="true" />
-              <span>సంధ్యావందనం</span>
-            </button>
-            {dropdownOpen && (
-              <div
-                id="ritual-dropdown"
-                className="dropdown-menu scrollable-submenu"
-                style={{ maxHeight: "60vh", overflowY: "auto" }}
-                role="menu"
-              >
+            {ritualOpen && (
+              <div className="dropdown-menu scrollable-submenu">
                 {ritualKeys.map(k => (
                   <Link
                     key={k}
                     href={`/ritualsMantras/${k}`}
-                    onClick={() => setDropdownOpen(false)}
-                    className="dropdown-link flex items-center gap-2"
-                    role="menuitem"
-                    tabIndex={0}
+                    onClick={() => setRitualOpen(false)}
+                    className="dropdown-link"
                   >
-                    <BookOpen size={14} className="text-yellow-600" aria-hidden="true" />
-                    {ritualsMantras[k].title}
+                    <BookOpen size={14} /> {ritualsMantras[k].title}
                   </Link>
                 ))}
               </div>
@@ -251,92 +149,75 @@ export default function NavBar() {
           </div>
         </div>
 
-        {/* Mobile menu toggle */}
-        <div className="md:hidden">
-          <button
-            onClick={toggleMobile}
-            aria-label={mobileMenu ? "మెనూను మూసేయి" : "మెను తెరవండి"}
-            aria-expanded={mobileMenu}
-            className="text-yellow-700 hover:text-yellow-900 focus:outline-yellow-400 p-2 rounded-md"
-            type="button"
-          >
-            {mobileMenu ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </button>
-        </div>
+        {/* MOBILE TOGGLE */}
+        <button
+          className="md:hidden p-2"
+          onClick={() => setMobileOpen(v => !v)}
+          aria-label="Toggle menu"
+          aria-expanded={mobileOpen}
+        >
+          <HamburgerIcon open={mobileOpen} />
+        </button>
       </div>
 
-      {/* Mobile menu */}
-      {mobileMenu && (
-        <div className="bg-[#fff8e1] p-4 border-t border-yellow-300 shadow-lg" role="menu" aria-label="మొబైల్ నావిగేషన్ మెను">
-          {/* Home tab */}
-          {individualTabs.map(tab => (
-            <Link
-              key={tab.name}
-              href={tab.href ?? "#"}
-              onClick={closeMenus}
-              className={`block px-3 py-2 rounded-md mb-2 font-semibold flex items-center gap-2 ${
-                activeTab?.name?.toLowerCase() === tab.name?.toLowerCase()
-                  ? "bg-yellow-200 text-yellow-900"
-                  : "text-[#4e342e] hover:bg-yellow-100 hover:text-yellow-900"
-              }`}
-              role="menuitem"
-              tabIndex={0}
-            >
-              {tabIcons[tab.name?.toLowerCase() ?? ""] ?? null}
-              {tab.label}
-            </Link>
-          ))}
+      {/* ---------------- MOBILE MENU ---------------- */}
+      {mobileOpen && (
+        <div className="md:hidden mobile-menu animate-slideDown">
 
-          {/* 'Your' submenu for mobile */}
-          <div className="mt-2">
-            <h3 className="text-yellow-900 font-semibold mb-1 flex items-center gap-1">
-              <User size={16} aria-hidden="true" /> సద్వినియోగం
-            </h3>
-            {yourTabs.map(tab => (
-              <Link
-                key={tab.name}
-                href={tab.href ?? "#"}
-                onClick={closeMenus}
-                className={`block px-3 py-2 rounded-md mb-2 flex items-center gap-2 text-[#4e342e] hover:bg-yellow-100${
-                  tab.href && pathname.startsWith(tab.href) ? " bg-yellow-100 text-yellow-900" : ""
-                }`}
-                role="menuitem"
-                tabIndex={0}
-              >
-                {tabIcons[tab.name?.toLowerCase() ?? ""] ?? null}
-                {tab.label}
-              </Link>
-            ))}
+          {/* MAIN */}
+          <div className="p-4 space-y-2">
+            {MAIN_TABS.map(tab => {
+              const Icon = tab.icon;
+              return (
+                <Link
+                  key={tab.key}
+                  href={tab.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="mobile-menu-item"
+                >
+                  <Icon size={18} />
+                  {tab.label}
+                </Link>
+              );
+            })}
           </div>
 
-          {/* PWA Install button */}
-          {installVisible && deferredPrompt && (
-            <button
-              onClick={handleInstallClick}
-              className="install-link w-full flex justify-center mb-3 gap-2 border border-yellow-600 text-yellow-700 rounded px-3 py-2 hover:bg-yellow-100 focus:outline-yellow-400 transition"
-              aria-label="అప్ ను ఇన్ స్థాల్ చేయండి"
-              type="button"
-            >
-              <ExternalLink className="icon-external-link" aria-hidden="true" size={18} />
-              <span>Install App</span>
-            </button>
-          )}
+          {/* YOUR */}
+          <div className="p-4 border-t border-yellow-200">
+            <p className="mobile-menu-title">
+              <User size={16} /> సద్వినియోగం
+            </p>
 
-          <div className="mt-4 scrollable-submenu" style={{ maxHeight: "60vh", overflowY: "auto" }} role="menu" aria-label="సంధ్యావందనం లింకులు">
-            <h3 className="text-yellow-800 font-semibold mb-2 flex items-center gap-1">
-              <BookOpen size={16} aria-hidden="true" />
-              సంధ్యా వందనం
-            </h3>
+            {YOUR_TABS.map(tab => {
+              const Icon = tab.icon;
+              return (
+                <Link
+                  key={tab.key}
+                  href={tab.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="mobile-menu-item"
+                >
+                  <Icon size={16} />
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* RITUALS */}
+          <div className="p-4 border-t border-yellow-200 mobile-menu-scroll">
+            <p className="mobile-menu-title">
+              <BookOpen size={16} /> సంధ్యావందనం
+            </p>
+
             {ritualKeys.map(k => (
               <Link
                 key={k}
                 href={`/ritualsMantras/${k}`}
-                onClick={closeMenus}
-                className="block px-3 py-2 rounded-md text-yellow-900 hover:bg-yellow-100 flex items-center gap-2"
-                role="menuitem"
-                tabIndex={0}
+                onClick={() => setMobileOpen(false)}
+                className="mobile-menu-item"
               >
-                <BookOpen size={14} className="text-yellow-600" aria-hidden="true" />
+                <BookOpen size={14} />
                 {ritualsMantras[k].title}
               </Link>
             ))}
