@@ -16,8 +16,8 @@ export default function InstallAppFab() {
         sx={{
           position: "fixed",
           bottom: 24,
-          right: 24,     // ✅ MOVED TO LEFT
-          zIndex: 9999,
+          left: 24,     
+          zIndex: 1300, 
         }}
       >
         <DownloadIcon />

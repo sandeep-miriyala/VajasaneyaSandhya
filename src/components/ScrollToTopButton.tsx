@@ -18,7 +18,7 @@ export default function ScrollToTopButton() {
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll(); // initial check
+    handleScroll();
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -42,9 +42,9 @@ export default function ScrollToTopButton() {
         aria-label="పైకి వెళ్ళండి"
         sx={{
           position: "fixed",
-          bottom: 24,
+          bottom: 96,      // ✅ moved UP (was 24)
           right: 24,
-          zIndex: 1300,
+          zIndex: 1200,    // ✅ slightly lower than Install FAB
         }}
       >
         <KeyboardArrowUpIcon />
