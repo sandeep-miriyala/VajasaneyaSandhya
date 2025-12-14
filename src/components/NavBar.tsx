@@ -20,7 +20,7 @@ import HamburgerIcon from "@/components/HamburgerIcon";
 /* ------------------ MENU DATA ------------------ */
 
 const MAIN_TABS = [
-  { key: "home", label: "Home", href: "/", icon: Sun },
+  { key: "aarambham", label: "ఆరంభం ", href: "/", icon: Sun },
 ];
 
 const YOUR_TABS = [
@@ -71,16 +71,23 @@ export default function NavBar() {
 
         {/* LOGO */}
         <Link href="/" className="flex items-center gap-2 p-2">
-          <Image
-            src="/icons/LogoStand.png"
-            alt="Logo"
-            width={48}
-            height={34}
-            priority
-          />
-          <span className="font-bold text-xl text-[#b45309]">
-            వాజసనేయీ సంధ్యావందనం
-          </span>
+                <Image
+                  src="/icons/LogoStand.png"
+                  alt="Logo"
+                  width={48}
+                  height={34}
+                  priority
+                />
+                <span
+        className="font-extrabold text-2xl tracking-wide"
+        style={{
+          color: "#ffeb99",
+          textShadow: "0 0 4px rgba(0,0,0,0.6)",
+        }}
+      >
+  వాజసనేయీ సంధ్యావందనం
+</span>
+
         </Link>
 
         {/* ---------------- DESKTOP MENU ---------------- */}
