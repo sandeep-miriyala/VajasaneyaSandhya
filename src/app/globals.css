@@ -24,7 +24,7 @@
   --input-bg: #1e1e1e;
 }
 
-/* Global/mantra font system – JS updates these */
+/* Global/mantra font system – JS should only update --mantra-font and --mantra-size */
 :root {
   --mantra-font: "NTR";
   --mantra-size: 1.6rem;
@@ -86,12 +86,13 @@
     font-family: var(--mantra-font) !important;
     font-size: calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
   }
-  div[style*="Mandali"] {
-font-family: var(--mantra-font) !important;
-    font-size: calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
-}
-}
 
+  /* kill any leftover Mandali inline style */
+  div[style*="Mandali"] {
+    font-family: var(--mantra-font) !important;
+    font-size: calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
+  }
+}
 
 /* =========================================================
    🔒 BASE COLOR INHERIT / BORDERS
