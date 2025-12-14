@@ -27,6 +27,8 @@ const YOUR_TABS = [
   { key: "pravar", label: "ప్రవర", href: "/PravarForm", icon: BookOpen },
   { key: "panchangamu", label: "పంచాంగము", href: "/panchangamu", icon: CalendarDays },
   { key: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker", icon: Clock },
+    { key: "KshetraSankalpa", label: "KshetraSankalpa", href: "/KshetraSankalpa", icon: Clock },
+ // 
 ];
 
 type MobileView = "main" | "your" | "rituals";
