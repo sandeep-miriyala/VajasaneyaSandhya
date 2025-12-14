@@ -5,7 +5,7 @@ import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import FontControlsTelugu from "@/components/FontSelection";
 import ShowHideSection from "@/components/ShowHideSection";
-
+import Typography from "@mui/material/Typography";
 const DEFAULT_FONT = "Gurajada";
 const DEFAULT_SIZE = 1.0; // desktop default = 1.0rem
 
@@ -53,7 +53,17 @@ export default function GlobalFontController() {
         openLabel="దాచు"
         defaultOpen={false}
         align="right"
-      >
+      > 
+      <Typography
+      variant="body2"
+      sx={{
+        textAlign: "center",
+        mb: 1,
+        opacity: 0.85,
+      }}
+    >
+      సౌకర్యవంతమైన తెలుగు పఠనం కోసం ఫాంట్, అక్షర పరిమాణం మార్చుకోండి.
+    </Typography>
         <Paper
           elevation={1}
           sx={{

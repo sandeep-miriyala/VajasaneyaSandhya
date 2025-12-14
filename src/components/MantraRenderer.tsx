@@ -119,6 +119,19 @@ const MantraRenderer: React.FC<Props> = ({
           defaultOpen={false}
           align="right"
         >
+ {/* ✅ Short helper text (Light + Dark safe) */}
+  <Typography
+    variant="body2"
+    sx={(theme) => ({
+      textAlign: "center",
+      mb: 1,
+      opacity: 0.85,
+      color: theme.palette.text.secondary, // 🔥 auto light/dark
+      fontSize: "0.9rem",
+    })}
+  >
+    సులభమైన తెలుగు పఠనం కోసం ఫాంట్, పరిమాణం మార్చండి.
+  </Typography>
           <div
             style={{
               display: "flex",
