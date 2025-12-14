@@ -42,7 +42,7 @@
 }
 
 /* =========================================================
-   🔥 FORCE ALL HTML ELEMENTS TO FOLLOW THEME
+   🔒 BASE COLOR INHERIT / BORDERS
    ========================================================= */
 
 *,
@@ -88,7 +88,7 @@ svg {
 }
 
 /* =========================================================
-   🧾 FORM ELEMENTS (FIXED FOR DARK MODE)
+   🧾 FORM ELEMENTS
    ========================================================= */
 
 input,
@@ -114,7 +114,7 @@ select:-webkit-autofill {
 }
 
 /* =========================================================
-   📦 MUI OVERRIDES (CRITICAL)
+   📦 MUI OVERRIDES
    ========================================================= */
 
 .MuiPaper-root,
@@ -151,7 +151,6 @@ select:-webkit-autofill {
    ========================================================= */
 
 @layer components {
-
   .navbar {
     background-color: var(--nav-bg);
     @apply text-white p-4 sticky top-0 z-50 shadow-lg;
@@ -202,7 +201,6 @@ select:-webkit-autofill {
    ========================================================= */
 
 @media (max-width: 768px) {
-
   .mobile-menu {
     background-color: var(--card-bg);
     color: var(--text-main);
@@ -224,7 +222,7 @@ select:-webkit-autofill {
 }
 
 /* =========================================================
-   🔤 TELUGU FONT SYSTEM
+   🔤 TELUGU FONT SYSTEM (SCOPED, MENU IGNORED)
    ========================================================= */
 
 :root {
@@ -232,29 +230,42 @@ select:-webkit-autofill {
   --telugu-size: 1.6rem;
 }
 
-html,
-body,
-* {
-  font-family: var(--telugu-font) !important;
+/* Apply Telugu font/size only to mantra/content area */
+.telugu-content {
+  font-family: var(--telugu-font);
   font-size: var(--telugu-size);
+  line-height: 1.6;
+}
+
+.telugu-content * {
+  font-family: inherit;
+  font-size: inherit;
 }
 
 /* =========================================================
-   📏 RESPONSIVE FONT SCALE
+   📏 RESPONSIVE FONT SCALE (AFFECTS VARIABLE ONLY)
    ========================================================= */
 
 @media (max-width: 400px) {
-  :root { --telugu-size: 1.2rem; }
+  :root {
+    --telugu-size: 1.2rem;
+  }
 }
 
 @media (max-width: 600px) {
-  :root { --telugu-size: 1.35rem; }
+  :root {
+    --telugu-size: 1.35rem;
+  }
 }
 
 @media (max-width: 900px) {
-  :root { --telugu-size: 1.45rem; }
+  :root {
+    --telugu-size: 1.45rem;
+  }
 }
 
 @media (min-width: 1200px) {
-  :root { --telugu-size: 1.7rem; }
+  :root {
+    --telugu-size: 1.7rem;
+  }
 }

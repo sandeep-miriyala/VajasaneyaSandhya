@@ -1,25 +1,25 @@
-import './globals.css';
-import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
-import NavBar from '@/components/NavBar';
-import Footer from '@/components/Footer';
-import ScrollToTopButton from '@/components/ScrollToTopButton';
-import Chatbot from '@/components/Chatbot';
-import InstallAppPopup from '@/components/InstallAppPopup';
-import GlobalFontController from '@/components/GlobalFontController';
-import ClientProviders from '@/components/ClientProviders';
-import InstallAppFab from '@/components/InstallAppFab';
+import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
+import NavBar from "@/components/NavBar";
+import Footer from "@/components/Footer";
+import ScrollToTopButton from "@/components/ScrollToTopButton";
+import Chatbot from "@/components/Chatbot";
+import InstallAppPopup from "@/components/InstallAppPopup";
+import GlobalFontController from "@/components/GlobalFontController";
+import ClientProviders from "@/components/ClientProviders";
+import InstallAppFab from "@/components/InstallAppFab";
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'వాజసనేయీ సంధ్యావందనం',
-  description: 'వాజసనేయీ సంధ్యావందనం',
-  manifest: '/manifest.json',
+  title: "వాజసనేయీ సంధ్యావందనం",
+  description: "వాజసనేయీ సంధ్యావందనం",
+  manifest: "/manifest.json",
 };
 
 export const viewport: Viewport = {
-  themeColor: '#fff8e1',
+  themeColor: "#fff8e1",
 };
 
 export default function RootLayout({
@@ -28,25 +28,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    // ✅ REQUIRED: data-theme must exist on html
-    <html
-      lang="te"
-      data-theme="light"
-      suppressHydrationWarning
-    >
+    <html lang="te" data-theme="light" suppressHydrationWarning>
       <body className={inter.className}>
-
         <ClientProviders>
-          {/* Navigation */}
+          {/* Navigation – stays in Inter */}
           <NavBar />
- 
+
+          {/* Global font controls (change CSS vars only) */}
           <GlobalFontController />
-          {/* Page Content */}
-          <main role="main" className="p-4 min-h-[70vh]">
+
+          {/* Page Content – Telugu font + size applied only here */}
+          <main
+            role="main"
+            className="p-4 min-h-[70vh] telugu-content"
+          >
             {children}
           </main>
 
-          {/* Footer */}
+          {/* Footer – stays in Inter */}
           <Footer />
 
           {/* Floating UI */}
@@ -56,9 +55,7 @@ export default function RootLayout({
 
           {/* Dialogs */}
           <InstallAppPopup />
-
         </ClientProviders>
-
       </body>
     </html>
   );
