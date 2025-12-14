@@ -55,36 +55,20 @@ export default function GlobalFontController() {
 
   return (
     <Box sx={{ maxWidth: 900, mx: "auto", px: 2, py: 1 }}>
-      {/* 🌸 Marquee mantra */}
-      <Box
-        sx={{
-          mb: 1,
-          py: 0.5,
-          px: 1,
-          borderRadius: 1,
-          bgcolor: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)",
-        }}
-      >
-        <marquee
-          behavior="scroll"
-          direction="left"
-          scrollAmount={4}
-          style={{
-            color: isDark ? "#FFD54F" : "#5D4037",
-            fontSize: "0.95rem",
-            whiteSpace: "nowrap",
-          }}
-        >
-          ఓం పూర్ణమద: పూర్ణమిద:! పూర్ణాత్ పూర్ణా ముదచ్యతే |
-          పూర్ణస్య పూర్ణమాదాయ ! పూర్ణమే వావశిష్యతే||
-          <br/>
-           సంధ్యావందనం చేయండి — చేయించండి.
-        </marquee>
-      </Box>
-
+     
+     
       {/* 📜 Text before button */}
    
-
+ <Typography
+        variant="body2"
+        sx={{
+          textAlign: "center",
+          mb: 1,
+          opacity: 0.85,
+        }}
+      >
+       ఓం పూర్ణమద: పూర్ణమిద:! పూర్ణాత్ పూర్ణా ముదచ్యతే | పూర్ణస్య పూర్ణమాదాయ ! పూర్ణమే వావశిష్యతే||
+      </Typography>
       <Typography
         variant="body2"
         sx={{
