@@ -195,6 +195,32 @@ export default function NavBar() {
             )}
           </div>
         </div>
+{/* 🌗 MOBILE THEME TOGGLE (visible only on mobile) */}
+<div className="flex md:hidden items-center gap-1">
+  <button
+    onClick={() => setMode("auto")}
+    className={`nav-btn p-2 ${mode === "auto" ? "bg-yellow-300 text-black" : ""}`}
+    title="Auto"
+  >
+    <SettingsIcon size={16} />
+  </button>
+
+  <button
+    onClick={() => setMode("light")}
+    className={`nav-btn p-2 ${mode === "light" ? "bg-yellow-300 text-black" : ""}`}
+    title="Light"
+  >
+    <SunIcon size={16} />
+  </button>
+
+  <button
+    onClick={() => setMode("dark")}
+    className={`nav-btn p-2 ${mode === "dark" ? "bg-yellow-300 text-black" : ""}`}
+    title="Dark"
+  >
+    <MoonIcon size={16} />
+  </button>
+</div>
 
         {/* MOBILE TOGGLE */}
         <button
