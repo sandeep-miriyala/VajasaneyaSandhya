@@ -275,3 +275,14 @@ select:-webkit-autofill {
     --telugu-size: 1.7rem;
   }
 }
+@media (max-width: 600px) {
+  .mantra-line {
+    font-size: 1.1rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .mantra-line {
+    font-size: 1.4rem;
+  }
+}

@@ -233,18 +233,25 @@ const SingleLine: React.FC<{
         display: "flex",
         flexDirection: "column",
         width: "100%",
-        marginBottom: "0.75em",
+        marginBottom: "0.9em",
+        fontSize: "clamp(0.95rem, 2.4vw, 1.1rem)", // smaller on narrow screens
       }}
     >
       {subheading && (
         <div
           style={{
-            fontSize: "1.1rem",
+            fontSize: "clamp(1.05rem, 2.3vw, 1.35rem)",
             fontWeight: 700,
             textAlign: "center",
-            marginBottom: "0.35em",
-            color: "#4E342E",
-            wordBreak: "break-word",
+            marginBottom: "0.6em",
+            color: "#5D4037",
+            letterSpacing: "0.04em",
+            background:
+              "linear-gradient(90deg, #FFF3E0 0%, #FFF8E1 50%, #FFF3E0 100%)",
+            padding: "0.25em 0.9em",
+            borderRadius: 999,
+            display: "inline-block",
+            marginInline: "auto",
           }}
         >
           {subheading}
@@ -255,8 +262,9 @@ const SingleLine: React.FC<{
         style={{
           display: "flex",
           flexWrap: "wrap",
-          gap: "0.15em",
           justifyContent: "center",
+          rowGap: "0.45em", // extra vertical gap between rows
+          columnGap: "0.35em",
         }}
       >
         {syllables.map((syll, i) => {
@@ -267,50 +275,50 @@ const SingleLine: React.FC<{
             <span
               key={i}
               style={{
-                position: "relative",
-                padding: "0.18em 0.25em",
-                minWidth: "1.1em",
-                textAlign: "center",
-                borderRadius: "4px",
-                backgroundColor: highlight ? "rgba(255,215,0,0.45)" : undefined,
-                lineHeight: "1.2em",
+                display: "inline-grid",
+                gridTemplateRows: "minmax(0, 0.4em) auto minmax(0, 0.4em)",
+                // middle row auto => grows to fit tall glyphs
+                alignItems: "center",
+                justifyItems: "center",
+                padding: "0.03em 0.12em",
+                borderRadius: 4,
+                backgroundColor: highlight
+                  ? "rgba(255, 223, 128, 0.6)"
+                  : "transparent",
               }}
             >
-              {syll.pitch === "high" && (
-                <span
-                  style={{
-                    position: "absolute",
-                    top: "-0.45em",
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    fontSize: "0.75em",
-                    fontWeight: 700,
-                    lineHeight: "1em",
-                    pointerEvents: "none",
-                  }}
-                >
-                  |
-                </span>
-              )}
+              <span
+                style={{
+                  fontSize: "0.55em",
+                  fontWeight: 600,
+                  lineHeight: 1,
+                  opacity: 0.9,
+                  visibility: syll.pitch === "high" ? "visible" : "hidden",
+                }}
+              >
+                |
+              </span>
 
-              <span style={{ fontSize: "1.05rem" }}>{syll.char}</span>
+              <span
+                style={{
+                  fontSize: "1.05em",
+                  lineHeight: 1.25, // more line height inside cell
+                }}
+              >
+                {syll.char}
+              </span>
 
-              {syll.pitch === "low" && (
-                <span
-                  style={{
-                    position: "absolute",
-                    bottom: "-0.40em",
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    fontSize: "1rem",
-                    fontWeight: 900,
-                    lineHeight: "1em",
-                    pointerEvents: "none",
-                  }}
-                >
-                  _
-                </span>
-              )}
+              <span
+                style={{
+                  fontSize: "0.55em",
+                  fontWeight: 700,
+                  lineHeight: 1,
+                  opacity: 0.9,
+                  visibility: syll.pitch === "low" ? "visible" : "hidden",
+                }}
+              >
+                _
+              </span>
             </span>
           );
         })}
@@ -318,5 +326,6 @@ const SingleLine: React.FC<{
     </div>
   );
 };
+
 
 export default MantraRenderer;
