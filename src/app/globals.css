@@ -83,12 +83,12 @@
   .MuiInputBase-root,
   .MuiSvgIcon-root,
   .MuiStack-root {
-    font-family: inherit !important;
-    font-size: inherit;
+    font-family: var(--mantra-font) !important;
+    font-size: calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
   }
   div[style*="Mandali"] {
-  font-family: inherit !important;
-  font-size: inherit !important;
+font-family: var(--mantra-font) !important;
+    font-size: calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
 }
 }
 
