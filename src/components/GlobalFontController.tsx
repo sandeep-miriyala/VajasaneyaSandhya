@@ -3,7 +3,6 @@
 import { useEffect, useState, useCallback } from "react";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
-
 import FontControlsTelugu from "@/components/FontSelection";
 import ShowHideSection from "@/components/ShowHideSection";
 
@@ -15,17 +14,18 @@ export default function GlobalFontController() {
   const [fontSize, setFontSize] = useState(DEFAULT_SIZE);
 
   const applyFontSettings = useCallback((family: string, size: number) => {
-    document.documentElement.style.setProperty("--telugu-font", family);
-    document.documentElement.style.setProperty("--telugu-size", `${size}rem`);
+    const root = document.documentElement;
+    root.style.setProperty("--mantra-font", family);
+    root.style.setProperty("--mantra-size", `${size}rem`);
   }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     const savedFont =
-      localStorage.getItem("globalFontFamily") || DEFAULT_FONT;
+      localStorage.getItem("mantraFontFamily") || DEFAULT_FONT;
     const savedSize = parseFloat(
-      localStorage.getItem("globalFontSize") || String(DEFAULT_SIZE)
+      localStorage.getItem("mantraFontSize") || String(DEFAULT_SIZE)
     );
 
     setFontFamily(savedFont);
@@ -36,13 +36,13 @@ export default function GlobalFontController() {
   const handleFontFamilyChange = (value: string) => {
     setFontFamily(value);
     applyFontSettings(value, fontSize);
-    localStorage.setItem("globalFontFamily", value);
+    localStorage.setItem("mantraFontFamily", value);
   };
 
   const handleFontSizeChange = (value: number) => {
     setFontSize(value);
     applyFontSettings(fontFamily, value);
-    localStorage.setItem("globalFontSize", String(value));
+    localStorage.setItem("mantraFontSize", String(value));
   };
 
   return (

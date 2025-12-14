@@ -104,6 +104,7 @@ const MantraRenderer: React.FC<Props> = ({
     width: "100%",
     textAlign: "center",
     paddingInline: "8px",
+    // no fontFamily / fontSize here so it inherits from body
     ...(styleOverride || {}),
   };
 
@@ -234,13 +235,15 @@ const SingleLine: React.FC<{
         flexDirection: "column",
         width: "100%",
         marginBottom: "0.9em",
-        fontSize: "clamp(0.95rem, 2.4vw, 1.1rem)", // smaller on narrow screens
+        // inherit base size from body / controller
+        fontSize: "inherit",
       }}
     >
       {subheading && (
         <div
           style={{
-            fontSize: "clamp(1.05rem, 2.3vw, 1.35rem)",
+            // slightly larger than base size, but still relative
+            fontSize: "1.1em",
             fontWeight: 700,
             textAlign: "center",
             marginBottom: "0.6em",
@@ -263,7 +266,7 @@ const SingleLine: React.FC<{
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          rowGap: "0.45em", // extra vertical gap between rows
+          rowGap: "0.45em",
           columnGap: "0.35em",
         }}
       >
@@ -277,7 +280,6 @@ const SingleLine: React.FC<{
               style={{
                 display: "inline-grid",
                 gridTemplateRows: "minmax(0, 0.4em) auto minmax(0, 0.4em)",
-                // middle row auto => grows to fit tall glyphs
                 alignItems: "center",
                 justifyItems: "center",
                 padding: "0.03em 0.12em",
@@ -289,7 +291,7 @@ const SingleLine: React.FC<{
             >
               <span
                 style={{
-                  fontSize: "0.55em",
+                  fontSize: "0.55em", // relative to inherited size
                   fontWeight: 600,
                   lineHeight: 1,
                   opacity: 0.9,
@@ -301,8 +303,8 @@ const SingleLine: React.FC<{
 
               <span
                 style={{
-                  fontSize: "1.05em",
-                  lineHeight: 1.25, // more line height inside cell
+                  fontSize: "1em", // exactly the inherited size
+                  lineHeight: 1.25,
                 }}
               >
                 {syll.char}
@@ -326,6 +328,5 @@ const SingleLine: React.FC<{
     </div>
   );
 };
-
 
 export default MantraRenderer;

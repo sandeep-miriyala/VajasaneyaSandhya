@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Music, BookOpen, CheckCircle } from 'lucide-react';
 import { FaPrayingHands, FaBookmark } from 'react-icons/fa';
 import { RitualData } from '@/data/ritualsMantras';
 import MantraRenderer from '@/components/MantraRenderer';
-
 
 interface RitualClientContentProps {
   ritual: RitualData;
@@ -26,21 +25,11 @@ export const RitualClientContent = ({
   currentIndex,
   nextRitualPreview,
 }: RitualClientContentProps) => {
-
-  // ⭐ GLOBAL FONT STATE
-  const [fontFamily, setFontFamily] = useState("'Mandali', sans-serif");
-  const [fontSize, setFontSize] = useState(2);
-
-  const sharedFontStyle = {
-    fontFamily,
-    fontSize: `${fontSize}rem`,
-  };
+  // No hard-coded font here; let it inherit from html/body
+  const sharedFontStyle: React.CSSProperties = {};
 
   return (
     <div className="max-w-4xl mx-auto p-4">
-
-    
-
       {/* Ritual image */}
       {ritual.imageUrl && (
         <div className="flex justify-center mb-6">
@@ -80,88 +69,97 @@ export const RitualClientContent = ({
       )}
 
       {/* ⭐ Preliminary Verses */}
-      {Array.isArray(ritual.preliminaryVerses) && ritual.preliminaryVerses.length > 0 && (
-        <>
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <BookOpen className="text-blue-700" size={28} />
-            <h2 className="text-2xl font-semibold text-blue-800 dark:text-blue-300 border-b pb-2">
-              Preliminary Verses
-            </h2>
-          </div>
+      {Array.isArray(ritual.preliminaryVerses) &&
+        ritual.preliminaryVerses.length > 0 && (
+          <>
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <BookOpen className="text-blue-700" size={28} />
+              <h2 className="text-2xl font-semibold text-blue-800 dark:text-blue-300 border-b pb-2">
+                Preliminary Verses
+              </h2>
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-4">
-            {ritual.preliminaryVerses.map((verse, i) => (
-              <div key={i} className="p-3 border rounded-md shadow-sm bg-white dark:bg-gray-800">
-                
-                {/* Apply global Telugu font */}
-                {verse.verse && (
-                  <div className="mb-2 flex items-center gap-2 text-lg font-serif">
-                    <Music className="text-green-500" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-4">
+              {ritual.preliminaryVerses.map((verse, i) => (
+                <div
+                  key={i}
+                  className="p-3 border rounded-md shadow-sm bg-white dark:bg-gray-800"
+                >
+                  {/* Apply inherited Telugu font */}
+                  {verse.verse && (
+                    <div className="mb-2 flex items-center gap-2 text-lg font-serif">
+                      <Music className="text-green-500" />
 
-                    {typeof verse.verse === "string" ? (
-                      <span style={sharedFontStyle}>{verse.verse}</span>
+                      {typeof verse.verse === 'string' ? (
+                        <span style={sharedFontStyle}>{verse.verse}</span>
+                      ) : (
+                        <MantraRenderer
+                          content={verse.verse}
+                          styleOverride={sharedFontStyle}
+                        />
+                      )}
+                    </div>
+                  )}
+
+                  {verse.recitation && (
+                    <p className="italic text-gray-600 dark:text-gray-400 text-sm">
+                      {verse.recitation}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+      {/* ⭐ Instructions */}
+      {Array.isArray(ritual.instructions) &&
+        ritual.instructions.length > 0 && (
+          <div className="mt-10 space-y-6">
+            {ritual.instructions.map((inst, i) => (
+              <div
+                key={i}
+                className="border rounded-lg p-5 bg-white dark:bg-gray-900 shadow-md"
+              >
+                <div className="flex items-center gap-2 mb-3">
+                  <CheckCircle className="text-indigo-600 dark:text-indigo-400" />
+
+                  {inst.mantra ? (
+                    typeof inst.mantra === 'string' ? (
+                      <p
+                        style={sharedFontStyle}
+                        className="text-xl font-serif italic"
+                      >
+                        {inst.mantra}
+                      </p>
                     ) : (
                       <MantraRenderer
-                        content={verse.verse}
+                        content={inst.mantra}
                         styleOverride={sharedFontStyle}
                       />
-                    )}
-                  </div>
+                    )
+                  ) : (
+                    <p className="italic text-gray-500 dark:text-gray-400">
+                      Mantra unavailable
+                    </p>
+                  )}
+                </div>
+
+                {inst.action && (
+                  <p className="text-lg font-semibold text-indigo-700 dark:text-indigo-300">
+                    {inst.action}
+                  </p>
                 )}
 
-                {verse.recitation && (
-                  <p className="italic text-gray-600 dark:text-gray-400 text-sm">
-                    {verse.recitation}
+                {inst.explanation && (
+                  <p className="mt-2 text-gray-700 dark:text-gray-300">
+                    {inst.explanation}
                   </p>
                 )}
               </div>
             ))}
           </div>
-        </>
-      )}
-
-      {/* ⭐ Instructions */}
-      {Array.isArray(ritual.instructions) && ritual.instructions.length > 0 && (
-        <div className="mt-10 space-y-6">
-          {ritual.instructions.map((inst, i) => (
-            <div key={i} className="border rounded-lg p-5 bg-white dark:bg-gray-900 shadow-md">
-
-              <div className="flex items-center gap-2 mb-3">
-                <CheckCircle className="text-indigo-600 dark:text-indigo-400" />
-
-                {inst.mantra ? (
-                  typeof inst.mantra === "string" ? (
-                    <p style={sharedFontStyle} className="text-xl font-serif italic">
-                      {inst.mantra}
-                    </p>
-                  ) : (
-                    <MantraRenderer
-                      content={inst.mantra}
-                      styleOverride={sharedFontStyle}
-                    />
-                  )
-                ) : (
-                  <p className="italic text-gray-500 dark:text-gray-400">
-                    Mantra unavailable
-                  </p>
-                )}
-              </div>
-
-              {inst.action && (
-                <p className="text-lg font-semibold text-indigo-700 dark:text-indigo-300">
-                  {inst.action}
-                </p>
-              )}
-
-              {inst.explanation && (
-                <p className="mt-2 text-gray-700 dark:text-gray-300">
-                  {inst.explanation}
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
+        )}
 
       {/* Next Ritual Suggestion */}
       {nextRitualPreview && (
@@ -192,8 +190,10 @@ export const RitualClientContent = ({
                 )}
               </div>
 
-              <ArrowRight className="ml-auto text-indigo-600 dark:text-indigo-400" size={32} />
-
+              <ArrowRight
+                className="ml-auto text-indigo-600 dark:text-indigo-400"
+                size={32}
+              />
             </div>
           </Link>
         </div>
@@ -201,7 +201,6 @@ export const RitualClientContent = ({
 
       {/* Navigation Buttons */}
       <div className="mt-10 flex justify-between">
-
         {prevSlug ? (
           <Link
             href={`/ritualsMantras/${prevSlug}`}
@@ -209,7 +208,9 @@ export const RitualClientContent = ({
           >
             <ArrowLeft />
           </Link>
-        ) : <span />}
+        ) : (
+          <span />
+        )}
 
         {nextSlug ? (
           <Link
@@ -218,8 +219,9 @@ export const RitualClientContent = ({
           >
             <ArrowRight />
           </Link>
-        ) : <span />}
-
+        ) : (
+          <span />
+        )}
       </div>
     </div>
   );

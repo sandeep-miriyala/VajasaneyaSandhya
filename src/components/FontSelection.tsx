@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   Box,
   Select,
@@ -33,9 +33,8 @@ const TELUGU_FONTS = [
   { label: "పొన్నాల", value: "Ponnala", family: "Ponnala" },
   { label: "వార్తా", value: "Varta", family: "Varta" },
   { label: "గోటు", value: "Gotu", family: "Gotu" },
-  { label: "గురజాడ", value: "Gurajada", family: "Gurajada" }
-
- ];
+  { label: "గురజాడ", value: "Gurajada", family: "Gurajada" },
+];
 
 const GOOGLE_FONT_CSS = `
   @import url('https://fonts.googleapis.com/css2?family=NTR&display=swap');
@@ -53,7 +52,6 @@ const GOOGLE_FONT_CSS = `
   @import url('https://fonts.googleapis.com/css2?family=Ponnala&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Varta&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Gotu&display=swap');
-  @import url('https://fonts.googleapis.com/css2?family=BhuTuka+Expanded+One&display=swap');
 `;
 
 export default function FontControlsTelugu({
@@ -62,50 +60,21 @@ export default function FontControlsTelugu({
   fontSize,
   setFontSize,
 }: Props) {
-  const [initialized, setInitialized] = useState(false);
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-
-  useEffect(() => {
-    if (initialized) return;
-
-    const savedFont = localStorage.getItem("mantraFontFamily");
-    const savedSize = localStorage.getItem("mantraFontSize");
-
-    setFontFamily(savedFont || "Gurajada");
-
-    if (savedSize) {
-      setFontSize(parseFloat(savedSize));
-    } else {
-      const width = window.innerWidth;
-      setFontSize(width < 600 ? 1.0 : 2.0);
-    }
-
-    setInitialized(true);
-  }, [initialized]);
-
-  useEffect(() => {
-    if (initialized) localStorage.setItem("mantraFontFamily", fontFamily);
-  }, [fontFamily]);
-
-  useEffect(() => {
-    if (initialized) localStorage.setItem("mantraFontSize", fontSize.toString());
-  }, [fontSize]);
+  const [snackbarOpen, setSnackbarOpen] = React.useState(false);
 
   const increase = () => setFontSize(Math.min(6, fontSize + 0.2));
   const decrease = () => setFontSize(Math.max(1, fontSize - 0.2));
 
   const restoreDefaults = () => {
-    const defaultSize = window.innerWidth < 600 ? 1.0 : 2.0;
+    const defaultSize =
+      typeof window !== "undefined" && window.innerWidth < 600 ? 1.0 : 2.0;
     setFontFamily("Gurajada");
     setFontSize(defaultSize);
-    localStorage.setItem("mantraFontFamily", "గురజాడ");
-    localStorage.setItem("mantraFontSize", defaultSize.toString());
     setSnackbarOpen(true);
   };
 
   const saveFontSettings = () => {
-    localStorage.setItem("mantraFontFamily", fontFamily);
-    localStorage.setItem("mantraFontSize", fontSize.toString());
+    // actual saving + CSS var update is handled in GlobalFontController
     setSnackbarOpen(true);
   };
 
@@ -113,17 +82,13 @@ export default function FontControlsTelugu({
     <>
       <GlobalStyles styles={GOOGLE_FONT_CSS} />
 
-      {/* Compact, modern, teal-colored toolbar */}
       <Box
         display="flex"
         flexDirection={{ xs: "column", md: "row" }}
         alignItems="center"
         justifyContent="space-between"
         gap={2}
-        sx={{
-          width: "100%",
-          p: 1,
-        }}
+        sx={{ width: "100%", p: 1 }}
       >
         {/* Font Selector */}
         <Box display="flex" alignItems="center" gap={1} flex={1}>
@@ -134,7 +99,7 @@ export default function FontControlsTelugu({
           <Select
             size="small"
             value={fontFamily}
-            onChange={(e) => setFontFamily(e.target.value)}
+            onChange={(e) => setFontFamily(e.target.value as string)}
             sx={{
               minWidth: 150,
               fontFamily,
@@ -142,7 +107,11 @@ export default function FontControlsTelugu({
             }}
           >
             {TELUGU_FONTS.map((f) => (
-              <MenuItem key={f.value} value={f.value} sx={{ fontFamily: f.family }}>
+              <MenuItem
+                key={f.value}
+                value={f.value}
+                sx={{ fontFamily: f.family }}
+              >
                 {f.label}
               </MenuItem>
             ))}
@@ -190,7 +159,7 @@ export default function FontControlsTelugu({
             variant="contained"
             size="small"
             sx={{
-              backgroundColor: "#0d9488", // teal-600
+              backgroundColor: "#0d9488",
               ":hover": { backgroundColor: "#0f766e" },
               textTransform: "none",
             }}

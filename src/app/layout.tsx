@@ -29,15 +29,16 @@ export default function RootLayout({
 }) {
   return (
     <html lang="te" data-theme="light" suppressHydrationWarning>
-      <body className={inter.className}>
+      <body>
         <ClientProviders>
-          {/* Navigation – stays in Inter */}
-          <NavBar />
+          {/* NavBar only in Inter; rest uses global Telugu font controller */}
+          <div className={inter.className}>
+            <NavBar />
+          </div>
 
-          {/* Global font controls (change CSS vars only) */}
+          {/* Global font + size controller for all content */}
           <GlobalFontController />
 
-          {/* Page Content – Telugu font + size applied only here */}
           <main
             role="main"
             className="p-4 min-h-[70vh] telugu-content"
@@ -45,15 +46,10 @@ export default function RootLayout({
             {children}
           </main>
 
-          {/* Footer – stays in Inter */}
           <Footer />
-
-          {/* Floating UI */}
           <ScrollToTopButton />
           <InstallAppFab />
           <Chatbot />
-
-          {/* Dialogs */}
           <InstallAppPopup />
         </ClientProviders>
       </body>

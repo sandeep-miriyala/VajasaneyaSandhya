@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 /* =========================================================
-   🌗 THEME VARIABLES (GLOBAL – MUST BE FIRST)
+   🌗 THEME + FONT VARIABLES (GLOBAL – MUST BE FIRST)
    ========================================================= */
 
 :root[data-theme='light'] {
   --bg-main: #fff8e1;
   --text-main: #4e342e;
-  --nav-bg: #8b4513;      /* improved warm nav */
+  --nav-bg: #8b4513;
   --card-bg: #ffffff;
   --border-color: #f1c40f;
   --input-bg: #ffffff;
@@ -24,10 +24,16 @@
   --input-bg: #1e1e1e;
 }
 
-/* =========================================================
-   🌺 BASE – FORCE THEME EVERYWHERE (TAILWIND SAFE)
-   ========================================================= */
+/* Global/mantra font system – JS updates these */
+:root {
+  --mantra-font: "NTR";
+  --mantra-size: 1.6rem;
+  --mantra-size-multiplier: 1;
+}
 
+/* =========================================================
+   🌺 BASE – FORCE THEME + FONT
+   ========================================================= */
 @layer base {
   html {
     background-color: var(--bg-main);
@@ -37,9 +43,55 @@
   body {
     background-color: var(--bg-main);
     color: var(--text-main);
+    font-family: var(--mantra-font) !important;
+    font-size: calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
+    line-height: 1.6;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
+
+  /* everything follows body EXCEPT navbar wrapper and its children */
+  *:not(.navbar-wrapper):not(.navbar-wrapper *),
+  p,
+  div,
+  span,
+  a,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  ul,
+  ol,
+  li,
+  table,
+  thead,
+  tbody,
+  tfoot,
+  tr,
+  th,
+  td,
+  button,
+  input,
+  textarea,
+  select,
+  label,
+  .telugu-content,
+  .telugu-content *,
+  .MuiTypography-root,
+  .MuiButton-root,
+  .MuiInputBase-root,
+  .MuiSvgIcon-root,
+  .MuiStack-root {
+    font-family: inherit !important;
+    font-size: inherit;
+  }
+  div[style*="Mandali"] {
+  font-family: inherit !important;
+  font-size: inherit !important;
 }
+}
+
 
 /* =========================================================
    🔒 BASE COLOR INHERIT / BORDERS
@@ -52,7 +104,6 @@
   border-color: var(--border-color);
 }
 
-/* Common structural elements */
 div,
 section,
 main,
@@ -81,7 +132,6 @@ label {
   color: inherit;
 }
 
-/* SVG & Icons */
 svg {
   color: inherit;
   fill: currentColor;
@@ -105,7 +155,6 @@ textarea::placeholder {
   color: rgba(127, 127, 127, 0.7);
 }
 
-/* Chrome autofill fix */
 input:-webkit-autofill,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
@@ -146,6 +195,12 @@ select:-webkit-autofill {
   color: var(--text-main) !important;
 }
 
+/* ensure all MUI text also follows body font/size */
+.MuiTypography-root {
+  font-family: inherit !important;
+  font-size: inherit;
+}
+
 /* =========================================================
    🧱 COMPONENT STYLES
    ========================================================= */
@@ -173,7 +228,6 @@ select:-webkit-autofill {
     background-color: rgba(255, 255, 255, 0.22);
   }
 
-  /* Active state for current route */
   .nav-btn-active {
     background-color: #f4a300;
     color: #3b1f0a;
@@ -228,61 +282,42 @@ select:-webkit-autofill {
 }
 
 /* =========================================================
-   🔤 TELUGU FONT SYSTEM (SCOPED, MENU IGNORED)
-   ========================================================= */
-
-:root {
-  --telugu-font: "NTR";
-  --telugu-size: 1.6rem;
-}
-
-/* Apply Telugu font/size only to mantra/content area */
-.telugu-content {
-  font-family: var(--telugu-font);
-  font-size: var(--telugu-size);
-  line-height: 1.6;
-}
-
-.telugu-content * {
-  font-family: inherit;
-  font-size: inherit;
-}
-
-/* =========================================================
-   📏 RESPONSIVE FONT SCALE (AFFECTS VARIABLE ONLY)
+   🔤 MANTRA FONT RESPONSIVE MULTIPLIER
    ========================================================= */
 
 @media (max-width: 400px) {
   :root {
-    --telugu-size: 1.2rem;
+    --mantra-size-multiplier: 0.8;
   }
 }
 
 @media (max-width: 600px) {
   :root {
-    --telugu-size: 1.35rem;
+    --mantra-size-multiplier: 0.9;
   }
 }
 
 @media (max-width: 900px) {
   :root {
-    --telugu-size: 1.45rem;
+    --mantra-size-multiplier: 1;
   }
 }
 
 @media (min-width: 1200px) {
   :root {
-    --telugu-size: 1.7rem;
+    --mantra-size-multiplier: 1.05;
   }
 }
+
+/* optional extra tweak per line */
 @media (max-width: 600px) {
   .mantra-line {
-    font-size: 1.1rem;
+    font-size: 0.95em;
   }
 }
 
 @media (min-width: 900px) {
   .mantra-line {
-    font-size: 1.4rem;
+    font-size: 1.05em;
   }
 }
