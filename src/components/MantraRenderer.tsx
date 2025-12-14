@@ -140,7 +140,7 @@ const MantraRenderer: React.FC<Props> = ({
                 onClick={() => setInternalSearch("")}
                 style={{ marginLeft: "6px", height: "40px" }}
               >
-                Clear
+                తొలగించు
               </Button>
             )}
           </div>
