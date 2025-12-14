@@ -12,9 +12,9 @@ import {
 
 type Props = {
   fontFamily: string;
-  setFontFamily: (v: string) => void;
+  setFontFamily: React.Dispatch<React.SetStateAction<string>>;
   fontSize: number;
-  setFontSize: (v: number) => void;
+  setFontSize: React.Dispatch<React.SetStateAction<number>>;
   onApply: (family: string, size: number) => void;
 };
 
