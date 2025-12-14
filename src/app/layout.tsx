@@ -18,33 +18,27 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
 };
 
-export const viewport: Viewport = {
-  themeColor: "#fff8e1",
-};
-
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="te" data-theme="light" suppressHydrationWarning>
+    <html lang="te" suppressHydrationWarning>
       <body>
         <ClientProviders>
-          {/* NavBar only in Inter; rest uses global Telugu font controller */}
+          {/* NavBar uses Inter */}
           <div className={inter.className}>
             <NavBar />
           </div>
 
-          {/* Global font + size controller for all content */}
+          {/* Telugu font + size controller */}
           <GlobalFontController />
 
-          <main
-            role="main"
-            className="p-4 min-h-[70vh] telugu-content"
-          >
-            {children}
-          </main>
+      <main className="p-4 min-h-[70vh] telugu-content content-surface">
+          {children}
+        </main>
+
 
           <Footer />
           <ScrollToTopButton />

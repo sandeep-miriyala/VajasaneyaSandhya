@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------
-   THEME VARIABLES
+   THEME VARIABLES (CONNECTED TO data-theme)
 --------------------------------------------------------- */
+
 :root {
   --bg: #fff9db;
   --card-bg: #fef3c7;
@@ -22,8 +23,8 @@
   --font: 'Inter', 'Segoe UI', sans-serif;
 }
 
-/* DARK MODE */
-.dark {
+/* 🌙 DARK MODE */
+:root[data-theme="dark"] {
   --bg: #1e1e1e;
   --card-bg: #2a2a2a;
   --text: #f5f5f5;
@@ -44,6 +45,7 @@
 /* ---------------------------------------------------------
    MAIN CONTAINER
 --------------------------------------------------------- */
+
 .container {
   max-width: 32rem;
   margin: auto;
@@ -59,19 +61,16 @@
 }
 
 /* ---------------------------------------------------------
-   STANDARD TEXT UTILITIES
+   TEXT UTILITIES
 --------------------------------------------------------- */
-.text-center {
-  text-align: center;
-}
 
-.font-semibold {
-  font-weight: 600;
-}
+.text-center { text-align: center; }
+.font-semibold { font-weight: 600; }
 
 /* ---------------------------------------------------------
    STATS BOX
 --------------------------------------------------------- */
+
 .stats-box {
   background: var(--card-bg);
   padding: 1rem;
@@ -85,8 +84,9 @@
 }
 
 /* ---------------------------------------------------------
-   CALENDAR WRAPPER
+   CALENDAR
 --------------------------------------------------------- */
+
 .calendar-box {
   overflow-x: auto;
   padding: 1rem;
@@ -97,11 +97,11 @@
 /* ---------------------------------------------------------
    INPUT ROW
 --------------------------------------------------------- */
+
 .input-row {
   background: var(--card-bg);
   padding: 0.75rem;
   border-radius: 0.5rem;
-
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -121,23 +121,20 @@
   gap: 0.75rem;
   font-weight: 600;
   color: var(--text-dark);
-  cursor: pointer;
-}
-
-/* ICON COLORS */
-.icon-sunrise {
-  color: #facc15;
-}
-.icon-sun {
-  color: #eab308;
-}
-.icon-sunset {
-  color: #fb923c;
 }
 
 /* ---------------------------------------------------------
-   INPUT FIELD
+   ICON COLORS (STATIC)
 --------------------------------------------------------- */
+
+.icon-sunrise { color: #facc15; }
+.icon-sun { color: #eab308; }
+.icon-sunset { color: #fb923c; }
+
+/* ---------------------------------------------------------
+   INPUT FIELD (FIXED)
+--------------------------------------------------------- */
+
 .input-field {
   width: 100%;
   max-width: 6rem;
@@ -146,13 +143,15 @@
   border: 1px solid #9ca3af;
   text-align: center;
   font-size: 1.125rem;
-  background: white;
+  background: #ffffff;
+  color: #1e1e1e;
   transition: border 0.3s, box-shadow 0.3s;
 }
 
-.dark .input-field {
+:root[data-theme="dark"] .input-field {
   background: #3a3a3a;
-  color: white;
+  color: #ffffff;
+  border-color: #666;
 }
 
 .input-field:focus {
@@ -163,6 +162,7 @@
 /* ---------------------------------------------------------
    ACTION BUTTONS
 --------------------------------------------------------- */
+
 .action-buttons {
   display: flex;
   flex-direction: column;
@@ -211,12 +211,12 @@
 /* ---------------------------------------------------------
    MODAL
 --------------------------------------------------------- */
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 999;
-  background: rgba(0, 0, 0, 0.75);
-
+  background: rgba(0,0,0,0.75);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -233,56 +233,10 @@
   box-shadow: 0 8px 20px var(--yellow-shadow);
 }
 
-.modal-title {
-  font-size: 1.3rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-}
-
-.modal-buttons {
-  margin-top: 1.5rem;
-  display: flex;
-  justify-content: space-around;
-  gap: 1rem;
-}
-
-.btn-cancel,
-.btn-confirm {
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.btn-cancel {
-  background: #d1d5db;
-}
-.btn-cancel:hover {
-  background: #9ca3af;
-}
-
-.btn-confirm {
-  background: var(--red);
-  color: white;
-}
-.btn-confirm:hover {
-  background: var(--red-hover);
-}
-
-.btn-ok {
-  margin-top: 1rem;
-  background: var(--green);
-  color: white;
-  padding: 0.6rem;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  font-weight: 600;
-}
-
 /* ---------------------------------------------------------
    TOAST
 --------------------------------------------------------- */
+
 .toast {
   position: fixed;
   top: 1rem;

@@ -1,17 +1,26 @@
-'use client';
+"use client";
 
-import { ReactNode } from 'react';
-import { ThemeProvider, CssBaseline } from '@mui/material';
-import theme from '@/theme/muiTheme';
-import { InstallAppProvider } from '@/components/InstallAppContext';
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v14-appRouter";
+import { InstallAppProvider } from "@/components/InstallAppContext";
+import { ThemeModeProvider } from "@/components/ThemeModeContext";
+import MuiThemeProvider from "@/components/MuiThemeProvider";
+import SystemThemeSync from "@/components/SystemThemeSync";
 
-export default function ClientProviders({ children }: { children: ReactNode }) {
+export default function ClientProviders({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
+    <AppRouterCacheProvider>
       <InstallAppProvider>
-        {children}
+        <ThemeModeProvider>
+          <MuiThemeProvider>
+            <SystemThemeSync />
+            {children}
+          </MuiThemeProvider>
+        </ThemeModeProvider>
       </InstallAppProvider>
-    </ThemeProvider>
+    </AppRouterCacheProvider>
   );
 }

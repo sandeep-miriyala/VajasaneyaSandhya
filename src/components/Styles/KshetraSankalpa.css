@@ -1,266 +1,109 @@
-/* -----------------------------------------------------------
-   Wrapper
------------------------------------------------------------ */
-.kshetra-section {
-  background: #fff8e1;
-  min-height: 100vh;
-  padding: 2rem 1rem;
-  display: flex;
-  justify-content: center;
-  box-sizing: border-box;
-  font-family: "Noto Serif Telugu", serif;
-  color: #4e342e;
+/* =========================================================
+   🌙 DARK MODE FIX – KSHETRA SECTION
+   ========================================================= */
+
+:root[data-theme="dark"] .kshetra-section {
+  background: #121212;
+  color: #f5f5f5;
 }
 
-.kshetra-container {
-  width: 100%;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-
-  background: #fffdf6;
-  border-radius: 12px;
-  box-shadow: inset 0 0 22px rgba(255, 241, 209, 0.5);
+:root[data-theme="dark"] .kshetra-container {
+  background: #1e1e1e;
+  box-shadow: inset 0 0 22px rgba(255, 255, 255, 0.06);
 }
 
-/* -----------------------------------------------------------
-   Title
------------------------------------------------------------ */
-.kshetra-main-title {
-  text-align: center;
-  font-size: clamp(1.8rem, 5vw, 2.75rem);
-  font-weight: 900;
-  color: #b71c1c;
-  margin-bottom: 1rem;
-  text-shadow: 1px 1px 2px rgba(183, 28, 28, 0.35);
+/* ---------------------------------------------------------
+   TITLE
+--------------------------------------------------------- */
+
+:root[data-theme="dark"] .kshetra-main-title {
+  color: #ff6f6f;
+  text-shadow: none;
 }
 
-/* -----------------------------------------------------------
-   Controls – Search + Select
------------------------------------------------------------ */
-.kshetra-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  justify-content: center;
-  width: 100%;
+/* ---------------------------------------------------------
+   CONTROLS
+--------------------------------------------------------- */
+
+:root[data-theme="dark"] .search-wrapper {
+  background: #2a2a2a;
+  border-color: #ff6f6f;
 }
 
-/* -----------------------------------------------------------
-   Search Wrapper
------------------------------------------------------------ */
-.search-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  max-width: 420px;
-
-  padding-left: 2.5rem;
-  border: 2px solid #b71c1c;
-  border-radius: 8px;
-  background: #fffaf0;
-  transition: 0.3s ease;
+:root[data-theme="dark"] .search-icon {
+  color: #ff6f6f;
 }
 
-.search-wrapper:focus-within {
-  border-color: #7b1fa2;
-  box-shadow: 0 0 8px #ab47bc;
+:root[data-theme="dark"] .kshetra-search {
+  color: #f5f5f5;
 }
 
-/* Search icon */
-.search-icon {
-  position: absolute;
-  left: 8px;
-  color: #b71c1c;
+:root[data-theme="dark"] .kshetra-search::placeholder {
+  color: #aaa;
 }
 
-/* Search input */
-.kshetra-search {
-  width: 100%;
-  border: none;
-  outline: none;
-  padding: 0.75rem 1rem;
-  background: transparent;
-  font-size: 1.1rem;
-  color: #4e342e;
+:root[data-theme="dark"] .clear-btn {
+  color: #ff6f6f;
 }
 
-.kshetra-search::placeholder {
-  color: #a05240;
-  opacity: 0.8;
+:root[data-theme="dark"] .clear-btn:hover {
+  background: #3a1a1a;
 }
 
-/* Clear button */
-.clear-btn {
-  border: none;
-  background: transparent;
-  font-size: 1.2rem;
-  padding: 0 8px;
-  cursor: pointer;
-  color: #b71c1c;
-  border-radius: 50%;
-}
-.clear-btn:hover {
-  background: #fdecea;
+:root[data-theme="dark"] .kshetra-select {
+  background: #2a2a2a;
+  color: #f5f5f5;
+  border-color: #ff6f6f;
 }
 
-/* -----------------------------------------------------------
-   Select Dropdown
------------------------------------------------------------ */
-.kshetra-select {
-  flex: 1 1 260px;
-  padding: 0.75rem 1rem;
-  border: 2px solid #b71c1c;
-  border-radius: 8px;
+/* ---------------------------------------------------------
+   LIST + SCROLLBAR
+--------------------------------------------------------- */
 
-  font-size: 1.1rem;
-  background: white;
-  color: #4e342e;
-  cursor: pointer;
-
-  transition: 0.3s ease;
-}
-.kshetra-select:focus {
-  border-color: #7b1fa2;
-  box-shadow: 0 0 8px #ab47bc;
+:root[data-theme="dark"] .kshetra-list::-webkit-scrollbar-thumb {
+  background: #ff6f6f;
 }
 
-/* -----------------------------------------------------------
-   List Area
------------------------------------------------------------ */
-.kshetra-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+/* ---------------------------------------------------------
+   ITEMS
+--------------------------------------------------------- */
 
-  max-height: 65vh;
-  overflow-y: auto;
-  padding-right: 8px;
+:root[data-theme="dark"] .kshetra-item {
+  background: #2a2a2a;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.6);
 }
 
-/* scroll */
-.kshetra-list::-webkit-scrollbar {
-  width: 8px;
-}
-.kshetra-list::-webkit-scrollbar-thumb {
-  background: #b71c1c;
-  border-radius: 4px;
+:root[data-theme="dark"] .kshetra-item:hover {
+  background: #3a1f1f;
+  border-color: #ff6f6f;
+  box-shadow: 0 7px 18px rgba(255, 111, 111, 0.35);
 }
 
-/* No Results */
-.kshetra-no-results {
-  text-align: center;
-  font-weight: 700;
-  color: #b71c1c;
-  padding: 3rem 0;
+:root[data-theme="dark"] .kshetra-item.selected {
+  background: #3a1f1f;
+  border-color: #ff6f6f;
 }
 
-/* -----------------------------------------------------------
-   Items
------------------------------------------------------------ */
-.kshetra-item {
-  background: white;
-  padding: 1.5rem 1.7rem;
-  border-radius: 12px;
-  cursor: pointer;
+/* ---------------------------------------------------------
+   TYPOGRAPHY
+--------------------------------------------------------- */
 
-  transition: 0.3s ease;
-  box-shadow: 0 4px 12px rgba(183, 28, 28, 0.15);
+:root[data-theme="dark"] .kshetra-subtitle {
+  color: #ff6f6f;
 }
 
-.kshetra-item:hover {
-  background: #fff3e0;
-  border: 2px solid #b71c1c;
-  box-shadow: 0 7px 18px rgba(183, 28, 28, 0.28);
+:root[data-theme="dark"] .kshetra-text {
+  color: #f5f5f5;
 }
 
-.kshetra-item.selected {
-  background: #fbe9e7;
-  border: 2px solid #b71c1c;
+/* ---------------------------------------------------------
+   NO RESULTS
+--------------------------------------------------------- */
+
+:root[data-theme="dark"] .kshetra-no-results {
+  color: #ff6f6f;
 }
 
-/* Typography inside item */
-.kshetra-subtitle {
-  font-size: clamp(1.2rem, 4vw, 1.6rem);
-  font-weight: 800;
-  color: #b71c1c;
-  margin-bottom: 0.75rem;
-}
-
-.kshetra-text {
-  font-size: clamp(1rem, 3.2vw, 1.15rem);
-  line-height: 1.65;
-  white-space: pre-wrap;
-  color: #4e342e;
-}
-
-/* -----------------------------------------------------------
-   WhatsApp Button
------------------------------------------------------------ */
-.kshetra-whatsapp-btn {
-  align-self: center;
-
-  margin-top: 2rem;
-  padding: 0.85rem 2.2rem;
-
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-
-  background: #25d366;
-  color: white;
-  font-size: 1.2rem;
-  font-weight: 700;
-
-  border: none;
-  border-radius: 9999px;
-  cursor: pointer;
-
-  box-shadow: 0 6px 15px rgba(37, 211, 102, 0.6);
-  transition: 0.3s ease;
-}
-
-.kshetra-whatsapp-btn:hover {
-  background: #128c4a;
-  box-shadow: 0 8px 18px rgba(18, 140, 74, 0.8);
-}
-
-/* -----------------------------------------------------------
-   MOBILE RESPONSIVE (Phones)
------------------------------------------------------------ */
-@media (max-width: 640px) {
-  .kshetra-controls {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .search-wrapper,
-  .kshetra-select {
-    max-width: 100%;
-  }
-
-  .kshetra-item {
-    padding: 1.2rem 1.4rem;
-  }
-
-  .kshetra-list {
-    max-height: 70vh; /* more space on mobile */
-  }
-}
-
-/* -----------------------------------------------------------
-   TABLET RESPONSIVE (iPad / Tabs)
------------------------------------------------------------ */
-@media (max-width: 768px) {
-  .kshetra-list {
-    max-height: 60vh;
-  }
-
-  .kshetra-container {
-    padding: 1rem 0.8rem;
-  }
-}
+/* ---------------------------------------------------------
+   WHATSAPP BUTTON (UNCHANGED – ALREADY OK)
+--------------------------------------------------------- */

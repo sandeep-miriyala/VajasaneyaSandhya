@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import "./Styles/YagnavalkyaInfo.css";
 
 const YagnavalkyaInfo: React.FC = () => {
-  // Manage expanded state for sections
   const [expanded, setExpanded] = useState({
     mainWorks: false,
     sandhyavandanam: false,
@@ -21,7 +20,8 @@ const YagnavalkyaInfo: React.FC = () => {
       aria-labelledby="yagnavalkya-info-title"
       className="yagnavalkya-section"
     >
-      <div className="yagnavalkya-container">
+      {/* ✅ content-surface added */}
+      <div className="yagnavalkya-container content-surface">
         <h2 id="yagnavalkya-info-title" className="yagnavalkya-title">
           యాజ్ఞవల్క్య మహర్షి
         </h2>
@@ -37,7 +37,7 @@ const YagnavalkyaInfo: React.FC = () => {
             మునిశ్రేష్ఠం జిష్ణుం హరిహరప్రభుమ్ ॥
           </p>
           <p className="yagnavalkya-shloka-text">
-            జితంద్రియం జితక్రోధం సదా ధ్యానపరాయణమ్ । ఆనందనిలయం వందే
+            జితేంద్రియం జితక్రోధం సదా ధ్యానపరాయణమ్ । ఆనందనిలయం వందే
             యోగానంద మునీశ్వరమ్ ॥
           </p>
           <p className="yagnavalkya-shloka-text">
@@ -46,7 +46,8 @@ const YagnavalkyaInfo: React.FC = () => {
           </p>
         </div>
 
-        <div className="yagnavalkya-meaning">
+        {/* ✅ content-surface added */}
+        <div className="yagnavalkya-meaning content-surface">
           <h3 className="yagnavalkya-meaning-heading">భావం</h3>
           <p className="yagnavalkya-meaning-text">
             మంగళకరుడు, ప్రకాశవంతమైనవాడు, వేదాల స్వరూపుడు, మునులలో
@@ -75,39 +76,22 @@ const YagnavalkyaInfo: React.FC = () => {
               tabIndex={0}
               role="button"
               onClick={() => toggleSection("mainWorks")}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") toggleSection("mainWorks");
-              }}
               className="yagnavalkya-section-heading"
-              aria-expanded={expanded.mainWorks}
-              aria-controls="mainWorks-content"
-              id="mainWorks-label"
             >
               ముఖ్యమైన రచనలు
               <span>{expanded.mainWorks ? "▲" : "▼"}</span>
             </h3>
+
+            {/* ✅ content-surface added */}
             <ul
-              id="mainWorks-content"
-              role="region"
-              aria-labelledby="mainWorks-label"
-              className={`yagnavalkya-section-content ${
+              className={`yagnavalkya-section-content content-surface ${
                 expanded.mainWorks ? "expanded" : "collapsed"
               }`}
             >
-              <li>
-                <strong>యాజ్ఞవల్క్య స్మృతి:</strong> ఇది న్యాయశాస్త్రానికి సంబంధించిన ఒక
-                ముఖ్యమైన గ్రంథం.
-              </li>
-              <li>
-                <strong>శతపథ బ్రాహ్మణం:</strong> శుక్ల యజుర్వేదానికి సంబంధించిన
-                బ్రాహ్మణ గ్రంథం.
-              </li>
-              <li>
-                <strong>బృహదారణ్యకోపనిషత్తు:</strong> ప్రముఖ ఉపనిషత్తులలో ఒకటి.
-              </li>
-              <li>
-                <strong>గాయత్రీ కవచం:</strong> గాయత్రీ మంత్రం గురించి ఈయన రచించారు.
-              </li>
+              <li><strong>యాజ్ఞవల్క్య స్మృతి:</strong> న్యాయశాస్త్ర గ్రంథం.</li>
+              <li><strong>శతపథ బ్రాహ్మణం:</strong> శుక్ల యజుర్వేద బ్రాహ్మణం.</li>
+              <li><strong>బృహదారణ్యకోపనిషత్తు:</strong> ప్రధాన ఉపనిషత్తు.</li>
+              <li><strong>గాయత్రీ కవచం:</strong> గాయత్రీ సంబంధ గ్రంథం.</li>
             </ul>
           </div>
 
@@ -117,46 +101,20 @@ const YagnavalkyaInfo: React.FC = () => {
               tabIndex={0}
               role="button"
               onClick={() => toggleSection("sandhyavandanam")}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") toggleSection("sandhyavandanam");
-              }}
               className="yagnavalkya-section-heading"
-              aria-expanded={expanded.sandhyavandanam}
-              aria-controls="sandhyavandanam-content"
-              id="sandhyavandanam-label"
             >
-             సంధ్యావందనంలో యాజ్ఞవల్క్య మహర్షి
+              సంధ్యావందనంలో యాజ్ఞవల్క్య మహర్షి
               <span>{expanded.sandhyavandanam ? "▲" : "▼"}</span>
             </h3>
+
+            {/* ✅ content-surface added */}
             <div
-              id="sandhyavandanam-content"
-              role="region"
-              aria-labelledby="sandhyavandanam-label"
-              className={`yagnavalkya-section-content ${
+              className={`yagnavalkya-section-content content-surface ${
                 expanded.sandhyavandanam ? "expanded" : "collapsed"
               }`}
             >
               <p>
-                శుక్ల యజుర్వేదాన్ని అనుసరించే వారికి త్రికాల సంధ్యావందనంలో యాజ్ఞవల్క్య
-                మహర్షి పేరు ప్రస్తావన ఉంది.
-              </p>
-              <p className="text-base">
-                <strong>ఉదయం:</strong> ఉపనిషద్యాజ్ఞవల్క్య ఋషిః అని సూర్య మంత్రంలో
-                పఠిస్తారు.
-                <br />
-                <span className="yagnavalkya-font-mono">
-                  శ్లో॥ సూర్యశ్చేతి మంత్రస్య, ఉపనిషద్యాజ్ఞవల్క్య ఋషిః, సూర్యో దేవతా,
-                  అనుష్టుప్ ఛందః, ఉదక ప్రాశనే వినియోగః
-                </span>
-              </p>
-              <p className="text-base">
-                <strong>సాయంకాలం:</strong> యాజ్ఞవల్క్య ఉపనిషదృషిః అని అగ్ని మంత్రంలో
-                పఠిస్తారు.
-                <br />
-                <span className="yagnavalkya-font-mono">
-                  శ్లో॥ అగ్నిశ్చేతి మంత్రస్య, యాజ్ఞవల్క్య ఉపనిషదృషిః, అగ్నిర్దేవతా,
-                  అనుష్టుప్ ఛందః, ఉద  ప్రాశనే వినియోగః
-                </span>
+                త్రికాల సంధ్యావందనంలో యాజ్ఞవల్క్య మహర్షి పేరు ప్రస్తావన ఉంది.
               </p>
             </div>
           </div>
@@ -167,29 +125,19 @@ const YagnavalkyaInfo: React.FC = () => {
               tabIndex={0}
               role="button"
               onClick={() => toggleSection("otherDetails")}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") toggleSection("otherDetails");
-              }}
               className="yagnavalkya-section-heading"
-              aria-expanded={expanded.otherDetails}
-              aria-controls="otherDetails-content"
-              id="otherDetails-label"
             >
               ఆలయాలు మరియు ఇతర వివరాలు
               <span>{expanded.otherDetails ? "▲" : "▼"}</span>
             </h3>
+
+            {/* ✅ content-surface added */}
             <p
-              id="otherDetails-content"
-              role="region"
-              aria-labelledby="otherDetails-label"
-              className={`yagnavalkya-section-content ${
+              className={`yagnavalkya-section-content content-surface ${
                 expanded.otherDetails ? "expanded" : "collapsed"
               }`}
             >
-              ఆంధ్రప్రదేశ్‌లోని పిఠాపురం, విశాఖపట్నం, గుంటూరు, కాకినాడ వంటి అనేక
-              ప్రాంతాలలో యాజ్ఞవల్క్య మహర్షి ఆలయాలు ఉన్నాయి. ఈయన శిష్యులలో కణ్వ
-              మహర్షి మొదటివారు. కణ్వ మహర్షి రచించిన{" "}
-              <strong>కణ్వ స్మృతి</strong> ధర్మశాస్త్ర గ్రంథంగా ఇప్పటికీ ఉపయోగంలో ఉంది.
+              ఆంధ్రప్రదేశ్‌లో అనేక ప్రాంతాలలో యాజ్ఞవల్క్య మహర్షి ఆలయాలు ఉన్నాయి.
             </p>
           </div>
         </div>

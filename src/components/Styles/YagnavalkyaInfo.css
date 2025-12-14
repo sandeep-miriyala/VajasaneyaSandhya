@@ -11,15 +11,16 @@
 
   --section-border: #b71c1c;
 
-  --font-main: "Noto Serif Telugu", serif;
+  /* ✅ DEFAULT TELUGU FONT */
+  --font-main: "Gurajada", serif;
+
   --trans: 0.3s ease;
 }
 
 /* ---------------------------------------------------------
-   DARK MODE 
-   Add <body class="dark"> to enable
+   DARK MODE (uses your existing system)
 --------------------------------------------------------- */
-.dark {
+:root[data-theme="dark"] {
   --bg: #1e1e1f;
   --text: #e8e8e8;
   --highlight: #ff6b6b;
@@ -36,6 +37,7 @@
 .yagnavalkya-section {
   background-color: var(--bg);
   padding: 3rem 1rem;
+  font-family: var(--font-main);
   transition: background-color var(--trans);
 }
 
@@ -86,7 +88,7 @@
 }
 
 /* ---------------------------------------------------------
-   SHLOKAS WRAPPER
+   SHLOKAS
 --------------------------------------------------------- */
 .yagnavalkya-shlokas {
   margin-top: 2rem;
@@ -97,7 +99,6 @@
   margin-inline: auto;
 }
 
-/* SHLOKA TEXT */
 .yagnavalkya-shloka-text {
   font-weight: 600;
   font-size: 1.125rem;
@@ -139,7 +140,7 @@
 }
 
 /* ---------------------------------------------------------
-   SUPPORTING PARAGRAPH
+   SUPPORTING TEXT
 --------------------------------------------------------- */
 .yagnavalkya-support-text {
   margin-top: 2rem;
@@ -161,7 +162,7 @@
 }
 
 /* ---------------------------------------------------------
-   MAIN SECTIONS (ACCORDION)
+   ACCORDION SECTIONS
 --------------------------------------------------------- */
 .yagnavalkya-main-sections {
   margin-top: 3rem;
@@ -172,20 +173,15 @@
   gap: 2rem;
 }
 
-/* SECTION HEADING (ACCORDION BUTTON) */
 .yagnavalkya-section-heading {
   font-size: 1.5rem;
   font-weight: 700;
   border-bottom: 3px solid var(--section-border);
   padding-bottom: 0.5rem;
-
   cursor: pointer;
-  user-select: none;
-
   display: flex;
   justify-content: space-between;
   align-items: center;
-
   transition: color var(--trans), border-color var(--trans);
 }
 
@@ -194,38 +190,85 @@
   color: var(--highlight);
 }
 
-/* ACCESSIBILITY */
 .yagnavalkya-section-heading:focus-visible {
   outline: 2px solid var(--highlight);
   outline-offset: 4px;
 }
 
 /* ---------------------------------------------------------
-   SECTION CONTENT (COLLAPSIBLE AREA)
+   SECTION CONTENT
 --------------------------------------------------------- */
 .yagnavalkya-section-content {
   font-size: 1.125rem;
   line-height: 1.6;
   color: var(--text);
   overflow: hidden;
-
   max-height: 0;
   padding: 0;
   margin-top: 0;
-
   transition: max-height 0.45s ease, padding 0.3s ease, margin-top 0.3s ease;
 }
 
-/* Expanded state */
 .expanded {
   max-height: 1000px;
   padding-top: 1rem;
   margin-top: 1rem;
 }
 
-/* Optional monospace note text */
+/* Optional mono note (keep system font) */
 .yagnavalkya-font-mono {
   font-family: monospace;
   font-size: 0.875rem;
   color: #6b7280;
 }
+/* =========================================================
+   🌗 DARK MODE VISIBILITY FIX (IMPORTANT)
+   ========================================================= */
+
+/* Ensure ALL text inside section respects theme */
+.yagnavalkya-section,
+.yagnavalkya-section * {
+  color: var(--text);
+}
+
+/* Meaning box children */
+.yagnavalkya-meaning *,
+.yagnavalkya-section-content *,
+.yagnavalkya-support-text *,
+.yagnavalkya-intro * {
+  color: var(--text);
+}
+
+/* Dark mode card clarity */
+:root[data-theme="dark"] .yagnavalkya-meaning {
+  background-color: var(--card-bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* Accordion content in dark mode */
+:root[data-theme="dark"] .yagnavalkya-section-content {
+  color: var(--text);
+}
+
+/* Hover clarity in dark */
+:root[data-theme="dark"] .yagnavalkya-shloka-text:hover {
+  color: var(--highlight);
+}/* =========================================================
+   🔧 FIX: Meaning text visibility (DARK MODE)
+   ========================================================= */
+
+/* Ensure meaning text always follows theme */
+.yagnavalkya-meaning-text {
+  color: var(--text);
+}
+
+/* Dark mode explicit override */
+:root[data-theme="dark"] .content-surface .yagnavalkya-meaning-text {
+  color: var(--text) !important;
+}
+
+/* Strong tags inside meaning */
+:root[data-theme="dark"] .content-surface .yagnavalkya-meaning-text strong {
+  color: var(--highlight) !important;
+}
+
