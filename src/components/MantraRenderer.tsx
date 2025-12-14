@@ -6,43 +6,14 @@ import PauseCircleFilledIcon from "@mui/icons-material/PauseCircleFilled";
 
 import { Syllable } from "../data/ritualsMantras";
 import ShareButtons from "./ShareBar";
+import ShowHideSection from "@/components/ShowHideSection";
 
 type Props = {
   content: string | Syllable[] | Syllable[][] | undefined;
   audioUrl?: string | string[];
   videoUrl?: string;
   styleOverride?: React.CSSProperties;
-
-  // ⭐ Optional external search term
   searchTerm?: string;
-};
-
-/* ======================================================
-   PITCH MARKERS
-====================================================== */
-const markerSx = (pos: "top" | "bottom"): React.CSSProperties => ({
-  position: "absolute",
-  left: "50%",
-  transform: "translateX(-50%)",
-  [pos]: pos === "top" ? "-0.55em" : "-0.45em",
-  fontSize: pos === "top" ? "0.70em" : "0.85em",
-  fontWeight: 700,
-  opacity: 0.85,
-  pointerEvents: "none",
-});
-
-/* ======================================================
-   SYLLABLE STYLE
-====================================================== */
-const syllableBoxSx: React.CSSProperties = {
-  position: "relative",
-  display: "inline-block",
-  textAlign: "center",
-  minWidth: "1.15em",
-  marginInline: "0.03em",
-  padding: "0 0.05em",
-  borderRadius: "4px",
-  lineHeight: 1.35,
 };
 
 /* ======================================================
@@ -65,7 +36,6 @@ const MantraRenderer: React.FC<Props> = ({
 
   /* Convert content → lines */
   let lines: Syllable[][] = [];
-
   if (content && typeof content !== "string") {
     if (Array.isArray(content) && Array.isArray(content[0])) {
       lines = content as Syllable[][];
@@ -86,7 +56,9 @@ const MantraRenderer: React.FC<Props> = ({
     }
 
     const search = finalSearch.trim();
-    const fullText = lines.map(line => line.map(s => s.char).join("")).join("\n");
+    const fullText = lines
+      .map((line) => line.map((s) => s.char).join(""))
+      .join("\n");
 
     let index = 0;
     while (true) {
@@ -110,7 +82,7 @@ const MantraRenderer: React.FC<Props> = ({
     }
 
     return { highlightMap: highlights, matchCount: matches };
-  }, [content, finalSearch]);
+  }, [content, finalSearch, lines]);
 
   /* ======================================================
      VIDEO CONTROLS
@@ -138,35 +110,48 @@ const MantraRenderer: React.FC<Props> = ({
   return (
     <div style={{ width: "100%" }}>
       <Stack spacing={2} sx={{ width: "100%" }}>
+        {/* SEARCH BAR with show/hide */}
+        <ShowHideSection
+          id="mantra-search-box"
+          closedLabel="శోధన"
+          openLabel="దాచు"
+          defaultOpen={false}
+          align="right"
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              marginTop: "5px",
+            }}
+          >
+            <TextField
+              size="small"
+              label="మంత్రంలో శోధించండి"
+              value={internalSearch}
+              onChange={(e) => setInternalSearch(e.target.value)}
+              style={{ width: "92%", maxWidth: "430px" }}
+            />
 
-        {/* SEARCH BAR */}
-        <div style={{ display: "flex", justifyContent: "center", marginTop: "5px" }}>
-          <TextField
-            size="small"
-            label="మంత్రంలో శోధించండి"
-            value={internalSearch}
-            onChange={(e) => setInternalSearch(e.target.value)}
-            style={{ width: "92%", maxWidth: "430px" }}
-          />
-
-          {internalSearch && (
-            <Button
-              variant="outlined"
-              color="error"
-              onClick={() => setInternalSearch("")}
-              style={{ marginLeft: "6px", height: "40px" }}
-            >
-              Clear
-            </Button>
-          )}
-        </div>
+            {internalSearch && (
+              <Button
+                variant="outlined"
+                color="error"
+                onClick={() => setInternalSearch("")}
+                style={{ marginLeft: "6px", height: "40px" }}
+              >
+                Clear
+              </Button>
+            )}
+          </div>
+        </ShowHideSection>
 
         {/* MATCH COUNT */}
         {finalSearch && (
           <Typography sx={{ color: matchCount > 0 ? "gray" : "red", px: 2 }}>
             {matchCount > 0
               ? `"${finalSearch}" సరిపోలికలు: ${matchCount}`
-              : `"${finalSearch}" కోసం ఫలితం లేదు`}
+              : `""${finalSearch}" కోసం ఫలితం లేదు`}
           </Typography>
         )}
 
@@ -215,7 +200,11 @@ const MantraRenderer: React.FC<Props> = ({
         <div ref={mantraRef} style={mergedStyle}>
           {lines.map((line, li) => (
             <div key={li} style={{ marginBottom: "0.55em" }}>
-              <SingleLine line={line} lineIndex={li} highlightMap={highlightMap} />
+              <SingleLine
+                line={line}
+                lineIndex={li}
+                highlightMap={highlightMap}
+              />
             </div>
           ))}
         </div>
@@ -235,7 +224,6 @@ const SingleLine: React.FC<{
   lineIndex: number;
   highlightMap: Map<string, boolean>;
 }> = ({ line, lineIndex, highlightMap }) => {
-  
   const subheading = line.find((s) => s.subheading)?.subheading ?? null;
   const syllables = line.filter((s) => s.char);
 
@@ -248,7 +236,6 @@ const SingleLine: React.FC<{
         marginBottom: "0.75em",
       }}
     >
-      {/* ---------- SUBHEADING ----------- */}
       {subheading && (
         <div
           style={{
@@ -264,7 +251,6 @@ const SingleLine: React.FC<{
         </div>
       )}
 
-      {/* ---------- SYLLABLE TEXT ----------- */}
       <div
         style={{
           display: "flex",
@@ -286,13 +272,10 @@ const SingleLine: React.FC<{
                 minWidth: "1.1em",
                 textAlign: "center",
                 borderRadius: "4px",
-                backgroundColor: highlight
-                  ? "rgba(255,215,0,0.45)"
-                  : undefined,
+                backgroundColor: highlight ? "rgba(255,215,0,0.45)" : undefined,
                 lineHeight: "1.2em",
               }}
             >
-              {/* HIGH marker → responsive */}
               {syll.pitch === "high" && (
                 <span
                   style={{
@@ -310,10 +293,8 @@ const SingleLine: React.FC<{
                 </span>
               )}
 
-              {/* MAIN CHARACTER */}
               <span style={{ fontSize: "1.05rem" }}>{syll.char}</span>
 
-              {/* LOW marker → responsive */}
               {syll.pitch === "low" && (
                 <span
                   style={{
@@ -337,6 +318,5 @@ const SingleLine: React.FC<{
     </div>
   );
 };
-
 
 export default MantraRenderer;
