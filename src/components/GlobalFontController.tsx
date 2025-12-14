@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
+import Button from "@mui/material/Button";
 
 import FontControlsTelugu from "@/components/FontSelection";
 
@@ -12,6 +13,7 @@ const DEFAULT_SIZE = 1.6;
 export default function GlobalFontController() {
   const [fontFamily, setFontFamily] = useState(DEFAULT_FONT);
   const [fontSize, setFontSize] = useState(DEFAULT_SIZE);
+  const [showController, setShowController] = useState(false); // hidden on load
 
   /* ===== Apply CSS variables ===== */
   const applyFontSettings = useCallback((family: string, size: number) => {
@@ -48,30 +50,51 @@ export default function GlobalFontController() {
   };
 
   return (
-    <Box
-      sx={{
-        maxWidth: 900,
-        mx: "auto",
-        px: 2,
-        py: 1,
-      }}
-    >
-      <Paper
-        elevation={1}
-        sx={{
-          p: 2,
-          display: "flex",
-          justifyContent: "center",
-          flexWrap: "wrap",
-        }}
-      >
-        <FontControlsTelugu
-          fontFamily={fontFamily}
-          setFontFamily={handleFontFamilyChange}
-          fontSize={fontSize}
-          setFontSize={handleFontSizeChange}
-        />
-      </Paper>
-    </Box>
+    <>
+      {/* Small responsive toggle button */}
+      <Box sx={{ maxWidth: 900, mx: "auto", px: 2, pt: 1 }}>
+        <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 1 }}>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={() => setShowController((p) => !p)}
+            aria-expanded={showController}
+            aria-controls="global-font-controller"
+          >
+            {showController ? "దాచు" : "ఫాంట్"}
+          </Button>
+        </Box>
+      </Box>
+
+      {/* Controller only when needed */}
+      {showController && (
+        <Box
+          id="global-font-controller"
+          sx={{
+            maxWidth: 900,
+            mx: "auto",
+            px: 2,
+            pb: 1,
+          }}
+        >
+          <Paper
+            elevation={1}
+            sx={{
+              p: 2,
+              display: "flex",
+              justifyContent: "center",
+              flexWrap: "wrap",
+            }}
+          >
+            <FontControlsTelugu
+              fontFamily={fontFamily}
+              setFontFamily={handleFontFamilyChange}
+              fontSize={fontSize}
+              setFontSize={handleFontSizeChange}
+            />
+          </Paper>
+        </Box>
+      )}
+    </>
   );
 }
