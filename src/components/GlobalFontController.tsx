@@ -7,13 +7,14 @@ import FontControlsTelugu from "@/components/FontSelection";
 import ShowHideSection from "@/components/ShowHideSection";
 
 const DEFAULT_FONT = "Gurajada";
-const DEFAULT_SIZE = 1.6;
+const DEFAULT_SIZE = 1.0; // desktop default = 1.0rem
 
 export default function GlobalFontController() {
   const [fontFamily, setFontFamily] = useState(DEFAULT_FONT);
   const [fontSize, setFontSize] = useState(DEFAULT_SIZE);
 
   const applyFontSettings = useCallback((family: string, size: number) => {
+    if (typeof document === "undefined") return;
     const root = document.documentElement;
     root.style.setProperty("--mantra-font", family);
     root.style.setProperty("--mantra-size", `${size}rem`);
@@ -33,16 +34,15 @@ export default function GlobalFontController() {
     applyFontSettings(savedFont, savedSize);
   }, [applyFontSettings]);
 
-  const handleFontFamilyChange = (value: string) => {
-    setFontFamily(value);
-    applyFontSettings(value, fontSize);
-    localStorage.setItem("mantraFontFamily", value);
-  };
-
-  const handleFontSizeChange = (value: number) => {
-    setFontSize(value);
-    applyFontSettings(fontFamily, value);
-    localStorage.setItem("mantraFontSize", String(value));
+  // Single entry point when user presses "సేవ్"
+  const handleApplyFromChild = (family: string, size: number) => {
+    setFontFamily(family);
+    setFontSize(size);
+    applyFontSettings(family, size);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("mantraFontFamily", family);
+      localStorage.setItem("mantraFontSize", String(size));
+    }
   };
 
   return (
@@ -65,9 +65,10 @@ export default function GlobalFontController() {
         >
           <FontControlsTelugu
             fontFamily={fontFamily}
-            setFontFamily={handleFontFamilyChange}
+            setFontFamily={setFontFamily}
             fontSize={fontSize}
-            setFontSize={handleFontSizeChange}
+            setFontSize={setFontSize}
+            onApply={handleApplyFromChild}
           />
         </Paper>
       </ShowHideSection>
