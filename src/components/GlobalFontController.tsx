@@ -53,59 +53,67 @@ export default function GlobalFontController() {
     }
   };
 
-  return (
-    <Box sx={{ maxWidth: 900, mx: "auto", px: 2, py: 1 }}>
-     
-     
-      {/* 📜 Text before button */}
-   
- <Typography
-        variant="body2"
-        sx={{
-          textAlign: "center",
-          mb: 1,
-          opacity: 0.85,
-        }}
-      >
-       ఓం పూర్ణమద: పూర్ణమిద:! పూర్ణాత్ పూర్ణా ముదచ్యతే | పూర్ణస్య పూర్ణమాదాయ ! పూర్ణమే వావశిష్యతే||
-      </Typography>
-      <Typography
-        variant="body2"
-        sx={{
-          textAlign: "center",
-          mb: 1,
-          opacity: 0.85,
-        }}
-      >
-        సౌకర్యవంతమైన తెలుగు పఠనం కోసం ఫాంట్, అక్షర పరిమాణం మార్చుకోండి.
-      </Typography>
+ return (
+  <Box sx={{ maxWidth: 900, mx: "auto", px: 2, py: 1 }}>
+    {/* 🕉️ Shanti Mantra */}
+    <Typography
+      variant="body2"
+      sx={{
+        textAlign: "center",
+        mb: 1.2,
+        opacity: 0.95,
+        fontWeight: 500,
+        lineHeight: 1.9,
+        letterSpacing: "0.05em",
+      }}
+    >
+      ఓం పూర్ణమదః పూర్ణమిదం ।<br />
+      పూర్ణాత్ పూర్ణముదచ్యతే ।<br />
+      పూర్ణస్య పూర్ణమాదాయ ।<br />
+      పూర్ణమే వావశిష్యతే ॥
+    </Typography>
 
-      {/* 🔽 Font controls toggle */}
-      <ShowHideSection
-        id="global-font-controller"
-        closedLabel="ఫాంట్"
-        openLabel="దాచు"
-        defaultOpen={false}
-        align="right"
+    {/* ℹ️ Helper text */}
+    <Typography
+      variant="caption"
+      sx={{
+        textAlign: "center",
+        mb: 1,
+        opacity: 0.75,
+      }}
+    >
+      సౌకర్యవంతమైన తెలుగు పఠనం కోసం ఫాంట్ మరియు అక్షర పరిమాణాన్ని మీకు నచ్చినట్లు మార్చుకోండి.
+    </Typography>
+
+    {/* 🔽 Font controls */}
+    <ShowHideSection
+      id="global-font-controller"
+      closedLabel="ఫాంట్ సెట్టింగ్స్"
+      openLabel="దాచు"
+      defaultOpen={false}
+      align="right"
+    >
+      <Paper
+        elevation={1}
+        sx={{
+          p: 2,
+          mt: 1,
+          display: "flex",
+          justifyContent: "center",
+          flexWrap: "wrap",
+          borderRadius: 2,
+        }}
       >
-        <Paper
-          elevation={1}
-          sx={{
-            p: 2,
-            display: "flex",
-            justifyContent: "center",
-            flexWrap: "wrap",
-          }}
-        >
-          <FontControlsTelugu
-            fontFamily={fontFamily}
-            setFontFamily={setFontFamily}
-            fontSize={fontSize}
-            setFontSize={setFontSize}
-            onApply={handleApplyFromChild}
-          />
-        </Paper>
-      </ShowHideSection>
-    </Box>
-  );
+        <FontControlsTelugu
+          fontFamily={fontFamily}
+          setFontFamily={setFontFamily}
+          fontSize={fontSize}
+          setFontSize={setFontSize}
+          onApply={handleApplyFromChild}
+        />
+      </Paper>
+    </ShowHideSection>
+  </Box>
+);
+
 }
