@@ -1,36 +1,17 @@
-const CACHE_NAME = "vajasaneya-full-v1";
+const CACHE_NAME = "vajasaneya-runtime-v1";
 
-/* 🔑 EVERYTHING NEEDED OFFLINE */
-const PRECACHE_ASSETS = [
+/* ✅ ONLY CORE FILES */
+const CORE_ASSETS = [
   "/",
   "/index.html",
   "/offline.html",
   "/manifest.json",
-
-  /* Next.js static files */
-  "/_next/static/",
-
-  /* Menus & pages (HTML output) */
-  "/KshetraSankalpa.html",
-  "/panchangamu.html",
-  "/practicetracker.html",
-  "/PravarForm.html",
-
-  /* Assets */
-  "/icons/",
-  "/Fonts/",
-  "/audio/",
-  "/rituals/",
-  "/ritualsMantras/",
-  "/tessdata/",
 ];
 
 /* INSTALL */
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(PRECACHE_ASSETS);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
   );
   self.skipWaiting();
 });
@@ -41,8 +22,8 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
+          .filter((k) => k !== CACHE_NAME)
+          .map((k) => caches.delete(k))
       )
     )
   );
@@ -51,20 +32,45 @@ self.addEventListener("activate", (event) => {
 
 /* FETCH */
 self.addEventListener("fetch", (event) => {
-  const { request } = event;
+  const request = event.request;
 
-  /* Navigation (pages) */
+  /* 🧭 HTML NAVIGATION (pages, navbar included) */
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(() => caches.match("/index.html"))
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) =>
+            cache.put(request, copy)
+          );
+          return response;
+        })
+        .catch(() =>
+          caches.match(request).then((res) => res || caches.match("/offline.html"))
+        )
     );
     return;
   }
 
-  /* Assets, audio, PDFs, JS, CSS */
+  /* 🎧 AUDIO | 📄 PDF | 🖼️ IMAGE | JS | CSS */
   event.respondWith(
     caches.match(request).then((cached) => {
-      return cached || fetch(request);
+      if (cached) return cached;
+
+      return fetch(request).then((response) => {
+        if (
+          response &&
+          response.status === 200 &&
+          request.method === "GET" &&
+          request.url.startsWith(self.location.origin)
+        ) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) =>
+            cache.put(request, copy)
+          );
+        }
+        return response;
+      });
     })
   );
 });

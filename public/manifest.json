@@ -1,16 +1,13 @@
 {
-  "name": "VajasaneyaSandhya",
-  "short_name": "Vajasaneya",
-  "description": "వాజసనేయీ సంధ్యావందనము",
+  "name": "వాజసనేయీ సంధ్యావందనం",
+  "short_name": "సంధ్యావందనం",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#fff8e1",
   "theme_color": "#8b4513",
-  "scope": "/",
-  "id": "/",
+  "orientation": "portrait",
   "lang": "te",
-  "dir": "ltr",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
