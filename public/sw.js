@@ -1,1 +1,112 @@
-if(!self.define){let e,a={};const i=(i,s)=>(i=new URL(i+".js",s).href,a[i]||new Promise(a=>{if("document"in self){const e=document.createElement("script");e.src=i,e.onload=a,document.head.appendChild(e)}else e=i,importScripts(i),a()}).then(()=>{let e=a[i];if(!e)throw new Error(`Module ${i} didn’t register its module`);return e}));self.define=(s,c)=>{const n=e||("document"in self?document.currentScript.src:"")||location.href;if(a[n])return;let d={};const r=e=>i(e,n),t={module:{uri:n},exports:d,require:r};a[n]=Promise.all(s.map(e=>t[e]||r(e))).then(e=>(c(...e),d))}}define(["./workbox-4754cb34"],function(e){"use strict";importScripts(),self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"/Kuchi sri hari garu written hand .pdf",revision:"8f2339c99bf7157f7b3ebf9d4c796366"},{url:"/Logo.png",revision:"6b355ba4ba2bfdaa8f36d7b54390dc39"},{url:"/Sandhya Vandanam English.pdf",revision:"e41e86c78a62be08bb3487dbab94cbf3"},{url:"/SandhyaVamdanam.pdf",revision:"5f062d8d26a08c4a9c1675fcee189cda"},{url:"/_next/app-build-manifest.json",revision:"5f5419c38d25577d416ddb17ac551b90"},{url:"/_next/static/-vQ5nwQjEl8nuLPHpMNUL/_buildManifest.js",revision:"a79c0c22eacfc0fcc0b57b418460d496"},{url:"/_next/static/-vQ5nwQjEl8nuLPHpMNUL/_ssgManifest.js",revision:"b6652df95db52feb4daf4eca35380933"},{url:"/_next/static/chunks/341.716d46e6e5cb6bdc.js",revision:"716d46e6e5cb6bdc"},{url:"/_next/static/chunks/472.a3826d29d6854395.js",revision:"a3826d29d6854395"},{url:"/_next/static/chunks/4bd1b696-cf72ae8a39fa05aa.js",revision:"cf72ae8a39fa05aa"},{url:"/_next/static/chunks/578-6480f31e008de111.js",revision:"6480f31e008de111"},{url:"/_next/static/chunks/590-ebd734c23c06ec49.js",revision:"ebd734c23c06ec49"},{url:"/_next/static/chunks/672-2054dce3ddb75066.js",revision:"2054dce3ddb75066"},{url:"/_next/static/chunks/8e1d74a4-bd5fb58bb59cbce4.js",revision:"bd5fb58bb59cbce4"},{url:"/_next/static/chunks/964-d6e2a37b7965f281.js",revision:"d6e2a37b7965f281"},{url:"/_next/static/chunks/app/KshetraSankalpa/page-7f8a1386144aa04d.js",revision:"7f8a1386144aa04d"},{url:"/_next/static/chunks/app/PravarForm/page-f14cfb108ef7f277.js",revision:"f14cfb108ef7f277"},{url:"/_next/static/chunks/app/_not-found/page-450dcd688cf79794.js",revision:"450dcd688cf79794"},{url:"/_next/static/chunks/app/layout-69d77fa002ab956f.js",revision:"69d77fa002ab956f"},{url:"/_next/static/chunks/app/page-b04a977f3aa65777.js",revision:"b04a977f3aa65777"},{url:"/_next/static/chunks/app/panchangamu/page-d45327e228e966fe.js",revision:"d45327e228e966fe"},{url:"/_next/static/chunks/app/practicetracker/page-3e56287a7805de70.js",revision:"3e56287a7805de70"},{url:"/_next/static/chunks/app/rituals/%5Bslug%5D/page-608b1893dd53b0f3.js",revision:"608b1893dd53b0f3"},{url:"/_next/static/chunks/app/ritualsMantras/%5Bslug%5D/page-876c0b95fdd1861d.js",revision:"876c0b95fdd1861d"},{url:"/_next/static/chunks/ee560e2c-a81724aae265cd04.js",revision:"a81724aae265cd04"},{url:"/_next/static/chunks/framework-7c95b8e5103c9e90.js",revision:"7c95b8e5103c9e90"},{url:"/_next/static/chunks/main-1fb369558fb588c5.js",revision:"1fb369558fb588c5"},{url:"/_next/static/chunks/main-app-e4ef89dd83623232.js",revision:"e4ef89dd83623232"},{url:"/_next/static/chunks/pages/_app-663ec5428c344dae.js",revision:"663ec5428c344dae"},{url:"/_next/static/chunks/pages/_error-544778206352ce59.js",revision:"544778206352ce59"},{url:"/_next/static/chunks/polyfills-42372ed130431b0a.js",revision:"846118c33b2c0e922d7b3a7676f81f6f"},{url:"/_next/static/chunks/webpack-3507ed5cc42d12d9.js",revision:"3507ed5cc42d12d9"},{url:"/_next/static/css/343849b17352b244.css",revision:"343849b17352b244"},{url:"/_next/static/css/7f6eec85c9d18aab.css",revision:"7f6eec85c9d18aab"},{url:"/_next/static/css/a5782649733ad4dd.css",revision:"a5782649733ad4dd"},{url:"/_next/static/media/19cfc7226ec3afaa-s.woff2",revision:"9dda5cfc9a46f256d0e131bb535e46f8"},{url:"/_next/static/media/21350d82a1f187e9-s.woff2",revision:"4e2553027f1d60eff32898367dd4d541"},{url:"/_next/static/media/8e9860b6e62d6359-s.woff2",revision:"01ba6c2a184b8cba08b0d57167664d75"},{url:"/_next/static/media/ba9851c3c22cd980-s.woff2",revision:"9e494903d6b0ffec1a1e14d34427d44d"},{url:"/_next/static/media/c5fe6dc8356a8c31-s.woff2",revision:"027a89e9ab733a145db70f09b8a18b42"},{url:"/_next/static/media/df0a9ae256c0569c-s.woff2",revision:"d54db44de5ccb18886ece2fda72bdfe0"},{url:"/_next/static/media/e4af272ccee01ff0-s.p.woff2",revision:"65850a373e258f1c897a2b3d75eb74de"},{url:"/audio/1 - तेजोसि एक 1.mp3",revision:"f21d96ade46be6e3334a9fe94911f30a"},{url:"/audio/1a - उदित्यमेक.mp3",revision:"176e07505bc641a0747f960b2a590c32"},{url:"/audio/1b - चित्रन्देवानामेक 1.mp3",revision:"d34dd11f748000a03a6338d9dfb9d964"},{url:"/audio/Evening - अग्निश्च_मा_मन्युश्य_एक.mp3",revision:"279af68eca2999d94e7c4a8c60aaca4f"},{url:"/audio/Evening a - इमम्मे वरुण एक.mp3",revision:"ceca49976d5cc6e51ad863a3e43898be"},{url:"/audio/Evening b - तत्त्वायामि_ब्रह्मणा_एक.mp3",revision:"703469cb74f83e0494c628ec4fd554b1"},{url:"/audio/Evening-आरात्रि पार्थिवम् एक.mp3",revision:"b65d9ff82f3685215f188f60d4f8fdf9"},{url:"/audio/Morning - सूर्यश्च_मा_मन्युश्य_एक.mp3",revision:"e048d62aa26faad41db1f99a7d3c468c"},{url:"/audio/Morning a - मित्रस्य_चर्षणीृधृतः_एक.mp3",revision:"eb51b574403594b1756842bc087b0c4b"},{url:"/audio/Morning b - देवस्त्वासविता एक.mp3",revision:"68d8af03ba403403f1caab275244b2a5"},{url:"/audio/Morning c - उत्थाय बृहती एक.mp3",revision:"89b12857c2aab61729ed26e76becf6ef"},{url:"/audio/Morning c - वसवस्त्वा एक.mp3",revision:"0d99fbf08dcd0d1529f659fe92bd7c28"},{url:"/audio/Morning-उषस्तच्चित्रम् एक.mp3",revision:"2a23770ec8c30990e156f7e69be1456c"},{url:"/audio/Noon - आपः पुनन्तु एक.mp3",revision:"efbe717ef7ab16576298a29c1e6fd198"},{url:"/audio/Noon a - उद्वयन्तमसः एक.mp3",revision:"6c999a03e6577737b8903ca1fdbd686e"},{url:"/audio/Noon b - तच्चक्षुर्देवहितमेक.mp3",revision:"dc216e204dc11ea6e84e518e24400ed0"},{url:"/audio/Noon-आकृष्णेन एक.mp3",revision:"1fb9ad993956a392fa9128798a5c891e"},{url:"/audio/असावादित्यः एक.mp3",revision:"bfc892c1c6d92311040de9f2177ebe90"},{url:"/audio/आपोहिष्ठेति तिसृणाम् (1).mp3",revision:"6482773b1acf8b476d8291de865f1e0b"},{url:"/audio/आपोहिष्ठेति तिसृणाम्.mp3",revision:"6482773b1acf8b476d8291de865f1e0b"},{url:"/audio/इदमाप एक (1).mp3",revision:"cf776b63c23f2e0230339e51c371fcb6"},{url:"/audio/उत्तमे शिखर एक.mp3",revision:"1a0b1544fdf413ed6ea2f9a35c12ad8e"},{url:"/audio/ओ3म्। भूर्भुवः स्वः एक.mp3",revision:"1b0d3c3710961e68b1a5e2430a52e5b6"},{url:"/audio/गायत्र्यस्येकपदी एक.mp3",revision:"44d41d866be1b32c44babb8073a6b29f"},{url:"/audio/देवा गातुविदः एक.mp3",revision:"f36cc40b348f2d1cd7fda93ab178aa48"},{url:"/audio/द्रुपदादीव एक (1).mp3",revision:"01fca5fb42208202d7084cfe7712f3d5"},{url:"/audio/सुमित्रियान एक (1).mp3",revision:"488d86ac35d3bce6e86249d3d4453c51"},{url:"/calculator.service.ts",revision:"c2187f1b1e49c0e4c6f02258f66fbd1c"},{url:"/icons/Logo.png",revision:"6b355ba4ba2bfdaa8f36d7b54390dc39"},{url:"/icons/LogoStand.png",revision:"e92423ad63cd97ec753bfd75ab33dfdd"},{url:"/icons/icon-192x192.png",revision:"cb33677482ec73e2f51b1a266f445bc1"},{url:"/icons/icon-512x512.png",revision:"04c12be8cb1cc086bd94665118436399"},{url:"/icons/logo 1.jpg",revision:"8043f65c6d7943b1d9a1d93719011a83"},{url:"/kuchi sri hari garu 02.pdf",revision:"aea39d170237247e94697ae5b0ace4d2"},{url:"/kuchi sri hari garu write 01.pdf",revision:"cc3ef3122667e38dc3d8f9d66bcf182a"},{url:"/manifest.json",revision:"c90cc34f1a14c9421fbdc69d2dce19a2"},{url:"/offline.html",revision:"7507408b21c3e2df0888292a4e6d4b25"},{url:"/panchang.js",revision:"07bf6700b6aab7c8284910f09b851bc9"},{url:"/short .pdf",revision:"f76d70a148007b6573322e2b8c201b88"},{url:"/కాణ్వీయ_శతపథ_బ్రాహ్మణము.pdf",revision:"0dbca508b3c70ec589c94628521ad61a"},{url:"/శుక్ల యజుర్వేద సంహిత.pdf",revision:"33b864f2e5e8e6a08c70119021ffa43a"},{url:"/శుక్ల_యజుర్వేద_సంధ్యావందనం.pdf",revision:"a9f1740b8008c1e55f37639810cb4f23"},{url:"/శ్రీ యాజ్ఞవల్క్య శతకము.pdf",revision:"cfc6844ed0cc067469c53b6810623171"}],{ignoreURLParametersMatching:[]}),e.cleanupOutdatedCaches(),e.registerRoute("/",new e.NetworkFirst({cacheName:"start-url",plugins:[{cacheWillUpdate:async({request:e,response:a,event:i,state:s})=>a&&"opaqueredirect"===a.type?new Response(a.body,{status:200,statusText:"OK",headers:a.headers}):a}]}),"GET"),e.registerRoute(/^https:\/\/fonts\.(?:gstatic)\.com\/.*/i,new e.CacheFirst({cacheName:"google-fonts-webfonts",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:31536e3})]}),"GET"),e.registerRoute(/^https:\/\/fonts\.(?:googleapis)\.com\/.*/i,new e.StaleWhileRevalidate({cacheName:"google-fonts-stylesheets",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:604800})]}),"GET"),e.registerRoute(/\.(?:eot|otf|ttc|ttf|woff|woff2|font.css)$/i,new e.StaleWhileRevalidate({cacheName:"static-font-assets",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:604800})]}),"GET"),e.registerRoute(/\.(?:jpg|jpeg|gif|png|svg|ico|webp)$/i,new e.StaleWhileRevalidate({cacheName:"static-image-assets",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\/_next\/image\?url=.+$/i,new e.StaleWhileRevalidate({cacheName:"next-image",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:mp3|wav|ogg)$/i,new e.CacheFirst({cacheName:"static-audio-assets",plugins:[new e.RangeRequestsPlugin,new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:mp4)$/i,new e.CacheFirst({cacheName:"static-video-assets",plugins:[new e.RangeRequestsPlugin,new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:js)$/i,new e.StaleWhileRevalidate({cacheName:"static-js-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:css|less)$/i,new e.StaleWhileRevalidate({cacheName:"static-style-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\/_next\/data\/.+\/.+\.json$/i,new e.StaleWhileRevalidate({cacheName:"next-data",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:json|xml|csv)$/i,new e.NetworkFirst({cacheName:"static-data-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(({url:e})=>{if(!(self.origin===e.origin))return!1;const a=e.pathname;return!a.startsWith("/api/auth/")&&!!a.startsWith("/api/")},new e.NetworkFirst({cacheName:"apis",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:16,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(({url:e})=>{if(!(self.origin===e.origin))return!1;return!e.pathname.startsWith("/api/")},new e.NetworkFirst({cacheName:"others",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(({url:e})=>!(self.origin===e.origin),new e.NetworkFirst({cacheName:"cross-origin",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:3600})]}),"GET")});
+/* eslint-disable no-undef */
+/* global workbox */
+
+importScripts(
+  "https://storage.googleapis.com/workbox-cdn/releases/6.5.4/workbox-sw.js"
+);
+
+/* ===============================
+   BASIC LIFECYCLE
+   =============================== */
+self.skipWaiting();
+
+if (self.workbox) {
+  workbox.clientsClaim();
+
+  /* ===============================
+     PRECACHE (AUTO GENERATED)
+     =============================== */
+  workbox.precaching.precacheAndRoute(
+    self.__WB_MANIFEST || []
+  );
+
+  /* ===============================
+     🔑 PRE-CACHE OFFLINE PAGE
+     =============================== */
+  workbox.precaching.precacheAndRoute([
+    { url: "/offline.html", revision: "1" },
+  ]);
+
+  /* ===============================
+     🔴 OFFLINE NAVIGATION FALLBACK
+     (BEST PRACTICE FOR STATIC EXPORT)
+     =============================== */
+  workbox.routing.registerNavigationRoute(
+    workbox.precaching.getCacheKeyForURL("/offline.html")
+  );
+
+  /* ===============================
+     JS / CSS
+     =============================== */
+  workbox.routing.registerRoute(
+    /\.(?:js|css)$/i,
+    new workbox.strategies.StaleWhileRevalidate({
+      cacheName: "static-resources",
+    })
+  );
+
+  /* ===============================
+     IMAGES
+     =============================== */
+  workbox.routing.registerRoute(
+    /\.(?:png|jpg|jpeg|svg|gif|webp|ico)$/i,
+    new workbox.strategies.CacheFirst({
+      cacheName: "images",
+      plugins: [
+        new workbox.expiration.ExpirationPlugin({
+          maxEntries: 200,
+          maxAgeSeconds: 60 * 60 * 24 * 30,
+        }),
+      ],
+    })
+  );
+
+  /* ===============================
+     FONTS
+     =============================== */
+  workbox.routing.registerRoute(
+    /\.(?:woff|woff2|ttf|otf)$/i,
+    new workbox.strategies.CacheFirst({
+      cacheName: "fonts",
+      plugins: [
+        new workbox.expiration.ExpirationPlugin({
+          maxEntries: 30,
+          maxAgeSeconds: 60 * 60 * 24 * 365,
+        }),
+      ],
+    })
+  );
+
+  /* ===============================
+     🎧 AUDIO FILES
+     =============================== */
+  workbox.routing.registerRoute(
+    /\.(?:mp3|wav|ogg)$/i,
+    new workbox.strategies.CacheFirst({
+      cacheName: "audio",
+      plugins: [
+        new workbox.rangeRequests.RangeRequestsPlugin(),
+        new workbox.expiration.ExpirationPlugin({
+          maxEntries: 100,
+          maxAgeSeconds: 60 * 60 * 24 * 365,
+        }),
+      ],
+    })
+  );
+
+  /* ===============================
+     📄 PDFs & DATA FILES
+     =============================== */
+  workbox.routing.registerRoute(
+    /\.(?:pdf|json|xml|csv)$/i,
+    new workbox.strategies.CacheFirst({
+      cacheName: "documents",
+      plugins: [
+        new workbox.expiration.ExpirationPlugin({
+          maxEntries: 100,
+          maxAgeSeconds: 60 * 60 * 24 * 365,
+        }),
+      ],
+    })
+  );
+}

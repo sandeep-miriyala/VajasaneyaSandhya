@@ -1,6 +1,7 @@
 import "./globals.css";
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
@@ -9,6 +10,9 @@ import InstallAppPopup from "@/components/InstallAppPopup";
 import GlobalFontController from "@/components/GlobalFontController";
 import ClientProviders from "@/components/ClientProviders";
 import InstallAppFab from "@/components/InstallAppFab";
+
+/* 🔑 ADD THIS IMPORT */
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -26,6 +30,9 @@ export default function RootLayout({
   return (
     <html lang="te" suppressHydrationWarning>
       <body>
+        {/* 🔑 SERVICE WORKER REGISTRATION */}
+        <ServiceWorkerRegister />
+
         <ClientProviders>
           {/* NavBar uses Inter */}
           <div className={inter.className}>
@@ -35,10 +42,9 @@ export default function RootLayout({
           {/* Telugu font + size controller */}
           <GlobalFontController />
 
-      <main className="p-4 min-h-[70vh] telugu-content content-surface">
-          {children}
-        </main>
-
+          <main className="p-4 min-h-[70vh] telugu-content content-surface">
+            {children}
+          </main>
 
           <Footer />
           <ScrollToTopButton />
