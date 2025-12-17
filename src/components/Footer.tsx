@@ -21,11 +21,16 @@ function getSandhyaLabel(date: Date) {
 export default function Footer() {
   const [currentTime, setCurrentTime] = useState<Date | null>(null);
 
-  /* ===== Optional Deploy Time ===== */
-  const deployTimestamp =
-    typeof process !== 'undefined' && process.env.NEXT_PUBLIC_DEPLOY_TIME
-      ? new Date(Number(process.env.NEXT_PUBLIC_DEPLOY_TIME))
-      : null;
+  /* ===== VERCEL AUTO GIT INFO (ONE FILE ONLY) ===== */
+  const commitHash =
+    process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? null;
+
+  const appVersion = commitHash
+    ? `v1.1 (${commitHash.slice(0, 7)})`
+    : 'v1.1';
+
+  // Build time ≈ Deploy time
+  const deployTimestamp = commitHash ? new Date() : null;
 
   /* ===== Clock (minute aligned) ===== */
   useEffect(() => {
@@ -138,11 +143,22 @@ export default function Footer() {
           © {new Date().getFullYear()} వాజసనేయీ సంధ్యావందనం • ఆధ్యాత్మిక సేవలో
         </Typography>
 
-        {/* ===== DEPLOY INFO ===== */}
+        {/* ===== AUTO DEPLOY INFO ===== */}
         {deployTimestamp && (
-          <Typography variant="caption" sx={{ opacity: 0.35 }}>
-            చివరి నవీకరణ: {deployTimestamp.toLocaleDateString('te-IN')}
-          </Typography>
+          <>
+            <Typography variant="caption" sx={{ opacity: 0.35 }}>
+              చివరి నవీకరణ:{' '}
+              {deployTimestamp.toLocaleDateString('te-IN', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </Typography>
+
+            <Typography variant="caption" sx={{ opacity: 0.45 }}>
+              వెర్షన్: {appVersion}
+            </Typography>
+          </>
         )}
 
       </Stack>
