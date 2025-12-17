@@ -11,9 +11,6 @@ import GlobalFontController from "@/components/GlobalFontController";
 import ClientProviders from "@/components/ClientProviders";
 import InstallAppFab from "@/components/InstallAppFab";
 
-/* 🔑 ADD THIS IMPORT */
-import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
-
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -29,17 +26,25 @@ export default function RootLayout({
 }) {
   return (
     <html lang="te" suppressHydrationWarning>
-      <body>
-        {/* 🔑 SERVICE WORKER REGISTRATION */}
-        <ServiceWorkerRegister />
+      <head>
+        {/* 🔑 STATIC SERVICE WORKER REGISTRATION (PROD SAFE) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js');
+              }
+            `,
+          }}
+        />
+      </head>
 
+      <body>
         <ClientProviders>
-          {/* NavBar uses Inter */}
           <div className={inter.className}>
             <NavBar />
           </div>
 
-          {/* Telugu font + size controller */}
           <GlobalFontController />
 
           <main className="p-4 min-h-[70vh] telugu-content content-surface">

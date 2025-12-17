@@ -1,112 +1,70 @@
-/* eslint-disable no-undef */
-/* global workbox */
+const CACHE_NAME = "vajasaneya-full-v1";
 
-importScripts(
-  "https://storage.googleapis.com/workbox-cdn/releases/6.5.4/workbox-sw.js"
-);
+/* 🔑 EVERYTHING NEEDED OFFLINE */
+const PRECACHE_ASSETS = [
+  "/",
+  "/index.html",
+  "/offline.html",
+  "/manifest.json",
 
-/* ===============================
-   BASIC LIFECYCLE
-   =============================== */
-self.skipWaiting();
+  /* Next.js static files */
+  "/_next/static/",
 
-if (self.workbox) {
-  workbox.clientsClaim();
+  /* Menus & pages (HTML output) */
+  "/KshetraSankalpa.html",
+  "/panchangamu.html",
+  "/practicetracker.html",
+  "/PravarForm.html",
 
-  /* ===============================
-     PRECACHE (AUTO GENERATED)
-     =============================== */
-  workbox.precaching.precacheAndRoute(
-    self.__WB_MANIFEST || []
-  );
+  /* Assets */
+  "/icons/",
+  "/Fonts/",
+  "/audio/",
+  "/rituals/",
+  "/ritualsMantras/",
+  "/tessdata/",
+];
 
-  /* ===============================
-     🔑 PRE-CACHE OFFLINE PAGE
-     =============================== */
-  workbox.precaching.precacheAndRoute([
-    { url: "/offline.html", revision: "1" },
-  ]);
-
-  /* ===============================
-     🔴 OFFLINE NAVIGATION FALLBACK
-     (BEST PRACTICE FOR STATIC EXPORT)
-     =============================== */
-  workbox.routing.registerNavigationRoute(
-    workbox.precaching.getCacheKeyForURL("/offline.html")
-  );
-
-  /* ===============================
-     JS / CSS
-     =============================== */
-  workbox.routing.registerRoute(
-    /\.(?:js|css)$/i,
-    new workbox.strategies.StaleWhileRevalidate({
-      cacheName: "static-resources",
+/* INSTALL */
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(PRECACHE_ASSETS);
     })
   );
+  self.skipWaiting();
+});
 
-  /* ===============================
-     IMAGES
-     =============================== */
-  workbox.routing.registerRoute(
-    /\.(?:png|jpg|jpeg|svg|gif|webp|ico)$/i,
-    new workbox.strategies.CacheFirst({
-      cacheName: "images",
-      plugins: [
-        new workbox.expiration.ExpirationPlugin({
-          maxEntries: 200,
-          maxAgeSeconds: 60 * 60 * 24 * 30,
-        }),
-      ],
+/* ACTIVATE */
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+/* FETCH */
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+
+  /* Navigation (pages) */
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(() => caches.match("/index.html"))
+    );
+    return;
+  }
+
+  /* Assets, audio, PDFs, JS, CSS */
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      return cached || fetch(request);
     })
   );
-
-  /* ===============================
-     FONTS
-     =============================== */
-  workbox.routing.registerRoute(
-    /\.(?:woff|woff2|ttf|otf)$/i,
-    new workbox.strategies.CacheFirst({
-      cacheName: "fonts",
-      plugins: [
-        new workbox.expiration.ExpirationPlugin({
-          maxEntries: 30,
-          maxAgeSeconds: 60 * 60 * 24 * 365,
-        }),
-      ],
-    })
-  );
-
-  /* ===============================
-     🎧 AUDIO FILES
-     =============================== */
-  workbox.routing.registerRoute(
-    /\.(?:mp3|wav|ogg)$/i,
-    new workbox.strategies.CacheFirst({
-      cacheName: "audio",
-      plugins: [
-        new workbox.rangeRequests.RangeRequestsPlugin(),
-        new workbox.expiration.ExpirationPlugin({
-          maxEntries: 100,
-          maxAgeSeconds: 60 * 60 * 24 * 365,
-        }),
-      ],
-    })
-  );
-
-  /* ===============================
-     📄 PDFs & DATA FILES
-     =============================== */
-  workbox.routing.registerRoute(
-    /\.(?:pdf|json|xml|csv)$/i,
-    new workbox.strategies.CacheFirst({
-      cacheName: "documents",
-      plugins: [
-        new workbox.expiration.ExpirationPlugin({
-          maxEntries: 100,
-          maxAgeSeconds: 60 * 60 * 24 * 365,
-        }),
-      ],
-    })
-  );
-}
+});
