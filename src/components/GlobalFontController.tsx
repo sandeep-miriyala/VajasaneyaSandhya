@@ -131,17 +131,6 @@ export default function GlobalFontController() {
             onApply={handleApply}
           />
 
-          {/* 🔁 Reset */}
-          <Box sx={{ textAlign: "right", mt: 1 }}>
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={handleReset}
-              aria-label="Reset font settings"
-            >
-              డిఫాల్ట్‌కు తిరిగి
-            </Button>
-          </Box>
         </Paper>
       </ShowHideSection>
     </Box>
