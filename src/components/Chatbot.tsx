@@ -11,7 +11,8 @@ import {
   Button,
 } from "@mui/material";
 
-import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
+// ICONS (MUI ONLY – BEST)
+import SmartToyIcon from "@mui/icons-material/SmartToy";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
@@ -81,7 +82,7 @@ function resolveRitualSlug(input: string): string | null {
 }
 
 /* =========================================================
-   CHATBOT
+   CHATBOT COMPONENT
 ========================================================= */
 export default function AIChatbot() {
   const [open, setOpen] = useState(false);
@@ -112,7 +113,7 @@ export default function AIChatbot() {
   const handleTouchEnd = (e: React.TouchEvent) => {
     if (touchStartY.current === null) return;
     const diff = e.changedTouches[0].clientY - touchStartY.current;
-    if (diff > 120) setOpen(false); // swipe down
+    if (diff > 120) setOpen(false);
     touchStartY.current = null;
   };
 
@@ -123,15 +124,15 @@ export default function AIChatbot() {
     const userText = input;
     const slug = resolveRitualSlug(userText);
 
-    setMessages((p) => [{ sender: "user", text: userText }, ...p]);
+    setMessages((p) => [...p, { sender: "user", text: userText }]);
 
     if (!slug || !ritualsMantras[slug]) {
       setMessages((p) => [
+        ...p,
         {
           sender: "bot",
           text: "🤖 అర్థం కాలేదు.\nఉదాహరణ: గాయత్రి / gay / achamanam",
         },
-        ...p,
       ]);
       setInput("");
       return;
@@ -149,11 +150,11 @@ ${ritual.description ?? ""}
 🔹 నిత్యం ఆచరించుట శ్రేయస్కరం
 `.trim();
 
-    setMessages((p) => [{ sender: "bot", text: response }, ...p]);
+    setMessages((p) => [...p, { sender: "bot", text: response }]);
     setInput("");
   };
 
-  /* ---------- CLEAR ---------- */
+  /* ---------- CLEAR CHAT ---------- */
   const clearChat = () => {
     setMessages([
       {
@@ -165,21 +166,34 @@ ${ritual.description ?? ""}
 
   return (
     <>
+      {/* ===== AI BOT FAB ===== */}
       {!open && (
         <IconButton
           onClick={() => setOpen(true)}
+          aria-label="AI సంధ్యావందన సహాయకుడు"
           sx={{
             position: "fixed",
             bottom: 20,
             right: 20,
+            width: 56,
+            height: 56,
+            borderRadius: "50%",
             bgcolor: "primary.main",
             color: "#fff",
+            zIndex: 9999,
+            boxShadow: "0 8px 24px rgba(0,0,0,0.3)",
+            "&:hover": {
+              bgcolor: "primary.dark",
+              transform: "scale(1.06)",
+            },
+            transition: "all 0.2s ease-in-out",
           }}
         >
-          <ChatBubbleOutlineIcon />
+          <SmartToyIcon fontSize="medium" />
         </IconButton>
       )}
 
+      {/* ===== CHAT WINDOW ===== */}
       {open && (
         <Paper
           onTouchStart={handleTouchStart}
@@ -206,7 +220,9 @@ ${ritual.description ?? ""}
               alignItems: "center",
             }}
           >
-            <Typography>AI సంధ్యావందన సహాయకుడు</Typography>
+            <Typography fontWeight={600}>
+              AI సంధ్యావందన సహాయకుడు
+            </Typography>
 
             <Box>
               <IconButton onClick={clearChat} sx={{ color: "#fff" }}>
@@ -220,7 +236,6 @@ ${ritual.description ?? ""}
 
           {/* MESSAGES */}
           <Box sx={{ flex: 1, p: 1.5, overflowY: "auto" }}>
-            <div ref={scrollRef} />
             {messages.map((m, i) => (
               <Box
                 key={i}
@@ -245,6 +260,7 @@ ${ritual.description ?? ""}
                 </Paper>
               </Box>
             ))}
+            <div ref={scrollRef} />
           </Box>
 
           {/* INPUT */}
