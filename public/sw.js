@@ -1,31 +1,21 @@
 /* ======================================================
    🛕 Vajasaneya Sandhyā – FINAL SAFE SERVICE WORKER
-   Next.js App Router | All devices
-   Online ≈ Offline | Stable | Production-ready
+   Static Export | PWA | Production Stable
    ====================================================== */
 
-const CACHE_NAME = "vajasaneya-universal-final-v2";
+const CACHE_NAME = "vajasaneya-static-v4";
 
-/* Core routes for instant offline start */
-const CORE_ROUTES = [
-  "/",
-  "/offline",
-  "/rituals",
-];
+/* Offline fallback (must exist in out/) */
+const OFFLINE_URL = "/offline.html";
 
 /* ================= INSTALL ================= */
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
-      for (const url of CORE_ROUTES) {
-        try {
-          await cache.add(url);
-        } catch {
-          /* ignore missing routes */
-        }
-      }
-    })()
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll([
+        OFFLINE_URL,
+      ])
+    )
   );
   self.skipWaiting();
 });
@@ -34,16 +24,14 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      // Enable navigation preload (fixes first load)
-      if (self.registration.navigationPreload) {
-        await self.registration.navigationPreload.enable();
-      }
-
-      // Clean old caches
       const keys = await caches.keys();
       await Promise.all(
         keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
       );
+
+      if (self.registration.navigationPreload) {
+        await self.registration.navigationPreload.enable();
+      }
 
       await self.clients.claim();
     })()
@@ -54,51 +42,83 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
 
-  // Only handle GET requests
   if (req.method !== "GET") return;
 
-  event.respondWith(
-    (async () => {
-      /* 🧭 PAGE NAVIGATION */
-      if (req.mode === "navigate") {
+  /* 🧭 PAGE NAVIGATION */
+  if (req.mode === "navigate") {
+    event.respondWith(
+      (async () => {
         try {
-          // Use preload response if available
           const preload = await event.preloadResponse;
-          if (preload) {
-            const cache = await caches.open(CACHE_NAME);
-            await cache.put(req, preload.clone()); // clone once
-            return preload;
-          }
+          if (preload) return preload;
 
-          const network = await fetch(req);
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(req, network.clone());
-          return network;
+          return await fetch(req);
         } catch {
-          return (
-            (await caches.match(req)) ||
-            (await caches.match("/offline"))
-          );
+          return await caches.match(OFFLINE_URL);
         }
-      }
+      })()
+    );
+    return;
+  }
 
-      /* ⚡ ASSETS: JS, CSS, IMAGES, FONTS, _next/static */
-      const cached = await caches.match(req);
-      if (cached) return cached;
+  /* ⚡ NEXT.JS STATIC FILES */
+  if (req.url.includes("/_next/static/")) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
 
-      try {
-        const network = await fetch(req);
+  /* 📖 RITUAL PAGES */
+  if (req.url.includes("/rituals/")) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
 
-        // Skip opaque responses (CDN / cross-origin safety)
-        if (network && network.type !== "opaque") {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(req, network.clone());
-        }
+  /* 📜 MANTRA DATA */
+  if (req.url.includes("/ritualsMantras/")) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
 
-        return network;
-      } catch {
-        return cached;
-      }
-    })()
-  );
+  /* 🔊 AUDIO */
+  if (req.url.includes("/audio/")) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
+
+  /* 🔤 TELUGU FONTS */
+  if (req.url.includes("/Fonts/")) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
+
+  /* 🔍 OCR DATA */
+  if (req.url.includes("/tessdata/")) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
+
+  /* 🖼️ Images / CSS */
+  if (
+    req.destination === "icons" ||
+    req.destination === "style" ||
+    req.destination === "fonts"
+  ) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
+
+  /* 🌐 Everything else → network */
 });
+
+/* ================= HELPERS ================= */
+async function cacheFirst(req) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(req);
+  if (cached) return cached;
+
+  const network = await fetch(req);
+  if (network && network.type !== "opaque") {
+    await cache.put(req, network.clone());
+  }
+  return network;
+}
