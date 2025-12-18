@@ -1,17 +1,18 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Box, Typography, Stack, Divider } from '@mui/material';
+import { Box, Typography, Stack, Divider, Chip } from '@mui/material';
 
 // MUI ICONS
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import WbSunnyIcon from '@mui/icons-material/WbSunny';
+import WifiIcon from '@mui/icons-material/Wifi';
+import WifiOffIcon from '@mui/icons-material/WifiOff';
 
 /* ===== Sandhya Logic ===== */
 function getSandhyaLabel(date: Date) {
   const hour = date.getHours();
-
   if (hour >= 4 && hour < 11) return '🌅 ప్రాతః సంధ్య';
   if (hour >= 11 && hour < 16) return '☀️ మాధ్యాహ్నిక సంధ్య';
   if (hour >= 16 && hour < 20) return '🌇 సాయంత్ర సంధ్య';
@@ -20,22 +21,24 @@ function getSandhyaLabel(date: Date) {
 
 export default function Footer() {
   const [currentTime, setCurrentTime] = useState<Date | null>(null);
+  const [isOnline, setIsOnline] = useState(true);
 
-  /* ===== VERCEL AUTO GIT INFO (ONE FILE ONLY) ===== */
+  /* ===== GIT & BUILD INFO ===== */
   const commitHash =
     process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? null;
+
+  const buildTimeRaw =
+    process.env.NEXT_PUBLIC_DEPLOY_TIME ?? null;
+
+  const buildDate =
+    buildTimeRaw ? new Date(Number(buildTimeRaw)) : null;
 
   const appVersion = commitHash
     ? `v1.1 (${commitHash.slice(0, 7)})`
     : 'v1.1';
 
-  // Build time ≈ Deploy time
-  const deployTimestamp = commitHash ? new Date() : null;
-
   /* ===== Clock (minute aligned) ===== */
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-
     const update = () => setCurrentTime(new Date());
     update();
 
@@ -51,7 +54,23 @@ export default function Footer() {
     return () => clearTimeout(timeout);
   }, []);
 
-  /* ===== Format Date & Time ===== */
+  /* ===== Online / Offline status ===== */
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const updateStatus = () => setIsOnline(navigator.onLine);
+    updateStatus();
+
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+
+    return () => {
+      window.removeEventListener('online', updateStatus);
+      window.removeEventListener('offline', updateStatus);
+    };
+  }, []);
+
+  /* ===== Format Time ===== */
   const formattedDateTime = useMemo(() => {
     if (!currentTime) return '';
     return currentTime.toLocaleString('te-IN', {
@@ -64,7 +83,6 @@ export default function Footer() {
     });
   }, [currentTime]);
 
-  /* ===== Sandhya Label ===== */
   const sandhyaLabel = useMemo(() => {
     if (!currentTime) return '';
     return getSandhyaLabel(currentTime);
@@ -91,19 +109,11 @@ export default function Footer() {
         <Typography
           variant="body2"
           fontWeight={600}
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-            opacity: 0.9,
-          }}
+          sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
         >
           <AccessTimeIcon fontSize="small" sx={{ opacity: 0.7 }} />
           ప్రస్తుత సమయం:
-          <Box
-            component="span"
-            sx={{ fontWeight: 700, color: 'primary.main', ml: 0.5 }}
-          >
+          <Box component="span" sx={{ fontWeight: 700, ml: 0.5 }}>
             {formattedDateTime}
           </Box>
         </Typography>
@@ -111,27 +121,26 @@ export default function Footer() {
         {/* ===== SANDHYA ===== */}
         <Typography
           variant="body2"
-          sx={{
-            fontWeight: 600,
-            letterSpacing: '0.3px',
-            color: 'secondary.main',
-          }}
+          sx={{ fontWeight: 600, color: 'secondary.main' }}
         >
           ప్రస్తుత సంధ్యా కాలం: {sandhyaLabel}
         </Typography>
+
+        {/* ===== ONLINE / OFFLINE ===== */}
+        <Chip
+          size="small"
+          icon={isOnline ? <WifiIcon /> : <WifiOffIcon />}
+          label={isOnline ? 'ఆన్‌లైన్' : 'ఆఫ్‌లైన్'}
+          color={isOnline ? 'success' : 'default'}
+          variant="outlined"
+        />
 
         <Divider sx={{ width: '60%', maxWidth: 320 }} />
 
         {/* ===== MESSAGE ===== */}
         <Typography
           variant="subtitle2"
-          sx={{
-            fontStyle: 'italic',
-            opacity: 0.85,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-          }}
+          sx={{ fontStyle: 'italic', display: 'flex', gap: 1 }}
         >
           <WbSunnyIcon fontSize="small" sx={{ color: 'warning.main' }} />
           సంధ్యావందనం చేయండి — చేయించండి
@@ -143,15 +152,19 @@ export default function Footer() {
           © {new Date().getFullYear()} వాజసనేయీ సంధ్యావందనం • ఆధ్యాత్మిక సేవలో
         </Typography>
 
-        {/* ===== AUTO DEPLOY INFO ===== */}
-        {deployTimestamp && (
+        {/* ===== BUILD INFO ===== */}
+        {buildDate && (
           <>
-            <Typography variant="caption" sx={{ opacity: 0.35 }}>
-              చివరి నవీకరణ:{' '}
-              {deployTimestamp.toLocaleDateString('te-IN', {
+            <Typography variant="caption" sx={{ opacity: 0.45 }}>
+              చివరి బిల్డ్:
+              {' '}
+              {buildDate.toLocaleString('te-IN', {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
               })}
             </Typography>
 
@@ -160,7 +173,6 @@ export default function Footer() {
             </Typography>
           </>
         )}
-
       </Stack>
     </Box>
   );

@@ -1,13 +1,12 @@
 /* ======================================================
-   🛕 Vajasaneya Sandhyā – FINAL UNIVERSAL SERVICE WORKER
-   Next.js App Router
-   Covers: app/, components/, data/, lib/, theme/
-   Online ≈ Offline | First-load safe | All devices
+   🛕 Vajasaneya Sandhyā – FINAL SAFE SERVICE WORKER
+   Next.js App Router | All devices
+   Online ≈ Offline | Stable | Production-ready
    ====================================================== */
 
-const CACHE_NAME = "vajasaneya-universal-final-v1";
+const CACHE_NAME = "vajasaneya-universal-final-v2";
 
-/* Core routes for instant offline start (no user clicks) */
+/* Core routes for instant offline start */
 const CORE_ROUTES = [
   "/",
   "/offline",
@@ -17,15 +16,16 @@ const CORE_ROUTES = [
 /* ================= INSTALL ================= */
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
       for (const url of CORE_ROUTES) {
         try {
           await cache.add(url);
         } catch {
-          /* ignore if not found */
+          /* ignore missing routes */
         }
       }
-    })
+    })()
   );
   self.skipWaiting();
 });
@@ -34,7 +34,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      // Enable navigation preload (fixes first-load issues)
+      // Enable navigation preload (fixes first load)
       if (self.registration.navigationPreload) {
         await self.registration.navigationPreload.enable();
       }
@@ -54,7 +54,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
 
-  // Only handle GET
+  // Only handle GET requests
   if (req.method !== "GET") return;
 
   event.respondWith(
@@ -62,20 +62,18 @@ self.addEventListener("fetch", (event) => {
       /* 🧭 PAGE NAVIGATION */
       if (req.mode === "navigate") {
         try {
-          // Use preload response if available (first-load fix)
+          // Use preload response if available
           const preload = await event.preloadResponse;
           if (preload) {
-            caches.open(CACHE_NAME).then((c) =>
-              c.put(req, preload.clone())
-            );
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(req, preload.clone()); // clone once
             return preload;
           }
 
-          const net = await fetch(req);
-          caches.open(CACHE_NAME).then((c) =>
-            c.put(req, net.clone())
-          );
-          return net;
+          const network = await fetch(req);
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(req, network.clone());
+          return network;
         } catch {
           return (
             (await caches.match(req)) ||
@@ -84,23 +82,20 @@ self.addEventListener("fetch", (event) => {
         }
       }
 
-      /* ⚡ EVERYTHING ELSE
-         - TS / TSX → JS chunks
-         - CSS
-         - Images
-         - Fonts
-         - Icons
-         - _next/static/*
-      */
+      /* ⚡ ASSETS: JS, CSS, IMAGES, FONTS, _next/static */
       const cached = await caches.match(req);
       if (cached) return cached;
 
       try {
-        const net = await fetch(req);
-        caches.open(CACHE_NAME).then((c) =>
-          c.put(req, net.clone())
-        );
-        return net;
+        const network = await fetch(req);
+
+        // Skip opaque responses (CDN / cross-origin safety)
+        if (network && network.type !== "opaque") {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(req, network.clone());
+        }
+
+        return network;
       } catch {
         return cached;
       }
