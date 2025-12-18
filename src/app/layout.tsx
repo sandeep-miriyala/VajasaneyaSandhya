@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   description: "వాజసనేయీ సంధ్యావందనం",
   manifest: "/manifest.json",
   icons: {
-    icon: "/favicon.ico.png",
-    shortcut: "/favicon.ico.png",
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
     apple: "/apple-touch-icon.png",
   },
 };
