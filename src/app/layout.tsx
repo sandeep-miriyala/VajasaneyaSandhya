@@ -17,6 +17,11 @@ export const metadata: Metadata = {
   title: "వాజసనేయీ సంధ్యావందనం",
   description: "వాజసనేయీ సంధ్యావందనం",
   manifest: "/manifest.json",
+  icons: {
+    icon: "/favicon.ico.png",
+    shortcut: "/favicon.ico.png",
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({
