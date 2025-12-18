@@ -1,20 +1,18 @@
 /* ======================================================
    🛕 Vajasaneya Sandhyā – FINAL SAFE SERVICE WORKER
-   Static Export | PWA | Production Stable
+   PWA | Vercel | Production Stable
    ====================================================== */
 
 const CACHE_NAME = "vajasaneya-static-v4";
 
-/* Offline fallback (must exist in out/) */
+/* Offline fallback (must exist in /public) */
 const OFFLINE_URL = "/offline.html";
 
 /* ================= INSTALL ================= */
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll([
-        OFFLINE_URL,
-      ])
+      cache.addAll([OFFLINE_URL])
     )
   );
   self.skipWaiting();
@@ -51,7 +49,6 @@ self.addEventListener("fetch", (event) => {
         try {
           const preload = await event.preloadResponse;
           if (preload) return preload;
-
           return await fetch(req);
         } catch {
           return await caches.match(OFFLINE_URL);
@@ -97,11 +94,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /* 🖼️ Images / CSS */
+  /* 🖼️ IMAGES, ICONS, CSS, FONTS */
   if (
-    req.destination === "icons" ||
+    req.destination === "image" ||
     req.destination === "style" ||
-    req.destination === "fonts"
+    req.destination === "font"
   ) {
     event.respondWith(cacheFirst(req));
     return;
