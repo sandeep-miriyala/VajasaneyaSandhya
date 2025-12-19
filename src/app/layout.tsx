@@ -11,7 +11,7 @@ import InstallAppPopup from "@/components/InstallAppPopup";
 import GlobalFontController from "@/components/GlobalFontController";
 import ClientProviders from "@/components/ClientProviders";
 import InstallAppFab from "@/components/InstallAppFab";
-
+import NetworkStatus from "@/components/NetworkStatus";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -66,6 +66,7 @@ export default function RootLayout({
           <InstallAppFab />
           <Chatbot />
           <InstallAppPopup />
+          <NetworkStatus />
         </ClientProviders>
       </body>
     </html>

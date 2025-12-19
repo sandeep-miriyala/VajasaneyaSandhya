@@ -53,6 +53,8 @@ export default function NavBar() {
   const ritualRef = useRef<HTMLDivElement>(null);
 
   const { mode, setMode } = useThemeMode();
+  const [mobileView, setMobileView] = useState<"main" | "your" | "rituals">("main");
+
 
   /* ---------- Close dropdowns on outside click ---------- */
   useEffect(() => {
@@ -88,9 +90,11 @@ export default function NavBar() {
     }, 2000);
   }, [ritualKeys]);
 
-  const closeMobileMenu = () => {
-    setMobileOpen(false);
-  };
+ const closeMobileMenu = () => {
+  setMobileOpen(false);
+  setMobileView("main");
+};
+
 
   return (
     <nav className="navbar">
@@ -180,57 +184,85 @@ export default function NavBar() {
         {/* MOBILE TOGGLE */}
         <button
           className="md:hidden p-2"
-          onClick={() => setMobileOpen(v => !v)}
+         onClick={() => {
+  setMobileOpen(v => !v);
+  setMobileView("main");
+}}
+
         >
           <HamburgerIcon open={mobileOpen} />
         </button>
       </div>
 
-      {/* MOBILE MENU */}
-      {mobileOpen && (
-        <div className="md:hidden mobile-menu">
-          <div className="p-4 mobile-menu-scroll space-y-3">
+   {mobileOpen && (
+  <div className="md:hidden mobile-menu p-4">
 
-            {MAIN_TABS.map(tab => (
-              <Link
-                key={tab.key}
-                href={tab.href}
-                onClick={closeMobileMenu}
-                className="mobile-menu-item"
-              >
-                <tab.icon size={16} /> {tab.label}
-              </Link>
-            ))}
+    {mobileView === "main" && (
+      <div className="space-y-3">
+        {MAIN_TABS.map(tab => (
+          <Link
+            key={tab.key}
+            href={tab.href}
+            onClick={closeMobileMenu}
+            className="mobile-menu-item"
+          >
+            {tab.label}
+          </Link>
+        ))}
 
-            <hr />
+        <button
+          className="mobile-menu-item text-left"
+          onClick={() => setMobileView("your")}
+        >
+          మీవి →
+        </button>
 
-            {YOUR_TABS.map(tab => (
-              <Link
-                key={tab.key}
-                href={tab.href}
-                onClick={closeMobileMenu}
-                className="mobile-menu-item"
-              >
-                <tab.icon size={16} /> {tab.label}
-              </Link>
-            ))}
+        <button
+          className="mobile-menu-item text-left"
+          onClick={() => setMobileView("rituals")}
+        >
+          సంధ్యావందనం →
+        </button>
+      </div>
+    )}
 
-            <hr />
+    {mobileView === "your" && (
+      <div className="space-y-3">
+        <button onClick={() => setMobileView("main")}>← Back</button>
 
-            {ritualKeys.map(k => (
-              <Link
-                key={k}
-                href={`/ritualsMantras/${k}`}
-                onClick={closeMobileMenu}
-                className="mobile-menu-item"
-              >
-                <BookOpen size={14} /> {ritualsMantras[k].title}
-              </Link>
-            ))}
+        {YOUR_TABS.map(tab => (
+          <Link
+            key={tab.key}
+            href={tab.href}
+            onClick={closeMobileMenu}
+            className="mobile-menu-item"
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </div>
+    )}
 
-          </div>
-        </div>
-      )}
+    {mobileView === "rituals" && (
+      <div className="space-y-3">
+        <button onClick={() => setMobileView("main")}>← Back</button>
+
+        {ritualKeys.map(k => (
+          <Link
+            key={k}
+            href={`/ritualsMantras/${k}`}
+            onClick={closeMobileMenu}
+            className="mobile-menu-item"
+          >
+            {ritualsMantras[k].title}
+          </Link>
+        ))}
+      </div>
+    )}
+
+  </div>
+)}
+
     </nav>
   );
 }
