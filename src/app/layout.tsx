@@ -1,3 +1,4 @@
+// app/layout.tsx
 import "./globals.css";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
@@ -32,23 +33,27 @@ export default function RootLayout({
   return (
     <html lang="te" suppressHydrationWarning>
       <head>
-        {/* 🔑 STATIC SERVICE WORKER REGISTRATION (PROD SAFE) */}
+        {/* 🔑 Service worker registration for public/sw.js */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js');
+              if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+                window.addEventListener('load', function () {
+                  navigator.serviceWorker
+                    .register('/sw.js')
+                    .catch(function (err) {
+                      console.error('SW registration failed', err);
+                    });
+                });
               }
             `,
           }}
         />
       </head>
 
-      <body>
+      <body className={inter.className}>
         <ClientProviders>
-          <div className={inter.className}>
-            <NavBar />
-          </div>
+          <NavBar />
 
           <GlobalFontController />
 

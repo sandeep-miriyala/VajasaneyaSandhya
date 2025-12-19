@@ -1,8 +1,9 @@
 import { notFound } from 'next/navigation';
 import { ritualsMantras, RitualData } from '@/data/ritualsMantras';
 import { RitualClientContent } from './RitualClientContent';
-
 import type { Metadata } from 'next';
+
+export const revalidate = false; // 🔒 STATIC FOREVER
 
 interface PageParams {
   slug: string;
@@ -16,35 +17,35 @@ export async function generateStaticParams() {
   return Object.keys(ritualsMantras).map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<PageParams> }): Promise<Metadata> {
-  const { slug } = await params;
-  const ritual = getRitualData(slug);
-
-  if (!ritual) {
-    return {
-      title: 'Ritual Not Found',
-    };
-  }
+export async function generateMetadata(
+  { params }: { params: PageParams }
+): Promise<Metadata> {
+  const ritual = getRitualData(params.slug);
 
   return {
-    title: ritual.title,
+    title: ritual ? ritual.title : 'Ritual Not Found',
   };
 }
 
-export default async function RitualPage({ params }: { params: Promise<PageParams> }) {
-  const { slug } = await params;
-  const ritual = getRitualData(slug);
+export default function RitualPage({ params }: { params: PageParams }) {
+  const ritual = getRitualData(params.slug);
 
-  if (!ritual) {
-    notFound();
-  }
+  if (!ritual) notFound();
 
   const ritualSlugs = Object.keys(ritualsMantras);
-  const currentIndex = ritualSlugs.indexOf(slug);
+  const currentIndex = ritualSlugs.indexOf(params.slug);
+
   const prevSlug = currentIndex > 0 ? ritualSlugs[currentIndex - 1] : null;
-  const nextSlug = currentIndex < ritualSlugs.length - 1 ? ritualSlugs[currentIndex + 1] : null;
+  const nextSlug =
+    currentIndex < ritualSlugs.length - 1
+      ? ritualSlugs[currentIndex + 1]
+      : null;
 
   return (
-    <RitualClientContent ritual={ritual} prevSlug={prevSlug} nextSlug={nextSlug} />
+    <RitualClientContent
+      ritual={ritual}
+      prevSlug={prevSlug}
+      nextSlug={nextSlug}
+    />
   );
 }
