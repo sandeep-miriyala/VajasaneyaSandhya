@@ -10,11 +10,7 @@ import {
   Clock,
   CalendarDays,
   Menu,
-  ArrowLeft,
   User,
-  Sun as SunIcon,
-  Moon as MoonIcon,
-  Settings as SettingsIcon,
 } from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
@@ -43,8 +39,6 @@ const SILENT_BASE_ROUTES = [
   "/KshetraSankalpa",
 ];
 
-type MobileView = "main" | "your" | "rituals";
-
 /* ------------------ COMPONENT ------------------ */
 
 export default function NavBar() {
@@ -52,7 +46,6 @@ export default function NavBar() {
   const ritualKeys = Object.keys(ritualsMantras);
 
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileView, setMobileView] = useState<MobileView>("main");
   const [yourOpen, setYourOpen] = useState(false);
   const [ritualOpen, setRitualOpen] = useState(false);
 
@@ -61,7 +54,7 @@ export default function NavBar() {
 
   const { mode, setMode } = useThemeMode();
 
-  /* ---------- Close desktop dropdowns on outside click ---------- */
+  /* ---------- Close dropdowns on outside click ---------- */
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (yourRef.current && !yourRef.current.contains(e.target as Node)) {
@@ -75,7 +68,7 @@ export default function NavBar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  /* ---------- ✅ SILENT NAVBAR + RITUAL PRELOAD (ONE TIME) ---------- */
+  /* ---------- ✅ SILENT PRELOAD (ONE TIME) ---------- */
   useEffect(() => {
     if (!navigator.onLine) return;
     if (!("serviceWorker" in navigator)) return;
@@ -84,18 +77,12 @@ export default function NavBar() {
     if (sessionStorage.getItem(KEY)) return;
     sessionStorage.setItem(KEY, "true");
 
-    const ritualRoutes = ritualKeys.map(
-      (k) => `/ritualsMantras/${k}`
-    );
+    const ritualRoutes = ritualKeys.map(k => `/ritualsMantras/${k}`);
 
-    const ALL_ROUTES = [
-      ...SILENT_BASE_ROUTES,
-      ...ritualRoutes,
-    ];
+    const ALL_ROUTES = [...SILENT_BASE_ROUTES, ...ritualRoutes];
 
-    // wait for SW to activate
     setTimeout(() => {
-      ALL_ROUTES.forEach((route) => {
+      ALL_ROUTES.forEach(route => {
         fetch(route).catch(() => {});
       });
     }, 2000);
@@ -103,32 +90,71 @@ export default function NavBar() {
 
   const closeMobileMenu = () => {
     setMobileOpen(false);
-    setMobileView("main");
   };
 
   return (
     <nav className="navbar">
       <div className="navbar-container">
 
-        {/* LEFT: LOGO + THEME */}
+        {/* LEFT: LOGO */}
         <div className="flex items-center gap-3">
           <Link href="/" className="flex items-center gap-2 p-2">
-            <Image src="/icons/LogoStand.png" alt="Logo" width={48} height={34} priority />
-            <span className="font-extrabold text-2xl tracking-wide" style={{ color: "#ffeb99" }}>
+            <Image
+              src="/icons/LogoStand.png"
+              alt="Logo"
+              width={48}
+              height={34}
+              priority
+            />
+            <span
+              className="font-extrabold text-2xl tracking-wide"
+              style={{ color: "#ffeb99" }}
+            >
               వాజసనేయీ సంధ్యావందనం
             </span>
           </Link>
         </div>
 
-        {/* RIGHT: DESKTOP MENU */}
-        <div className="hidden md:flex right-items">
+        {/* DESKTOP MENU */}
+        <div className="hidden md:flex right-items gap-2">
+
+          {/* MAIN */}
           {MAIN_TABS.map(tab => (
-            <Link key={tab.key} href={tab.href} className="nav-btn">
+            <Link
+              key={tab.key}
+              href={tab.href}
+              className={`nav-btn ${pathname === tab.href ? "active" : ""}`}
+            >
               <tab.icon size={16} />
               {tab.label}
             </Link>
           ))}
 
+          {/* YOUR */}
+          <div ref={yourRef} className="relative">
+            <button onClick={() => setYourOpen(v => !v)} className="nav-btn">
+              <User size={16} /> మీవి
+            </button>
+
+            {yourOpen && (
+              <div className="dropdown-menu">
+                {YOUR_TABS.map(tab => (
+                  <Link
+                    key={tab.key}
+                    href={tab.href}
+                    onClick={() => setYourOpen(false)}
+                    className={`dropdown-link ${
+                      pathname === tab.href ? "active" : ""
+                    }`}
+                  >
+                    <tab.icon size={14} /> {tab.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* RITUALS */}
           <div ref={ritualRef} className="relative">
             <button onClick={() => setRitualOpen(v => !v)} className="nav-btn">
               <Menu size={16} /> సంధ్యావందనం
@@ -152,7 +178,10 @@ export default function NavBar() {
         </div>
 
         {/* MOBILE TOGGLE */}
-        <button className="md:hidden p-2" onClick={() => setMobileOpen(v => !v)}>
+        <button
+          className="md:hidden p-2"
+          onClick={() => setMobileOpen(v => !v)}
+        >
           <HamburgerIcon open={mobileOpen} />
         </button>
       </div>
@@ -160,7 +189,34 @@ export default function NavBar() {
       {/* MOBILE MENU */}
       {mobileOpen && (
         <div className="md:hidden mobile-menu">
-          <div className="p-4 mobile-menu-scroll">
+          <div className="p-4 mobile-menu-scroll space-y-3">
+
+            {MAIN_TABS.map(tab => (
+              <Link
+                key={tab.key}
+                href={tab.href}
+                onClick={closeMobileMenu}
+                className="mobile-menu-item"
+              >
+                <tab.icon size={16} /> {tab.label}
+              </Link>
+            ))}
+
+            <hr />
+
+            {YOUR_TABS.map(tab => (
+              <Link
+                key={tab.key}
+                href={tab.href}
+                onClick={closeMobileMenu}
+                className="mobile-menu-item"
+              >
+                <tab.icon size={16} /> {tab.label}
+              </Link>
+            ))}
+
+            <hr />
+
             {ritualKeys.map(k => (
               <Link
                 key={k}
@@ -171,6 +227,7 @@ export default function NavBar() {
                 <BookOpen size={14} /> {ritualsMantras[k].title}
               </Link>
             ))}
+
           </div>
         </div>
       )}
