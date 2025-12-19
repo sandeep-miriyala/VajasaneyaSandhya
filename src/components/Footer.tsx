@@ -23,22 +23,22 @@ export default function Footer() {
   const [currentTime, setCurrentTime] = useState<Date | null>(null);
   const [isOnline, setIsOnline] = useState(true);
 
-  /* ===== GIT & BUILD INFO ===== */
-  const commitHash =
-    process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? null;
+  /* ===== BUILD INFO (Vercel-safe) ===== */
+  const commitHash = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? null;
+  const buildTimeRaw = process.env.NEXT_PUBLIC_DEPLOY_TIME ?? null;
 
-  const buildTimeRaw =
-    process.env.NEXT_PUBLIC_DEPLOY_TIME ?? null;
-
-  const buildDate =
-    buildTimeRaw ? new Date(Number(buildTimeRaw)) : null;
+  const buildDate = buildTimeRaw
+    ? new Date(Number(buildTimeRaw))
+    : null;
 
   const appVersion = commitHash
     ? `v1.1 (${commitHash.slice(0, 7)})`
     : 'v1.1';
 
-  /* ===== Clock (minute aligned) ===== */
+  /* ===== Clock (minute aligned, memory-safe) ===== */
   useEffect(() => {
+    let interval: NodeJS.Timeout;
+
     const update = () => setCurrentTime(new Date());
     update();
 
@@ -47,17 +47,17 @@ export default function Footer() {
 
     const timeout = setTimeout(() => {
       update();
-      const interval = setInterval(update, 60_000);
-      return () => clearInterval(interval);
+      interval = setInterval(update, 60_000);
     }, delay);
 
-    return () => clearTimeout(timeout);
+    return () => {
+      clearTimeout(timeout);
+      if (interval) clearInterval(interval);
+    };
   }, []);
 
-  /* ===== Online / Offline status ===== */
+  /* ===== Online / Offline ===== */
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-
     const updateStatus = () => setIsOnline(navigator.onLine);
     updateStatus();
 
@@ -131,8 +131,9 @@ export default function Footer() {
           size="small"
           icon={isOnline ? <WifiIcon /> : <WifiOffIcon />}
           label={isOnline ? 'ఆన్‌లైన్' : 'ఆఫ్‌లైన్'}
-          color={isOnline ? 'success' : 'default'}
+          color={isOnline ? 'success' : 'warning'}
           variant="outlined"
+          aria-live="polite"
         />
 
         <Divider sx={{ width: '60%', maxWidth: 320 }} />
