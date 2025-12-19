@@ -1,7 +1,7 @@
 /* ======================================================
    🛕 Vajasaneya Sandhyā – FINAL SERVICE WORKER
    Offline-First | Next.js App Router | Vercel
-   ====================================================== */
+   ===================================================== */
 
 const CACHE_NAME = "vajasaneya-runtime-v5";
 const OFFLINE_URL = "/offline.html";
@@ -9,9 +9,18 @@ const OFFLINE_URL = "/offline.html";
 /* ================= INSTALL ================= */
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.add(OFFLINE_URL))
+    (async () => {
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        // Precache offline shell (must be 200 and exist in /public)
+        await cache.add(OFFLINE_URL);
+      } catch (err) {
+        // Do not fail install if offline.html is temporarily unreachable
+        console.error("Failed to precache offline page", err);
+      }
+      self.skipWaiting();
+    })()
   );
-  self.skipWaiting();
 });
 
 /* ================= ACTIVATE ================= */
@@ -45,14 +54,16 @@ self.addEventListener("fetch", (event) => {
         const cache = await caches.open(CACHE_NAME);
         try {
           const preload = await event.preloadResponse;
-          const response = preload || await fetch(req);
+          const response = preload || (await fetch(req));
 
           // 🔑 cache HTML pages for offline use
-          await cache.put(req, response.clone());
+          if (response && response.ok) {
+            await cache.put(req, response.clone());
+          }
           return response;
         } catch {
           const cached = await cache.match(req);
-          return cached || caches.match(OFFLINE_URL);
+          return cached || (await caches.match(OFFLINE_URL));
         }
       })()
     );
@@ -75,7 +86,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /* 🌐 Everything else → network */
+  /* 🌐 Everything else → network (no special handling) */
 });
 
 /* ================= HELPERS ================= */
@@ -85,9 +96,21 @@ async function cacheFirst(req) {
   const cached = await cache.match(req);
   if (cached) return cached;
 
-  const network = await fetch(req);
-  if (network && network.ok) {
-    await cache.put(req, network.clone());
+  try {
+    const network = await fetch(req);
+    if (network && network.ok) {
+      await cache.put(req, network.clone());
+    }
+    return network;
+  } catch (err) {
+    // Optional: last-resort fallback for assets
+    const fallback = await caches.match(OFFLINE_URL);
+    return (
+      fallback ||
+      new Response("Offline", {
+        status: 503,
+        headers: { "Content-Type": "text/plain" },
+      })
+    );
   }
-  return network;
 }
