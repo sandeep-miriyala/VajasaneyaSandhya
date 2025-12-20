@@ -1,8 +1,7 @@
 /** @type {import('next').NextConfig} */
 module.exports = {
-  output: "export",
   images: {
-    unoptimized: true, // 🔑 critical for offline
+    unoptimized: true,
   },
   srcDir: "src",
 };
