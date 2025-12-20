@@ -92,7 +92,7 @@ export default function SelfTestPage() {
       setTriggeringE2E(true);
       setE2eMessage(null);
 
-      const res = await fetch("/api/run-e2e", { method: "POST" });
+      const res = await fetch("/api", { method: "POST" });
 
       if (res.ok) {
         setE2eMessage(
