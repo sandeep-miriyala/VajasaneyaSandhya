@@ -100,7 +100,7 @@ export default function SelfTestPage() {
       setE2eMessage(null);
       setE2eTests(null);
 
-      const res = await fetch("/api/", { method: "POST" });
+      const res = await fetch("/api/e2e", { method: "POST" });
       const data = await res.json().catch(() => ({} as any));
 
       if (!res.ok || data.error) {
