@@ -114,27 +114,44 @@ export default function SelfTestPage() {
 
   /* ================= SECTION 4 LOGIC ================= */
 
-  async function runAllE2ETests() {
-    try {
-      setRunningAllE2E(true);
-      setAllE2eMessage("GitHub Actions ద్వారా E2E టెస్టులు నడుస్తున్నాయి…");
-      setFullReport(null);
+ async function runAllE2ETests() {
+  try {
+    setRunningAllE2E(true);
+    setAllE2eMessage("GitHub Actions ద్వారా E2E టెస్టులు నడుస్తున్నాయి…");
 
-      const res = await fetch("/api/run-e2e", { method: "POST" });
-      if (!res.ok) {
-        setAllE2eMessage("E2E టెస్టులు ప్రారంభించలేకపోయాం");
-        return;
-      }
-
-      const payload = await res.json();
-      setFullReport(payload.data);
-      setAllE2eMessage("GitHub Actions ద్వారా E2E టెస్టులు పూర్తయ్యాయి");
-    } catch (err) {
-      setAllE2eMessage("Error: " + String(err));
-    } finally {
-      setRunningAllE2E(false);
+    const res = await fetch("/api/run-e2e", { method: "POST" });
+    if (!res.ok) {
+      setAllE2eMessage("E2E టెస్టులు ప్రారంభించలేకపోయాం");
+      return;
     }
+
+    const payload = await res.json();
+    console.log("Full E2E Report:", payload);
+
+    // ✅ Keep for UI rendering
+    setFullReport(payload.data);
+
+    // ✅ Download as file (browser-safe)
+    const blob = new Blob(
+      [JSON.stringify(payload.data, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "playwright-report.json";
+    a.click();
+    URL.revokeObjectURL(url);
+
+    setAllE2eMessage("E2E టెస్టులు పూర్తయ్యాయి (JSON డౌన్‌లోడ్ అయ్యింది)");
+  } catch (err) {
+    setAllE2eMessage("Error: " + String(err));
+  } finally {
+    setRunningAllE2E(false);
   }
+}
+
 
   /* ================= UI ================= */
 
