@@ -12,24 +12,24 @@
     "maxFailures": 0,
     "metadata": {
       "ci": {
-        "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/3ea984205107f666af51c1e9066a256a678d486e",
-        "commitHash": "3ea984205107f666af51c1e9066a256a678d486e",
-        "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20401574169"
+        "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/3bdfe32f2d6557a96a5296be6418c5e51dd7f794",
+        "commitHash": "3bdfe32f2d6557a96a5296be6418c5e51dd7f794",
+        "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20401762402"
       },
       "gitCommit": {
-        "shortHash": "3ea9842",
-        "hash": "3ea984205107f666af51c1e9066a256a678d486e",
+        "shortHash": "3bdfe32",
+        "hash": "3bdfe32f2d6557a96a5296be6418c5e51dd7f794",
         "subject": "Update Playwright E2E report",
         "body": "Update Playwright E2E report\n",
         "author": {
           "name": "github-actions",
           "email": "github-actions@github.com",
-          "time": 1766273394000
+          "time": 1766273657000
         },
         "committer": {
           "name": "github-actions",
           "email": "github-actions@github.com",
-          "time": 1766273394000
+          "time": 1766273657000
         },
         "branch": "main"
       },
@@ -56,24 +56,24 @@
         "retries": 0,
         "metadata": {
           "ci": {
-            "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/3ea984205107f666af51c1e9066a256a678d486e",
-            "commitHash": "3ea984205107f666af51c1e9066a256a678d486e",
-            "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20401574169"
+            "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/3bdfe32f2d6557a96a5296be6418c5e51dd7f794",
+            "commitHash": "3bdfe32f2d6557a96a5296be6418c5e51dd7f794",
+            "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20401762402"
           },
           "gitCommit": {
-            "shortHash": "3ea9842",
-            "hash": "3ea984205107f666af51c1e9066a256a678d486e",
+            "shortHash": "3bdfe32",
+            "hash": "3bdfe32f2d6557a96a5296be6418c5e51dd7f794",
             "subject": "Update Playwright E2E report",
             "body": "Update Playwright E2E report\n",
             "author": {
               "name": "github-actions",
               "email": "github-actions@github.com",
-              "time": 1766273394000
+              "time": 1766273657000
             },
             "committer": {
               "name": "github-actions",
               "email": "github-actions@github.com",
-              "time": 1766273394000
+              "time": 1766273657000
             },
             "branch": "main"
           },
@@ -120,12 +120,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2365,
+                  "duration": 3765,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2025-12-20T23:34:12.195Z",
+                  "startTime": "2025-12-20T23:53:12.775Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -154,12 +154,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1250,
+                  "duration": 1451,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2025-12-20T23:34:16.100Z",
+                  "startTime": "2025-12-20T23:53:18.346Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -177,8 +177,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2025-12-20T23:34:11.442Z",
-    "duration": 5983.522,
+    "startTime": "2025-12-20T23:53:12.038Z",
+    "duration": 7836.671000000001,
     "expected": 2,
     "skipped": 0,
     "unexpected": 0,
