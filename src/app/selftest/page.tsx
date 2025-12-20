@@ -220,78 +220,74 @@ export default function SelfTestPage() {
       </section>
 
       {/* ========== SECTION 4 (FULL REPORT) ========== */}
-      <section className="w-full max-w-3xl border-t pt-6">
-        <h2 className="font-semibold mb-3">
-          ④ అన్ని E2E టెస్ట్ కేసులు – పూర్తి నివేదిక
-        </h2>
+{/* ========== SECTION 4 – FINAL TABLE ========== */}
+<section className="w-full max-w-4xl border-t pt-6">
+  <h2 className="font-semibold mb-3">
+    ④ అన్ని E2E టెస్ట్ కేసులు – ఫలితాల పట్టిక
+  </h2>
 
-        <button
-          onClick={runAllE2ETests}
-          disabled={runningAllE2E}
-          className="px-4 py-2 rounded bg-purple-700 text-white flex items-center gap-2 disabled:opacity-60"
-        >
-          <PlayArrowIcon />
-          {runningAllE2E ? "E2E టెస్టులు నడుస్తున్నాయి…" : "Run All E2E Test Cases"}
-        </button>
+  <button
+    onClick={runAllE2ETests}
+    disabled={runningAllE2E}
+    className="px-4 py-2 rounded bg-purple-700 text-white flex items-center gap-2 disabled:opacity-60"
+  >
+    <PlayArrowIcon />
+    {runningAllE2E ? "E2E టెస్టులు నడుస్తున్నాయి…" : "Run All E2E Test Cases"}
+  </button>
 
-        {allE2eMessage && (
-          <div className="mt-3 text-sm font-semibold">{allE2eMessage}</div>
+  {allE2eMessage && (
+    <div className="mt-3 text-sm font-semibold">{allE2eMessage}</div>
+  )}
+
+  {/* ===== SHOW TABLE ONLY AFTER SUCCESS ===== */}
+  {fullReport?.suites && (
+    <table className="mt-6 w-full border border-gray-300 bg-white text-sm">
+      <thead className="bg-gray-100">
+        <tr>
+          <th className="border px-3 py-2 text-left">Test Case</th>
+          <th className="border px-3 py-2 text-left">Status</th>
+          <th className="border px-3 py-2 text-left">Duration (ms)</th>
+          <th className="border px-3 py-2 text-left">Start Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {fullReport.suites.flatMap((suite: any) =>
+          suite.specs.flatMap((spec: any) =>
+            spec.tests.map((test: any, idx: number) => {
+              const result = test.results?.[0];
+              const passed = result?.status === "passed";
+
+              return (
+                <tr key={`${spec.id}-${idx}`}>
+                  <td className="border px-3 py-2">
+                    {spec.title}
+                  </td>
+
+                  <td
+                    className={`border px-3 py-2 font-semibold ${
+                      passed ? "text-green-700" : "text-red-700"
+                    }`}
+                  >
+                    {result?.status}
+                  </td>
+
+                  <td className="border px-3 py-2">
+                    {result?.duration}
+                  </td>
+
+                  <td className="border px-3 py-2 text-gray-600">
+                    {new Date(result?.startTime).toLocaleTimeString()}
+                  </td>
+                </tr>
+              );
+            })
+          )
         )}
+      </tbody>
+    </table>
+  )}
+</section>
 
-        {/* ===== SUMMARY ===== */}
-        {fullReport?.stats && (
-          <div className="mt-4 p-4 rounded bg-blue-50 border space-y-1 text-sm">
-            <div className="font-semibold text-blue-800">🧪 టెస్ట్ సారాంశం</div>
-            <div>మొత్తం టెస్టులు: {fullReport.stats.expected}</div>
-            <div>విఫలమైనవి: {fullReport.stats.unexpected}</div>
-            <div>Skipped: {fullReport.stats.skipped}</div>
-            <div>
-              సమయం: {(fullReport.stats.duration / 1000).toFixed(2)} సెకన్లు
-            </div>
-          </div>
-        )}
-
-        {/* ===== FULL TREE ===== */}
-        {fullReport?.suites?.map((suite: any) => (
-          <div key={suite.title} className="mt-6">
-            <h3 className="font-bold text-lg">📁 {suite.title}</h3>
-
-            {suite.specs?.map((spec: any) => (
-              <div key={spec.id} className="mt-3 ml-4">
-                <div className="font-semibold">🧪 {spec.title}</div>
-
-                {spec.tests?.map((test: any, idx: number) => {
-                  const result = test.results?.[0];
-                  const passed = result?.status === "passed";
-
-                  return (
-                    <div
-                      key={idx}
-                      className="ml-6 mt-1 flex items-center gap-2 text-sm"
-                    >
-                      {passed ? (
-                        <CheckCircleIcon
-                          fontSize="small"
-                          className="text-green-700"
-                        />
-                      ) : (
-                        <CancelIcon
-                          fontSize="small"
-                          className="text-red-700"
-                        />
-                      )}
-                      <span>{test.expectedStatus}</span>
-                      <span className="text-gray-500">
-                        ({result?.duration} ms)
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        ))}
-      </section>
     </main>
   );
 }
