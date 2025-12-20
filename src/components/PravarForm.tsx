@@ -210,7 +210,8 @@ ${details}
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="మీ పేరు"
-          className="w-full p-2 border rounded text-sm sm:text-base"
+          className="w-full p-2 border rounded text-sm sm:text-base" 
+         data-testid="pravar-name-input"
         />
       </label>
 

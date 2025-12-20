@@ -29,6 +29,7 @@ const YOUR_TABS = [
   { key: "panchangamu", label: "పంచాంగము", href: "/panchangamu", icon: CalendarDays },
   { key: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker", icon: Clock },
   { key: "kshetrasankalpa", label: "kshetrasankalpa", href: "/kshetrasankalpa", icon: Clock },
+  { key: "selftest", label: "సైట్ స్వీయ పరీక్ష", href: "/selftest", icon: Sun },
 ];
 
 /* ✅ SILENT PRELOAD BASE ROUTES */
@@ -38,6 +39,7 @@ const SILENT_BASE_ROUTES = [
   "/panchangamu",
   "/practicetracker",
   "/kshetrasankalpa",
+  "/selftest",
 ];
 
 /* ------------------ COMPONENT ------------------ */
@@ -55,6 +57,7 @@ export default function NavBar() {
 
   const { mode, setMode } = useThemeMode();
   const [mobileView, setMobileView] = useState<"main" | "your" | "rituals">("main");
+
   /* ---------- Close dropdowns on outside click ---------- */
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -79,7 +82,6 @@ export default function NavBar() {
     sessionStorage.setItem(KEY, "true");
 
     const ritualRoutes = ritualKeys.map(k => `/ritualsMantras/${k}`);
-
     const ALL_ROUTES = [...SILENT_BASE_ROUTES, ...ritualRoutes];
 
     setTimeout(() => {
@@ -89,19 +91,21 @@ export default function NavBar() {
     }, 2000);
   }, [ritualKeys]);
 
- const closeMobileMenu = () => {
-  setMobileOpen(false);
-  setMobileView("main");
-};
-
+  const closeMobileMenu = () => {
+    setMobileOpen(false);
+    setMobileView("main");
+  };
 
   return (
     <nav className="navbar">
       <div className="navbar-container">
-
         {/* LEFT: LOGO */}
         <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2 p-2">
+          <Link
+            href="/"
+            className="flex items-center gap-2 p-2"
+            data-testid="nav-logo-link"
+          >
             <Image
               src="/icons/LogoStand.png"
               alt="Logo"
@@ -115,30 +119,33 @@ export default function NavBar() {
             >
               వాజసనేయీ సంధ్యావందనం
             </span>
-          </Link> {/* Theme toggle – visible on both desktop and mobile */}
-  <button
-    type="button"
-    onClick={() => setMode(mode === "dark" ? "light" : "dark")}
-    className="p-2 rounded-full border border-yellow-400/40 hover:bg-yellow-400/10 transition-colors"
-    aria-label="Toggle theme"
-  >
-    {mode === "dark" ? (
-      <Sun className="w-5 h-5 text-yellow-300" />
-    ) : (
-      <Moon className="w-5 h-5 text-yellow-300" />
-    )}
-  </button>
+          </Link>
+
+          {/* Theme toggle – visible on both desktop and mobile */}
+          <button
+            type="button"
+            onClick={() => setMode(mode === "dark" ? "light" : "dark")}
+            className="p-2 rounded-full border border-yellow-400/40 hover:bg-yellow-400/10 transition-colors"
+            aria-label="థీమ్ మార్చు"
+            data-testid="nav-theme-toggle"
+          >
+            {mode === "dark" ? (
+              <Sun className="w-5 h-5 text-yellow-300" />
+            ) : (
+              <Moon className="w-5 h-5 text-yellow-300" />
+            )}
+          </button>
         </div>
 
         {/* DESKTOP MENU */}
         <div className="hidden md:flex right-items gap-2">
-
           {/* MAIN */}
           {MAIN_TABS.map(tab => (
             <Link
               key={tab.key}
               href={tab.href}
               className={`nav-btn ${pathname === tab.href ? "active" : ""}`}
+              data-testid={`nav-main-${tab.key}`}
             >
               <tab.icon size={16} />
               {tab.label}
@@ -147,12 +154,16 @@ export default function NavBar() {
 
           {/* YOUR */}
           <div ref={yourRef} className="relative">
-            <button onClick={() => setYourOpen(v => !v)} className="nav-btn">
+            <button
+              onClick={() => setYourOpen(v => !v)}
+              className="nav-btn"
+              data-testid="nav-your-menu-button"
+            >
               <User size={16} /> మీవి
             </button>
 
             {yourOpen && (
-              <div className="dropdown-menu">
+              <div className="dropdown-menu" data-testid="nav-your-menu">
                 {YOUR_TABS.map(tab => (
                   <Link
                     key={tab.key}
@@ -161,6 +172,7 @@ export default function NavBar() {
                     className={`dropdown-link ${
                       pathname === tab.href ? "active" : ""
                     }`}
+                    data-testid={`nav-your-${tab.key}`}
                   >
                     <tab.icon size={14} /> {tab.label}
                   </Link>
@@ -171,18 +183,30 @@ export default function NavBar() {
 
           {/* RITUALS */}
           <div ref={ritualRef} className="relative">
-            <button onClick={() => setRitualOpen(v => !v)} className="nav-btn">
+            <button
+              onClick={() => setRitualOpen(v => !v)}
+              className="nav-btn"
+              data-testid="nav-rituals-menu-button"
+            >
               <Menu size={16} /> సంధ్యావందనం
             </button>
 
             {ritualOpen && (
-              <div className="dropdown-menu scrollable-submenu">
+              <div
+                className="dropdown-menu scrollable-submenu"
+                data-testid="nav-rituals-menu"
+              >
                 {ritualKeys.map(k => (
                   <Link
                     key={k}
                     href={`/ritualsMantras/${k}`}
                     onClick={() => setRitualOpen(false)}
                     className="dropdown-link"
+                    data-testid={
+                      k === "sandhyavandanam"
+                        ? "nav-ritual-sandhyavandanam"
+                        : `nav-ritual-${k}`
+                    }
                   >
                     <BookOpen size={14} /> {ritualsMantras[k].title}
                   </Link>
@@ -195,85 +219,103 @@ export default function NavBar() {
         {/* MOBILE TOGGLE */}
         <button
           className="md:hidden p-2"
-         onClick={() => {
-  setMobileOpen(v => !v);
-  setMobileView("main");
-}}
-
+          onClick={() => {
+            setMobileOpen(v => !v);
+            setMobileView("main");
+          }}
+          data-testid="nav-mobile-toggle"
         >
           <HamburgerIcon open={mobileOpen} />
         </button>
       </div>
 
-   {mobileOpen && (
-  <div className="md:hidden mobile-menu p-4">
-
-    {mobileView === "main" && (
-      <div className="space-y-3">
-        {MAIN_TABS.map(tab => (
-          <Link
-            key={tab.key}
-            href={tab.href}
-            onClick={closeMobileMenu}
-            className="mobile-menu-item"
-          >
-            {tab.label}
-          </Link>
-        ))}
-
-        <button
-          className="mobile-menu-item text-left"
-          onClick={() => setMobileView("your")}
+      {/* MOBILE MENU */}
+      {mobileOpen && (
+        <div
+          className="md:hidden mobile-menu p-4"
+          data-testid="nav-mobile-menu"
         >
-          మీవి →
-        </button>
+          {mobileView === "main" && (
+            <div className="space-y-3">
+              {MAIN_TABS.map(tab => (
+                <Link
+                  key={tab.key}
+                  href={tab.href}
+                  onClick={closeMobileMenu}
+                  className="mobile-menu-item"
+                  data-testid={`nav-mobile-main-${tab.key}`}
+                >
+                  {tab.label}
+                </Link>
+              ))}
 
-        <button
-          className="mobile-menu-item text-left"
-          onClick={() => setMobileView("rituals")}
-        >
-          సంధ్యావందనం →
-        </button>
-      </div>
-    )}
+              <button
+                className="mobile-menu-item text-left"
+                onClick={() => setMobileView("your")}
+                data-testid="nav-mobile-your-switch"
+              >
+                మీవి →
+              </button>
 
-    {mobileView === "your" && (
-      <div className="space-y-3">
-        <button onClick={() => setMobileView("main")}>← Back</button>
+              <button
+                className="mobile-menu-item text-left"
+                onClick={() => setMobileView("rituals")}
+                data-testid="nav-mobile-rituals-switch"
+              >
+                సంధ్యావందనం →
+              </button>
+            </div>
+          )}
 
-        {YOUR_TABS.map(tab => (
-          <Link
-            key={tab.key}
-            href={tab.href}
-            onClick={closeMobileMenu}
-            className="mobile-menu-item"
-          >
-            {tab.label}
-          </Link>
-        ))}
-      </div>
-    )}
+          {mobileView === "your" && (
+            <div className="space-y-3">
+              <button
+                onClick={() => setMobileView("main")}
+                className="mobile-menu-item text-left"
+                data-testid="nav-mobile-your-back"
+              >
+                ← Back
+              </button>
 
-    {mobileView === "rituals" && (
-      <div className="space-y-3">
-        <button onClick={() => setMobileView("main")}>← Back</button>
+              {YOUR_TABS.map(tab => (
+                <Link
+                  key={tab.key}
+                  href={tab.href}
+                  onClick={closeMobileMenu}
+                  className="mobile-menu-item"
+                  data-testid={`nav-mobile-your-${tab.key}`}
+                >
+                  {tab.label}
+                </Link>
+              ))}
+            </div>
+          )}
 
-        {ritualKeys.map(k => (
-          <Link
-            key={k}
-            href={`/ritualsMantras/${k}`}
-            onClick={closeMobileMenu}
-            className="mobile-menu-item"
-          >
-            {ritualsMantras[k].title}
-          </Link>
-        ))}
-      </div>
-    )}
+          {mobileView === "rituals" && (
+            <div className="space-y-3">
+              <button
+                onClick={() => setMobileView("main")}
+                className="mobile-menu-item text-left"
+                data-testid="nav-mobile-rituals-back"
+              >
+                ← Back
+              </button>
 
-  </div>
-)}
-
+              {ritualKeys.map(k => (
+                <Link
+                  key={k}
+                  href={`/ritualsMantras/${k}`}
+                  onClick={closeMobileMenu}
+                  className="mobile-menu-item"
+                  data-testid={`nav-mobile-ritual-${k}`}
+                >
+                  {ritualsMantras[k].title}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </nav>
   );
 }

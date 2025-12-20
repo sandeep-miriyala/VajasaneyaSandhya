@@ -103,6 +103,7 @@ export default function Kshetra() {
         padding: "1.5rem",
         fontFamily: "'Noto Serif Telugu', serif",
       }}
+        data-testid="kshetra-sankalpa-form"
     >
       <div style={{ width: "100%", maxWidth: 900 }}>
         {/* ------------------ HEADER ------------------ */}
