@@ -3,7 +3,11 @@ import { NextResponse } from "next/server";
 export async function POST() {
   try {
     const token = process.env.GH_E2E_TOKEN;
+  console.log("run-e2e route invoked");
+  console.log(token ? "GH_E2E_TOKEN is set" : "GH_E2E_TOKEN is NOT set");
+  
     if (!token) {
+      console.error("GH_E2E_TOKEN missing");
       return NextResponse.json(
         { error: "GH_E2E_TOKEN missing" },
         { status: 500 }
@@ -25,14 +29,17 @@ export async function POST() {
 
     if (!resp.ok) {
       const text = await resp.text();
+      console.error("GitHub dispatch failed", resp.status, text);
       return NextResponse.json(
-        { error: "GitHub API failed", details: text, status: resp.status },
+        { error: "GitHub API failed", status: resp.status, details: text },
         { status: 500 }
       );
     }
 
+    console.log("GitHub dispatch ok", resp.status);
     return NextResponse.json({ ok: true });
   } catch (e: any) {
+    console.error("run-e2e route exception", e);
     return NextResponse.json(
       { error: e.message ?? "Unknown error" },
       { status: 500 }
