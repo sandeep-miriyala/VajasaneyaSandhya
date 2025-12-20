@@ -1,12 +1,19 @@
 // playwright.config.ts
 import { defineConfig } from "@playwright/test";
 
+/**
+ * Priority:
+ * 1. PLAYWRIGHT_BASE_URL (if set)
+ * 2. localhost:3000 (default dev)
+ */
+const baseURL =
+  process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000";
+
 export default defineConfig({
   testDir: "./src/tests",
+
   use: {
-    baseURL: "http://localhost:3000", // Next.js dev server
+    baseURL,
     headless: true,
   },
 });
-// To run tests, ensure your Next.js app is running on localhost:3000
-// You can start it with `npm run dev` or `yarn dev`

@@ -1,0 +1,13 @@
+{
+  "tests": [
+    {
+      "title": "home-nav-desktop-main-your – డెస్క్‌టాప్ – MAIN + YOUR",
+      "status": "passed"
+    },
+    {
+      "title": "home-nav-desktop-theme-toggle – డెస్క్‌టాప్ – థీమ్ టాగిల్",
+      "status": "passed"
+    }
+  ],
+  "generatedAt": "21/12/2025, 2:52:53 am"
+}

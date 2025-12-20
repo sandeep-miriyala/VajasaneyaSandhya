@@ -2,6 +2,13 @@
 
 import React, { useState } from "react";
 
+// MUI Icons
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import CancelIcon from "@mui/icons-material/Cancel";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import InfoIcon from "@mui/icons-material/Info";
+
 type CheckResult = {
   id: string;
   label: string;
@@ -15,13 +22,17 @@ type E2eTest = {
 };
 
 export default function SelfTestPage() {
+  /* ---------- Local Checks ---------- */
   const [runningChecks, setRunningChecks] = useState(false);
   const [checks, setChecks] = useState<CheckResult[] | null>(null);
 
+  /* ---------- E2E Results ---------- */
   const [triggeringE2E, setTriggeringE2E] = useState(false);
   const [e2eMessage, setE2eMessage] = useState<string | null>(null);
-  const [e2eTests, setE2eTests] = useState<E2eTest[] | null>(null);
+  const [e2eTests, setE2eTests] = useState<E2eTest[]>([]);
+  const [generatedAt, setGeneratedAt] = useState<string | null>(null);
 
+  /* ---------- Local page checks ---------- */
   async function runSelfTest() {
     setRunningChecks(true);
     setChecks(null);
@@ -29,61 +40,30 @@ export default function SelfTestPage() {
     const base = window.location.origin;
 
     const tasks: Array<Promise<CheckResult>> = [
-      fetch(base + "/")
-        .then((res) => ({
-          id: "home",
-          label: "హోమ్ పేజీ లోడ్ అవుతుందా?",
-          ok: res.ok,
-          message: res.ok ? "200 OK" : `HTTP ${res.status}`,
-        }))
-        .catch((err) => ({
-          id: "home",
-          label: "హోమ్ పేజీ లోడ్ అవుతుందా?",
-          ok: false,
-          message: String(err),
-        })),
-
-      fetch(base + "/pravarform")
-        .then((res) => ({
-          id: "pravarform",
-          label: "ప్రవర ఫారం పేజీ లోడ్ అవుతుందా?",
-          ok: res.ok,
-          message: res.ok ? "200 OK" : `HTTP ${res.status}`,
-        }))
-        .catch((err) => ({
-          id: "pravarform",
-          label: "ప్రవర ఫారం పేజీ లోడ్ అవుతుందా?",
-          ok: false,
-          message: String(err),
-        })),
-
-      fetch(base + "/panchangamu")
-        .then((res) => ({
-          id: "panchangamu",
-          label: "పంచాంగము పేజీ లోడ్ అవుతుందా?",
-          ok: res.ok,
-          message: res.ok ? "200 OK" : `HTTP ${res.status}`,
-        }))
-        .catch((err) => ({
-          id: "panchangamu",
-          label: "పంచాంగము పేజీ లోడ్ అవుతుందా?",
-          ok: false,
-          message: String(err),
-        })),
-
-      fetch(base + "/kshetrasankalpa")
-        .then((res) => ({
-          id: "kshetra",
-          label: "క్షేత్రాలు పేజీ లోడ్ అవుతుందా?",
-          ok: res.ok,
-          message: res.ok ? "200 OK" : `HTTP ${res.status}`,
-        }))
-        .catch((err) => ({
-          id: "kshetra",
-          label: "క్షేత్రాలు పేజీ లోడ్ అవుతుందా?",
-          ok: false,
-          message: String(err),
-        })),
+      fetch(base + "/").then((res) => ({
+        id: "home",
+        label: "హోమ్ పేజీ",
+        ok: res.ok,
+        message: res.ok ? "200 OK" : `HTTP ${res.status}`,
+      })),
+      fetch(base + "/pravarform").then((res) => ({
+        id: "pravarform",
+        label: "ప్రవర ఫారం",
+        ok: res.ok,
+        message: res.ok ? "200 OK" : `HTTP ${res.status}`,
+      })),
+      fetch(base + "/panchangamu").then((res) => ({
+        id: "panchangamu",
+        label: "పంచాంగము",
+        ok: res.ok,
+        message: res.ok ? "200 OK" : `HTTP ${res.status}`,
+      })),
+      fetch(base + "/kshetrasankalpa").then((res) => ({
+        id: "kshetra",
+        label: "క్షేత్ర సంకల్పం",
+        ok: res.ok,
+        message: res.ok ? "200 OK" : `HTTP ${res.status}`,
+      })),
     ];
 
     const all = await Promise.all(tasks);
@@ -93,49 +73,55 @@ export default function SelfTestPage() {
 
   const allOk = checks && checks.every((r) => r.ok);
 
-  // simple E2E: one API that returns tests[]
-  async function triggerE2EWorkflow() {
+  /* ---------- Load E2E results ---------- */
+  async function loadE2EResults() {
     try {
       setTriggeringE2E(true);
       setE2eMessage(null);
-      setE2eTests(null);
+      setE2eTests([]);
+      setGeneratedAt(null);
 
-      const res = await fetch("/api", { method: "POST" });
-      const data = await res.json().catch(() => ({} as any));
+      const res = await fetch("/e2e/results.json", { cache: "no-store" });
 
-      if (!res.ok || data.error) {
-        setE2eMessage(
-          "Trigger failed: " + (data.error || res.statusText || res.status)
-        );
+      if (!res.ok) {
+        setE2eMessage("E2E ఫలితాలు లభించలేదు");
         return;
       }
 
-      setE2eTests(data.tests || []);
-      setE2eMessage("E2E పూర్తైంది. క్రింద scenarios.spec.ts టెస్ట్ ఫలితాలు చూడండి.");
-    } catch (err: any) {
-      setE2eMessage("Trigger error: " + String(err));
+      const data = await res.json();
+
+      setE2eTests(Array.isArray(data.tests) ? data.tests : []);
+      setGeneratedAt(data.generatedAt || null);
+      setE2eMessage("scenarios.spec.ts – చివరి టెస్ట్ ఫలితాలు");
+    } catch (err) {
+      setE2eMessage("Error: " + String(err));
     } finally {
       setTriggeringE2E(false);
     }
   }
 
-  return (
-    <main className="min-h-screen bg-yellow-50 flex flex-col items-center px-4 py-10 space-y-6">
-      <h1 className="text-2xl font-bold">సైట్ స్వీయ పరీక్ష + E2E</h1>
+  const passedCount = e2eTests.filter((t) => t.status === "passed").length;
+  const failedCount = e2eTests.filter((t) => t.status !== "passed").length;
 
-      {/* Local HTTP self‑checks */}
-      <div className="flex flex-col items-center space-y-3">
+  return (
+    <main className="min-h-screen bg-yellow-50 px-4 py-10 pb-24 space-y-10 flex flex-col items-center">
+      <h1 className="text-2xl font-bold">సైట్ స్వీయ పరీక్ష & E2E నివేదిక</h1>
+
+      {/* ================= SECTION 1 ================= */}
+      <section className="w-full max-w-xl">
+        <h2 className="font-semibold mb-3">① లోకల్ పేజీ చెక్స్</h2>
+
         <button
           onClick={runSelfTest}
           disabled={runningChecks}
-          className="px-4 py-2 rounded bg-green-600 text-white disabled:opacity-60"
-          data-testid="selftest-run-all-button"
+          className="px-4 py-2 rounded bg-green-600 text-white disabled:opacity-60 flex items-center gap-2"
         >
-          {runningChecks ? "పరీక్ష జరుగుతోంది..." : "లోకల్ పేజీ చెక్స్ నడుపు"}
+          <PlayArrowIcon />
+          {runningChecks ? "పరీక్ష జరుగుతోంది..." : "లోకల్ చెక్స్ నడుపు"}
         </button>
 
         {checks && (
-          <div className="mt-3 w-full max-w-xl space-y-3">
+          <div className="mt-4 space-y-3">
             <div
               className={`p-3 rounded font-semibold ${
                 allOk
@@ -144,55 +130,66 @@ export default function SelfTestPage() {
               }`}
             >
               {allOk
-                ? "అన్ని పేజీలు సక్రమంగా పనిచేస్తున్నాయి."
-                : "కొన్ని పేజీల్లో సమస్యలు ఉన్నాయి."}
+                ? "అన్ని పేజీలు సక్రమంగా ఉన్నాయి"
+                : "కొన్ని పేజీల్లో సమస్యలు ఉన్నాయి"}
             </div>
-
-            {checks.map((r) => (
-              <div
-                key={r.id}
-                className={`p-3 rounded border text-sm ${
-                  r.ok
-                    ? "border-green-300 bg-green-50"
-                    : "border-red-300 bg-red-50"
-                }`}
-              >
-                <div className="font-semibold">{r.label}</div>
-                <div className="mt-1">
-                  స్థితి:{" "}
-                  <span className={r.ok ? "text-green-700" : "text-red-700"}>
-                    {r.ok ? "సక్సెస్" : "విఫలం"}
-                  </span>
-                </div>
-                <div className="text-xs text-gray-600 mt-1">{r.message}</div>
-              </div>
-            ))}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Button to trigger Playwright scenarios.spec.ts and show results */}
-      <div className="mt-8 w-full max-w-xl border-t pt-6">
-        <h2 className="font-semibold mb-2">Playwright – scenarios.spec.ts</h2>
-        <p className="text-sm text-gray-700 mb-3">
-          ఈ బటన్ GitHub Actions లో Playwright టెస్టులు నడిపి,
-          scenarios.spec.ts లోని టెస్ట్ కేసుల ఫలితాలను కింద టేబుల్ లో చూపిస్తుంది.
+      {/* ================= SECTION 2 ================= */}
+      <section className="w-full max-w-xl border-t pt-6">
+        <h2 className="font-semibold mb-2 flex items-center gap-2">
+          <InfoIcon fontSize="small" />
+          GitHub Actions (సమాచారం మాత్రమే)
+        </h2>
+        <p className="text-sm text-gray-700">
+          Playwright టెస్టులు CI లో కూడా నడపవచ్చు. ప్రస్తుతం ఈ పేజీ
+          GitHub API ఉపయోగించడం లేదు.
         </p>
+      </section>
+
+      {/* ================= SECTION 3 ================= */}
+      <section className="w-full max-w-xl border-t pt-6">
+        <h2 className="font-semibold mb-3">
+          ③ scenarios.spec.ts – E2E టెస్ట్ నివేదిక
+        </h2>
 
         <button
-          onClick={triggerE2EWorkflow}
+          onClick={loadE2EResults}
           disabled={triggeringE2E}
-          className="px-4 py-2 rounded bg-blue-600 text-white disabled:opacity-60"
+          className="px-4 py-2 rounded bg-blue-600 text-white disabled:opacity-60 flex items-center gap-2"
         >
-          {triggeringE2E ? "E2E నడుస్తోంది..." : "scenarios.spec.ts టెస్ట్ నడుపు"}
+          <PlayArrowIcon />
+          {triggeringE2E ? "లోడ్ అవుతోంది..." : "E2E ఫలితాలు చూపించు"}
         </button>
 
         {e2eMessage && (
           <div className="mt-3 text-sm text-gray-800">{e2eMessage}</div>
         )}
 
-        {e2eTests && e2eTests.length > 0 && (
-          <table className="mt-4 w-full text-sm border border-gray-300">
+        {generatedAt && (
+          <div className="mt-3 text-xs text-gray-600 flex items-center gap-1">
+            <AccessTimeIcon fontSize="inherit" />
+            చివరి టెస్ట్ రన్ సమయం: <strong>{generatedAt}</strong>
+          </div>
+        )}
+
+        {(passedCount + failedCount) > 0 && (
+          <div className="mt-4 flex gap-4 text-sm">
+            <span className="text-green-700 flex items-center gap-1">
+              <CheckCircleIcon fontSize="small" />
+              Passed: {passedCount}
+            </span>
+            <span className="text-red-700 flex items-center gap-1">
+              <CancelIcon fontSize="small" />
+              Failed: {failedCount}
+            </span>
+          </div>
+        )}
+
+        {e2eTests.length > 0 && (
+          <table className="mt-4 w-full text-sm border border-gray-300 bg-white">
             <thead>
               <tr className="bg-gray-100">
                 <th className="border px-2 py-1 text-left">టెస్ట్ కేస్</th>
@@ -204,12 +201,11 @@ export default function SelfTestPage() {
                 <tr key={t.title}>
                   <td className="border px-2 py-1">{t.title}</td>
                   <td
-                    className={
-                      "border px-2 py-1 " +
-                      (t.status === "passed"
+                    className={`border px-2 py-1 font-semibold ${
+                      t.status === "passed"
                         ? "text-green-700"
-                        : "text-red-700")
-                    }
+                        : "text-red-700"
+                    }`}
                   >
                     {t.status === "passed" ? "Passed" : "Failed"}
                   </td>
@@ -218,13 +214,7 @@ export default function SelfTestPage() {
             </tbody>
           </table>
         )}
-
-        {e2eTests && e2eTests.length === 0 && (
-          <div className="mt-3 text-xs text-gray-700">
-            scenarios.spec.ts నుండి టెస్ట్ కేసులు దొరకలేదు.
-          </div>
-        )}
-      </div>
+      </section>
     </main>
   );
 }
