@@ -9,6 +9,8 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import InfoIcon from "@mui/icons-material/Info";
 
+/* ================= TYPES ================= */
+
 type CheckResult = {
   id: string;
   label: string;
@@ -21,6 +23,8 @@ type E2eTest = {
   status: string;
 };
 
+/* ================= PAGE ================= */
+
 export default function SelfTestPage() {
   /* ---------- Section 1: Local Checks ---------- */
   const [runningChecks, setRunningChecks] = useState(false);
@@ -32,12 +36,13 @@ export default function SelfTestPage() {
   const [e2eTests, setE2eTests] = useState<E2eTest[]>([]);
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
 
-  /* ---------- Section 4: Run ALL E2E (NEW) ---------- */
+  /* ---------- Section 4: Full E2E (NEW) ---------- */
   const [runningAllE2E, setRunningAllE2E] = useState(false);
-  const [allE2eTests, setAllE2eTests] = useState<E2eTest[]>([]);
   const [allE2eMessage, setAllE2eMessage] = useState<string | null>(null);
+  const [fullReport, setFullReport] = useState<any | null>(null);
 
-  /* ---------- Section 1 logic ---------- */
+  /* ================= SECTION 1 LOGIC ================= */
+
   async function runSelfTest() {
     setRunningChecks(true);
     setChecks(null);
@@ -78,7 +83,8 @@ export default function SelfTestPage() {
 
   const allOk = checks && checks.every((r) => r.ok);
 
-  /* ---------- Section 3 logic ---------- */
+  /* ================= SECTION 3 LOGIC ================= */
+
   async function loadE2EResults() {
     try {
       setTriggeringE2E(true);
@@ -87,7 +93,6 @@ export default function SelfTestPage() {
       setGeneratedAt(null);
 
       const res = await fetch("/e2e/results.json", { cache: "no-store" });
-
       if (!res.ok) {
         setE2eMessage("E2E ఫలితాలు లభించలేదు");
         return;
@@ -104,23 +109,26 @@ export default function SelfTestPage() {
     }
   }
 
-  /* ---------- Section 4 logic (NEW) ---------- */
+  const passedCount = e2eTests.filter((t) => t.status === "passed").length;
+  const failedCount = e2eTests.filter((t) => t.status !== "passed").length;
+
+  /* ================= SECTION 4 LOGIC ================= */
+
   async function runAllE2ETests() {
     try {
       setRunningAllE2E(true);
       setAllE2eMessage("GitHub Actions ద్వారా E2E టెస్టులు నడుస్తున్నాయి…");
-      setAllE2eTests([]);
+      setFullReport(null);
 
-      const res = await fetch("/api/run-e2e/", { method: "POST" });
-
+      const res = await fetch("/api/run-e2e", { method: "POST" });
       if (!res.ok) {
         setAllE2eMessage("E2E టెస్టులు ప్రారంభించలేకపోయాం");
         return;
       }
 
-      const data = await res.json();
-      setAllE2eTests(Array.isArray(data.tests) ? data.tests : []);
-      setAllE2eMessage("E2E టెస్టులు పూర్తయ్యాయి (GitHub Actions)");
+      const payload = await res.json();
+      setFullReport(payload.data);
+      setAllE2eMessage("GitHub Actions ద్వారా E2E టెస్టులు పూర్తయ్యాయి");
     } catch (err) {
       setAllE2eMessage("Error: " + String(err));
     } finally {
@@ -128,24 +136,20 @@ export default function SelfTestPage() {
     }
   }
 
-  const passedCount = e2eTests.filter((t) => t.status === "passed").length;
-  const failedCount = e2eTests.filter((t) => t.status !== "passed").length;
-
-  const livePassed = allE2eTests.filter((t) => t.status === "passed").length;
-  const liveFailed = allE2eTests.filter((t) => t.status !== "passed").length;
+  /* ================= UI ================= */
 
   return (
     <main className="min-h-screen bg-yellow-50 px-4 py-10 pb-24 space-y-10 flex flex-col items-center">
       <h1 className="text-2xl font-bold">సైట్ స్వీయ పరీక్ష & E2E నివేదిక</h1>
 
-      {/* ================= SECTION 1 ================= */}
+      {/* ========== SECTION 1 ========== */}
       <section className="w-full max-w-xl">
         <h2 className="font-semibold mb-3">① లోకల్ పేజీ చెక్స్</h2>
 
         <button
           onClick={runSelfTest}
           disabled={runningChecks}
-          className="px-4 py-2 rounded bg-green-600 text-white flex items-center gap-2"
+          className="px-4 py-2 rounded bg-green-600 text-white flex items-center gap-2 disabled:opacity-60"
         >
           <PlayArrowIcon />
           {runningChecks ? "పరీక్ష జరుగుతోంది..." : "లోకల్ చెక్స్ నడుపు"}
@@ -166,27 +170,27 @@ export default function SelfTestPage() {
         )}
       </section>
 
-      {/* ================= SECTION 2 ================= */}
+      {/* ========== SECTION 2 ========== */}
       <section className="w-full max-w-xl border-t pt-6">
         <h2 className="font-semibold mb-2 flex items-center gap-2">
           <InfoIcon fontSize="small" />
           GitHub Actions (సమాచారం మాత్రమే)
         </h2>
         <p className="text-sm text-gray-700">
-          Playwright టెస్టులు CI లో కూడా నడపవచ్చు. ప్రస్తుతం ఈ పేజీ GitHub API ఉపయోగించడం లేదు.
+          Playwright టెస్టులు CI లో నడుస్తాయి. ఈ పేజీ ఫలితాలను మాత్రమే చూపిస్తుంది.
         </p>
       </section>
 
-      {/* ================= SECTION 3 ================= */}
+      {/* ========== SECTION 3 ========== */}
       <section className="w-full max-w-xl border-t pt-6">
         <h2 className="font-semibold mb-3">
-          ③ scenarios.spec.ts – E2E టెస్ట్ నివేదిక
+          ③ scenarios.spec.ts – చివరి E2E ఫలితాలు
         </h2>
 
         <button
           onClick={loadE2EResults}
           disabled={triggeringE2E}
-          className="px-4 py-2 rounded bg-blue-600 text-white flex items-center gap-2"
+          className="px-4 py-2 rounded bg-blue-600 text-white flex items-center gap-2 disabled:opacity-60"
         >
           <PlayArrowIcon />
           {triggeringE2E ? "లోడ్ అవుతోంది..." : "E2E ఫలితాలు చూపించు"}
@@ -215,66 +219,78 @@ export default function SelfTestPage() {
         )}
       </section>
 
-      {/* ================= SECTION 4 (ONLY ADDITION) ================= */}
-      <section className="w-full max-w-xl border-t pt-6">
+      {/* ========== SECTION 4 (FULL REPORT) ========== */}
+      <section className="w-full max-w-3xl border-t pt-6">
         <h2 className="font-semibold mb-3">
-          ④ అన్ని E2E టెస్ట్ కేసులు నడుపు (GitHub Actions)
+          ④ అన్ని E2E టెస్ట్ కేసులు – పూర్తి నివేదిక
         </h2>
 
         <button
           onClick={runAllE2ETests}
           disabled={runningAllE2E}
-          className="px-4 py-2 rounded bg-purple-700 text-white flex items-center gap-2"
+          className="px-4 py-2 rounded bg-purple-700 text-white flex items-center gap-2 disabled:opacity-60"
         >
           <PlayArrowIcon />
-          {runningAllE2E
-            ? "E2E టెస్టులు నడుస్తున్నాయి…"
-            : "Run All E2E Test Cases"}
+          {runningAllE2E ? "E2E టెస్టులు నడుస్తున్నాయి…" : "Run All E2E Test Cases"}
         </button>
 
         {allE2eMessage && (
-          <div className="mt-3 text-sm">{allE2eMessage}</div>
+          <div className="mt-3 text-sm font-semibold">{allE2eMessage}</div>
         )}
 
-        {(livePassed + liveFailed) > 0 && (
-          <div className="mt-4 flex gap-4 text-sm">
-            <span className="text-green-700 flex items-center gap-1">
-              <CheckCircleIcon fontSize="small" />
-              Passed: {livePassed}
-            </span>
-            <span className="text-red-700 flex items-center gap-1">
-              <CancelIcon fontSize="small" />
-              Failed: {liveFailed}
-            </span>
+        {/* ===== SUMMARY ===== */}
+        {fullReport?.stats && (
+          <div className="mt-4 p-4 rounded bg-blue-50 border space-y-1 text-sm">
+            <div className="font-semibold text-blue-800">🧪 టెస్ట్ సారాంశం</div>
+            <div>మొత్తం టెస్టులు: {fullReport.stats.expected}</div>
+            <div>విఫలమైనవి: {fullReport.stats.unexpected}</div>
+            <div>Skipped: {fullReport.stats.skipped}</div>
+            <div>
+              సమయం: {(fullReport.stats.duration / 1000).toFixed(2)} సెకన్లు
+            </div>
           </div>
         )}
 
-        {allE2eTests.length > 0 && (
-          <table className="mt-4 w-full text-sm border border-gray-300 bg-white">
-            <thead>
-              <tr className="bg-gray-100">
-                <th className="border px-2 py-1 text-left">టెస్ట్ కేస్</th>
-                <th className="border px-2 py-1 text-left">స్థితి</th>
-              </tr>
-            </thead>
-            <tbody>
-              {allE2eTests.map((t) => (
-                <tr key={t.title}>
-                  <td className="border px-2 py-1">{t.title}</td>
-                  <td
-                    className={`border px-2 py-1 font-semibold ${
-                      t.status === "passed"
-                        ? "text-green-700"
-                        : "text-red-700"
-                    }`}
-                  >
-                    {t.status}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        {/* ===== FULL TREE ===== */}
+        {fullReport?.suites?.map((suite: any) => (
+          <div key={suite.title} className="mt-6">
+            <h3 className="font-bold text-lg">📁 {suite.title}</h3>
+
+            {suite.specs?.map((spec: any) => (
+              <div key={spec.id} className="mt-3 ml-4">
+                <div className="font-semibold">🧪 {spec.title}</div>
+
+                {spec.tests?.map((test: any, idx: number) => {
+                  const result = test.results?.[0];
+                  const passed = result?.status === "passed";
+
+                  return (
+                    <div
+                      key={idx}
+                      className="ml-6 mt-1 flex items-center gap-2 text-sm"
+                    >
+                      {passed ? (
+                        <CheckCircleIcon
+                          fontSize="small"
+                          className="text-green-700"
+                        />
+                      ) : (
+                        <CancelIcon
+                          fontSize="small"
+                          className="text-red-700"
+                        />
+                      )}
+                      <span>{test.expectedStatus}</span>
+                      <span className="text-gray-500">
+                        ({result?.duration} ms)
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        ))}
       </section>
     </main>
   );

@@ -6,6 +6,7 @@ import JSZip from "jszip";
  * - Works on Vercel
  * - Does NOT use child_process / playwright locally
  * - Triggers GitHub Actions workflow
+ * - Returns FULL Playwright JSON (local parity)
  */
 
 export const runtime = "nodejs";
@@ -66,7 +67,7 @@ export async function POST(_req: Request): Promise<Response> {
     const run = runsJson.workflow_runs?.[0];
 
     if (!run) {
-      return NextResponse.json({ tests: [] });
+      return NextResponse.json({ error: "No workflow run found" });
     }
 
     const runId = run.id;
@@ -91,7 +92,7 @@ export async function POST(_req: Request): Promise<Response> {
     );
 
     if (!artifactsRes.ok) {
-      return NextResponse.json({ tests: [] });
+      return NextResponse.json({ error: "Artifacts fetch failed" });
     }
 
     const artifactsJson: any = await artifactsRes.json();
@@ -100,13 +101,13 @@ export async function POST(_req: Request): Promise<Response> {
     );
 
     if (!artifact) {
-      return NextResponse.json({ tests: [] });
+      return NextResponse.json({ error: "Playwright artifact not found" });
     }
 
     /* 6️⃣ Download artifact ZIP */
     const zipRes = await fetch(artifact.archive_download_url, { headers });
     if (!zipRes.ok) {
-      return NextResponse.json({ tests: [] });
+      return NextResponse.json({ error: "Artifact download failed" });
     }
 
     const zipBuffer = await zipRes.arrayBuffer();
@@ -114,27 +115,25 @@ export async function POST(_req: Request): Promise<Response> {
 
     const file = zip.file("test-results.json");
     if (!file) {
-      return NextResponse.json({ tests: [] });
+      return NextResponse.json({ error: "test-results.json missing in artifact" });
     }
 
     const jsonStr = await file.async("string");
     const json = JSON.parse(jsonStr);
 
-    /* 7️⃣ Extract only scenarios.spec.ts tests */
-    const tests =
-      json.suites
-        ?.flatMap((s: any) => s.suites ?? [])
-        .flatMap((s: any) => s.specs ?? [])
-        .filter((spec: any) =>
-          spec.file?.endsWith("scenarios.spec.ts")
-        )
-        .flatMap((spec: any) => spec.tests ?? [])
-        .map((t: any) => ({
-          title: t.title as string,
-          status: t.results?.[0]?.status as string,
-        })) ?? [];
+    /* 7️⃣ Return FULL Playwright JSON (LOCAL = CI parity) */
+    return NextResponse.json({
+      source: "playwright-json",
+      runner: "github-actions",
+      repository: `${OWNER}/${REPO}`,
+      workflow: WORKFLOW_FILE,
+      runId,
+      file: "test-results.json",
+      generatedAt: new Date().toISOString(),
 
-    return NextResponse.json({ tests });
+      // 👇 EXACT local Playwright output
+      data: json,
+    });
   } catch (err) {
     return NextResponse.json(
       { error: String(err) },
