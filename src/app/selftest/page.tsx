@@ -111,7 +111,7 @@ export default function SelfTestPage() {
       setAllE2eMessage("GitHub Actions ద్వారా E2E టెస్టులు నడుస్తున్నాయి…");
       setAllE2eTests([]);
 
-      const res = await fetch("/api", { method: "POST" });
+      const res = await fetch("/api/run-e2e/", { method: "POST" });
 
       if (!res.ok) {
         setAllE2eMessage("E2E టెస్టులు ప్రారంభించలేకపోయాం");
