@@ -21,7 +21,7 @@ export default function SelfTestPage() {
   const [triggeringE2E, setTriggeringE2E] = useState(false);
   const [e2eMessage, setE2eMessage] = useState<string | null>(null);
 
-  // NEW: state for workflow run + tests
+  // state for workflow run + tests
   const [runId, setRunId] = useState<string | null>(null);
   const [e2eStatus, setE2eStatus] = useState<string | null>(null);
   const [e2eTests, setE2eTests] = useState<E2eTest[] | null>(null);
@@ -97,7 +97,7 @@ export default function SelfTestPage() {
 
   const allOk = checks && checks.every((r) => r.ok);
 
-  // NEW: polling helper
+  // polling helper
   async function pollE2EStatus(runId: string) {
     setE2eStatus("queued");
     setE2eTests(null);
@@ -140,7 +140,9 @@ export default function SelfTestPage() {
 
       if (data.runId) {
         setRunId(String(data.runId));
-        setE2eMessage("E2E workflow ట్రిగర్ అయ్యింది. ఫలితాలు కోసం వేచి చూస్తున్నాము...");
+        setE2eMessage(
+          "E2E workflow ట్రిగర్ అయ్యింది. ఫలితాలు కోసం వేచి చూస్తున్నాము..."
+        );
         await pollE2EStatus(String(data.runId));
       } else {
         setE2eMessage(
@@ -226,13 +228,30 @@ export default function SelfTestPage() {
           <div className="mt-3 text-sm text-gray-800">{e2eMessage}</div>
         )}
 
-        {/* NEW: show status + table */}
+        {/* Run details dropdown */}
         {runId && (
-          <div className="mt-2 text-xs text-gray-600">
-            Run ID: {runId} | Status: {e2eStatus || "తెలియదు"}
-          </div>
+          <details className="mt-3 text-xs text-gray-700">
+            <summary className="cursor-pointer text-blue-700">
+              Workflow details చూపించు
+            </summary>
+            <div className="mt-2">
+              Run ID: <span className="font-mono">{runId}</span>
+              <br />
+              Status: {e2eStatus || "తెలియదు"}
+              <br />
+              <a
+                href={`https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/${runId}`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-blue-600 underline"
+              >
+                GitHub Actions లో ఓపెన్ చేయి
+              </a>
+            </div>
+          </details>
         )}
 
+        {/* Test results table */}
         {e2eTests && e2eTests.length > 0 && (
           <table className="mt-4 w-full text-sm border border-gray-300">
             <thead>
