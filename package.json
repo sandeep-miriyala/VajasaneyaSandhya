@@ -9,7 +9,6 @@
     "lint": "next lint",
     "shadcn:init": "shadcn init",
     "test:e2e": "playwright test"
-
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -24,6 +23,7 @@
     "gray-matter": "^4.0.3",
     "html2canvas": "^1.4.1",
     "jspdf": "^3.0.2",
+    "jszip": "^3.10.1",
     "lucide-react": "^0.525.0",
     "marked": "^16.1.1",
     "next": "14.2.35",

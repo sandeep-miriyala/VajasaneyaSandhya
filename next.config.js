@@ -2,6 +2,5 @@
 module.exports = {
   images: {
     unoptimized: true,
-  },
-  srcDir: "src",
+  }
 };

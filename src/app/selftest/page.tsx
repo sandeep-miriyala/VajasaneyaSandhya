@@ -9,12 +9,22 @@ type CheckResult = {
   message: string;
 };
 
+type E2eTest = {
+  title: string;
+  status: string;
+};
+
 export default function SelfTestPage() {
   const [runningChecks, setRunningChecks] = useState(false);
   const [checks, setChecks] = useState<CheckResult[] | null>(null);
 
   const [triggeringE2E, setTriggeringE2E] = useState(false);
   const [e2eMessage, setE2eMessage] = useState<string | null>(null);
+
+  // NEW: state for workflow run + tests
+  const [runId, setRunId] = useState<string | null>(null);
+  const [e2eStatus, setE2eStatus] = useState<string | null>(null);
+  const [e2eTests, setE2eTests] = useState<E2eTest[] | null>(null);
 
   async function runSelfTest() {
     setRunningChecks(true);
@@ -87,21 +97,54 @@ export default function SelfTestPage() {
 
   const allOk = checks && checks.every((r) => r.ok);
 
+  // NEW: polling helper
+  async function pollE2EStatus(runId: string) {
+    setE2eStatus("queued");
+    setE2eTests(null);
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/e2e-status?runId=${runId}`);
+        const data = await res.json();
+        setE2eStatus(data.status || null);
+
+        if (data.status === "completed") {
+          clearInterval(interval);
+          setE2eTests(data.tests || []);
+          setE2eMessage("E2E పూర్తైంది. క్రింద టెస్ట్ ఫలితాలు చూడండి.");
+        }
+      } catch (err) {
+        clearInterval(interval);
+        setE2eMessage("E2E status error: " + String(err));
+      }
+    }, 5000);
+  }
+
   async function triggerE2EWorkflow() {
     try {
       setTriggeringE2E(true);
       setE2eMessage(null);
+      setE2eTests(null);
+      setE2eStatus(null);
+      setRunId(null);
 
       const res = await fetch("/api", { method: "POST" });
+      const data = await res.json().catch(() => ({} as any));
 
-      if (res.ok) {
-        setE2eMessage(
-          "Playwright E2E workflow triggered. GitHub Actions → Playwright E2E లో ఫలితాలు చూడండి."
-        );
-      } else {
-        const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
         setE2eMessage(
           "Trigger failed: " + (data.error || res.statusText || res.status)
+        );
+        return;
+      }
+
+      if (data.runId) {
+        setRunId(String(data.runId));
+        setE2eMessage("E2E workflow ట్రిగర్ అయ్యింది. ఫలితాలు కోసం వేచి చూస్తున్నాము...");
+        await pollE2EStatus(String(data.runId));
+      } else {
+        setE2eMessage(
+          "Workflow triggered, but runId దొరకలేదు. GitHub Actions లో చేతితో చూడండి."
         );
       }
     } catch (err: any) {
@@ -168,7 +211,7 @@ export default function SelfTestPage() {
         <h2 className="font-semibold mb-2">GitHub Actions – Playwright E2E</h2>
         <p className="text-sm text-gray-700 mb-3">
           ఈ బటన్ ప్రొడక్షన్ URL మీద Playwright E2E workflow ని GitHub Actions లో
-          నడుపుతుంది. ఫలితాలు Actions ట్యాబ్ లో కనిపిస్తాయి.
+          నడుపుతుంది. క్రింద టెస్ట్ ఫలితాలు టేబుల్ లో కనిపిస్తాయి.
         </p>
 
         <button
@@ -181,6 +224,47 @@ export default function SelfTestPage() {
 
         {e2eMessage && (
           <div className="mt-3 text-sm text-gray-800">{e2eMessage}</div>
+        )}
+
+        {/* NEW: show status + table */}
+        {runId && (
+          <div className="mt-2 text-xs text-gray-600">
+            Run ID: {runId} | Status: {e2eStatus || "తెలియదు"}
+          </div>
+        )}
+
+        {e2eTests && e2eTests.length > 0 && (
+          <table className="mt-4 w-full text-sm border border-gray-300">
+            <thead>
+              <tr className="bg-gray-100">
+                <th className="border px-2 py-1 text-left">టెస్ట్ కేస్</th>
+                <th className="border px-2 py-1 text-left">స్థితి</th>
+              </tr>
+            </thead>
+            <tbody>
+              {e2eTests.map((t) => (
+                <tr key={t.title}>
+                  <td className="border px-2 py-1">{t.title}</td>
+                  <td
+                    className={
+                      "border px-2 py-1 " +
+                      (t.status === "passed"
+                        ? "text-green-700"
+                        : "text-red-700")
+                    }
+                  >
+                    {t.status === "passed" ? "Passed" : "Failed"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        {e2eTests && e2eTests.length === 0 && e2eStatus === "completed" && (
+          <div className="mt-3 text-xs text-gray-700">
+            scenarios.spec.ts నుండి టెస్ట్ కేసులు దొరకలేదు.
+          </div>
         )}
       </div>
     </main>
