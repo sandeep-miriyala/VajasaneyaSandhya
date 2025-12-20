@@ -29,6 +29,15 @@ export async function GET(req: NextRequest) {
     `https://api.github.com/repos/${OWNER}/${REPO}/actions/runs/${runId}`,
     { headers }
   );
+
+  if (!runRes.ok) {
+    const text = await runRes.text();
+    return NextResponse.json(
+      { error: "run fetch failed", details: text },
+      { status: 500 }
+    );
+  }
+
   const run = await runRes.json();
 
   if (run.status !== "completed") {
@@ -40,6 +49,15 @@ export async function GET(req: NextRequest) {
     `https://api.github.com/repos/${OWNER}/${REPO}/actions/runs/${runId}/artifacts`,
     { headers }
   );
+
+  if (!artifactsRes.ok) {
+    const text = await artifactsRes.text();
+    return NextResponse.json(
+      { error: "artifacts fetch failed", details: text },
+      { status: 500 }
+    );
+  }
+
   const artifacts = await artifactsRes.json();
 
   const artifact = artifacts.artifacts?.find(
@@ -51,6 +69,14 @@ export async function GET(req: NextRequest) {
 
   // 3) download artifact zip
   const zipRes = await fetch(artifact.archive_download_url, { headers });
+  if (!zipRes.ok) {
+    const text = await zipRes.text();
+    return NextResponse.json(
+      { error: "artifact download failed", details: text },
+      { status: 500 }
+    );
+  }
+
   const zipArray = await zipRes.arrayBuffer();
   const zip = await JSZip.loadAsync(zipArray);
 
@@ -63,15 +89,16 @@ export async function GET(req: NextRequest) {
   const json = JSON.parse(jsonStr);
 
   // 4) pick tests from scenarios.spec.ts
-  const tests = json.suites
-    .flatMap((s: any) => s.suites ?? [])
-    .flatMap((s: any) => s.specs ?? [])
-    .filter((spec: any) => spec.file?.endsWith("scenarios.spec.ts"))
-    .flatMap((spec: any) => spec.tests ?? [])
-    .map((t: any) => ({
-      title: t.title,
-      status: t.results[0]?.status,
-    }));
+  const tests =
+    json.suites
+      ?.flatMap((s: any) => s.suites ?? [])
+      .flatMap((s: any) => s.specs ?? [])
+      .filter((spec: any) => spec.file?.endsWith("scenarios.spec.ts"))
+      .flatMap((spec: any) => spec.tests ?? [])
+      .map((t: any) => ({
+        title: t.title as string,
+        status: t.results?.[0]?.status as string, // 'passed' | 'failed'
+      })) ?? [];
 
   return NextResponse.json({ status: "completed", tests });
 }
