@@ -1,15 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
+// app/api/run-e2e/route.ts
+import { NextResponse } from "next/server";
 import JSZip from "jszip";
 
 const OWNER = "sandeepmiriyala03";
 const REPO = "VajasaneyaSandhya";
+const WORKFLOW_FILE = "main.yml";
 
-export async function GET(req: NextRequest) {
-  const runId = req.nextUrl.searchParams.get("runId");
-  if (!runId) {
-    return NextResponse.json({ error: "runId required" }, { status: 400 });
-  }
-
+export async function POST() {
   const token = process.env.GH_E2E_TOKEN;
   if (!token) {
     return NextResponse.json(
@@ -24,32 +21,60 @@ export async function GET(req: NextRequest) {
     "X-GitHub-Api-Version": "2022-11-28",
   };
 
-  // 1) check run status
-  const runRes = await fetch(
-    `https://api.github.com/repos/${OWNER}/${REPO}/actions/runs/${runId}`,
-    { headers }
+  // 1) trigger workflow
+  const dispatchResp = await fetch(
+    `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`,
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ ref: "main" }),
+    }
   );
 
-  if (!runRes.ok) {
-    const text = await runRes.text();
+  if (!dispatchResp.ok) {
+    const text = await dispatchResp.text();
     return NextResponse.json(
-      { error: "run fetch failed", details: text },
+      { error: "GitHub dispatch failed", details: text },
       { status: 500 }
     );
   }
 
-  const run = await runRes.json();
+  // 2) wait a bit and get latest run
+  await new Promise((r) => setTimeout(r, 5000));
 
-  if (run.status !== "completed") {
-    return NextResponse.json({ status: run.status });
+  const runsResp = await fetch(
+    `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/runs?per_page=1`,
+    { headers }
+  );
+  const runsJson = await runsResp.json();
+  const run = runsJson.workflow_runs?.[0];
+  if (!run) {
+    return NextResponse.json(
+      { error: "No workflow run found" },
+      { status: 500 }
+    );
+  }
+  const runId = run.id;
+
+  // 3) poll until completed
+  for (let i = 0; i < 12; i++) {
+    const runRes = await fetch(
+      `https://api.github.com/repos/${OWNER}/${REPO}/actions/runs/${runId}`,
+      { headers }
+    );
+    const runData = await runRes.json();
+
+    if (runData.status === "completed") {
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 5000));
   }
 
-  // 2) list artifacts
+  // 4) list artifacts
   const artifactsRes = await fetch(
     `https://api.github.com/repos/${OWNER}/${REPO}/actions/runs/${runId}/artifacts`,
     { headers }
   );
-
   if (!artifactsRes.ok) {
     const text = await artifactsRes.text();
     return NextResponse.json(
@@ -57,17 +82,16 @@ export async function GET(req: NextRequest) {
       { status: 500 }
     );
   }
-
   const artifacts = await artifactsRes.json();
 
   const artifact = artifacts.artifacts?.find(
     (a: any) => a.name === "playwright-json"
   );
   if (!artifact) {
-    return NextResponse.json({ status: "completed", tests: [] });
+    return NextResponse.json({ tests: [] });
   }
 
-  // 3) download artifact zip
+  // 5) download artifact zip and read test-results.json
   const zipRes = await fetch(artifact.archive_download_url, { headers });
   if (!zipRes.ok) {
     const text = await zipRes.text();
@@ -82,13 +106,13 @@ export async function GET(req: NextRequest) {
 
   const file = zip.file("test-results.json");
   if (!file) {
-    return NextResponse.json({ status: "completed", tests: [] });
+    return NextResponse.json({ tests: [] });
   }
 
   const jsonStr = await file.async("string");
   const json = JSON.parse(jsonStr);
 
-  // 4) pick tests from scenarios.spec.ts
+  // 6) extract tests only from scenarios.spec.ts
   const tests =
     json.suites
       ?.flatMap((s: any) => s.suites ?? [])
@@ -97,8 +121,8 @@ export async function GET(req: NextRequest) {
       .flatMap((spec: any) => spec.tests ?? [])
       .map((t: any) => ({
         title: t.title as string,
-        status: t.results?.[0]?.status as string, // 'passed' | 'failed'
+        status: t.results?.[0]?.status as string,
       })) ?? [];
 
-  return NextResponse.json({ status: "completed", tests });
+  return NextResponse.json({ tests });
 }
