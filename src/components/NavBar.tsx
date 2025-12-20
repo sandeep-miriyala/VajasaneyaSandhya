@@ -25,10 +25,10 @@ const MAIN_TABS = [
 ];
 
 const YOUR_TABS = [
-  { key: "pravar", label: "ప్రవర", href: "/pravarform", icon: BookOpen },
+  { key: "pravarform", label: "ప్రవర", href: "/pravarform", icon: BookOpen },
   { key: "panchangamu", label: "పంచాంగము", href: "/panchangamu", icon: CalendarDays },
   { key: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker", icon: Clock },
-  { key: "KshetraSankalpa", label: "KshetraSankalpa", href: "/kshetrasankalpa", icon: Clock },
+  { key: "kshetrasankalpa", label: "kshetrasankalpa", href: "/kshetrasankalpa", icon: Clock },
 ];
 
 /* ✅ SILENT PRELOAD BASE ROUTES */
