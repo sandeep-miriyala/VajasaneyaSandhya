@@ -4,4 +4,5 @@ module.exports = {
   images: {
     unoptimized: true, // 🔑 critical for offline
   },
+  srcDir: "src",
 };
