@@ -6,6 +6,7 @@ import Image from "next/image";
 import React, { useState, useRef, useEffect } from "react";
 import {
   Sun,
+  Moon,
   BookOpen,
   Clock,
   CalendarDays,
@@ -114,7 +115,19 @@ export default function NavBar() {
             >
               వాజసనేయీ సంధ్యావందనం
             </span>
-          </Link>
+          </Link> {/* Theme toggle – visible on both desktop and mobile */}
+  <button
+    type="button"
+    onClick={() => setMode(mode === "dark" ? "light" : "dark")}
+    className="p-2 rounded-full border border-yellow-400/40 hover:bg-yellow-400/10 transition-colors"
+    aria-label="Toggle theme"
+  >
+    {mode === "dark" ? (
+      <Sun className="w-5 h-5 text-yellow-300" />
+    ) : (
+      <Moon className="w-5 h-5 text-yellow-300" />
+    )}
+  </button>
         </div>
 
         {/* DESKTOP MENU */}
