@@ -1,4 +1,3 @@
-// src/app/api/run-e2e/route.ts
 import { NextResponse } from "next/server";
 
 export async function POST() {
@@ -27,7 +26,7 @@ export async function POST() {
     if (!resp.ok) {
       const text = await resp.text();
       return NextResponse.json(
-        { error: "GitHub API failed", details: text },
+        { error: "GitHub API failed", details: text, status: resp.status },
         { status: 500 }
       );
     }
