@@ -22,17 +22,22 @@ type E2eTest = {
 };
 
 export default function SelfTestPage() {
-  /* ---------- Local Checks ---------- */
+  /* ---------- Section 1: Local Checks ---------- */
   const [runningChecks, setRunningChecks] = useState(false);
   const [checks, setChecks] = useState<CheckResult[] | null>(null);
 
-  /* ---------- E2E Results ---------- */
+  /* ---------- Section 3: Stored E2E Results ---------- */
   const [triggeringE2E, setTriggeringE2E] = useState(false);
   const [e2eMessage, setE2eMessage] = useState<string | null>(null);
   const [e2eTests, setE2eTests] = useState<E2eTest[]>([]);
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
 
-  /* ---------- Local page checks ---------- */
+  /* ---------- Section 4: Run ALL E2E (NEW) ---------- */
+  const [runningAllE2E, setRunningAllE2E] = useState(false);
+  const [allE2eTests, setAllE2eTests] = useState<E2eTest[]>([]);
+  const [allE2eMessage, setAllE2eMessage] = useState<string | null>(null);
+
+  /* ---------- Section 1 logic ---------- */
   async function runSelfTest() {
     setRunningChecks(true);
     setChecks(null);
@@ -73,7 +78,7 @@ export default function SelfTestPage() {
 
   const allOk = checks && checks.every((r) => r.ok);
 
-  /* ---------- Load E2E results ---------- */
+  /* ---------- Section 3 logic ---------- */
   async function loadE2EResults() {
     try {
       setTriggeringE2E(true);
@@ -89,7 +94,6 @@ export default function SelfTestPage() {
       }
 
       const data = await res.json();
-
       setE2eTests(Array.isArray(data.tests) ? data.tests : []);
       setGeneratedAt(data.generatedAt || null);
       setE2eMessage("scenarios.spec.ts – చివరి టెస్ట్ ఫలితాలు");
@@ -100,8 +104,35 @@ export default function SelfTestPage() {
     }
   }
 
+  /* ---------- Section 4 logic (NEW) ---------- */
+  async function runAllE2ETests() {
+    try {
+      setRunningAllE2E(true);
+      setAllE2eMessage("GitHub Actions ద్వారా E2E టెస్టులు నడుస్తున్నాయి…");
+      setAllE2eTests([]);
+
+      const res = await fetch("/api/run-e2e", { method: "POST" });
+
+      if (!res.ok) {
+        setAllE2eMessage("E2E టెస్టులు ప్రారంభించలేకపోయాం");
+        return;
+      }
+
+      const data = await res.json();
+      setAllE2eTests(Array.isArray(data.tests) ? data.tests : []);
+      setAllE2eMessage("E2E టెస్టులు పూర్తయ్యాయి (GitHub Actions)");
+    } catch (err) {
+      setAllE2eMessage("Error: " + String(err));
+    } finally {
+      setRunningAllE2E(false);
+    }
+  }
+
   const passedCount = e2eTests.filter((t) => t.status === "passed").length;
   const failedCount = e2eTests.filter((t) => t.status !== "passed").length;
+
+  const livePassed = allE2eTests.filter((t) => t.status === "passed").length;
+  const liveFailed = allE2eTests.filter((t) => t.status !== "passed").length;
 
   return (
     <main className="min-h-screen bg-yellow-50 px-4 py-10 pb-24 space-y-10 flex flex-col items-center">
@@ -114,25 +145,23 @@ export default function SelfTestPage() {
         <button
           onClick={runSelfTest}
           disabled={runningChecks}
-          className="px-4 py-2 rounded bg-green-600 text-white disabled:opacity-60 flex items-center gap-2"
+          className="px-4 py-2 rounded bg-green-600 text-white flex items-center gap-2"
         >
           <PlayArrowIcon />
           {runningChecks ? "పరీక్ష జరుగుతోంది..." : "లోకల్ చెక్స్ నడుపు"}
         </button>
 
         {checks && (
-          <div className="mt-4 space-y-3">
-            <div
-              className={`p-3 rounded font-semibold ${
-                allOk
-                  ? "bg-green-100 text-green-800"
-                  : "bg-red-100 text-red-800"
-              }`}
-            >
-              {allOk
-                ? "అన్ని పేజీలు సక్రమంగా ఉన్నాయి"
-                : "కొన్ని పేజీల్లో సమస్యలు ఉన్నాయి"}
-            </div>
+          <div
+            className={`mt-4 p-3 rounded font-semibold ${
+              allOk
+                ? "bg-green-100 text-green-800"
+                : "bg-red-100 text-red-800"
+            }`}
+          >
+            {allOk
+              ? "అన్ని పేజీలు సక్రమంగా ఉన్నాయి"
+              : "కొన్ని పేజీల్లో సమస్యలు ఉన్నాయి"}
           </div>
         )}
       </section>
@@ -144,8 +173,7 @@ export default function SelfTestPage() {
           GitHub Actions (సమాచారం మాత్రమే)
         </h2>
         <p className="text-sm text-gray-700">
-          Playwright టెస్టులు CI లో కూడా నడపవచ్చు. ప్రస్తుతం ఈ పేజీ
-          GitHub API ఉపయోగించడం లేదు.
+          Playwright టెస్టులు CI లో కూడా నడపవచ్చు. ప్రస్తుతం ఈ పేజీ GitHub API ఉపయోగించడం లేదు.
         </p>
       </section>
 
@@ -158,15 +186,13 @@ export default function SelfTestPage() {
         <button
           onClick={loadE2EResults}
           disabled={triggeringE2E}
-          className="px-4 py-2 rounded bg-blue-600 text-white disabled:opacity-60 flex items-center gap-2"
+          className="px-4 py-2 rounded bg-blue-600 text-white flex items-center gap-2"
         >
           <PlayArrowIcon />
           {triggeringE2E ? "లోడ్ అవుతోంది..." : "E2E ఫలితాలు చూపించు"}
         </button>
 
-        {e2eMessage && (
-          <div className="mt-3 text-sm text-gray-800">{e2eMessage}</div>
-        )}
+        {e2eMessage && <div className="mt-3 text-sm">{e2eMessage}</div>}
 
         {generatedAt && (
           <div className="mt-3 text-xs text-gray-600 flex items-center gap-1">
@@ -187,8 +213,43 @@ export default function SelfTestPage() {
             </span>
           </div>
         )}
+      </section>
 
-        {e2eTests.length > 0 && (
+      {/* ================= SECTION 4 (ONLY ADDITION) ================= */}
+      <section className="w-full max-w-xl border-t pt-6">
+        <h2 className="font-semibold mb-3">
+          ④ అన్ని E2E టెస్ట్ కేసులు నడుపు (GitHub Actions)
+        </h2>
+
+        <button
+          onClick={runAllE2ETests}
+          disabled={runningAllE2E}
+          className="px-4 py-2 rounded bg-purple-700 text-white flex items-center gap-2"
+        >
+          <PlayArrowIcon />
+          {runningAllE2E
+            ? "E2E టెస్టులు నడుస్తున్నాయి…"
+            : "Run All E2E Test Cases"}
+        </button>
+
+        {allE2eMessage && (
+          <div className="mt-3 text-sm">{allE2eMessage}</div>
+        )}
+
+        {(livePassed + liveFailed) > 0 && (
+          <div className="mt-4 flex gap-4 text-sm">
+            <span className="text-green-700 flex items-center gap-1">
+              <CheckCircleIcon fontSize="small" />
+              Passed: {livePassed}
+            </span>
+            <span className="text-red-700 flex items-center gap-1">
+              <CancelIcon fontSize="small" />
+              Failed: {liveFailed}
+            </span>
+          </div>
+        )}
+
+        {allE2eTests.length > 0 && (
           <table className="mt-4 w-full text-sm border border-gray-300 bg-white">
             <thead>
               <tr className="bg-gray-100">
@@ -197,7 +258,7 @@ export default function SelfTestPage() {
               </tr>
             </thead>
             <tbody>
-              {e2eTests.map((t) => (
+              {allE2eTests.map((t) => (
                 <tr key={t.title}>
                   <td className="border px-2 py-1">{t.title}</td>
                   <td
@@ -207,7 +268,7 @@ export default function SelfTestPage() {
                         : "text-red-700"
                     }`}
                   >
-                    {t.status === "passed" ? "Passed" : "Failed"}
+                    {t.status}
                   </td>
                 </tr>
               ))}
