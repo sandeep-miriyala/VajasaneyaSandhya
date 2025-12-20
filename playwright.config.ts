@@ -6,8 +6,8 @@ const baseURL =
 export default defineConfig({
   testDir: "./src/tests",
 
-  // 🔥 THIS IS THE MISSING PART
-  reporter: [["json", { outputFile: "playwright-report.json" }]],
+  // ✅ IMPORTANT: write JSON to public folder
+  reporter: [["json", { outputFile: "public/e2e/playwright-report.json" }]],
 
   use: {
     baseURL,

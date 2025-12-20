@@ -5,21 +5,38 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  workflow_dispatch: {}   # <- add this
+  workflow_dispatch: {}
 
 jobs:
   e2e:
     runs-on: ubuntu-latest
 
     steps:
+      # 1️⃣ Checkout repo
       - uses: actions/checkout@v4
 
+      # 2️⃣ Setup Node
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      # 3️⃣ Install dependencies
       - name: Install dependencies
         run: |
           npm ci
           npx playwright install --with-deps
 
-      - name: Run Playwright tests (prod URL)
+      # 4️⃣ Run Playwright tests (prod URL)
+      - name: Run Playwright tests (prod)
         env:
-          BASE_URL: https://vajasaneyasandhya.vercel.app
+          PLAYWRIGHT_BASE_URL: https://vajasaneyasandhya.vercel.app
         run: npx playwright test
+
+      # 5️⃣ Commit Playwright JSON (🔥 THIS IS THE KEY)
+      - name: Commit Playwright JSON report
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add public/e2e/playwright-report.json
+          git commit -m "Update Playwright E2E report" || echo "No changes"
+          git push
