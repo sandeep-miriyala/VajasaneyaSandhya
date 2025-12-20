@@ -24,19 +24,19 @@ const MAIN_TABS = [
 ];
 
 const YOUR_TABS = [
-  { key: "pravar", label: "ప్రవర", href: "/PravarForm", icon: BookOpen },
+  { key: "pravar", label: "ప్రవర", href: "/pravarform", icon: BookOpen },
   { key: "panchangamu", label: "పంచాంగము", href: "/panchangamu", icon: CalendarDays },
   { key: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker", icon: Clock },
-  { key: "KshetraSankalpa", label: "KshetraSankalpa", href: "/KshetraSankalpa", icon: Clock },
+  { key: "KshetraSankalpa", label: "KshetraSankalpa", href: "/kshetrasankalpa", icon: Clock },
 ];
 
 /* ✅ SILENT PRELOAD BASE ROUTES */
 const SILENT_BASE_ROUTES = [
   "/",
-  "/PravarForm",
+  "/pravarform",
   "/panchangamu",
   "/practicetracker",
-  "/KshetraSankalpa",
+  "/kshetrasankalpa",
 ];
 
 /* ------------------ COMPONENT ------------------ */
@@ -54,8 +54,6 @@ export default function NavBar() {
 
   const { mode, setMode } = useThemeMode();
   const [mobileView, setMobileView] = useState<"main" | "your" | "rituals">("main");
-
-
   /* ---------- Close dropdowns on outside click ---------- */
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
