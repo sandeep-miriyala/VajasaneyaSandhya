@@ -12,24 +12,24 @@
     "maxFailures": 0,
     "metadata": {
       "ci": {
-        "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/2939aee18de80f50477b59725805a0f6d5406283",
-        "commitHash": "2939aee18de80f50477b59725805a0f6d5406283",
-        "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20407251298"
+        "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/36f485bb819a08fe72a4426d8e98143ea06d1cec",
+        "commitHash": "36f485bb819a08fe72a4426d8e98143ea06d1cec",
+        "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20407437843"
       },
       "gitCommit": {
-        "shortHash": "2939aee",
-        "hash": "2939aee18de80f50477b59725805a0f6d5406283",
+        "shortHash": "36f485b",
+        "hash": "36f485bb819a08fe72a4426d8e98143ea06d1cec",
         "subject": "Merge branch 'main' of https://github.com/sandeepmiriyala03/VajasaneyaSandhya",
         "body": "Merge branch 'main' of https://github.com/sandeepmiriyala03/VajasaneyaSandhya\n",
         "author": {
           "name": "Sandeep Miriyala",
           "email": "41898282+sandeepmiriyala03@users.noreply.github.com",
-          "time": 1766306257000
+          "time": 1766307264000
         },
         "committer": {
           "name": "Sandeep Miriyala",
           "email": "41898282+sandeepmiriyala03@users.noreply.github.com",
-          "time": 1766306257000
+          "time": 1766307264000
         },
         "branch": "main"
       },
@@ -56,24 +56,24 @@
         "retries": 0,
         "metadata": {
           "ci": {
-            "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/2939aee18de80f50477b59725805a0f6d5406283",
-            "commitHash": "2939aee18de80f50477b59725805a0f6d5406283",
-            "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20407251298"
+            "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/36f485bb819a08fe72a4426d8e98143ea06d1cec",
+            "commitHash": "36f485bb819a08fe72a4426d8e98143ea06d1cec",
+            "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20407437843"
           },
           "gitCommit": {
-            "shortHash": "2939aee",
-            "hash": "2939aee18de80f50477b59725805a0f6d5406283",
+            "shortHash": "36f485b",
+            "hash": "36f485bb819a08fe72a4426d8e98143ea06d1cec",
             "subject": "Merge branch 'main' of https://github.com/sandeepmiriyala03/VajasaneyaSandhya",
             "body": "Merge branch 'main' of https://github.com/sandeepmiriyala03/VajasaneyaSandhya\n",
             "author": {
               "name": "Sandeep Miriyala",
               "email": "41898282+sandeepmiriyala03@users.noreply.github.com",
-              "time": 1766306257000
+              "time": 1766307264000
             },
             "committer": {
               "name": "Sandeep Miriyala",
               "email": "41898282+sandeepmiriyala03@users.noreply.github.com",
-              "time": 1766306257000
+              "time": 1766307264000
             },
             "branch": "main"
           },
@@ -120,12 +120,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3806,
+                  "duration": 3533,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2025-12-21T08:40:19.802Z",
+                  "startTime": "2025-12-21T08:57:02.839Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -154,12 +154,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1498,
+                  "duration": 1273,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2025-12-21T08:40:24.452Z",
+                  "startTime": "2025-12-21T08:57:07.398Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -177,8 +177,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2025-12-21T08:40:19.049Z",
-    "duration": 6969.104,
+    "startTime": "2025-12-21T08:57:02.070Z",
+    "duration": 6682.606,
     "expected": 2,
     "skipped": 0,
     "unexpected": 0,
