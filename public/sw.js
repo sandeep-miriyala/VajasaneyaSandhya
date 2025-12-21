@@ -1,9 +1,10 @@
 /* ======================================================
    🛕 Vajasaneya Sandhyā – FINAL SERVICE WORKER
-   Offline-First | Next.js App Router | Vercel
+   Next.js App Router | Vercel | Offline-First (Safe)
+   Audio → Network-Only (FIXED)
    ===================================================== */
 
-const CACHE_NAME = "vajasaneya-runtime-v5";
+const CACHE_NAME = "vajasaneya-runtime-v6";
 const OFFLINE_URL = "/offline.html";
 
 /* ================= INSTALL ================= */
@@ -12,11 +13,9 @@ self.addEventListener("install", (event) => {
     (async () => {
       try {
         const cache = await caches.open(CACHE_NAME);
-        // Precache offline shell (must be 200 and exist in /public)
-        await cache.add(OFFLINE_URL);
+        await cache.add(OFFLINE_URL); // must exist in /public
       } catch (err) {
-        // Do not fail install if offline.html is temporarily unreachable
-        console.error("Failed to precache offline page", err);
+        console.error("Offline page precache failed", err);
       }
       self.skipWaiting();
     })()
@@ -47,6 +46,12 @@ self.addEventListener("fetch", (event) => {
 
   if (req.method !== "GET") return;
 
+  /* 🔊 AUDIO FILES → ALWAYS NETWORK (CRITICAL FIX) */
+  if (req.destination === "audio" || req.url.endsWith(".mp3")) {
+    event.respondWith(fetch(req));
+    return;
+  }
+
   /* 🧭 PAGE NAVIGATION (HTML) */
   if (req.mode === "navigate") {
     event.respondWith(
@@ -56,7 +61,6 @@ self.addEventListener("fetch", (event) => {
           const preload = await event.preloadResponse;
           const response = preload || (await fetch(req));
 
-          // 🔑 cache HTML pages for offline use
           if (response && response.ok) {
             await cache.put(req, response.clone());
           }
@@ -70,12 +74,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /* ⚡ STATIC ASSETS & CONTENT */
+  /* ⚡ STATIC ASSETS – CACHE FIRST */
   if (
     req.url.includes("/_next/static/") ||
     req.url.includes("/ritualsMantras/") ||
     req.url.includes("/rituals/") ||
-    req.url.includes("/audio/") ||
     req.url.includes("/Fonts/") ||
     req.url.includes("/tessdata/") ||
     req.destination === "image" ||
@@ -86,7 +89,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /* 🌐 Everything else → network (no special handling) */
+  /* 🌐 EVERYTHING ELSE → NETWORK */
 });
 
 /* ================= HELPERS ================= */
@@ -102,11 +105,9 @@ async function cacheFirst(req) {
       await cache.put(req, network.clone());
     }
     return network;
-  } catch (err) {
-    // Optional: last-resort fallback for assets
-    const fallback = await caches.match(OFFLINE_URL);
+  } catch {
     return (
-      fallback ||
+      (await caches.match(OFFLINE_URL)) ||
       new Response("Offline", {
         status: 503,
         headers: { "Content-Type": "text/plain" },
