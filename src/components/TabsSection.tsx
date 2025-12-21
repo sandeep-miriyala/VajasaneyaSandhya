@@ -9,6 +9,41 @@ import YagnavalkyaInfo from './YagnavalkyaInfo';
 
 type TabName = 'home' | 'yagnavalkyaInfo' | 'downloads' | 'dedication' | 'audio';
 
+type TabConfig = {
+  name: TabName;
+  label?: string;
+  icon: React.ReactElement;
+  title?: string;
+};
+
+const tabs: readonly TabConfig[] = [
+  { name: 'home', icon: <FiHome size={20} aria-hidden="true" /> },
+  {
+    name: 'yagnavalkyaInfo',
+    label: 'యాజ్ఞవల్క్య',
+    icon: <FaUserTie size={20} aria-hidden="true" />,
+    title: 'యాజ్ఞవల్క్య మహర్షి సమాచారం',
+  },
+  {
+    name: 'downloads',
+    label: 'డౌన్లోడ్లు',
+    icon: <FiDownload size={20} aria-hidden="true" />,
+    title: 'ఫైళ్ళు డౌన్లోడ్ చేసుకోండి',
+  },
+  {
+    name: 'audio',
+    label: 'ఆడియో',
+    icon: <FiMusic size={20} aria-hidden="true" />,
+    title: 'ఆడియో',
+  },
+  {
+    name: 'dedication',
+    label: 'అంకితం',
+    icon: <FiHeart size={20} aria-hidden="true" />,
+    title: 'అంకితం',
+  },
+] as const;
+
 type AudioItem = {
   file: string;
   label: string;
@@ -67,14 +102,6 @@ const TabsSection: React.FC = () => {
   const filteredAudioFiles = audioFiles.filter((item) =>
     item.label.toLowerCase().includes(audioSearch.toLowerCase())
   );
-
-  const tabs = [
-    { name: 'home' as const,           icon: <FiHome size={20} aria-hidden="true" /> },
-    { name: 'yagnavalkyaInfo' as const, label: 'యాజ్ఞవల్క్య', icon: <FaUserTie size={20} aria-hidden="true" />, title: 'యాజ్ఞవల్క్య మహర్షి సమాచారం' },
-    { name: 'downloads' as const,      label: 'డౌన్లోడ్లు', icon: <FiDownload size={20} aria-hidden="true" />, title: 'ఫైళ్ళు డౌన్లోడ్ చేసుకోండి' },
-    { name: 'audio' as const,          label: 'ఆడియో', icon: <FiMusic size={20} aria-hidden="true" />, title: 'ఆడియో' },
-    { name: 'dedication' as const,     label: 'అంకితం', icon: <FiHeart size={20} aria-hidden="true" />, title: 'అంకితం' },
-  ] as const;
 
   const handleAudioSelect = (index: number) => {
     setCurrentAudioIndex(index);
