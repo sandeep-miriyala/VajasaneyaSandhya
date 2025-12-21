@@ -420,5 +420,4 @@ const TabsSection: React.FC = () => {
     </section>
   );
 };
-
 export default TabsSection;
