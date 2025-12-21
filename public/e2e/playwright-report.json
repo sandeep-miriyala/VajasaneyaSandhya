@@ -12,24 +12,24 @@
     "maxFailures": 0,
     "metadata": {
       "ci": {
-        "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/ba6bf2aaef79fb29c7c35afb061426b494bb5fb4",
-        "commitHash": "ba6bf2aaef79fb29c7c35afb061426b494bb5fb4",
-        "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20401861324"
+        "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/a439cd0e2f1ad3e46bba807746750a6a4969e4a9",
+        "commitHash": "a439cd0e2f1ad3e46bba807746750a6a4969e4a9",
+        "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20406189687"
       },
       "gitCommit": {
-        "shortHash": "ba6bf2a",
-        "hash": "ba6bf2aaef79fb29c7c35afb061426b494bb5fb4",
-        "subject": "Update Playwright E2E report",
-        "body": "Update Playwright E2E report\n",
+        "shortHash": "a439cd0",
+        "hash": "a439cd0e2f1ad3e46bba807746750a6a4969e4a9",
+        "subject": "Merge branch 'main' of https://github.com/sandeepmiriyala03/VajasaneyaSandhya",
+        "body": "Merge branch 'main' of https://github.com/sandeepmiriyala03/VajasaneyaSandhya\n",
         "author": {
-          "name": "github-actions",
-          "email": "github-actions@github.com",
-          "time": 1766275195000
+          "name": "Sandeep Miriyala",
+          "email": "41898282+sandeepmiriyala03@users.noreply.github.com",
+          "time": 1766300202000
         },
         "committer": {
-          "name": "github-actions",
-          "email": "github-actions@github.com",
-          "time": 1766275195000
+          "name": "Sandeep Miriyala",
+          "email": "41898282+sandeepmiriyala03@users.noreply.github.com",
+          "time": 1766300202000
         },
         "branch": "main"
       },
@@ -56,24 +56,24 @@
         "retries": 0,
         "metadata": {
           "ci": {
-            "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/ba6bf2aaef79fb29c7c35afb061426b494bb5fb4",
-            "commitHash": "ba6bf2aaef79fb29c7c35afb061426b494bb5fb4",
-            "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20401861324"
+            "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/a439cd0e2f1ad3e46bba807746750a6a4969e4a9",
+            "commitHash": "a439cd0e2f1ad3e46bba807746750a6a4969e4a9",
+            "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20406189687"
           },
           "gitCommit": {
-            "shortHash": "ba6bf2a",
-            "hash": "ba6bf2aaef79fb29c7c35afb061426b494bb5fb4",
-            "subject": "Update Playwright E2E report",
-            "body": "Update Playwright E2E report\n",
+            "shortHash": "a439cd0",
+            "hash": "a439cd0e2f1ad3e46bba807746750a6a4969e4a9",
+            "subject": "Merge branch 'main' of https://github.com/sandeepmiriyala03/VajasaneyaSandhya",
+            "body": "Merge branch 'main' of https://github.com/sandeepmiriyala03/VajasaneyaSandhya\n",
             "author": {
-              "name": "github-actions",
-              "email": "github-actions@github.com",
-              "time": 1766275195000
+              "name": "Sandeep Miriyala",
+              "email": "41898282+sandeepmiriyala03@users.noreply.github.com",
+              "time": 1766300202000
             },
             "committer": {
-              "name": "github-actions",
-              "email": "github-actions@github.com",
-              "time": 1766275195000
+              "name": "Sandeep Miriyala",
+              "email": "41898282+sandeepmiriyala03@users.noreply.github.com",
+              "time": 1766300202000
             },
             "branch": "main"
           },
@@ -120,12 +120,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2590,
+                  "duration": 3072,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2025-12-21T00:04:26.735Z",
+                  "startTime": "2025-12-21T06:59:18.759Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -154,12 +154,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1315,
+                  "duration": 1260,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2025-12-21T00:04:30.419Z",
+                  "startTime": "2025-12-21T06:59:22.662Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -177,8 +177,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2025-12-21T00:04:26.004Z",
-    "duration": 5812.040999999999,
+    "startTime": "2025-12-21T06:59:18.016Z",
+    "duration": 5976.629000000001,
     "expected": 2,
     "skipped": 0,
     "unexpected": 0,
