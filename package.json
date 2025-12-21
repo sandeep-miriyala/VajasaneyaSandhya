@@ -2,18 +2,15 @@
   "name": "syssandhyavadnamu",
   "version": "0.1.0",
   "private": true,
-
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "shadcn:init": "shadcn init",
-
     "test:dev": "playwright test && node tools/generate-e2e-results.js",
     "test:prod": "set PLAYWRIGHT_BASE_URL=https://vajasaneyasandhya.vercel.app && playwright test && node tools/generate-e2e-results.js"
   },
-
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
@@ -24,6 +21,7 @@
     "@radix-ui/react-slot": "^1.2.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "file-saver": "^2.0.5",
     "gray-matter": "^4.0.3",
     "html2canvas": "^1.4.1",
     "jspdf": "^3.0.2",
@@ -42,7 +40,6 @@
     "tailwind-merge": "^3.3.1",
     "tailwindcss-animate": "^1.0.7"
   },
-
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@playwright/test": "^1.57.0",

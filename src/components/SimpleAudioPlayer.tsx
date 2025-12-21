@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { FiPlay, FiPause, FiMusic } from 'react-icons/fi';
+import { FiPlay, FiPause, FiMusic, FiDownload } from 'react-icons/fi';
+import JSZip from 'jszip';
+import { saveAs } from 'file-saver';
 
 type AudioItem = {
   file: string;
   label: string;
 };
-
 
 const audioFiles: AudioItem[] = [
   { file: '1-tejosi-eka-1.mp3', label: '1-tejosi-eka-1' },
@@ -43,37 +44,54 @@ export default function SimpleAudioPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [currentIndex, setCurrentIndex] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   const onPlayClick = (index: number) => {
     if (!audioRef.current) return;
 
-    // same audio toggle
     if (currentIndex === index) {
-      if (audioRef.current.paused) {
-        audioRef.current.play();
-        setPlaying(true);
-      } else {
-        audioRef.current.pause();
-        setPlaying(false);
-      }
+      audioRef.current.paused ? audioRef.current.play() : audioRef.current.pause();
+      setPlaying(!audioRef.current.paused);
       return;
     }
 
-    // new audio
     setCurrentIndex(index);
     setPlaying(true);
 
     audioRef.current.pause();
-    audioRef.current.src = `/audio/${audioFiles[index].file}`;
-    audioRef.current.load();
+    audioRef.current.src = `/audio/${audioFiles[index].file}?v=${Date.now()}`;
+    audioRef.current.play().catch(() => setPlaying(false));
+  };
 
-    audioRef.current.play().catch(() => {
-      setPlaying(false); // iOS safe
-    });
+  /* ⬇️ DOWNLOAD ALL MANTRAS */
+  const downloadAll = async () => {
+    setDownloading(true);
+    const zip = new JSZip();
+    const folder = zip.folder('sandhya-mantras')!;
+
+    for (const item of audioFiles) {
+      const res = await fetch(`/audio/${item.file}`);
+      const blob = await res.blob();
+      folder.file(item.file, blob);
+    }
+
+    const content = await zip.generateAsync({ type: 'blob' });
+    saveAs(content, 'sandhya-mantras-audio.zip');
+    setDownloading(false);
   };
 
   return (
     <section className="max-w-xl mx-auto">
+      {/* ⬇️ DOWNLOAD BUTTON */}
+      <button
+        onClick={downloadAll}
+        disabled={downloading}
+        className="mb-4 flex items-center gap-2 text-[#b71c1c] font-semibold"
+      >
+        <FiDownload />
+        {downloading ? 'డౌన్‌లోడ్ అవుతోంది…' : 'అన్ని మంత్రాలు డౌన్‌లోడ్ చేయండి'}
+      </button>
+
       <audio
         ref={audioRef}
         controls
