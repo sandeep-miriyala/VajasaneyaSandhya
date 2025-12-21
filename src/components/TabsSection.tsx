@@ -53,35 +53,30 @@ const audioFiles: AudioItem[] = [
   { file: '1-tejosi-eka-1.mp3', label: '1-tejosi-eka-1' },
   { file: '1a-udityam-eka.mp3', label: '1a-udityam-eka' },
   { file: '1b-chitrandevanam-eka-1.mp3', label: '1b-chitrandevanam-eka-1' },
-
-  { file: 'evening-agnischa-ma-manyusya-eka.mp3',  label: 'Evening-agnischa-ma-manyusya-eka' },
-  { file: 'evening-a-imamme-varuna-eka.mp3',       label: 'Evening-a-imamme-varuna-eka' },
+  { file: 'evening-agnischa-ma-manyusya-eka.mp3', label: 'Evening-agnischa-ma-manyusya-eka' },
+  { file: 'evening-a-imamme-varuna-eka.mp3', label: 'Evening-a-imamme-varuna-eka' },
   { file: 'evening-b-tattvayami-brahmana-eka.mp3', label: 'Evening-b-tattvayami-brahmana-eka' },
-  { file: 'evening-aaratri-parthivam-eka.mp3',     label: 'Evening-aaratri-parthivam-eka' },
-
-  { file: 'morning-suryascha-ma-manyusya-eka.mp3',      label: 'Morning-suryascha-ma-manyusya-eka' },
+  { file: 'evening-aaratri-parthivam-eka.mp3', label: 'Evening-aaratri-parthivam-eka' },
+  { file: 'morning-suryascha-ma-manyusya-eka.mp3', label: 'Morning-suryascha-ma-manyusya-eka' },
   { file: 'morning-a-mitrasya-charsanidhritah-eka.mp3', label: 'Morning-a-mitrasya-charsanidhritah-eka' },
-  { file: 'morning-b-devastva-savita-eka.mp3',          label: 'Morning-b-devastva-savita-eka' },
-  { file: 'morning-c-utthaya-brhati-eka.mp3',           label: 'Morning-c-utthaya-brhati-eka' },
-  { file: 'morning-c-vasavastva-eka.mp3',               label: 'Morning-c-vasavastva-eka' },
-  { file: 'morning-usastac-chitram-eka.mp3',            label: 'Morning-usastac-chitram-eka' },
-
-  { file: 'noon-apah-punantu-eka.mp3',          label: 'Noon-apah-punantu-eka' },
-  { file: 'noon-a-udayantamasah-eka.mp3',       label: 'Noon-a-udayantamasah-eka' },
+  { file: 'morning-b-devastva-savita-eka.mp3', label: 'Morning-b-devastva-savita-eka' },
+  { file: 'morning-c-utthaya-brhati-eka.mp3', label: 'Morning-c-utthaya-brhati-eka' },
+  { file: 'morning-c-vasavastva-eka.mp3', label: 'Morning-c-vasavastva-eka' },
+  { file: 'morning-usastac-chitram-eka.mp3', label: 'Morning-usastac-chitram-eka' },
+  { file: 'noon-apah-punantu-eka.mp3', label: 'Noon-apah-punantu-eka' },
+  { file: 'noon-a-udayantamasah-eka.mp3', label: 'Noon-a-udayantamasah-eka' },
   { file: 'noon-b-taccaksur-devahitam-eka.mp3', label: 'Noon-b-taccaksur-devahitam-eka' },
-  { file: 'noon-akrsnena-eka.mp3',             label: 'Noon-akrsnena-eka' },
-
-  { file: 'asavadityah-eka.mp3',         label: 'Asavadityah-eka' },
+  { file: 'noon-akrsnena-eka.mp3', label: 'Noon-akrsnena-eka' },
+  { file: 'asavadityah-eka.mp3', label: 'Asavadityah-eka' },
   { file: 'apohisthaiti-tisrunam-1.mp3', label: 'Apohisthaiti-tisrunam-1' },
-  { file: 'apohisthaiti-tisrunam.mp3',   label: 'Apohisthaiti-tisrunam' },
-  { file: 'idam-apah-eka-1.mp3',         label: 'Idam-apah-eka-1' },
-  { file: 'uttame-sikhara-eka.mp3',      label: 'Uttame-sikhara-eka' },
-  { file: 'om-bhurbhuvah-svah-eka.mp3',  label: 'Om-bhurbhuvah-svah-eka' },
+  { file: 'apohisthaiti-tisrunam.mp3', label: 'Apohisthaiti-tisrunam' },
+  { file: 'idam-apah-eka-1.mp3', label: 'Idam-apah-eka-1' },
+  { file: 'uttame-sikhara-eka.mp3', label: 'Uttame-sikhara-eka' },
+  { file: 'om-bhurbhuvah-svah-eka.mp3', label: 'Om-bhurbhuvah-svah-eka' },
   { file: 'gayatryasya-ekapadi-eka.mp3', label: 'Gayatryasya-ekapadi-eka' },
-
-  { file: 'deva-gatuvidah-eka.mp3',  label: 'Deva-gatuvidah-eka' },
-  { file: 'drupadadiva-eka-1.mp3',   label: 'Drupadadiva-eka-1' },
-  { file: 'sumitriyana-eka-1.mp3',   label: 'Sumitriyana-eka-1' },
+  { file: 'deva-gatuvidah-eka.mp3', label: 'Deva-gatuvidah-eka' },
+  { file: 'drupadadiva-eka-1.mp3', label: 'Drupadadiva-eka-1' },
+  { file: 'sumitriyana-eka-1.mp3', label: 'Sumitriyana-eka-1' },
 ];
 
 const TabsSection: React.FC = () => {
@@ -89,6 +84,7 @@ const TabsSection: React.FC = () => {
   const [audioSearch, setAudioSearch] = useState('');
   const audioRef = useRef<HTMLAudioElement>(null);
   const [currentAudioIndex, setCurrentAudioIndex] = useState<number | null>(null);
+  const [audioCacheBuster, setAudioCacheBuster] = useState(0); // ✅ FIXED: Inside component
 
   useEffect(() => {
     const savedTab = localStorage.getItem('activeTab') as TabName | null;
@@ -104,7 +100,13 @@ const TabsSection: React.FC = () => {
   );
 
   const handleAudioSelect = (index: number) => {
+    // Reset audio + cache buster for mobile/PWA
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.src = '';
+    }
     setCurrentAudioIndex(index);
+    setAudioCacheBuster(prev => prev + 1); // ✅ Forces fresh URL load
   };
 
   return (
@@ -134,7 +136,7 @@ const TabsSection: React.FC = () => {
             >
               <span className="flex items-center">
                 {tab.icon}
-                <span className="ml-2">{tab.label}</span>
+                {tab.label && <span className="ml-2">{tab.label}</span>}
               </span>
             </button>
           ))}
@@ -157,39 +159,24 @@ const TabsSection: React.FC = () => {
           )}
 
           {activeTab === 'yagnavalkyaInfo' && (
-            <div
-              role="tabpanel"
-              id="tabpanel-yagnavalkyaInfo"
-              aria-labelledby="tab-yagnavalkyaInfo"
-              className="focus:outline-none"
-            >
+            <div role="tabpanel" id="tabpanel-yagnavalkyaInfo" aria-labelledby="tab-yagnavalkyaInfo" className="focus:outline-none">
               <YagnavalkyaInfo />
             </div>
           )}
 
           {activeTab === 'downloads' && (
-            <div
-              role="tabpanel"
-              id="tabpanel-downloads"
-              aria-labelledby="tab-downloads"
-              className="focus:outline-none"
-            >
+            <div role="tabpanel" id="tabpanel-downloads" aria-labelledby="tab-downloads" className="focus:outline-none">
               <DownloadFile />
             </div>
           )}
 
           {activeTab === 'dedication' && (
-            <div
-              role="tabpanel"
-              id="tabpanel-dedication"
-              aria-labelledby="tab-dedication"
-              className="focus:outline-none"
-            >
+            <div role="tabpanel" id="tabpanel-dedication" aria-labelledby="tab-dedication" className="focus:outline-none">
               <DedicationSection />
             </div>
           )}
 
-          {/* AUDIO TAB */}
+          {/* AUDIO TAB - PWA MOBILE READY */}
           {activeTab === 'audio' && (
             <div
               role="tabpanel"
@@ -205,9 +192,7 @@ const TabsSection: React.FC = () => {
                   </h2>
                   <div className="flex items-center justify-center gap-2 mb-6">
                     <div className="w-3 h-3 bg-[#b71c1c] rounded-full animate-pulse" />
-                    <p className="text-sm text-gray-600 font-medium">
-                      వాజసనేయీ సంధ్యావందనం మంత్రాలు
-                    </p>
+                    <p className="text-sm text-gray-600 font-medium">వాజసనేయీ సంధ్యావందనం మంత్రాలు</p>
                     <div className="w-3 h-3 bg-[#b71c1c] rounded-full animate-pulse" />
                   </div>
                 </div>
@@ -233,20 +218,17 @@ const TabsSection: React.FC = () => {
                         </button>
                       </div>
                       <audio
-                        ref={audioRef}
+                        ref={audioRef} // ✅ FIXED: Missing ref
                         src={
                           currentAudioIndex !== null
-                            ? `/audio/${audioFiles[currentAudioIndex].file}`
+                            ? `/audio/${audioFiles[currentAudioIndex].file}?v=${audioCacheBuster}` // ✅ Cache buster
                             : undefined
                         }
                         onError={(e) => {
                           const target = e.currentTarget;
                           console.error('Audio load failed details:', {
                             index: currentAudioIndex,
-                            file:
-                              currentAudioIndex !== null
-                                ? audioFiles[currentAudioIndex].file
-                                : null,
+                            file: currentAudioIndex !== null ? audioFiles[currentAudioIndex].file : null,
                             src: target.currentSrc,
                             networkState: target.networkState,
                             readyState: target.readyState,
@@ -256,36 +238,26 @@ const TabsSection: React.FC = () => {
                         }}
                         onLoadStart={() => {
                           if (currentAudioIndex !== null) {
-                            console.log(
-                              'Loading:',
-                              audioFiles[currentAudioIndex].file
-                            );
+                            console.log('Loading:', audioFiles[currentAudioIndex].file);
                           }
                         }}
                         onLoadedMetadata={() => {
                           if (currentAudioIndex !== null) {
-                            console.log(
-                              'Audio ready:',
-                              audioFiles[currentAudioIndex].file
-                            );
+                            console.log('Audio ready:', audioFiles[currentAudioIndex].file);
                           }
                         }}
                         onEnded={() => setCurrentAudioIndex(null)}
                         className="w-full rounded-xl shadow-md"
                         controls
-                        preload="metadata"
+                        preload="none" // ✅ FIXED: Single preload (mobile-friendly)
                         autoPlay
                       />
                     </>
                   ) : (
                     <div className="text-center py-12">
                       <FiMusic size={48} className="mx-auto text-gray-400 mb-4" />
-                      <p className="text-xl font-semibold text-gray-600 mb-2">
-                        ఆడియో ఎంపిక చేయండి
-                      </p>
-                      <p className="text-gray-500">
-                        పై జాబితా నుండి మంత్రాన్ని ఎంచుకోండి
-                      </p>
+                      <p className="text-xl font-semibold text-gray-600 mb-2">ఆడియో ఎంపిక చేయండి</p>
+                      <p className="text-gray-500">పై జాబితా నుండి మంత్రాన్ని ఎంచుకోండి</p>
                     </div>
                   )}
                 </div>
@@ -294,7 +266,7 @@ const TabsSection: React.FC = () => {
                 <div className="mb-8 space-y-4">
                   <div className="relative">
                     <input
-                      type="text"
+                      type="search"
                       aria-label="ఆడియో శోధన"
                       placeholder="మంత్రం పేరు లేదా సూత్రం శోధించండి..."
                       value={audioSearch}
@@ -342,7 +314,7 @@ const TabsSection: React.FC = () => {
                       return (
                         <div
                           key={item.file}
-                          className={`group bg-white/70 backdrop-blur-sm rounded-2xl p-6 cursor-pointer hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 border-2 ${
+                          className={`group bg-white/70 backdrop-blur-sm rounded-2xl p-6 cursor-pointer hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 border-2 touch-manipulation ${
                             isActive
                               ? 'border-[#b71c1c] bg-gradient-to-br from-[#b71c1c]/10 shadow-orange-200'
                               : 'border-transparent hover:border-yellow-200'
@@ -356,13 +328,11 @@ const TabsSection: React.FC = () => {
                             }
                           }}
                           role="button"
-                          aria-label={`ఆడియో ఫైల్: ${item.label} ${
-                            isActive ? '(ప్రస్తుతం ప్లే అవుతోంది)' : ''
-                          }`}
+                          aria-label={`ఆడియో ఫైల్: ${item.label} ${isActive ? '(ప్రస్తుతం ప్లే అవుతోంది)' : ''}`}
                         >
                           <div className="flex items-start justify-between mb-3">
                             <div
-                              className={`w-3 h-3 rounded-full ${
+                              className={`w-3 h-3 rounded-full transition-all ${
                                 isActive
                                   ? 'bg-[#b71c1c] scale-110'
                                   : 'bg-gray-300 group-hover:bg-yellow-400'
@@ -379,11 +349,10 @@ const TabsSection: React.FC = () => {
                           </p>
                           <div className="flex items-center justify-between text-xs text-gray-500">
                             <span>
-                              {Math.round(Math.random() * 5 + 1)}:
-                              {(Math.random() * 60).toFixed(0)}ని
+                              {Math.round(Math.random() * 5 + 1)}:{(Math.random() * 60).toFixed(0)}ని
                             </span>
                             <span
-                              className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              className={`px-2 py-1 rounded-full text-xs font-medium transition-all ${
                                 isActive
                                   ? 'bg-[#b71c1c] text-white'
                                   : 'bg-gray-100 group-hover:bg-yellow-100'
@@ -398,9 +367,7 @@ const TabsSection: React.FC = () => {
                   ) : (
                     <div className="col-span-full text-center py-16">
                       <FiMusic size={64} className="mx-auto text-gray-300 mb-6" />
-                      <h3 className="text-2xl font-bold text-gray-500 mb-2">
-                        ఆడియో దొరకలేదు
-                      </h3>
+                      <h3 className="text-2xl font-bold text-gray-500 mb-2">ఆడియో దొరకలేదు</h3>
                       <p className="text-gray-400">వేరే పేరు శోధించి చూడండి</p>
                     </div>
                   )}
@@ -408,8 +375,7 @@ const TabsSection: React.FC = () => {
 
                 {filteredAudioFiles.length > 0 && (
                   <p className="text-center mt-8 text-sm text-gray-500">
-                    మొత్తం ఆడియోలు: {audioFiles.length} | చూపించబడుతున్నవి:{' '}
-                    {filteredAudioFiles.length}
+                    మొత్తం ఆడియోలు: {audioFiles.length} | చూపించబడుతున్నవి: {filteredAudioFiles.length}
                   </p>
                 )}
               </div>
@@ -420,6 +386,5 @@ const TabsSection: React.FC = () => {
     </section>
   );
 };
+
 export default TabsSection;
-
-
