@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { FiHome, FiDownload, FiMusic, FiHeart } from 'react-icons/fi';
+import { FiHome, FiDownload, FiMusic, FiHeart, FiImage } from 'react-icons/fi';
 import { FaUserTie } from 'react-icons/fa';
 
 import DedicationSection from './DedicationSection';
@@ -9,6 +9,7 @@ import DownloadFile from './DownloadFile';
 import YagnavalkyaInfo from './YagnavalkyaInfo';
 import SimpleAudioPlayer from './SimpleAudioPlayer';
 import StartSandhyavandanamButton from './StartSandhyavandanamButton';
+import WallpapersSection from './WallpapersSection';
 
 /* ================= TYPES ================= */
 
@@ -16,8 +17,9 @@ type TabName =
   | 'home'
   | 'yagnavalkyaInfo'
   | 'downloads'
-  | 'dedication'
-  | 'audio';
+  | 'audio'
+  | 'wallpapers'
+  | 'dedication';
 
 type TabConfig = {
   name: TabName;
@@ -29,7 +31,7 @@ type TabConfig = {
 /* ================= TAB DEFINITIONS ================= */
 
 const tabs: readonly TabConfig[] = [
-  { name: 'home', icon: <FiHome size={20} /> },
+  { name: 'home', label: 'ఆరంభం', icon: <FiHome size={20} /> },
 
   {
     name: 'yagnavalkyaInfo',
@@ -50,6 +52,13 @@ const tabs: readonly TabConfig[] = [
     label: 'ఆడియో',
     icon: <FiMusic size={20} />,
     title: 'ఆడియో మంత్రాలు',
+  },
+
+  {
+    name: 'wallpapers',
+    label: 'వాల్‌పేపర్లు',
+    icon: <FiImage size={20} />,
+    title: 'ధార్మిక వాల్‌పేపర్లు',
   },
 
   {
@@ -132,14 +141,12 @@ const TabsSection: React.FC = () => {
         <div className="mt-8">
 
           {activeTab === 'home' && (
-            <StartSandhyavandanamButton className="mt-12" />
+            <StartSandhyavandanamButton className="mt-12" showLogo />
           )}
 
           {activeTab === 'yagnavalkyaInfo' && <YagnavalkyaInfo />}
 
           {activeTab === 'downloads' && <DownloadFile />}
-
-          {activeTab === 'dedication' && <DedicationSection />}
 
           {activeTab === 'audio' && (
             <div className="bg-gradient-to-br from-[#fff8e1] to-[#fff3cd] p-6 rounded-xl shadow-xl">
@@ -149,6 +156,11 @@ const TabsSection: React.FC = () => {
               <SimpleAudioPlayer />
             </div>
           )}
+
+          {/* ✅ WALLPAPERS (SERVER COMPONENT) */}
+          {activeTab === 'wallpapers' && <WallpapersSection />}
+
+          {activeTab === 'dedication' && <DedicationSection />}
 
         </div>
       </div>
