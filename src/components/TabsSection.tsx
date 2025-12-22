@@ -8,6 +8,7 @@ import DedicationSection from './DedicationSection';
 import DownloadFile from './DownloadFile';
 import YagnavalkyaInfo from './YagnavalkyaInfo';
 import SimpleAudioPlayer from './SimpleAudioPlayer';
+import StartSandhyavandanamButton from './StartSandhyavandanamButton';
 
 /* ================= TYPES ================= */
 
@@ -25,28 +26,32 @@ type TabConfig = {
   title?: string;
 };
 
-/* ================= TABS ================= */
+/* ================= TAB DEFINITIONS ================= */
 
 const tabs: readonly TabConfig[] = [
   { name: 'home', icon: <FiHome size={20} /> },
+
   {
     name: 'yagnavalkyaInfo',
     label: 'యాజ్ఞవల్క్య',
     icon: <FaUserTie size={20} />,
     title: 'యాజ్ఞవల్క్య మహర్షి సమాచారం',
   },
+
   {
     name: 'downloads',
     label: 'డౌన్లోడ్లు',
     icon: <FiDownload size={20} />,
     title: 'ఫైళ్ళు డౌన్లోడ్ చేసుకోండి',
   },
+
   {
     name: 'audio',
     label: 'ఆడియో',
     icon: <FiMusic size={20} />,
     title: 'ఆడియో మంత్రాలు',
   },
+
   {
     name: 'dedication',
     label: 'అంకితం',
@@ -59,16 +64,36 @@ const tabs: readonly TabConfig[] = [
 
 const TabsSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabName>('home');
+  const [isMounted, setIsMounted] = useState(false);
 
-  /* Restore last active tab */
+  /* Restore last tab (client-only) */
   useEffect(() => {
+    setIsMounted(true);
+
     const saved = localStorage.getItem('activeTab') as TabName | null;
-    if (saved) setActiveTab(saved);
+    if (saved && tabs.some(t => t.name === saved)) {
+      setActiveTab(saved);
+    }
   }, []);
 
+  /* Persist tab */
   useEffect(() => {
-    localStorage.setItem('activeTab', activeTab);
-  }, [activeTab]);
+    if (isMounted) {
+      localStorage.setItem('activeTab', activeTab);
+    }
+  }, [activeTab, isMounted]);
+
+  /* 🔒 Hydration safety */
+  if (!isMounted) {
+    return (
+      <section className="mt-8 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="h-12 bg-gray-200 rounded animate-pulse mb-6" />
+          <div className="h-40 bg-gray-100 rounded animate-pulse" />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="mt-8 px-4 sm:px-6 lg:px-8">
@@ -80,18 +105,20 @@ const TabsSection: React.FC = () => {
           aria-label="Content Tabs"
           className="flex flex-wrap justify-center border-b border-gray-200"
         >
-          {tabs.map((tab) => (
+          {tabs.map(tab => (
             <button
               key={tab.name}
               role="tab"
               aria-selected={activeTab === tab.name}
               onClick={() => setActiveTab(tab.name)}
               title={tab.title}
-              className={`py-2 px-4 font-bold text-lg transition-colors duration-200
+              className={`
+                py-2 px-4 font-bold text-lg transition-colors duration-200
                 ${activeTab === tab.name
                   ? 'text-[#b71c1c] border-b-2 border-[#b71c1c]'
                   : 'text-gray-500 hover:text-[#b71c1c]'
-                }`}
+                }
+              `}
             >
               <span className="flex items-center gap-2">
                 {tab.icon}
@@ -104,40 +131,21 @@ const TabsSection: React.FC = () => {
         {/* ================= TAB CONTENT ================= */}
         <div className="mt-8">
 
-          {/* HOME */}
           {activeTab === 'home' && (
-            <div className="text-center text-[#4e342e]">
-              <h1 className="text-4xl font-bold mb-4">
-                వాజసనేయీ సంధ్యావందనం
-              </h1>
-              <p className="text-lg">
-                వేద సంప్రదాయానుసారం సూర్యునికి నమస్కారం
-              </p>
-            </div>
+            <StartSandhyavandanamButton className="mt-12" />
           )}
 
-          {/* YAJÑAVALKYA */}
-          {activeTab === 'yagnavalkyaInfo' && (
-            <YagnavalkyaInfo />
-          )}
+          {activeTab === 'yagnavalkyaInfo' && <YagnavalkyaInfo />}
 
-          {/* DOWNLOADS */}
-          {activeTab === 'downloads' && (
-            <DownloadFile />
-          )}
+          {activeTab === 'downloads' && <DownloadFile />}
 
-          {/* DEDICATION */}
-          {activeTab === 'dedication' && (
-            <DedicationSection />
-          )}
+          {activeTab === 'dedication' && <DedicationSection />}
 
-          {/* AUDIO */}
           {activeTab === 'audio' && (
             <div className="bg-gradient-to-br from-[#fff8e1] to-[#fff3cd] p-6 rounded-xl shadow-xl">
               <h2 className="text-3xl font-black text-center mb-6 text-[#b71c1c]">
                 ఆడియో మంత్రాలు
               </h2>
-
               <SimpleAudioPlayer />
             </div>
           )}

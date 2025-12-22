@@ -1,12 +1,10 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Box, Typography, Stack, Divider, Chip } from '@mui/material';
+import { Box, Typography, Stack, Chip } from '@mui/material';
 
-// MUI ICONS
+// ICONS
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import WbSunnyIcon from '@mui/icons-material/WbSunny';
 import WifiIcon from '@mui/icons-material/Wifi';
 import WifiOffIcon from '@mui/icons-material/WifiOff';
 
@@ -23,60 +21,31 @@ export default function Footer() {
   const [currentTime, setCurrentTime] = useState<Date | null>(null);
   const [isOnline, setIsOnline] = useState(true);
 
-  /* ===== BUILD INFO (Vercel-safe) ===== */
-  const commitHash = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? null;
-  const buildTimeRaw = process.env.NEXT_PUBLIC_DEPLOY_TIME ?? null;
-
-  const buildDate = buildTimeRaw
-    ? new Date(Number(buildTimeRaw))
-    : null;
-
-  const appVersion = commitHash
-    ? `v1.1 (${commitHash.slice(0, 7)})`
-    : 'v1.1';
-
-  /* ===== Clock (minute aligned, memory-safe) ===== */
+  /* ===== CLOCK ===== */
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-
     const update = () => setCurrentTime(new Date());
     update();
-
-    const now = new Date();
-    const delay = (60 - now.getSeconds()) * 1000;
-
-    const timeout = setTimeout(() => {
-      update();
-      interval = setInterval(update, 60_000);
-    }, delay);
-
-    return () => {
-      clearTimeout(timeout);
-      if (interval) clearInterval(interval);
-    };
+    const interval = setInterval(update, 60_000);
+    return () => clearInterval(interval);
   }, []);
 
-  /* ===== Online / Offline ===== */
+  /* ===== ONLINE / OFFLINE ===== */
   useEffect(() => {
     const updateStatus = () => setIsOnline(navigator.onLine);
     updateStatus();
-
     window.addEventListener('online', updateStatus);
     window.addEventListener('offline', updateStatus);
-
     return () => {
       window.removeEventListener('online', updateStatus);
       window.removeEventListener('offline', updateStatus);
     };
   }, []);
 
-  /* ===== Format Time ===== */
   const formattedDateTime = useMemo(() => {
     if (!currentTime) return '';
     return currentTime.toLocaleString('te-IN', {
-      year: 'numeric',
-      month: 'long',
       day: 'numeric',
+      month: 'short',
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
@@ -93,87 +62,45 @@ export default function Footer() {
       component="footer"
       role="contentinfo"
       sx={{
-        mt: 8,
-        py: { xs: 4, md: 5 },
-        px: 2,
-        textAlign: 'center',
-        backgroundColor: 'background.default',
-        color: 'text.primary',
+        mt: 0,            
+        py: 0.6,              
+        px: 1,
         borderTop: '1px solid',
         borderColor: 'divider',
+        backgroundColor: 'background.default',
       }}
     >
-      <Stack spacing={2.2} alignItems="center">
+      <Stack spacing={0.3} alignItems="center">
 
-        {/* ===== TIME ===== */}
+        {/* LINE 1 */}
         <Typography
-          variant="body2"
-          fontWeight={600}
-          sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+          variant="caption"
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.6,
+            fontWeight: 600,
+            whiteSpace: 'nowrap',
+          }}
         >
-          <AccessTimeIcon fontSize="small" sx={{ opacity: 0.7 }} />
-          ప్రస్తుత సమయం:
-          <Box component="span" sx={{ fontWeight: 700, ml: 0.5 }}>
-            {formattedDateTime}
-          </Box>
+          <AccessTimeIcon fontSize="inherit" />
+          {formattedDateTime} • {sandhyaLabel}
+          <Chip
+            size="small"
+            icon={isOnline ? <WifiIcon /> : <WifiOffIcon />}
+            label={isOnline ? 'ఆన్‌లైన్' : 'ఆఫ్‌లైన్'}
+            color={isOnline ? 'success' : 'warning'}
+            variant="outlined"
+            sx={{ ml: 0.5 }}
+          />
         </Typography>
 
-        {/* ===== SANDHYA ===== */}
-        <Typography
-          variant="body2"
-          sx={{ fontWeight: 600, color: 'secondary.main' }}
-        >
-          ప్రస్తుత సంధ్యా కాలం: {sandhyaLabel}
+    
+        <Typography variant="caption" sx={{ opacity: 0.6 }}>
+          © {new Date().getFullYear()} వాజసనేయీ సంధ్యావందనం |
+          యుక్తిశాల AI ప్రయోగశాల సమర్పణ |ఆఫ్‌లైన్ | గోప్యత | ఓపెన్ సోర్స్
         </Typography>
 
-        {/* ===== ONLINE / OFFLINE ===== */}
-        <Chip
-          size="small"
-          icon={isOnline ? <WifiIcon /> : <WifiOffIcon />}
-          label={isOnline ? 'ఆన్‌లైన్' : 'ఆఫ్‌లైన్'}
-          color={isOnline ? 'success' : 'warning'}
-          variant="outlined"
-          aria-live="polite"
-        />
-
-        <Divider sx={{ width: '60%', maxWidth: 320 }} />
-
-        {/* ===== MESSAGE ===== */}
-        <Typography
-          variant="subtitle2"
-          sx={{ fontStyle: 'italic', display: 'flex', gap: 1 }}
-        >
-          <WbSunnyIcon fontSize="small" sx={{ color: 'warning.main' }} />
-          సంధ్యావందనం చేయండి — చేయించండి
-          <FavoriteIcon fontSize="small" sx={{ color: 'error.light' }} />
-        </Typography>
-
-        {/* ===== COPYRIGHT ===== */}
-        <Typography variant="caption" sx={{ opacity: 0.85 }}>
-          © {new Date().getFullYear()} వాజసనేయీ సంధ్యావందనం • ఆధ్యాత్మిక సేవలో
-        </Typography>
-
-        {/* ===== BUILD INFO ===== */}
-        {buildDate && (
-          <>
-            <Typography variant="caption" sx={{ opacity: 0.45 }}>
-              చివరి బిల్డ్:
-              {' '}
-              {buildDate.toLocaleString('te-IN', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: false,
-              })}
-            </Typography>
-
-            <Typography variant="caption" sx={{ opacity: 0.45 }}>
-              వెర్షన్: {appVersion}
-            </Typography>
-          </>
-        )}
       </Stack>
     </Box>
   );
