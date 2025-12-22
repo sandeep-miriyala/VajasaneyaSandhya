@@ -1,23 +1,60 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { Sun, Sparkles, ArrowRight } from 'lucide-react';
 import { ritualsMantras } from '@/data/ritualsMantras';
 
 type Props = {
   className?: string;
-  compact?: boolean; // 👈 small button mode
-  label?: string;    // 👈 override text if needed
+  compact?: boolean;
+  label?: string;
+  showLogo?: boolean;
 };
+
+/* ===== Sandhya Logic ===== */
+function getSandhyaLabel(date: Date) {
+  const hour = date.getHours();
+  if (hour >= 4 && hour < 11) return '🌅 ప్రాతః సంధ్య';
+  if (hour >= 11 && hour < 16) return '☀️ మాధ్యాహ్నిక సంధ్య';
+  if (hour >= 16 && hour < 20) return '🌇 సాయంత్ర సంధ్య';
+  return null; // 🌙 night → no label
+}
 
 export default function StartSandhyavandanamButton({
   className = '',
   compact = false,
-  label = 'సంధ్యావందనం ప్రారంభించండి',
+  label,
+  showLogo = true,
 }: Props) {
   const router = useRouter();
-  const firstRitualKey = Object.keys(ritualsMantras)[0];
+
+  /* ===== Safe ritual key ===== */
+  const ritualKeys = Object.keys(ritualsMantras ?? {});
+  const firstRitualKey = ritualKeys.length > 0 ? ritualKeys[0] : null;
+
+  /* ===== Mount-safe Time ===== */
+  const [currentTime, setCurrentTime] = useState<Date | null>(null);
+
+  useEffect(() => {
+    const update = () => setCurrentTime(new Date());
+    update();
+    const interval = setInterval(update, 60_000);
+    return () => clearInterval(interval);
+  }, []);
+
+  /* ===== Sandhya Label ===== */
+  const sandhyaLabel = useMemo(() => {
+    return currentTime ? getSandhyaLabel(currentTime) : null;
+  }, [currentTime]);
+
+  /* ===== Button Text ===== */
+  const buttonLabel =
+    label ??
+    (sandhyaLabel
+      ? `${sandhyaLabel} సంధ్యావందనం ప్రారంభించండి`
+      : 'సంధ్యావందనం ప్రారంభించండి');
 
   const handleStart = () => {
     if (!firstRitualKey) return;
@@ -25,12 +62,26 @@ export default function StartSandhyavandanamButton({
   };
 
   return (
-    <div className={`flex justify-center ${className}`}>
+    <div className={`flex flex-col items-center gap-2 ${className}`}>
+
+      {/* ===== LOGO ===== */}
+      {showLogo && (
+        <Image
+          src="/icons/LogoStand.png"   // ✅ file must exist in public/icons/logo.jpg
+          alt="సంధ్యావందనం చేయండి — చేయించండి"
+          width={160}
+          height={160}
+          priority
+          className="mb-1 opacity-90 w-28 sm:w-36"
+        />
+      )}
+
+      {/* ===== BUTTON ===== */}
       <button
         type="button"
         onClick={handleStart}
         disabled={!firstRitualKey}
-        aria-label={label}
+        aria-label={buttonLabel}
         className={`
           group relative flex items-center gap-2
           ${compact ? 'px-6 py-2.5 text-base' : 'px-10 py-4 text-lg'}
@@ -44,24 +95,24 @@ export default function StartSandhyavandanamButton({
           disabled:opacity-50 disabled:cursor-not-allowed
         `}
       >
-        {/* Soft glow (subtle for compact) */}
+        {/* Soft glow */}
         <span
           aria-hidden
-          className={`
+          className="
             absolute inset-0 rounded-full
             bg-white/10 blur-lg
-            ${compact ? 'opacity-0 group-hover:opacity-70' : 'opacity-0 group-hover:opacity-100'}
+            opacity-0 group-hover:opacity-80
             transition
-          `}
+          "
         />
 
-        {/* Icons (smaller in compact) */}
+        {/* Icons */}
         <Sun className={`${compact ? 'w-5 h-5' : 'w-6 h-6'} text-yellow-300`} />
         {!compact && <Sparkles className="w-5 h-5 text-yellow-200" />}
 
         {/* Text */}
         <span className="relative z-10 whitespace-nowrap">
-          {label}
+          {buttonLabel}
         </span>
 
         {/* Arrow */}
@@ -73,6 +124,11 @@ export default function StartSandhyavandanamButton({
           `}
         />
       </button>
+
+      {/* ===== TAGLINE ===== */}
+      <span className="text-sm text-[#6d4c41] italic select-none">
+        సంధ్యావందనం చేయండి — చేయించండి
+      </span>
     </div>
   );
 }

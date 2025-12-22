@@ -2,11 +2,12 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { Box, Typography, Stack, Chip } from '@mui/material';
-
-// ICONS
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import WifiIcon from '@mui/icons-material/Wifi';
 import WifiOffIcon from '@mui/icons-material/WifiOff';
+
+/* ===== CONSTANT (HYDRATION SAFE) ===== */
+const FOOTER_YEAR = 2025;
 
 /* ===== Sandhya Logic ===== */
 function getSandhyaLabel(date: Date) {
@@ -21,7 +22,7 @@ export default function Footer() {
   const [currentTime, setCurrentTime] = useState<Date | null>(null);
   const [isOnline, setIsOnline] = useState(true);
 
-  /* ===== CLOCK ===== */
+  /* ===== CLOCK (CLIENT ONLY) ===== */
   useEffect(() => {
     const update = () => setCurrentTime(new Date());
     update();
@@ -62,43 +63,54 @@ export default function Footer() {
       component="footer"
       role="contentinfo"
       sx={{
-        mt: 0,            
-        py: 0.6,              
+        mt: 0,
+        py: 0.6,
         px: 1,
         borderTop: '1px solid',
         borderColor: 'divider',
         backgroundColor: 'background.default',
       }}
     >
-      <Stack spacing={0.3} alignItems="center">
+            <Stack spacing={0.3} alignItems="center">
 
-        {/* LINE 1 */}
+              {/* LINE 1 – DYNAMIC (RESPONSIVE) */}
+            <Typography
+        variant="caption"
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.6,
+          fontWeight: 600,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        <AccessTimeIcon fontSize="inherit" />
+        {formattedDateTime}
+        {sandhyaLabel && <> • {sandhyaLabel}</>}
+        <Chip
+          size="small"
+          icon={isOnline ? <WifiIcon /> : <WifiOffIcon />}
+          label={isOnline ? 'ఆన్‌లైన్' : 'ఆఫ్‌లైన్'}
+          color={isOnline ? 'success' : 'warning'}
+          variant="outlined"
+          sx={{ ml: 0.5 }}
+        />
+      </Typography>
+
+
+        {/* LINE 2 – STATIC (HYDRATION SAFE) */}
         <Typography
           variant="caption"
           sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.6,
-            fontWeight: 600,
+            opacity: 0.6,
+            textAlign: 'center',
             whiteSpace: 'nowrap',
+            display: { xs: 'none', sm: 'block' }, // responsive
           }}
         >
-          <AccessTimeIcon fontSize="inherit" />
-          {formattedDateTime} • {sandhyaLabel}
-          <Chip
-            size="small"
-            icon={isOnline ? <WifiIcon /> : <WifiOffIcon />}
-            label={isOnline ? 'ఆన్‌లైన్' : 'ఆఫ్‌లైన్'}
-            color={isOnline ? 'success' : 'warning'}
-            variant="outlined"
-            sx={{ ml: 0.5 }}
-          />
-        </Typography>
-
-    
-        <Typography variant="caption" sx={{ opacity: 0.6 }}>
-          © {new Date().getFullYear()} వాజసనేయీ సంధ్యావందనం |
-          యుక్తిశాల AI ప్రయోగశాల సమర్పణ |ఆఫ్‌లైన్ | గోప్యత | ఓపెన్ సోర్స్
+          © {FOOTER_YEAR} వాజసనేయీ సంధ్యావందనం |
+          యుక్తిశాల AI ప్రయోగశాల సమర్పణ |
+          ఆఫ్‌లైన్ | గోప్యత | ఓపెన్ సోర్స్
         </Typography>
 
       </Stack>
