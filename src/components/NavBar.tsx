@@ -24,10 +24,9 @@ const MAIN_TABS = [
 
 const YOUR_TABS = [
   { key: "pravarform", label: "ప్రవర", href: "/pravarform", icon: BookOpen },
-  { key: "panchangamu", label: "పంచాంగము", href: "/panchangamu", icon: CalendarDays },
-    { key: "panchangcalcaution", label: "పంచాంగంపని", href: "/panchangcalcaution", icon: CalendarDays },
+  { key: "panchangcalcaution", label: "పంచాంగంపని", href: "/panchangcalcaution", icon: CalendarDays },
   { key: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker", icon: Clock },
-  
+
   { key: "kshetrasankalpa", label: "క్షేత్ర సంకల్పం", href: "/kshetrasankalpa", icon: Clock },
   { key: "selftest", label: "స్వీయ పరీక్ష", href: "/selftest", icon: Sun },
 ];

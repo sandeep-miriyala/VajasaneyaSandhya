@@ -78,38 +78,144 @@ const PanchangExplanationPage = () => {
             </CardContent>
           </Card>
 
+          {/* Paksha */}
+          <Card elevation={2}>
+            <CardContent>
+              <Typography variant="h6" fontWeight="bold" gutterBottom>
+                <FormatAlignLeftIcon sx={{ mr: 1 }} /> 2. పక్షం (Paksha)
+              </Typography>
+              <Typography variant="body2" color="text.secondary" mb={2}>
+                పంచాంగం లో రెండు పక్షాలు ఉంటాయి:
+                <br />
+                - **శుక్ల పక్షం** (Waxing Phase, Full Moon)
+                <br />
+                - **కృష్ణ పక్షం** (Waning Phase, New Moon)
+              </Typography>
+              <Typography variant="body2" color="text.secondary" mb={2}>
+                **ఫార్ములా**: 
+                <br />
+                - తిథి 1–15 లో ఉంటే శుక్ల పక్షం, 16–30 లో ఉంటే కృష్ణ పక్షం.
+              </Typography>
+            </CardContent>
+          </Card>
+
           {/* Nakshatra */}
           <Card elevation={2}>
             <CardContent>
               <Typography variant="h6" fontWeight="bold" gutterBottom>
-                <FormatAlignLeftIcon sx={{ mr: 1 }} /> 2. నక్షత్రం (Nakshatra)
+                <FormatAlignLeftIcon sx={{ mr: 1 }} /> 3. నక్షత్రం (Nakshatra)
               </Typography>
               <Typography variant="body2" color="text.secondary" mb={2}>
-                మొత్తం 27 నక్షత్రాలు ఉన్నాయి.
+                నక్షత్రం చంద్రుడి స్థానాన్ని ఆధారంగా ఉంటుంది. మొత్తం 27 నక్షత్రాలు ఉన్నాయి.
               </Typography>
               <Paper sx={{ p: 2, backgroundColor: "#f5f5f5", fontFamily: "monospace", borderRadius: 2 }}>
                 Nakshatra = (చంద్రుడి లాంగిట్యూడ్) / 13.33°
               </Paper>
               <Typography variant="body2" mt={1}>
-                <strong>ఉదా:</strong> చంద్రుడి లాంగిట్యూడ్ 45° → 45/13.33 = 3.375 →{" "}
-                <Chip label="రోహిణి" color="success" size="small" />
+                <strong>ఉదాహరణ:</strong> 2026 మార్చి 19 తేదీ కోసం చంద్రుడి లాంగిట్యూడ్ 45° అయితే:
+                <br />
+                <Chip label="Nakshatra = 45/13.33 = 3.375" color="success" size="small" />
+                <br />
+                → 3వ నక్షత్రం (Rohini)
               </Typography>
+            </CardContent>
+          </Card>
+
+          {/* Karana */}
+          <Card elevation={2}>
+            <CardContent>
+              <Typography variant="h6" fontWeight="bold" gutterBottom>
+                <FormatAlignLeftIcon sx={{ mr: 1 }} /> 4. కరణం (Karana)
+              </Typography>
+              <Typography variant="body2" color="text.secondary" mb={2}>
+                ప్రతి తిథిని 2 కరణాలుగా పంచినవి.
+              </Typography>
+              <Paper sx={{ p: 2, backgroundColor: "#f5f5f5", fontFamily: "monospace", borderRadius: 2 }}>
+                Karana = (చంద్రుడి లాంగిట్యూడ్ - సూర్యుడి లాంగిట్యూడ్) / 6°
+              </Paper>
+              <Typography variant="body2" mt={1}>
+                <strong>ఉదాహరణ:</strong> చంద్రుడి లాంగిట్యూడ్ 45° మరియు సూర్యుడి లాంగిట్యూడ్ 10° ఉంటే:
+                <br />
+                <Chip label="Karana = (45 - 10) / 6 = 5.83" color="success" size="small" />
+                <br />
+                → 5వ కరణం
+              </Typography>
+            </CardContent>
+          </Card>
+
+          {/* Yoga */}
+          <Card elevation={2}>
+            <CardContent>
+              <Typography variant="h6" fontWeight="bold" gutterBottom>
+                <FormatAlignLeftIcon sx={{ mr: 1 }} /> 5. యోగం (Yoga)
+              </Typography>
+              <Typography variant="body2" color="text.secondary" mb={2}>
+                యోగం, సూర్యుడు మరియు చంద్రుడి కోణాల ఆధారంగా ఉంటుంది.
+              </Typography>
+              <Paper sx={{ p: 2, backgroundColor: "#f5f5f5", fontFamily: "monospace", borderRadius: 2 }}>
+                Yoga = (చంద్రుడి లాంగిట్యూడ్ + సూర్యుడి లాంగిట్యూడ్) / 13.33°
+              </Paper>
+              <Typography variant="body2" mt={1}>
+                <strong>ఉదాహరణ:</strong> చంద్రుడి లాంగిట్యూడ్ 45° మరియు సూర్యుడి లాంగిట్యూడ్ 10° ఉంటే:
+                <br />
+                <Chip label="Yoga = (45 + 10) / 13.33 = 4.13" color="success" size="small" />
+                <br />
+                → 4వ యోగం (Rohini)
+              </Typography>
+            </CardContent>
+          </Card>
+
+          {/* Ayanamsa */}
+          <Card elevation={2}>
+            <CardContent>
+              <Typography variant="h6" fontWeight="bold" gutterBottom>
+                <FormatAlignLeftIcon sx={{ mr: 1 }} /> 6. ఆయనంశం (Ayanamsa)
+              </Typography>
+              <Typography variant="body2" color="text.secondary" mb={2}>
+                Ayanamsa roughly equals 23° 56'.
+              </Typography>
+              <Paper sx={{ p: 2, backgroundColor: "#f5f5f5", fontFamily: "monospace", borderRadius: 2 }}>
+                Ayanamsa = ~23° 56’
+              </Paper>
             </CardContent>
           </Card>
         </Stack>
       </Paper>
 
-      {/* CTA */}
-      <Paper sx={{ p: 4, mt: 8, textAlign: "center", backgroundColor: "#fff3e0" }}>
-        <Typography variant="h5" fontWeight="bold" mb={3}>
-          🚀 పంచాంగం లెక్కించడానికి
+      {/* Example Panchang Data */}
+      <Paper sx={{ p: 4, mb: 6 }}>
+        <Typography variant="h4" fontWeight="bold" mb={4} gutterBottom>
+          📅 2026 పంచాంగం ఉదాహరణలు
         </Typography>
-        <Link href="/panchangamu">
-          <Button variant="contained" size="large" sx={{ px: 6, fontSize: "1.1rem" }}>
-            📅 ఈ రోజు పంచాంగం చూడండి
-          </Button>
-        </Link>
+
+        <Stack spacing={3}>
+          <Typography variant="h6" fontWeight="bold">1. 2026 మార్చి 19:</Typography>
+          <Typography variant="body1">తిథి: 12 (శుక్ల పక్షం)</Typography>
+          <Typography variant="body1">నక్షత్రం: Rohini</Typography>
+          <Typography variant="body1">కరణం: 5వ కరణం</Typography>
+          <Typography variant="body1">యోగం: Rohini</Typography>
+          <Typography variant="body1">సూర్యోదయం: ఉదయం 6:00</Typography>
+          <Typography variant="body1">సూర్యాస్తమయం: సాయంత్రం 6:00</Typography>
+
+          <Typography variant="h6" fontWeight="bold">2. 2026 మార్చి 20:</Typography>
+          <Typography variant="body1">తిథి: 13 (శుక్ల పక్షం)</Typography>
+          <Typography variant="body1">నక్షత్రం: Mrigashira</Typography>
+          <Typography variant="body1">కరణం: 1వ కరణం</Typography>
+          <Typography variant="body1">యోగం: Siddha</Typography>
+          <Typography variant="body1">సూర్యోదయం: ఉదయం 6:01</Typography>
+          <Typography variant="body1">సూర్యాస్తమయం: సాయంత్రం 6:01</Typography>
+
+          <Typography variant="h6" fontWeight="bold">3. 2026 ఏప్రిల్ 19:</Typography>
+          <Typography variant="body1">తిథి: 30 (కృష్ణ పక్షం)</Typography>
+          <Typography variant="body1">నక్షత్రం: Revatī</Typography>
+          <Typography variant="body1">కరణం: 10వ కరణం</Typography>
+          <Typography variant="body1">యోగం: Siddha</Typography>
+          <Typography variant="body1">సూర్యోదయం: ఉదయం 6:10</Typography>
+          <Typography variant="body1">సూర్యాస్తమయం: సాయంత్రం 6:10</Typography>
+        </Stack>
       </Paper>
+
+      
     </Container>
   );
 };
