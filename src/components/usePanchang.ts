@@ -1,4 +1,3 @@
-// hooks/usePanchang.ts
 import { useEffect, useState, useCallback } from "react";
 
 export interface PanchangData {
@@ -98,7 +97,7 @@ export function usePanchang(date: Date = new Date(), location = { lat: 17.385, l
             Ayanamsa: p.Ayanamsa?.name || "–",
             Year: p.Year?.name || "–",
             IsUgadi: p.Year?.isUgadi || false,
-            masam: p.Month?.name || p.Masam?.name || "–",  // ✅ Both supported
+            masam: p.Month?.name || "–",  // ✅ Use Month only, no fallback to Masam
             Sunrise: formatTime(p.Sunrise?.time ? new Date(p.Sunrise.time) : undefined),
             Sunset: formatTime(p.Sunset?.time ? new Date(p.Sunset.time) : undefined),
             Paksha: p.Paksha?.name || "–",
