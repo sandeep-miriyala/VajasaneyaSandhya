@@ -17,21 +17,22 @@ import TelegramIcon from "@mui/icons-material/Telegram";
 import CalendarDateSelect from "./CalendarDateSelect";
 
 /* ---------------- Types ---------------- */
-
 interface PanchangData {
-  Day?: string;         // Weekday (Ex: "ఆదివారం", "సోమవారం")
-  Tithi?: string;       // Tithi name (Ex: "పద్యమి", "విధి")
-  Tithi_Start?: string; // Tithi start time (Ex: "6:00 AM")
-  Tithi_End?: string;   // Tithi end time (Ex: "6:00 PM")
-  Nakshatra?: string;   // Nakshatra name (Ex: "అశ్విని", "భరణి")
-  Karna?: string;       // Karna name (Ex: "బవ", "బలవ")
-  Yoga?: string;        // Yoga name (Ex: "విష్కంభ", "పృథి")
-  Ayanamsa?: string;    // Ayanamsa (Ex: "17° 25' 12\"")
-  Raasi?: string;       // Raasi name (Ex: "మేష", "వృషభ")
-  Year?: string;        // Telugu Year name (Ex: "ప్రభవి", "విభవ")
-  Month?: string;       // Telugu Month name (Ex: "చైత్రం", "వైశాఖం")
-  Sunrise?: string;     // Sunrise time (Ex: "6:00 AM")
-  Sunset?: string;      // Sunset time (Ex: "6:00 PM")
+  Day?: string;
+  Tithi?: string;
+  Tithi_Start?: string;
+  Tithi_End?: string;
+  Nakshatra?: string;
+  Karna?: string;
+  Yoga?: string;
+  Ayanamsa?: string;
+  Raasi?: string;
+  Year?: string;
+  Month?: string;        // ✅ Matches hook
+  Sunrise?: string;
+  Sunset?: string;
+  Paksha?: string;       // ✅ Added Paksha
+  IsUgadi?: boolean;     // ✅ Added Ugadi
 }
 
 interface PanchangListProps {
@@ -43,7 +44,6 @@ interface PanchangListProps {
 }
 
 /* ---------------- Component ---------------- */
-
 export default function PanchangList({
   panchangData,
   onDateChange,
@@ -62,23 +62,25 @@ export default function PanchangList({
   });
 
   const teluguYearName = panchangData.Year ?? "—";
-  const teluguMonthName = panchangData.Month ?? "—";
+  const teluguMonthName = panchangData.Month ?? "—";  // ✅ Fixed: masam -> Month
 
-  /* -------- Rows -------- */
+  /* -------- Rows (Updated order + Paksha/Ugadi) -------- */
   const rows = [
     ["తెలుగు సంవత్సరం", teluguYearName],
     ["తెలుగు మాసం", teluguMonthName],
-    ["తిథి", panchangData.Tithi],
-    ["తిథి ప్రారంభం", panchangData.Tithi_Start],
-    ["తిథి ముగింపు", panchangData.Tithi_End],
-    ["నక్షత్రం", panchangData.Nakshatra],
-    ["వారం", panchangData.Day],
-    ["యోగం", panchangData.Yoga],
-    ["కర్ణ", panchangData.Karna],
-    ["రాశి", panchangData.Raasi],
-    ["అయానాంశ", panchangData.Ayanamsa],
-    ["సూర్యోదయం", panchangData.Sunrise],  // Sunrise time
-    ["సూర్యాస్తమయం", panchangData.Sunset], // Sunset time
+    ["పక్షం", panchangData.Paksha ?? "—"],           // ✅ Added
+    ["తిథి", panchangData.Tithi ?? "—"],
+    ["తిథి ప్రారంభం", panchangData.Tithi_Start ?? "—"],
+    ["తిథి ముగింపు", panchangData.Tithi_End ?? "—"],
+    ["నక్షత్రం", panchangData.Nakshatra ?? "—"],
+    ["వారం", panchangData.Day ?? "—"],
+    ["యోగం", panchangData.Yoga ?? "—"],
+    ["కర్ణ", panchangData.Karna ?? "—"],
+    ["రాశి", panchangData.Raasi ?? "—"],
+    ["అయానాంశ", panchangData.Ayanamsa ?? "—"],
+    ["సూర్యోదయం", panchangData.Sunrise ?? "—"],
+    ["సూర్యాస్తమయం", panchangData.Sunset ?? "—"],
+    ...(panchangData.IsUgadi ? [["🌸 ఉగాది", "✅ ఈ రోజు ఉగాది"]] : []),  // ✅ Ugadi highlight
   ];
 
   /* -------- Confirmed Date Handler -------- */
@@ -87,8 +89,8 @@ export default function PanchangList({
 
     const d = new Date(dateString);
     if (!isNaN(d.getTime())) {
-      onDateChange(d);        // ✅ update ONLY here
-      setShowCalendar(false); // close calendar
+      onDateChange(d);
+      setShowCalendar(false);
     }
   };
 
@@ -98,9 +100,11 @@ export default function PanchangList({
   };
 
   /* ---------------- Render ---------------- */
-
   return (
-    <Paper elevation={2} sx={{ p: { xs: 2, sm: 3 } }}>
+    <Paper elevation={2} sx={{ 
+      p: { xs: 2, sm: 3 },
+      fontFamily: "'Noto Sans Telugu', sans-serif",  // ✅ Telugu font
+    }}>
       {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -118,6 +122,7 @@ export default function PanchangList({
             startIcon={<TodayIcon />}
             size="small"
             onClick={handleToday}
+            disabled={loading}
           >
             ఈ రోజు పంచాంగం
           </Button>
@@ -173,6 +178,8 @@ export default function PanchangList({
             display: "flex",
             flexDirection: "column",
             gap: 1,
+            backgroundColor: value === "✅ ఈ రోజు ఉగాది" ? "warning.main" : "inherit",
+            color: value === "✅ ఈ రోజు ఉగాది" ? "warning.contrastText" : "inherit",
           }}
         >
           <Typography variant="caption" color="text.secondary">
@@ -190,9 +197,16 @@ export default function PanchangList({
           variant="contained"
           startIcon={<WhatsAppIcon />}
           href={`https://wa.me/?text=${encodeURIComponent(
-            `📅 ${formattedDate}\n${teluguYearName} - ${teluguMonthName}\n${panchangData.Tithi} - ${panchangData.Tithi_Start} to ${panchangData.Tithi_End}\n${panchangData.Nakshatra}\n${panchangData.Yoga}\n${panchangData.Karna}\n${panchangData.Raasi}\n${panchangData.Ayanamsa}\nసూర్యోదయం: ${panchangData.Sunrise}\nసూర్యాస్తమయం: ${panchangData.Sunset}`
+            `📅 ${formattedDate}
+${teluguYearName} - ${teluguMonthName}
+${panchangData.Tithi} (${panchangData.Tithi_Start} to ${panchangData.Tithi_End})
+${panchangData.Nakshatra} | ${panchangData.Yoga} | ${panchangData.Karna}
+రాశి: ${panchangData.Raasi}
+అయనాంశ: ${panchangData.Ayanamsa}
+☀️ ${panchangData.Sunrise} - 🌅 ${panchangData.Sunset}`
           )}`}
           target="_blank"
+          size="large"
         >
           WhatsApp
         </Button>
@@ -202,9 +216,16 @@ export default function PanchangList({
           color="info"
           startIcon={<TelegramIcon />}
           href={`https://t.me/share/url?text=${encodeURIComponent(
-            `📅 ${formattedDate}\n${teluguYearName} - ${teluguMonthName}\n${panchangData.Tithi} - ${panchangData.Tithi_Start} to ${panchangData.Tithi_End}\n${panchangData.Nakshatra}\n${panchangData.Yoga}\n${panchangData.Karna}\n${panchangData.Raasi}\n${panchangData.Ayanamsa}\nసూర్యోదయం: ${panchangData.Sunrise}\nసూర్యాస్తమయం: ${panchangData.Sunset}`
+            `📅 ${formattedDate}
+${teluguYearName} - ${teluguMonthName}
+${panchangData.Tithi} (${panchangData.Tithi_Start} to ${panchangData.Tithi_End})
+${panchangData.Nakshatra} | ${panchangData.Yoga} | ${panchangData.Karna}
+రాశి: ${panchangData.Raasi}
+అయనాంశ: ${panchangData.Ayanamsa}
+☀️ ${panchangData.Sunrise} - 🌅 ${panchangData.Sunset}`
           )}`}
           target="_blank"
+          size="large"
         >
           Telegram
         </Button>
