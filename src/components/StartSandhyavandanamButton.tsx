@@ -16,9 +16,9 @@ type Props = {
 /* ===== Sandhya Logic ===== */
 function getSandhyaLabel(date: Date) {
   const hour = date.getHours();
-  if (hour >= 4 && hour < 11) return '🌅 ప్రాతః సంధ్య';
-  if (hour >= 11 && hour < 16) return '☀️ మాధ్యాహ్నిక సంధ్య';
-  if (hour >= 16 && hour < 20) return '🌇 సాయంత్ర సంధ్య';
+  if (hour >= 4 && hour < 11) return '🌅 ప్రాతః';
+  if (hour >= 11 && hour < 16) return '☀️ మాధ్యాహ్నిక ';
+  if (hour >= 16 && hour < 20) return '🌇 సాయంత్ర ';
   return null; // 🌙 night → no label
 }
 
@@ -53,8 +53,9 @@ export default function StartSandhyavandanamButton({
   const buttonLabel =
     label ??
     (sandhyaLabel
-      ? `${sandhyaLabel} సంధ్యావందనం ప్రారంభించండి`
-      : 'సంధ్యావందనం ప్రారంభించండి');
+      ? `${sandhyaLabel} సంధ్యావందనం. చేయండి
+`
+      : 'సంధ్యావందనం చేయండి');
 
   const handleStart = () => {
     if (!firstRitualKey) return;
