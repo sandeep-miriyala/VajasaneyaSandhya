@@ -4,6 +4,15 @@ import { useEffect, useState } from "react";
 import { usePanchang } from "@/components/usePanchang";
 import PanchangList from "@/components/PanchangList";
 
+import {
+  Container,
+  Paper,
+  Typography,
+  Box,
+  Button,
+  CircularProgress,
+} from "@mui/material";
+
 export default function PanchangamuPage() {
   /* ---------------- Mount Guard ---------------- */
   const [mounted, setMounted] = useState(false);
@@ -18,60 +27,82 @@ export default function PanchangamuPage() {
   const { panchangData, loading, error, refetch } =
     usePanchang(selectedDate);
 
-  /* ---------------- SSR-SAFE RENDER ---------------- */
+  /* ---------------- SSR SAFE ---------------- */
   if (!mounted) {
-    // MUST match server render exactly
     return (
-      <main className="p-6 min-h-screen bg-gradient-to-b from-yellow-100 via-yellow-50 to-yellow-100 flex flex-col items-center">
-        <section className="max-w-4xl w-full bg-white bg-opacity-90 backdrop-blur-sm rounded-lg shadow-lg p-8">
-          <h1 className="text-4xl font-extrabold mb-8 text-center bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
+      <Container maxWidth="md" sx={{ mt: 4 }}>
+        <Paper elevation={3} sx={{ p: 4, textAlign: "center" }}>
+          <Typography variant="h4" gutterBottom>
             📅 పంచాంగము
-          </h1>
+          </Typography>
 
-          <div className="flex flex-col items-center justify-center py-16">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600 mb-4" />
-            <p className="text-yellow-700 font-semibold text-lg">
+          <Box sx={{ mt: 6 }}>
+            <CircularProgress />
+            <Typography sx={{ mt: 2 }}>
               పంచాంగం సిద్ధమవుతోంది...
-            </p>
-          </div>
-        </section>
-      </main>
+            </Typography>
+          </Box>
+        </Paper>
+      </Container>
     );
   }
 
   /* ---------------- CLIENT RENDER ---------------- */
   return (
-    <main className="p-6 min-h-screen bg-gradient-to-b from-yellow-100 via-yellow-50 to-yellow-100 flex flex-col items-center">
-      <section className="max-w-4xl w-full bg-white bg-opacity-90 backdrop-blur-sm rounded-lg shadow-lg p-8">
-        {/* Static Title (hydration safe) */}
-        <h1 className="text-4xl font-extrabold mb-8 text-center bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
+    <Container maxWidth="md" sx={{ mt: 4 }}>
+      <Paper elevation={3} sx={{ p: 4 }}>
+        {/* Title */}
+        <Typography
+          variant="h4"
+          align="center"
+          gutterBottom
+          sx={{ fontWeight: "bold" }}
+        >
           📅 పంచాంగము
-        </h1>
+        </Typography>
 
         {/* Loading */}
         {loading && (
-          <div className="flex flex-col items-center justify-center py-16">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600 mb-4" />
-            <p className="text-yellow-700 font-semibold text-lg">
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              py: 6,
+            }}
+          >
+            <CircularProgress />
+            <Typography sx={{ mt: 2 }}>
               పంచాంగం లెక్కించబడుతోంది...
-            </p>
-          </div>
+            </Typography>
+          </Box>
         )}
 
         {/* Error */}
         {error && (
-          <div className="bg-red-50 border-2 border-red-200 text-red-800 px-6 py-4 rounded-xl shadow-md text-center max-w-2xl mx-auto mb-6">
-            <div className="text-xl font-bold mb-2">
+          <Box
+            sx={{
+              textAlign: "center",
+              border: "1px solid #e0e0e0",
+              borderRadius: 2,
+              p: 3,
+              my: 3,
+            }}
+          >
+            <Typography variant="h6" color="error" gutterBottom>
               ❌ పంచాంగం లోడ్ కాలేదు
-            </div>
-            <p className="mb-4">{error}</p>
-            <button
+            </Typography>
+
+            <Typography sx={{ mb: 2 }}>{error}</Typography>
+
+            <Button
+              variant="contained"
+              color="error"
               onClick={refetch}
-              className="bg-red-600 text-white px-6 py-2 rounded-full font-semibold hover:bg-red-700 transition-all shadow-md"
             >
-              🔄 మళ్లీ ట్రై చేయండి
-            </button>
-          </div>
+              మళ్లీ ప్రయత్నించండి
+            </Button>
+          </Box>
         )}
 
         {/* Panchang */}
@@ -79,12 +110,10 @@ export default function PanchangamuPage() {
           <PanchangList
             panchangData={panchangData}
             onDateChange={setSelectedDate}
-            loading={loading}
-            error={error}
             currentDate={selectedDate}
           />
         )}
-      </section>
-    </main>
+      </Paper>
+    </Container>
   );
 }

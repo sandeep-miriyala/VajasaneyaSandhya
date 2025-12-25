@@ -782,18 +782,18 @@ function getTeluguYear(d) {
         }
 
 
-
 panchang = {
- Day: {},
- Tithi: {},
- Nakshatra: {},
- Karna: {},
- Yoga: {},
- Ayanamsa: {},
- Raasi:{},
- Year:{},
-  Month:{}, 
- version: "0.2",
+  Day: {},
+  Tithi: {},
+  Paksha: {},   // 👈 optional add
+  Nakshatra: {},
+  Karna: {},
+  Yoga: {},
+  Ayanamsa: {},
+  Raasi: {},
+  Year: {},
+  Month: {},
+  version: "0.2",
  calculate: function(d,cb){
    var n_wday, n_tithi=1, n_naksh=1, n_karana, n_yoga;
 
@@ -907,7 +907,10 @@ var s_karana = tithi(jd, nk, tzone, 6);
 with(Math){
 var z = floor(abs(fix360(Lmoon + ayanamsa))/30);
 }
-// ---------------- Masa (Month) Calculation ----------------
+
+
+
+/// ---------------- Telugu Masa (FINAL – TTD / Drik Logic) ----------------
 
 // Sun longitude including ayanamsa
 var sunWithAyan = fix360(Lsun + ayanamsa);
@@ -915,27 +918,32 @@ var sunWithAyan = fix360(Lsun + ayanamsa);
 // Sun Rasi index (0–11)
 var sunRasiIndex = Math.floor(sunWithAyan / 30);
 
-// Telugu Masa (Drik / TTD logic)
-this.Month.name = teluguMasalu[sunRasiIndex];
-this.Month.index = sunRasiIndex;
+// Telugu Masa = next Rasi after Amavasya
+var masaIndex = (sunRasiIndex + 1) % 12;
 
+// ✅ Assign Month properly
+this.Month.name = teluguMasalu[masaIndex];
+this.Month.index = masaIndex;
+// ---------------- Final Assignments ----------------
+this.Ayanamsa.name = lon2dms(ayanamsa);
+this.Raasi.name = zn[z];
 
-// Optional: store index if needed
+this.Nakshatra.name = naks[n_naksh];
+this.Nakshatra.start = s_naksh.start;
+this.Nakshatra.end = s_naksh.end;
 
-    this.Ayanamsa.name = lon2dms(ayanamsa);
-    this.Raasi.name = zn[z];
-    this.Nakshatra.name =naks[n_naksh];
-    this.Nakshatra.start = s_naksh.start;
-    this.Nakshatra.end =s_naksh.end;
-    this.Karna.name =kar[n_karana];
-    this.Karna.start =s_karana.start;
-    this.Karna.end =s_karana.end;
-    this.Yoga.name =yog[n_yoga];
-    this.Yoga.start = s_yoga.start;
-    this.Yoga.end = s_yoga.end;
-   this.Year.name = getTeluguYearByUgadi(d, isAfterUgadi);
-   this.Year.isUgadi = isUgadi;
+this.Karna.name = kar[n_karana];
+this.Karna.start = s_karana.start;
+this.Karna.end = s_karana.end;
 
-    if (cb) { cb();}
+this.Yoga.name = yog[n_yoga];
+this.Yoga.start = s_yoga.start;
+this.Yoga.end = s_yoga.end;
+
+this.Year.name = getTeluguYearByUgadi(d, isAfterUgadi);
+this.Year.isUgadi = isUgadi;
+
+if (cb) { cb(); }
+
 }
 }

@@ -13,6 +13,7 @@ export default function CalendarDateSelect({
   onChange,
   disabled = false,
 }: CalendarDateSelectProps) {
+  /* ---------------- Today ---------------- */
   const today = new Date();
   const todayStr = today.toISOString().split("T")[0];
 
@@ -21,14 +22,14 @@ export default function CalendarDateSelect({
   const minDateStr = minDate.toISOString().split("T")[0];
   const maxFutureDate = "2027-03-31";
 
-  /* ---------------- Local temp date ---------------- */
+  /* ---------------- Preview Date ---------------- */
   const [tempDate, setTempDate] = useState<string | undefined>(value);
 
   useEffect(() => {
     setTempDate(value);
   }, [value]);
 
-  /* ---------------- Mobile Detect ---------------- */
+  /* ---------------- Device Detect (SSR safe) ---------------- */
   const [isMobile, setIsMobile] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -38,12 +39,16 @@ export default function CalendarDateSelect({
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  if (isMobile === null) return null; // hydration-safe
+  if (isMobile === null) return null;
 
-  /* ---------------- Confirm handler ---------------- */
+  /* ---------------- CLICK CONFIRM (ONLY) ---------------- */
   const confirmDate = () => {
     if (!tempDate || tempDate === value) return;
-    onChange(tempDate);
+
+    const d = new Date(tempDate);
+    if (!isNaN(d.getTime())) {
+      onChange(tempDate); // ✅ ONLY here Panchang updates
+    }
   };
 
   /* ---------------- Helpers ---------------- */
@@ -57,48 +62,28 @@ export default function CalendarDateSelect({
     }
   };
 
-  /* ---------------- Keyboard (Desktop) ---------------- */
-  useEffect(() => {
-    if (isMobile || disabled) return;
-
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") shiftDate(-1);
-      if (e.key === "ArrowRight") shiftDate(1);
-      if (e.key.toLowerCase() === "t") setTempDate(todayStr);
-      if (e.key === "Enter") confirmDate();
-    };
-
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [tempDate, isMobile, disabled]);
-
-  /* ---------------- Lunar Badge (UI only) ---------------- */
-  const getLunarBadge = () => {
+  /* ---------------- Lunar Hint ---------------- */
+  const lunarHint = (() => {
     if (!tempDate) return null;
     const d = new Date(tempDate).getDate();
     if (d === 15) return "🌕 పౌర్ణమి";
     if (d === 30 || d === 1) return "🌑 అమావాస్య";
     return null;
-  };
+  })();
 
-  const lunarBadge = getLunarBadge();
-
+  /* ---------------- Render ---------------- */
   return (
-    <div className="flex flex-col items-center gap-4 p-4 bg-gradient-to-b from-yellow-50 to-amber-50 rounded-2xl shadow-md border border-amber-200">
+    <div className="w-full max-w-sm mx-auto border rounded-xl p-4 space-y-4">
       {/* Header */}
-      <div className="flex flex-col items-center gap-1">
-        <span className="text-sm font-semibold text-amber-900 bg-amber-100 px-4 py-1 rounded-full">
-          📅 తేదీ ఎంచుకోండి
-        </span>
-
-        {lunarBadge && (
-          <span className="text-xs font-semibold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">
-            {lunarBadge}
-          </span>
-        )}
+      <div className="text-center">
+        <div className="text-sm font-semibold">📅 తేదీ ఎంచుకోండి</div>
+        {lunarHint && <div className="text-xs mt-1">{lunarHint}</div>}
+        <div className="text-[11px] text-gray-500 mt-1">
+          తేదీ ఎంచుకున్న తర్వాత <b>నిర్ధారించు</b> నొక్కండి
+        </div>
       </div>
 
-      {/* Date Input */}
+      {/* Date Picker */}
       <input
         type="date"
         value={tempDate ?? ""}
@@ -106,18 +91,15 @@ export default function CalendarDateSelect({
         disabled={disabled}
         min={minDateStr}
         max={maxFutureDate}
-        className="w-full sm:w-72 px-4 py-3 border-2 border-amber-300 rounded-xl
-                   text-lg font-bold text-amber-900 bg-white shadow-md
-                   focus:outline-none focus:ring-4 focus:ring-amber-200
-                   transition-all disabled:opacity-50"
+        className="w-full px-4 py-2 border rounded-md text-base"
       />
 
       {/* Controls */}
       {isMobile ? (
-        <>
+        <div className="space-y-2">
           <button
             onClick={() => setTempDate(todayStr)}
-            className="w-full py-2 rounded-xl bg-amber-100 text-amber-900 font-semibold"
+            className="w-full py-2 border rounded-md"
           >
             📍 ఈ రోజు
           </button>
@@ -125,56 +107,31 @@ export default function CalendarDateSelect({
           <button
             onClick={confirmDate}
             disabled={!tempDate || tempDate === value}
-            className="w-full py-3 rounded-xl bg-amber-600 text-white
-                       font-semibold shadow-md hover:bg-amber-700
-                       disabled:opacity-50"
+            className="w-full py-2 bg-black text-white rounded-md disabled:opacity-40"
           >
             ✅ నిర్ధారించు
           </button>
-        </>
+        </div>
       ) : (
-        <>
-          <div className="flex gap-3">
-            <button
-              onClick={() => shiftDate(-1)}
-              className="px-4 py-2 rounded-full bg-amber-100 text-amber-800"
-            >
-              ⬅️ నిన్న
-            </button>
-
-            <button
-              onClick={() => setTempDate(todayStr)}
-              className="px-4 py-2 rounded-full bg-amber-100 text-amber-800"
-            >
-              📍 ఈ రోజు
-            </button>
-
-            <button
-              onClick={() => shiftDate(1)}
-              className="px-4 py-2 rounded-full bg-amber-100 text-amber-800"
-            >
-              రేపు ➡️
-            </button>
+        <div className="space-y-2">
+          <div className="flex justify-between text-sm">
+            <button onClick={() => shiftDate(-1)}>⬅️ నిన్న</button>
+            <button onClick={() => setTempDate(todayStr)}>📍 ఈ రోజు</button>
+            <button onClick={() => shiftDate(1)}>రేపు ➡️</button>
           </div>
 
           <button
             onClick={confirmDate}
             disabled={!tempDate || tempDate === value}
-            className="mt-2 px-6 py-2 rounded-full bg-amber-600 text-white
-                       font-semibold shadow-md hover:bg-amber-700
-                       disabled:opacity-50"
+            className="w-full py-2 bg-black text-white rounded-md disabled:opacity-40"
           >
             ✅ తేదీ నిర్ధారించు
           </button>
-
-          <div className="text-xs text-amber-700 text-center">
-            ⌨️ Enter = నిర్ధారించు
-          </div>
-        </>
+        </div>
       )}
 
       {/* Footer */}
-      <div className="text-[10px] text-amber-600 bg-amber-100 px-2 py-0.5 rounded">
+      <div className="text-[10px] text-center text-gray-500">
         {minDateStr.split("-")[1]}-{minDateStr.split("-")[0]} → 2027
       </div>
     </div>
