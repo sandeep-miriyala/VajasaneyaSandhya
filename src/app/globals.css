@@ -616,9 +616,6 @@ button {
 }
 
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
 /* =========================================================
    🌗 THEME VARIABLES
@@ -796,9 +793,6 @@ button {
   color: var(--text-main);
   border-top: 1px solid var(--border-color);
 }
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
 /* =========================================================
    🌗 THEME VARIABLES
