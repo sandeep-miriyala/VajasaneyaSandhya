@@ -19,17 +19,19 @@ import CalendarDateSelect from "./CalendarDateSelect";
 /* ---------------- Types ---------------- */
 
 interface PanchangData {
-  Day?: string;
-  Tithi?: string;
-  Tithi_Start?: string;
-  Tithi_End?: string;
-  Nakshatra?: string;
-  Karna?: string;
-  Yoga?: string;
-  Raasi?: string;
-  Ayanamsa?: string;
-  Year?: string;
-  Month?: string;
+  Day?: string;         // Weekday (Ex: "ఆదివారం", "సోమవారం")
+  Tithi?: string;       // Tithi name (Ex: "పద్యమి", "విధి")
+  Tithi_Start?: string; // Tithi start time (Ex: "6:00 AM")
+  Tithi_End?: string;   // Tithi end time (Ex: "6:00 PM")
+  Nakshatra?: string;   // Nakshatra name (Ex: "అశ్విని", "భరణి")
+  Karna?: string;       // Karna name (Ex: "బవ", "బలవ")
+  Yoga?: string;        // Yoga name (Ex: "విష్కంభ", "పృథి")
+  Ayanamsa?: string;    // Ayanamsa (Ex: "17° 25' 12\"")
+  Raasi?: string;       // Raasi name (Ex: "మేష", "వృషభ")
+  Year?: string;        // Telugu Year name (Ex: "ప్రభవి", "విభవ")
+  Month?: string;       // Telugu Month name (Ex: "చైత్రం", "వైశాఖం")
+  Sunrise?: string;     // Sunrise time (Ex: "6:00 AM")
+  Sunset?: string;      // Sunset time (Ex: "6:00 PM")
 }
 
 interface PanchangListProps {
@@ -75,6 +77,8 @@ export default function PanchangList({
     ["కర్ణ", panchangData.Karna],
     ["రాశి", panchangData.Raasi],
     ["అయానాంశ", panchangData.Ayanamsa],
+    ["సూర్యోదయం", panchangData.Sunrise],  // Sunrise time
+    ["సూర్యాస్తమయం", panchangData.Sunset], // Sunset time
   ];
 
   /* -------- Confirmed Date Handler -------- */
@@ -186,7 +190,7 @@ export default function PanchangList({
           variant="contained"
           startIcon={<WhatsAppIcon />}
           href={`https://wa.me/?text=${encodeURIComponent(
-            `📅 ${formattedDate}\n${teluguYearName} - ${teluguMonthName}`
+            `📅 ${formattedDate}\n${teluguYearName} - ${teluguMonthName}\n${panchangData.Tithi} - ${panchangData.Tithi_Start} to ${panchangData.Tithi_End}\n${panchangData.Nakshatra}\n${panchangData.Yoga}\n${panchangData.Karna}\n${panchangData.Raasi}\n${panchangData.Ayanamsa}\nసూర్యోదయం: ${panchangData.Sunrise}\nసూర్యాస్తమయం: ${panchangData.Sunset}`
           )}`}
           target="_blank"
         >
@@ -198,7 +202,7 @@ export default function PanchangList({
           color="info"
           startIcon={<TelegramIcon />}
           href={`https://t.me/share/url?text=${encodeURIComponent(
-            `📅 ${formattedDate}\n${teluguYearName} - ${teluguMonthName}`
+            `📅 ${formattedDate}\n${teluguYearName} - ${teluguMonthName}\n${panchangData.Tithi} - ${panchangData.Tithi_Start} to ${panchangData.Tithi_End}\n${panchangData.Nakshatra}\n${panchangData.Yoga}\n${panchangData.Karna}\n${panchangData.Raasi}\n${panchangData.Ayanamsa}\nసూర్యోదయం: ${panchangData.Sunrise}\nసూర్యాస్తమయం: ${panchangData.Sunset}`
           )}`}
           target="_blank"
         >

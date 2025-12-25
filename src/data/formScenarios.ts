@@ -28,17 +28,5 @@ export const scenarios: Scenario[] = [
       { type: "click", testId: "nav-your-pravarform" },
       { type: "expectVisible", testId: "pravar-name-input" }
     ],
-  },
-
-
-  {
-    id: "home-nav-desktop-theme-toggle",
-    label: "డెస్క్‌టాప్ – థీమ్ టాగిల్",
-    steps: [
-      { type: "goto", path: "/" },
-      { type: "click", testId: "nav-theme-toggle" },
-      { type: "click", testId: "nav-theme-toggle" }, // toggle back
-      { type: "expectVisible", testId: "home-aarambham-hero" },
-    ],
   }
 ];

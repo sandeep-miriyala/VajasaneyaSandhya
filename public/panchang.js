@@ -780,12 +780,20 @@ function getTeluguYear(d) {
             if (index < 0) index += 60;
             return teluguYears[index];
         }
-
+function convertToTime(date, tzone) {
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  let h = hours % 12;
+  h = h ? h : 12; // the hour '0' should be '12'
+  const m = minutes < 10 ? '0' + minutes : minutes;
+  return `${h}:${m} ${ampm}`;
+}
 
 panchang = {
   Day: {},
   Tithi: {},
-  Paksha: {},   // 👈 optional add
+  Paksha: {},   
   Nakshatra: {},
   Karna: {},
   Yoga: {},
@@ -793,157 +801,159 @@ panchang = {
   Raasi: {},
   Year: {},
   Month: {},
+  Sunrise: {},  // Add Sunrise time
+  Sunset: {},   // Add Sunset time
   version: "0.2",
- calculate: function(d,cb){
-   var n_wday, n_tithi=1, n_naksh=1, n_karana, n_yoga;
+  
+  calculate: function(d, cb) {
+    var n_wday, n_tithi = 1, n_naksh = 1, n_karana, n_yoga;
 
-    with(Math){
-     var day = d.getDate();
-     var mon = d.getMonth() + 1;
-     var year = d.getFullYear();
-     var hr = d.getHours();
-     hr += d.getMinutes()/60;
-     var tzone = d.getTimezoneOffset()/60*(-1);
+    with (Math) {
+      var day = d.getDate();
+      var mon = d.getMonth() + 1;
+      var year = d.getFullYear();
+      var hr = d.getHours();
+      hr += d.getMinutes() / 60;
+      var tzone = d.getTimezoneOffset() / 60 * (-1);
     }
+
     inpmin = Math.floor(d.getMinutes());
-    if (inpmin < 10)inpmin = "0" + inpmin;
+    if (inpmin < 10) inpmin = "0" + inpmin;
 
-
-// Julian date in local p. LT:
-    dayhr = day + hr/24;
-    jdlt = mdy2julian(mon,dayhr,year);
+    // Julian date in local p. LT:
+    dayhr = day + hr / 24;
+    jdlt = mdy2julian(mon, dayhr, year);
 
     // day:
     n_wday = weekDay(jdlt);
     this.Day.name = wd[n_wday];
 
-// julian day at the begining of the day
-    jd0 = mdy2julian(mon,day,year);
-    jdut = jd0 + (hr - tzone)/24;
+    // Julian day at the beginning of the day
+    jd0 = mdy2julian(mon, day, year);
+    jdut = jd0 + (hr - tzone) / 24;
 
     dt = dTime(jdut);
-    jd = jdut + dt/24;
+    jd = jdut + dt / 24;
 
-//ayyanamsa
-   ayanamsa = calcayan(jd);
+    // Ayanamsa
+    ayanamsa = calcayan(jd);
 
-// length Moon
-   Lmoon = moon(jd);
+    // Length Moon
+    Lmoon = moon(jd);
 
-// Logitudinal Sun
-   Lsun = sun(jd);
+    // Logitudinal Sun
+    Lsun = sun(jd);
 
-// yoga:
-   dmoonYoga = (LmoonYoga + ayanamsa - 491143.07698973856);
-   dsunYoga = (LsunYoga + ayanamsa - 36976.91240579201);
-   zyoga = dmoonYoga + dsunYoga;
-   n_yoga = zyoga*6/80;
-   while(n_yoga < 0)n_yoga += 27;
-   while(n_yoga > 27)n_yoga -= 27;
-   n3=n_yoga;
-   n_yoga = Math.floor(n_yoga);
-   s_yoga = yoga(jd, zyoga, tzone);
+    // Yoga:
+    dmoonYoga = (LmoonYoga + ayanamsa - 491143.07698973856);
+    dsunYoga = (LsunYoga + ayanamsa - 36976.91240579201);
+    zyoga = dmoonYoga + dsunYoga;
+    n_yoga = zyoga * 6 / 80;
+    while (n_yoga < 0) n_yoga += 27;
+    while (n_yoga > 27) n_yoga -= 27;
+    n_yoga = Math.floor(n_yoga);
+    s_yoga = yoga(jd, zyoga, tzone);
 
-// Nakstra
-   Lmoon0 = fix360(Lmoon + ayanamsa);
-   n_naksh = Math.floor(Lmoon0*6/80);
-   var s_naksh = nakshatra(jd, n_naksh, tzone);
+    // Nakshatra
+    Lmoon0 = fix360(Lmoon + ayanamsa);
+    n_naksh = Math.floor(Lmoon0 * 6 / 80);
+    var s_naksh = nakshatra(jd, n_naksh, tzone);
 
-// tithi
-Lmoon0 = Lmoon;
-Lsun0 = Lsun;
-if (Lmoon0 < Lsun0)Lmoon0 += 360;
-n_tithi = Math.floor((Lmoon0 - Lsun0)/12);
-var s_tithi = tithi(jd, n_tithi, tzone, 12);
-// Paksha calculation - add this block here
-let paksha = "";
-if (n_tithi >= 0 && n_tithi <= 14) paksha = "శుక్ల పక్షం";
-else if (n_tithi >= 15 && n_tithi <= 29) paksha = "కృష్ణ పక్షం";
-else paksha = "Unknown పక్షం";
+    // Tithi
+    Lmoon0 = Lmoon;
+    Lsun0 = Lsun;
+    if (Lmoon0 < Lsun0) Lmoon0 += 360;
+    n_tithi = Math.floor((Lmoon0 - Lsun0) / 12);
+    var s_tithi = tithi(jd, n_tithi, tzone, 12);
 
-// Tithi name with Paksha prefix
-this.Tithi.name = paksha + " - " + tith[n_tithi];
+    // Paksha calculation
+    let paksha = "";
+    if (n_tithi >= 0 && n_tithi <= 14) paksha = "శుక్ల పక్షం";
+    else if (n_tithi >= 15 && n_tithi <= 29) paksha = "కృష్ణ పక్షం";
+    else paksha = "Unknown పక్షం";
 
-this.Tithi.start = s_tithi.start;
-this.Tithi.end = s_tithi.end;
+    // Tithi name with Paksha prefix
+    this.Tithi.name = paksha + " - " + tith[n_tithi];
+    this.Tithi.start = s_tithi.start;
+    this.Tithi.end = s_tithi.end;
 
-// Set Paksha explicitly
-this.Paksha = { name: paksha };
+    // Set Paksha explicitly
+    this.Paksha = { name: paksha };
 
-// -------- Ugadi detection (TTD logic) --------
-let isUgadi = false;
-let isAfterUgadi = false;
+    // -------- Ugadi detection (TTD logic) --------
+    let isUgadi = false;
+    let isAfterUgadi = false;
 
-// Sun longitude including ayanamsa
-const sunDeg = fix360(Lsun + ayanamsa);
+    // Sun longitude including ayanamsa
+    const sunDeg = fix360(Lsun + ayanamsa);
 
-// Ugadi = Chaitra Shukla Padyami
-if (n_tithi === 0 && paksha === "శుక్ల పక్షం") {
-  if (sunDeg >= 330 || sunDeg < 30) {
-    isUgadi = true;
-    isAfterUgadi = true;
+    // Ugadi = Chaitra Shukla Padyami
+    if (n_tithi === 0 && paksha === "శుక్ల పక్షం") {
+      if (sunDeg >= 330 || sunDeg < 30) {
+        isUgadi = true;
+        isAfterUgadi = true;
+      }
+    }
+
+    // After Ugadi: Sun firmly in Mesha or later
+    if (!isUgadi && sunDeg >= 0 && sunDeg < 330) {
+      isAfterUgadi = true;
+    }
+
+    // --------------------------------------------
+
+    // Karana
+    Lmoon0 = Lmoon;
+    Lsun0 = Lsun;
+    if (Lmoon0 < Lsun0) Lmoon0 += 360;
+    nk = Math.floor((Lmoon0 - Lsun0) / 6);
+    if (nk == 0) n_karana = 10;
+    if (nk >= 57) n_karana = nk - 50;
+    if (nk > 0 && nk < 57) n_karana = (nk - 1) - (Math.floor((nk - 1) / 7)) * 7;
+    var s_karana = tithi(jd, nk, tzone, 6);
+
+    // Telugu Masa (FINAL – TTD / Drik Logic)
+    var sunWithAyan = fix360(Lsun + ayanamsa);
+
+    // Sun Rasi index (0–11)
+    var sunRasiIndex = Math.floor(sunWithAyan / 30);
+
+    // Telugu Masa = next Rasi after Amavasya
+    var masaIndex = (sunRasiIndex + 1) % 12;
+
+    // Assign Month properly
+    this.Month.name = teluguMasalu[masaIndex];
+    this.Month.index = masaIndex;
+
+    // Final Assignments
+    this.Ayanamsa.name = lon2dms(ayanamsa);
+    this.Raasi.name = zn[z];
+
+    // Calculate sunrise and sunset times
+    const { sunrise, sunset } = getSunriseAndSunset(jd, tzone);
+
+    // Add sunrise and sunset times to the Panchang object
+    this.Sunrise = { time: sunrise };
+    this.Sunset = { time: sunset };
+
+    // Ensure that other elements (Tithi, Karana, etc.) follow similar AM/PM formatting
+    this.Tithi.start = convertToTime(s_tithi.start, tzone);
+    this.Tithi.end = convertToTime(s_tithi.end, tzone);
+    this.Nakshatra.name = naks[n_naksh];
+    this.Nakshatra.start = s_naksh.start;
+    this.Nakshatra.end = s_naksh.end;
+
+    this.Karna.name = kar[n_karana];
+    this.Karna.start = s_karana.start;
+    this.Karna.end = s_karana.end;
+
+    this.Yoga.name = yog[n_yoga];
+    this.Yoga.start = s_yoga.start;
+    this.Yoga.end = s_yoga.end;
+
+    this.Year.name = getTeluguYearByUgadi(d, isAfterUgadi);
+    this.Year.isUgadi = isUgadi;
+
+    if (cb) { cb(); }
   }
-}
-
-
-
-// After Ugadi: Sun firmly in Mesha or later
-if (!isUgadi && sunDeg >= 0 && sunDeg < 330) {
-  isAfterUgadi = true;
-}
-
-// --------------------------------------------
-
-// Karana
-Lmoon0 = Lmoon;
-Lsun0 = Lsun;
-if (Lmoon0 < Lsun0)Lmoon0 += 360;
-nk = Math.floor((Lmoon0 - Lsun0)/6);
-if (nk == 0)n_karana = 10;
-if (nk >= 57)n_karana = nk - 50;
-if (nk > 0 && nk < 57)n_karana = (nk - 1) - (Math.floor((nk - 1)/7))*7;
-var s_karana = tithi(jd, nk, tzone, 6);
-
-with(Math){
-var z = floor(abs(fix360(Lmoon + ayanamsa))/30);
-}
-
-
-
-/// ---------------- Telugu Masa (FINAL – TTD / Drik Logic) ----------------
-
-// Sun longitude including ayanamsa
-var sunWithAyan = fix360(Lsun + ayanamsa);
-
-// Sun Rasi index (0–11)
-var sunRasiIndex = Math.floor(sunWithAyan / 30);
-
-// Telugu Masa = next Rasi after Amavasya
-var masaIndex = (sunRasiIndex + 1) % 12;
-
-// ✅ Assign Month properly
-this.Month.name = teluguMasalu[masaIndex];
-this.Month.index = masaIndex;
-// ---------------- Final Assignments ----------------
-this.Ayanamsa.name = lon2dms(ayanamsa);
-this.Raasi.name = zn[z];
-
-this.Nakshatra.name = naks[n_naksh];
-this.Nakshatra.start = s_naksh.start;
-this.Nakshatra.end = s_naksh.end;
-
-this.Karna.name = kar[n_karana];
-this.Karna.start = s_karana.start;
-this.Karna.end = s_karana.end;
-
-this.Yoga.name = yog[n_yoga];
-this.Yoga.start = s_yoga.start;
-this.Yoga.end = s_yoga.end;
-
-this.Year.name = getTeluguYearByUgadi(d, isAfterUgadi);
-this.Year.isUgadi = isUgadi;
-
-if (cb) { cb(); }
-
-}
-}
+};
