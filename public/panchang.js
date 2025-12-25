@@ -824,6 +824,20 @@ wday = Math.floor(jdn - dn1);
 return wday;
 }
 
+
+
+function getTeluguYearByUgadi(date, isAfterUgadi) {
+  const referenceYear = 1867; // ప్రభవి base year
+  const baseYear = isAfterUgadi
+    ? date.getFullYear()
+    : date.getFullYear() - 1;
+
+  let index = (baseYear - referenceYear) % 60;
+  if (index < 0) index += 60;
+
+  return teluguYears[index];
+}
+
 function getTeluguYear(d) {
             const year = d.getFullYear();
             // 1867 సంవత్సరాన్ని "ప్రభవి" గా తీసుకుని, దాని ప్రకారం ఇండెక్స్ లెక్కించండి.
@@ -833,6 +847,9 @@ function getTeluguYear(d) {
             if (index < 0) index += 60;
             return teluguYears[index];
         }
+
+
+
 panchang = {
  Day: {},
  Tithi: {},
@@ -919,6 +936,30 @@ this.Tithi.end = s_tithi.end;
 // Set Paksha explicitly
 this.Paksha = { name: paksha };
 
+// -------- Ugadi detection (TTD logic) --------
+let isUgadi = false;
+let isAfterUgadi = false;
+
+// Sun longitude including ayanamsa
+const sunDeg = fix360(Lsun + ayanamsa);
+
+// Ugadi = Chaitra Shukla Padyami
+if (n_tithi === 0 && paksha === "శుక్ల పక్షం") {
+  if (sunDeg >= 330 || sunDeg < 30) {
+    isUgadi = true;
+    isAfterUgadi = true;
+  }
+}
+
+
+
+// After Ugadi: Sun firmly in Mesha or later
+if (!isUgadi && sunDeg >= 0 && sunDeg < 330) {
+  isAfterUgadi = true;
+}
+
+// --------------------------------------------
+
 // Karana
 Lmoon0 = Lmoon;
 Lsun0 = Lsun;
@@ -933,25 +974,20 @@ with(Math){
 var z = floor(abs(fix360(Lmoon + ayanamsa))/30);
 }
 
-
     this.Ayanamsa.name = lon2dms(ayanamsa);
     this.Raasi.name = zn[z];
     this.Nakshatra.name =naks[n_naksh];
     this.Nakshatra.start = s_naksh.start;
     this.Nakshatra.end =s_naksh.end;
-
     this.Karna.name =kar[n_karana];
     this.Karna.start =s_karana.start;
     this.Karna.end =s_karana.end;
-
     this.Yoga.name =yog[n_yoga];
     this.Yoga.start = s_yoga.start;
     this.Yoga.end = s_yoga.end;
+   this.Year.name = getTeluguYearByUgadi(d, isAfterUgadi);
+   this.Year.isUgadi = isUgadi;
 
-     this.Tithi.name = paksha + " - " + tith[n_tithi];
-    this.Tithi.start = s_tithi.start;
-    this.Tithi.end = s_tithi.end;
-    this.teluguYears = getTeluguYear(d); // Add this line
     if (cb) { cb();}
 }
 }

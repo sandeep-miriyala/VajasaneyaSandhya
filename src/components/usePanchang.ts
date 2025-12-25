@@ -1,5 +1,7 @@
 // hooks/usePanchang.ts
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
+
+/* ---------------- Types ---------------- */
 
 interface PanchangData {
   Day?: string;
@@ -28,69 +30,91 @@ declare global {
   }
 }
 
+/* ---------------- Helpers ---------------- */
+
+const formatTime = (date?: Date) => {
+  if (!date) return undefined;
+  return new Date(date).toLocaleTimeString("te-IN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+};
+
+const loadPanchangScript = (): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    if (typeof window === "undefined") return resolve();
+
+    if (document.querySelector('script[src="/panchang.js"]')) {
+      resolve();
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "/panchang.js";
+    script.async = true;
+
+    script.onload = () => resolve();
+    script.onerror = () =>
+      reject(new Error("Failed to load panchang.js"));
+
+    document.body.appendChild(script);
+  });
+};
+
+/* ---------------- Hook ---------------- */
+
 export function usePanchang() {
   const [panchangData, setPanchangData] = useState<PanchangData>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    function loadScript() {
-      return new Promise<void>((resolve, reject) => {
-        if (document.querySelector('script[src="/panchang.js"]')) {
-          resolve();
-          return;
+    let isMounted = true;
+
+    async function init() {
+      try {
+        await loadPanchangScript();
+
+        if (!window.panchang?.calculate) {
+          throw new Error("Panchang calculate() not available");
         }
-        const script = document.createElement('script');
-        script.src = '/panchang.js';
-        script.async = true;
-        script.onload = () => resolve();
-        script.onerror = () => reject('Failed to load Panchang script');
-        document.body.appendChild(script);
-      });
+
+        window.panchang.calculate(new Date(), () => {
+          if (!isMounted) return;
+
+          const p = window.panchang!;
+
+          setPanchangData({
+            Day: p.Day?.name,
+            Tithi: p.Tithi?.name,
+            Tithi_Start: formatTime(p.Tithi?.start),
+            Tithi_End: formatTime(p.Tithi?.end),
+            Nakshatra: p.Nakshatra?.name,
+            Karna: p.Karna?.name,
+            Yoga: p.Yoga?.name,
+            Raasi: p.Raasi?.name,
+            Ayanamsa: p.Ayanamsa?.name,
+          });
+
+          setLoading(false);
+        });
+      } catch (err) {
+        if (!isMounted) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unknown Panchang error"
+        );
+        setLoading(false);
+      }
     }
 
-    loadScript()
-      .then(() => {
-        if (window.panchang?.calculate) {
-          window.panchang.calculate(new Date(), () => {
-            const p = window.panchang!;
-            const tithiStart = p.Tithi?.start
-              ? new Date(p.Tithi.start).toLocaleTimeString('te-IN', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: true,
-                })
-              : undefined;
-            const tithiEnd = p.Tithi?.end
-              ? new Date(p.Tithi.end).toLocaleTimeString('te-IN', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: true,
-                })
-              : undefined;
+    init();
 
-            setPanchangData({
-              Day: p.Day?.name,
-              Tithi: p.Tithi?.name,
-              Tithi_Start: tithiStart,
-              Tithi_End: tithiEnd,
-              Nakshatra: p.Nakshatra?.name,
-              Karna: p.Karna?.name,
-              Yoga: p.Yoga?.name,
-              Raasi: p.Raasi?.name,
-              Ayanamsa: p.Ayanamsa?.name,
-            });
-            setLoading(false);
-          });
-        } else {
-          setError('Panchang calculation method not available');
-          setLoading(false);
-        }
-      })
-      .catch((err) => {
-        setError(err);
-        setLoading(false);
-      });
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   return { panchangData, loading, error };
