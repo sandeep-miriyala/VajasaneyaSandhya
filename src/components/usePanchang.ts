@@ -1,7 +1,5 @@
 // hooks/usePanchang.ts
-import { useEffect, useState } from "react";
-
-/* ---------------- Types ---------------- */
+import { useEffect, useState, useCallback } from "react";
 
 export interface PanchangData {
   Day?: string;
@@ -33,8 +31,6 @@ declare global {
   }
 }
 
-/* ---------------- Helpers ---------------- */
-
 const formatTime = (date?: Date) => {
   if (!date) return undefined;
   return new Date(date).toLocaleTimeString("te-IN", {
@@ -63,12 +59,35 @@ const loadPanchangScript = (): Promise<void> =>
     document.body.appendChild(script);
   });
 
-/* ---------------- Hook ---------------- */
-
-export function usePanchang() {
+export function usePanchang(date: Date = new Date()) {
   const [panchangData, setPanchangData] = useState<PanchangData>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const fetchPanchang = useCallback(async (targetDate: Date) => {
+    if (typeof window === "undefined" || !window.panchang?.calculate) return;
+
+    setLoading(true);
+    setError(null);
+
+    window.panchang.calculate(targetDate, () => {
+      const p = window.panchang!;
+      setPanchangData({
+        Day: p.Day?.name,
+        Tithi: p.Tithi?.name,
+        Tithi_Start: formatTime(p.Tithi?.start),
+        Tithi_End: formatTime(p.Tithi?.end),
+        Nakshatra: p.Nakshatra?.name,
+        Karna: p.Karna?.name,
+        Yoga: p.Yoga?.name,
+        Raasi: p.Raasi?.name,
+        Ayanamsa: p.Ayanamsa?.name,
+        Year: p.Year?.name,
+        IsUgadi: p.Year?.isUgadi,
+      });
+      setLoading(false);
+    });
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -76,32 +95,7 @@ export function usePanchang() {
     async function init() {
       try {
         await loadPanchangScript();
-
-        if (!window.panchang?.calculate) {
-          throw new Error("Panchang calculate() not available");
-        }
-
-        window.panchang.calculate(new Date(), () => {
-          if (!isMounted) return;
-
-          const p = window.panchang!;
-
-          setPanchangData({
-            Day: p.Day?.name,
-            Tithi: p.Tithi?.name,
-            Tithi_Start: formatTime(p.Tithi?.start),
-            Tithi_End: formatTime(p.Tithi?.end),
-            Nakshatra: p.Nakshatra?.name,
-            Karna: p.Karna?.name,
-            Yoga: p.Yoga?.name,
-            Raasi: p.Raasi?.name,
-            Ayanamsa: p.Ayanamsa?.name,
-            Year: p.Year?.name,
-            IsUgadi: p.Year?.isUgadi,
-          });
-
-          setLoading(false);
-        });
+        fetchPanchang(date);
       } catch (err) {
         if (!isMounted) return;
         setError(
@@ -116,7 +110,7 @@ export function usePanchang() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [date, fetchPanchang]);
 
-  return { panchangData, loading, error };
+  return { panchangData, loading, error, refetch: () => fetchPanchang(date) };
 }

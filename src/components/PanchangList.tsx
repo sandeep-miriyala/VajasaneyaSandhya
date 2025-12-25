@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useState, useEffect } from "react";
 import {
   Calendar,
   Sun,
@@ -14,8 +16,10 @@ import {
 
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import TelegramIcon from "@mui/icons-material/Telegram";
+import TodayIcon from "@mui/icons-material/Today";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
-/* ---------------- Types ---------------- */
+import CalendarDateSelect from "./CalendarDateSelect";
 
 interface PanchangData {
   Day?: string;
@@ -32,22 +36,30 @@ interface PanchangData {
 
 interface PanchangListProps {
   panchangData: PanchangData;
+  onDateChange?: (date: Date) => void;  // ✅ Required for parent connection
+  loading?: boolean;
+  error?: string | null;
+  currentDate?: Date;  // ✅ Show actual date from parent
 }
 
-/* ---------------- Component ---------------- */
+export default function PanchangList({ 
+  panchangData, 
+  onDateChange, 
+  loading = false, 
+  error = null,
+  currentDate = new Date() 
+}: PanchangListProps) {
+  const [showCalendar, setShowCalendar] = useState(false);
 
-export default function PanchangList({ panchangData }: PanchangListProps) {
-  const today = new Date();
-
-  const formattedDate = today.toLocaleDateString("te-IN", {
+  // ✅ Format the ACTUAL current date from parent
+  const formattedDate = currentDate.toLocaleDateString("te-IN", {
     year: "numeric",
     month: "long",
     day: "numeric",
     weekday: "long",
   });
 
-  const teluguYearName =
-    panchangData.Year ?? "—";
+  const teluguYearName = panchangData.Year ?? "—";
 
   const panchangItems = [
     { label: "తెలుగు సంవత్సరం", value: teluguYearName, icon: <Calendar size={14} /> },
@@ -63,78 +75,131 @@ export default function PanchangList({ panchangData }: PanchangListProps) {
   ];
 
   const generateShareText = () => `నమస్కారం 🙏
-ఈ రోజు పంచాంగ వివరాలు:
+${formattedDate} పంచాంగ వివరాలు:
 
-📅 తేది: ${formattedDate}
+📅 తేదీ: ${formattedDate}
 🪔 తెలుగు సంవత్సరం: ${teluguYearName}
 🌙 తిథి: ${panchangData.Tithi ?? "-"}
-⏰ ప్రారంభం: ${panchangData.Tithi_Start ?? "-"}
-⏰ ముగింపు: ${panchangData.Tithi_End ?? "-"}
 ⭐ నక్షత్రం: ${panchangData.Nakshatra ?? "-"}
 ☀️ వారం: ${panchangData.Day ?? "-"}
-❤️ యోగం: ${panchangData.Yoga ?? "-"}
-🔹 కర్ణ: ${panchangData.Karna ?? "-"}
-♈ రాశి: ${panchangData.Raasi ?? "-"}
-🌐 అయానాంశ: ${panchangData.Ayanamsa ?? "-"}
 
 ధన్యవాదాలు 🙏`;
 
-  const whatsappShareUrl =
-    "https://wa.me/?text=" + encodeURIComponent(generateShareText());
+  const handleDateSelect = (dateString: string) => {
+    if (!dateString || !onDateChange) return;
+    
+    const date = new Date(dateString);
+    if (!isNaN(date.getTime())) {
+      onDateChange(date);  // ✅ Triggers parent hook recalculation
+      setShowCalendar(false);  // ✅ Auto-close calendar
+    }
+  };
 
-  const telegramShareUrl =
-    "https://t.me/share/url?text=" + encodeURIComponent(generateShareText());
+  const handleToday = () => {
+    const today = new Date();
+    onDateChange?.(today);  // ✅ Reset to today
+    setShowCalendar(false);
+  };
 
   return (
-    <section
-      className="max-w-3xl mx-auto bg-gradient-to-br from-yellow-50 to-white p-6 rounded-lg shadow-md text-yellow-900"
-      aria-label="ఈ రోజు పంచాంగం"
-    >
-      <h3 className="text-xl font-extrabold mb-6 text-center border-b-2 border-amber-400 pb-3">
-        ఈ రోజు తేదీ: {formattedDate}
-      </h3>
+    <section className="max-w-3xl mx-auto bg-gradient-to-br from-yellow-50 to-white p-6 rounded-lg shadow-md text-yellow-900">
+      {/* -------- Header with Today Button -------- */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-b-2 border-amber-400 pb-4 gap-3">
+        <div>
+          <h3 className="text-xl font-extrabold text-amber-900">
+            📅 {formattedDate}
+          </h3>
+          <button
+            onClick={handleToday}
+            className="mt-1 flex items-center gap-1 text-sm text-amber-700 hover:text-amber-900 font-medium bg-amber-100 px-3 py-1 rounded-full transition-all"
+          >
+            <TodayIcon fontSize="small" />
+            ఈ రోజు పంచాంగం
+          </button>
+        </div>
 
-      <div className="grid grid-cols-1 gap-3">
+        {/* Calendar Toggle */}
+        <button
+          onClick={() => setShowCalendar(!showCalendar)}
+          className="flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-900 bg-amber-100 hover:bg-amber-200 px-4 py-2 rounded-full transition-all shadow-sm"
+          disabled={loading}
+        >
+          <Calendar size={16} />
+          {showCalendar ? "మూసివేయి" : "తేదీ మార్చు"}
+        </button>
+      </div>
+
+      {/* -------- Loading/Error -------- */}
+      {loading && (
+        <div className="flex items-center justify-center py-8 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg mb-6">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600 mr-3"></div>
+          <span className="text-lg font-semibold text-amber-800">పంచాంగం లెక్కించబడుతోంది...</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="bg-red-50 border-l-4 border-red-400 p-4 rounded-lg mb-6">
+          <span className="text-red-800 font-semibold flex items-center gap-2">
+            ❌ {error}
+            <button 
+              onClick={handleToday}
+              className="text-sm underline hover:no-underline"
+            >
+              ఈ రోజు చూడండి
+            </button>
+          </span>
+        </div>
+      )}
+
+      {/* -------- CalendarDateSelect -------- */}
+      {showCalendar && !loading && (
+        <div className="mb-6 p-4 bg-white rounded-xl shadow-sm border border-amber-100">
+          <CalendarDateSelect
+            value={currentDate.toISOString().split('T')[0]}
+            onChange={handleDateSelect}
+          />
+        </div>
+      )}
+
+      {/* -------- Panchang Items -------- */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
         {panchangItems.map(({ label, value, icon }) => (
           <div
             key={label}
-            className="flex items-center gap-2 bg-yellow-100 p-3 rounded-md shadow-sm hover:shadow-md transition-shadow"
-            aria-label={`${label}: ${value ?? "-"}`}
+            className="flex items-center gap-3 bg-gradient-to-r from-yellow-100 to-orange-50 p-4 rounded-xl shadow-sm hover:shadow-md transition-all border-l-4 border-amber-400"
           >
-            <span className="text-yellow-700 flex-shrink-0">{icon}</span>
-            <span className="text-sm font-semibold whitespace-nowrap">
-              {label}:
-            </span>
-            <span className="text-sm break-words">{value ?? "-"}</span>
+            <div className="p-2 bg-amber-200 rounded-lg">{icon}</div>
+            <div>
+              <span className="font-bold text-sm text-gray-800 block">{label}</span>
+              <span className="text-lg font-bold text-amber-900">
+                {value ?? "–"}
+              </span>
+            </div>
           </div>
         ))}
       </div>
 
       {/* -------- Share Buttons -------- */}
-      <div className="mt-8 flex justify-center gap-4">
+      <div className="flex justify-center gap-4 pt-6 border-t border-amber-200">
         <a
-          href={whatsappShareUrl}
+          href={`https://wa.me/?text=${encodeURIComponent(generateShareText())}`}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="WhatsApp ద్వారా షేర్ చేయండి"
-          className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-full px-6 py-2 text-sm shadow-md transition-transform hover:scale-105"
+          className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-full px-8 py-3 text-sm shadow-lg transition-all transform hover:-translate-y-0.5"
         >
           <WhatsAppIcon fontSize="small" />
-          WhatsApp
+          WhatsApp షేర్
         </a>
-
         <a
-          href={telegramShareUrl}
+          href={`https://t.me/share/url?text=${encodeURIComponent(generateShareText())}`}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Telegram ద్వారా షేర్ చేయండి"
-          className="flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-full px-6 py-2 text-sm shadow-md transition-transform hover:scale-105"
+          className="flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-full px-8 py-3 text-sm shadow-lg transition-all transform hover:-translate-y-0.5"
         >
           <TelegramIcon fontSize="small" />
-          Telegram
+          Telegram షేర్
         </a>
       </div>
     </section>
   );
 }
-/* ---------------- Hook: usePanchang ---------------- */

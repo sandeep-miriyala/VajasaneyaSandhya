@@ -1,37 +1,57 @@
 "use client";
 
-import { usePanchang } from '@/components/usePanchang';
+import { useState } from "react";
+import { usePanchang } from '@/components/usePanchang';  
 import PanchangList from '@/components/PanchangList';
 
 export default function PanchangamuPage() {
-  const { panchangData, loading, error } = usePanchang();
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const { panchangData, loading, error, refetch } = usePanchang(selectedDate);
 
   return (
     <main className="p-6 min-h-screen bg-gradient-to-b from-yellow-100 via-yellow-50 to-yellow-100 flex flex-col items-center">
       <section className="max-w-4xl w-full bg-white bg-opacity-90 backdrop-blur-sm rounded-lg shadow-lg p-8">
-        <h1 className="text-4xl font-extrabold text-yellow-900 mb-8 select-none text-center">
-          ఈరోజు పంచాంగము
+        <h1 className="text-4xl font-extrabold text-yellow-900 mb-8 select-none text-center bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
+          📅 పంచాంగము
         </h1>
 
+        {/* Loading State */}
         {loading && (
-          <p className="text-yellow-700 font-semibold animate-pulse text-center text-lg">
-            పంచాంగం డేటా లోడ్ అవుతుంది...
-          </p>
+          <div className="flex flex-col items-center justify-center py-16">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600 mb-4"></div>
+            <p className="text-yellow-700 font-semibold text-lg text-center">
+              పంచాంగం లెక్కించబడుతోంది...
+            </p>
+          </div>
         )}
 
+        {/* Error State */}
         {error && (
-          <p className="text-red-700 font-semibold bg-red-100 p-4 rounded shadow-md text-center max-w-md mx-auto">
-            తప్పు జరిగింది: {error}
-          </p>
+          <div className="bg-red-50 border-2 border-red-200 text-red-800 px-6 py-4 rounded-xl shadow-md text-center max-w-2xl mx-auto mb-6">
+            <div className="text-xl font-bold mb-2">❌ పంచాంగం లోడ్ కాలేదు</div>
+            <p className="mb-4">{error}</p>
+            <button 
+              onClick={refetch}
+              className="bg-red-600 text-white px-6 py-2 rounded-full font-semibold hover:bg-red-700 transition-all shadow-md"
+            >
+              🔄 మళ్లీ ట్రై చేయండి
+            </button>
+          </div>
         )}
 
+        {/* ✅ PanchangList with ALL props */}
         {!loading && !error && (
           <div className="w-full">
-            <PanchangList panchangData={panchangData} />
+            <PanchangList 
+              panchangData={panchangData} 
+              onDateChange={setSelectedDate}
+              loading={loading}
+              error={error}
+              currentDate={selectedDate}  // ✅ MISSING prop - shows correct date!
+            />
           </div>
         )}
       </section>
-
     </main>
   );
 }
