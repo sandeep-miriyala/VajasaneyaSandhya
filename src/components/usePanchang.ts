@@ -13,6 +13,7 @@ export interface PanchangData {
   Ayanamsa?: string;
   Year?: string;
   IsUgadi?: boolean;
+  masam?: string;
 }
 
 declare global {
@@ -27,6 +28,7 @@ declare global {
       Raasi?: { name: string };
       Ayanamsa?: { name: string };
       Year?: { name: string; isUgadi?: boolean };
+      Masam?: { name: string };
     };
   }
 }
@@ -84,6 +86,7 @@ export function usePanchang(date: Date = new Date()) {
         Ayanamsa: p.Ayanamsa?.name,
         Year: p.Year?.name,
         IsUgadi: p.Year?.isUgadi,
+        masam: (p as any).Masam?.name,
       });
       setLoading(false);
     });
