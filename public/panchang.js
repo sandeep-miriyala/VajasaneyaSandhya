@@ -22,7 +22,7 @@ var teluguYears = [
   "ప్లవంగ","కీలక","సౌమ్య","సాధారణ","విరోధికృతు","పరీధావి","ప్రమాదీశ","ఆనంద","రాక్షస","నల",
   "పింగళ","కాళయుక్తి","సిద్ధార్థి","రౌద్రి","దుర్మతి","దుందుభి","రుధిరోద్గారి","రక్తాక్షి","క్రోధన","అక్షయ"
 ];
-
+var teluguMasalu = [ "చైత్రం", "వైశాఖం", "జ్యేష్ఠం", "ఆషాఢం", "శ్రావణం", "భాద్రపదం", "ఆశ్వయుజం", "కార్తికం", "మార్గశిరం", "పుష్యం", "మాఘం", "ఫాల్గుణం" ];
 var tipnaks = [2,5,6,0,1,4,3,2,4,5,5,0,2,1,3,6,1,4,4,5,0,3,3,3,5,0,1];
 var Lmoon, Lsun, skor, LmoonYoga, LsunYoga, dt;
 var ayanamsa = 0;
@@ -792,6 +792,7 @@ panchang = {
  Ayanamsa: {},
  Raasi:{},
  Year:{},
+  Month:{}, 
  version: "0.2",
  calculate: function(d,cb){
    var n_wday, n_tithi=1, n_naksh=1, n_karana, n_yoga;
@@ -906,6 +907,20 @@ var s_karana = tithi(jd, nk, tzone, 6);
 with(Math){
 var z = floor(abs(fix360(Lmoon + ayanamsa))/30);
 }
+// ---------------- Masa (Month) Calculation ----------------
+
+// Sun longitude including ayanamsa
+var sunWithAyan = fix360(Lsun + ayanamsa);
+
+// Sun Rasi index (0–11)
+var sunRasiIndex = Math.floor(sunWithAyan / 30);
+
+// Telugu Masa (Drik / TTD logic)
+this.Month.name = teluguMasalu[sunRasiIndex];
+this.Month.index = sunRasiIndex;
+
+
+// Optional: store index if needed
 
     this.Ayanamsa.name = lon2dms(ayanamsa);
     this.Raasi.name = zn[z];
