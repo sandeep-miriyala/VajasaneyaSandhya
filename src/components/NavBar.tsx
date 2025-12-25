@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   Sun,
   Moon,
@@ -12,13 +12,11 @@ import {
   CalendarDays,
   Menu,
   User,
+  ChevronDown,
+  ChevronLeft,
 } from "lucide-react";
-
 import { ritualsMantras } from "@/data/ritualsMantras";
-import HamburgerIcon from "@/components/HamburgerIcon";
 import { useThemeMode } from "@/components/ThemeModeContext";
-
-/* ------------------ MENU DATA ------------------ */
 
 const MAIN_TABS = [
   { key: "aarambham", label: "ఆరంభం", href: "/", icon: Sun },
@@ -28,290 +26,291 @@ const YOUR_TABS = [
   { key: "pravarform", label: "ప్రవర", href: "/pravarform", icon: BookOpen },
   { key: "panchangamu", label: "పంచాంగము", href: "/panchangamu", icon: CalendarDays },
   { key: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker", icon: Clock },
-  { key: "kshetrasankalpa", label: "kshetrasankalpa", href: "/kshetrasankalpa", icon: Clock },
-  { key: "selftest", label: "సైట్ స్వీయ పరీక్ష", href: "/selftest", icon: Sun },
+  { key: "kshetrasankalpa", label: "క్షేత్ర సంకల్పం", href: "/kshetrasankalpa", icon: Clock },
+  { key: "selftest", label: "స్వీయ పరీక్ష", href: "/selftest", icon: Sun },
 ];
 
-/* ✅ SILENT PRELOAD BASE ROUTES */
 const SILENT_BASE_ROUTES = [
-  "/",
-  "/pravarform",
-  "/panchangamu",
-  "/practicetracker",
-  "/kshetrasankalpa",
-  "/selftest",
+  "/", "/pravarform", "/panchangamu", "/practicetracker", 
+  "/kshetrasankalpa", "/selftest"
 ];
-
-/* ------------------ COMPONENT ------------------ */
 
 export default function NavBar() {
   const pathname = usePathname() || "/";
+  const { mode, setMode } = useThemeMode();
   const ritualKeys = Object.keys(ritualsMantras);
 
+  // Clean state management
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [yourOpen, setYourOpen] = useState(false);
-  const [ritualOpen, setRitualOpen] = useState(false);
-
-  const yourRef = useRef<HTMLDivElement>(null);
-  const ritualRef = useRef<HTMLDivElement>(null);
-
-  const { mode, setMode } = useThemeMode();
   const [mobileView, setMobileView] = useState<"main" | "your" | "rituals">("main");
+  const [dropdowns, setDropdowns] = useState({
+    your: false,
+    rituals: false,
+  });
 
-  /* ---------- Close dropdowns on outside click ---------- */
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (yourRef.current && !yourRef.current.contains(e.target as Node)) {
-        setYourOpen(false);
-      }
-      if (ritualRef.current && !ritualRef.current.contains(e.target as Node)) {
-        setRitualOpen(false);
-      }
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Single outside click handler
+  const handleClickOutside = useCallback((event: MouseEvent) => {
+    if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      setDropdowns({ your: false, rituals: false });
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  /* ---------- ✅ SILENT PRELOAD (ONE TIME) ---------- */
   useEffect(() => {
-    if (!navigator.onLine) return;
-    if (!("serviceWorker" in navigator)) return;
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [handleClickOutside]);
 
-    const KEY = "navbar-preload-done";
+  // Silent preload (optimized)
+  useEffect(() => {
+    if (!navigator.onLine || !("serviceWorker" in navigator)) return;
+    
+    const KEY = "navbar-preload-v1";
     if (sessionStorage.getItem(KEY)) return;
+    
     sessionStorage.setItem(KEY, "true");
-
-    const ritualRoutes = ritualKeys.map(k => `/ritualsMantras/${k}`);
-    const ALL_ROUTES = [...SILENT_BASE_ROUTES, ...ritualRoutes];
-
+    
+    const ritualRoutes = ritualKeys.slice(0, 10).map(k => `/ritualsMantras/${k}`);
+    const allRoutes = [...SILENT_BASE_ROUTES, ...ritualRoutes];
+    
+    // Staggered preload
     setTimeout(() => {
-      ALL_ROUTES.forEach(route => {
-        fetch(route).catch(() => {});
+      allRoutes.forEach((route, index) => {
+        setTimeout(() => fetch(route).catch(() => {}), index * 100);
       });
-    }, 2000);
+    }, 1000);
   }, [ritualKeys]);
 
-  const closeMobileMenu = () => {
+  const closeMobileMenu = useCallback(() => {
     setMobileOpen(false);
     setMobileView("main");
-  };
+  }, []);
+
+  const toggleDropdown = useCallback((type: 'your' | 'rituals') => {
+    setDropdowns(prev => ({
+      ...prev,
+      [type]: !prev[type],
+      [type === 'your' ? 'rituals' : 'your']: false, // Close other dropdown
+    }));
+  }, []);
 
   return (
     <nav className="navbar">
-      <div className="navbar-container">
-        {/* LEFT: LOGO */}
+      <div className="navbar-container" ref={containerRef}>
+        {/* Logo + Theme Toggle */}
         <div className="flex items-center gap-3">
-          <Link
-            href="/"
-            className="flex items-center gap-2 p-2"
-            data-testid="nav-logo-link"
-          >
+          <Link href="/" className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 transition-all">
             <Image
               src="/icons/LogoStand.png"
-              alt="Logo"
-              width={48}
-              height={34}
+              alt="వాజసనేయీ సంధ్యావందనం"
+              width={44}
+              height={44}
               priority
+              className="rounded-md shadow-sm"
             />
-            <span
-              className="font-extrabold text-2xl tracking-wide"
-              style={{ color: "#ffeb99" }}
+            <span 
+              className="font-black text-xl tracking-tight bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent"
             >
               వాజసనేయీ సంధ్యావందనం
             </span>
           </Link>
 
-          {/* Theme toggle – visible on both desktop and mobile */}
+          {/* Theme Toggle - Always visible */}
           <button
             type="button"
             onClick={() => setMode(mode === "dark" ? "light" : "dark")}
-            className="p-2 rounded-full border border-yellow-400/40 hover:bg-yellow-400/10 transition-colors"
-            aria-label="థీమ్ మార్చు"
-            data-testid="nav-theme-toggle"
+            className="p-2 rounded-full border border-yellow-400/30 hover:bg-yellow-400/20 transition-all"
+            aria-label={`Switch to ${mode === "dark" ? "light" : "dark"} mode`}
           >
             {mode === "dark" ? (
-              <Sun className="w-5 h-5 text-yellow-300" />
+              <Sun className="w-5 h-5 text-yellow-400" />
             ) : (
-              <Moon className="w-5 h-5 text-yellow-300" />
+              <Moon className="w-5 h-5 text-yellow-400" />
             )}
           </button>
         </div>
 
-        {/* DESKTOP MENU */}
-        <div className="hidden md:flex right-items gap-2">
-          {/* MAIN */}
+        {/* Desktop Menu */}
+        <div className="hidden md:flex items-center gap-2">
+          {/* Main Tab */}
           {MAIN_TABS.map(tab => (
             <Link
               key={tab.key}
               href={tab.href}
-              className={`nav-btn ${pathname === tab.href ? "active" : ""}`}
-              data-testid={`nav-main-${tab.key}`}
+              className={`nav-btn ${pathname === tab.href ? "nav-btn-active" : ""}`}
             >
-              <tab.icon size={16} />
-              {tab.label}
+              <tab.icon size={18} />
+              <span>{tab.label}</span>
             </Link>
           ))}
 
-          {/* YOUR */}
-          <div ref={yourRef} className="relative">
+          {/* Your Apps Dropdown */}
+          <div className="relative">
             <button
-              onClick={() => setYourOpen(v => !v)}
-              className="nav-btn"
-              data-testid="nav-your-menu-button"
+              className="nav-btn flex items-center gap-1"
+              onClick={() => toggleDropdown('your')}
             >
-              <User size={16} /> మీవి
+              <User size={18} />
+              <span>మీవి</span>
+              <ChevronDown 
+                size={16} 
+                className={`transition-transform duration-200 ${dropdowns.your ? 'rotate-180' : ''}`} 
+              />
             </button>
-
-            {yourOpen && (
-              <div className="dropdown-menu" data-testid="nav-your-menu">
+            
+            {dropdowns.your && (
+              <div className="dropdown-menu">
                 {YOUR_TABS.map(tab => (
                   <Link
                     key={tab.key}
                     href={tab.href}
-                    onClick={() => setYourOpen(false)}
-                    className={`dropdown-link ${
-                      pathname === tab.href ? "active" : ""
+                    onClick={() => setDropdowns(prev => ({ ...prev, your: false }))}
+                    className={`dropdown-link flex items-center gap-2 p-3 ${
+                      pathname === tab.href ? "bg-yellow-500/20 font-medium" : "hover:bg-yellow-500/10"
                     }`}
-                    data-testid={`nav-your-${tab.key}`}
                   >
-                    <tab.icon size={14} /> {tab.label}
+                    <tab.icon size={16} />
+                    <span>{tab.label}</span>
                   </Link>
                 ))}
               </div>
             )}
           </div>
 
-          {/* RITUALS */}
-          <div ref={ritualRef} className="relative">
+          {/* Rituals Dropdown */}
+          <div className="relative">
             <button
-              onClick={() => setRitualOpen(v => !v)}
-              className="nav-btn"
-              data-testid="nav-rituals-menu-button"
+              className="nav-btn flex items-center gap-1"
+              onClick={() => toggleDropdown('rituals')}
             >
-              <Menu size={16} /> సంధ్యావందనం
+              <Menu size={18} />
+              <span>సంధ్యావందనం</span>
+              <ChevronDown 
+                size={16} 
+                className={`transition-transform duration-200 ${dropdowns.rituals ? 'rotate-180' : ''}`} 
+              />
             </button>
-
-            {ritualOpen && (
-              <div
-                className="dropdown-menu scrollable-submenu"
-                data-testid="nav-rituals-menu"
-              >
-                {ritualKeys.map(k => (
+            
+            {dropdowns.rituals && (
+              <div className="dropdown-menu scrollable-submenu max-h-80 overflow-y-auto">
+                {ritualKeys.slice(0, 15).map(k => (
                   <Link
                     key={k}
                     href={`/ritualsMantras/${k}`}
-                    onClick={() => setRitualOpen(false)}
-                    className="dropdown-link"
-                    data-testid={
-                      k === "sandhyavandanam"
-                        ? "nav-ritual-sandhyavandanam"
-                        : `nav-ritual-${k}`
-                    }
+                    onClick={() => setDropdowns(prev => ({ ...prev, rituals: false }))}
+                    className={`dropdown-link flex items-center gap-2 p-3 truncate ${
+                      pathname === `/ritualsMantras/${k}` ? "bg-yellow-500/20 font-medium" : "hover:bg-yellow-500/10"
+                    }`}
                   >
-                    <BookOpen size={14} /> {ritualsMantras[k].title}
+                    <BookOpen size={16} className="flex-shrink-0" />
+                    <span className="truncate">{ritualsMantras[k].title}</span>
                   </Link>
                 ))}
+                {ritualKeys.length > 15 && (
+                  <div className="px-3 py-2 text-xs text-gray-500 text-center border-t">
+                    +{ritualKeys.length - 15} మరిన్ని...
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
 
-        {/* MOBILE TOGGLE */}
+        {/* Mobile Toggle */}
         <button
-          className="md:hidden p-2"
+          className="md:hidden p-2 rounded-lg hover:bg-white/10 transition-all"
           onClick={() => {
-            setMobileOpen(v => !v);
+            setMobileOpen(prev => !prev);
             setMobileView("main");
           }}
-          data-testid="nav-mobile-toggle"
         >
-          <HamburgerIcon open={mobileOpen} />
+          <Menu className="w-6 h-6" />
         </button>
       </div>
 
-      {/* MOBILE MENU */}
+      {/* Mobile Menu */}
       {mobileOpen && (
-        <div
-          className="md:hidden mobile-menu p-4"
-          data-testid="nav-mobile-menu"
-        >
+        <div className="md:hidden mobile-menu">
           {mobileView === "main" && (
-            <div className="space-y-3">
-              {MAIN_TABS.map(tab => (
-                <Link
-                  key={tab.key}
-                  href={tab.href}
-                  onClick={closeMobileMenu}
-                  className="mobile-menu-item"
-                  data-testid={`nav-mobile-main-${tab.key}`}
-                >
-                  {tab.label}
-                </Link>
-              ))}
-
-              <button
-                className="mobile-menu-item text-left"
-                onClick={() => setMobileView("your")}
-                data-testid="nav-mobile-your-switch"
+            <div className="p-6 space-y-4">
+              {/* Main */}
+              <Link 
+                href="/" 
+                onClick={closeMobileMenu}
+                className="mobile-menu-item flex items-center gap-4 p-4"
               >
-                మీవి →
+                <Sun className="w-6 h-6" />
+                <span className="text-lg font-semibold">ఆరంభం</span>
+              </Link>
+
+              {/* Your Apps */}
+              <button 
+                className="mobile-menu-item flex items-center gap-4 p-4 w-full text-left"
+                onClick={() => setMobileView("your")}
+              >
+                <User className="w-6 h-6" />
+                <span className="text-lg font-semibold">మీవి →</span>
               </button>
 
-              <button
-                className="mobile-menu-item text-left"
+              {/* Rituals */}
+              <button 
+                className="mobile-menu-item flex items-center gap-4 p-4 w-full text-left"
                 onClick={() => setMobileView("rituals")}
-                data-testid="nav-mobile-rituals-switch"
               >
-                సంధ్యావందనం →
+                <Menu className="w-6 h-6" />
+                <span className="text-lg font-semibold">సంధ్యావందనం →</span>
               </button>
             </div>
           )}
 
           {mobileView === "your" && (
-            <div className="space-y-3">
-              <button
+            <div className="p-6 space-y-4 max-h-screen overflow-y-auto">
+              <button 
+                className="mobile-menu-item flex items-center gap-4 p-4 w-full text-left mb-4"
                 onClick={() => setMobileView("main")}
-                className="mobile-menu-item text-left"
-                data-testid="nav-mobile-your-back"
               >
-                ← Back
+                <ChevronLeft className="w-6 h-6" />
+                <span className="text-lg font-semibold">వెనక్కి</span>
               </button>
-
               {YOUR_TABS.map(tab => (
                 <Link
                   key={tab.key}
                   href={tab.href}
                   onClick={closeMobileMenu}
-                  className="mobile-menu-item"
-                  data-testid={`nav-mobile-your-${tab.key}`}
+                  className="mobile-menu-item flex items-center gap-4 p-4"
                 >
-                  {tab.label}
+                  <tab.icon className="w-6 h-6" />
+                  <span className="text-lg font-semibold">{tab.label}</span>
                 </Link>
               ))}
             </div>
           )}
 
           {mobileView === "rituals" && (
-            <div className="space-y-3">
-              <button
+            <div className="p-6 space-y-2 max-h-screen overflow-y-auto">
+              <button 
+                className="mobile-menu-item flex items-center gap-4 p-4 w-full text-left mb-4"
                 onClick={() => setMobileView("main")}
-                className="mobile-menu-item text-left"
-                data-testid="nav-mobile-rituals-back"
               >
-                ← Back
+                <ChevronLeft className="w-6 h-6" />
+                <span className="text-lg font-semibold">వెనక్కి</span>
               </button>
-
-              {ritualKeys.map(k => (
+              {ritualKeys.slice(0, 25).map(k => (
                 <Link
                   key={k}
                   href={`/ritualsMantras/${k}`}
                   onClick={closeMobileMenu}
-                  className="mobile-menu-item"
-                  data-testid={`nav-mobile-ritual-${k}`}
+                  className="mobile-menu-item p-4 border-b border-white/10 hover:bg-white/10"
                 >
-                  {ritualsMantras[k].title}
+                  <span className="text-base font-medium">{ritualsMantras[k].title}</span>
                 </Link>
               ))}
+              {ritualKeys.length > 25 && (
+                <div className="p-4 text-center text-sm text-gray-400">
+                  +{ritualKeys.length - 25} మరిన్ని...
+                </div>
+              )}
             </div>
           )}
         </div>
