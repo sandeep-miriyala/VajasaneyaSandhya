@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 /* ---------------- Types ---------------- */
 
-interface PanchangData {
+export interface PanchangData {
   Day?: string;
   Tithi?: string;
   Tithi_Start?: string;
@@ -13,6 +13,8 @@ interface PanchangData {
   Yoga?: string;
   Raasi?: string;
   Ayanamsa?: string;
+  Year?: string;
+  IsUgadi?: boolean;
 }
 
 declare global {
@@ -26,6 +28,7 @@ declare global {
       Yoga?: { name: string };
       Raasi?: { name: string };
       Ayanamsa?: { name: string };
+      Year?: { name: string; isUgadi?: boolean };
     };
   }
 }
@@ -41,8 +44,8 @@ const formatTime = (date?: Date) => {
   });
 };
 
-const loadPanchangScript = (): Promise<void> => {
-  return new Promise((resolve, reject) => {
+const loadPanchangScript = (): Promise<void> =>
+  new Promise((resolve, reject) => {
     if (typeof window === "undefined") return resolve();
 
     if (document.querySelector('script[src="/panchang.js"]')) {
@@ -53,14 +56,12 @@ const loadPanchangScript = (): Promise<void> => {
     const script = document.createElement("script");
     script.src = "/panchang.js";
     script.async = true;
-
     script.onload = () => resolve();
     script.onerror = () =>
       reject(new Error("Failed to load panchang.js"));
 
     document.body.appendChild(script);
   });
-};
 
 /* ---------------- Hook ---------------- */
 
@@ -95,6 +96,8 @@ export function usePanchang() {
             Yoga: p.Yoga?.name,
             Raasi: p.Raasi?.name,
             Ayanamsa: p.Ayanamsa?.name,
+            Year: p.Year?.name,
+            IsUgadi: p.Year?.isUgadi,
           });
 
           setLoading(false);
@@ -102,9 +105,7 @@ export function usePanchang() {
       } catch (err) {
         if (!isMounted) return;
         setError(
-          err instanceof Error
-            ? err.message
-            : "Unknown Panchang error"
+          err instanceof Error ? err.message : "Unknown Panchang error"
         );
         setLoading(false);
       }
