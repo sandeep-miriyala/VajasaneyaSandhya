@@ -1,16 +1,14 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Box, Typography, Stack, Chip } from '@mui/material';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import WifiIcon from '@mui/icons-material/Wifi';
 import WifiOffIcon from '@mui/icons-material/WifiOff';
 
-/* ===== CONSTANT (HYDRATION SAFE) ===== */
-const FOOTER_YEAR = 2025;
+const FOOTER_YEAR = new Date().getFullYear();
 
-/* ===== Sandhya Logic ===== */
-function getSandhyaLabel(date: Date) {
+function getSandhyaLabel(date: Date): string {
   const hour = date.getHours();
   if (hour >= 4 && hour < 11) return '🌅 ప్రాతః సంధ్య';
   if (hour >= 11 && hour < 16) return '☀️ మాధ్యాహ్నిక సంధ్య';
@@ -18,11 +16,10 @@ function getSandhyaLabel(date: Date) {
   return '🌙 రాత్రి కాలం';
 }
 
-export default function Footer() {
+const Footer: React.FC = () => {
   const [currentTime, setCurrentTime] = useState<Date | null>(null);
-  const [isOnline, setIsOnline] = useState(true);
+  const [isOnline, setIsOnline] = useState<boolean>(true);
 
-  /* ===== CLOCK (CLIENT ONLY) ===== */
   useEffect(() => {
     const update = () => setCurrentTime(new Date());
     update();
@@ -30,16 +27,21 @@ export default function Footer() {
     return () => clearInterval(interval);
   }, []);
 
-  /* ===== ONLINE / OFFLINE ===== */
   useEffect(() => {
-    const updateStatus = () => setIsOnline(navigator.onLine);
-    updateStatus();
-    window.addEventListener('online', updateStatus);
-    window.addEventListener('offline', updateStatus);
-    return () => {
-      window.removeEventListener('online', updateStatus);
-      window.removeEventListener('offline', updateStatus);
+    const updateStatus = () => {
+      if (typeof navigator !== 'undefined') {
+        setIsOnline(navigator.onLine ?? true);
+      }
     };
+    updateStatus();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', updateStatus);
+      window.addEventListener('offline', updateStatus);
+      return () => {
+        window.removeEventListener('online', updateStatus);
+        window.removeEventListener('offline', updateStatus);
+      };
+    }
   }, []);
 
   const formattedDateTime = useMemo(() => {
@@ -63,57 +65,88 @@ export default function Footer() {
       component="footer"
       role="contentinfo"
       sx={{
-        mt: 0,
-        py: 0.6,
-        px: 1,
+        py: { xs: 1, sm: 1.2 },
+        px: { xs: 1.5, sm: 2 },
         borderTop: '1px solid',
         borderColor: 'divider',
-        backgroundColor: 'background.default',
+        backgroundColor: 'background.paper',
+        boxShadow: '0 -2px 8px rgba(0,0,0,0.08)',
       }}
     >
-            <Stack spacing={0.3} alignItems="center">
-
-              {/* LINE 1 – DYNAMIC (RESPONSIVE) */}
-            <Typography
-        variant="caption"
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 0.6,
-          fontWeight: 600,
-          whiteSpace: 'nowrap',
-        }}
+      <Stack
+        spacing={{ xs: 0.8, sm: 0.5 }}
+        direction={{ xs: 'column', sm: 'row' }}
+        alignItems={{ xs: 'center', sm: 'flex-start' }}
+        justifyContent="space-between"
+        maxWidth={600}
+        mx="auto"
       >
-        <AccessTimeIcon fontSize="inherit" />
-        {formattedDateTime}
-        {sandhyaLabel && <> • {sandhyaLabel}</>}
+        {/* TIME + SANDHYA */}
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={{ xs: 0.5, sm: 1 }}
+          alignItems="center"
+          flex={1}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+            <AccessTimeIcon 
+              fontSize="small" 
+              sx={{ color: 'text.secondary' }}
+            />
+            <Typography
+              variant="caption"
+              sx={{
+                fontWeight: 600,
+                color: 'text.primary',
+                fontSize: { xs: '0.75rem', sm: '0.8rem' },
+              }}
+            >
+              {formattedDateTime}
+            </Typography>
+          </Box>
+          
+          {sandhyaLabel && (
+            <Typography
+              variant="caption"
+              sx={{
+                fontWeight: 500,
+                fontSize: { xs: '0.75rem', sm: '0.8rem' },
+              }}
+            >
+              {sandhyaLabel}
+            </Typography>
+          )}
+        </Stack>
+
+        {/* STATUS CHIP */}
         <Chip
           size="small"
-          icon={isOnline ? <WifiIcon /> : <WifiOffIcon />}
+          icon={isOnline ? <WifiIcon fontSize="small" /> : <WifiOffIcon fontSize="small" />}
           label={isOnline ? 'ఆన్‌లైన్' : 'ఆఫ్‌లైన్'}
           color={isOnline ? 'success' : 'warning'}
           variant="outlined"
-          sx={{ ml: 0.5 }}
+          sx={{
+            fontSize: '0.7rem',
+            height: 24,
+            '& .MuiChip-label': { px: 0.8 },
+          }}
         />
-      </Typography>
 
-
-        {/* LINE 2 – STATIC (HYDRATION SAFE) */}
+        {/* COPYRIGHT */}
         <Typography
           variant="caption"
           sx={{
-            opacity: 0.6,
-            textAlign: 'center',
+            opacity: 0.7,
+            fontSize: { xs: '0.7rem', sm: '0.75rem' },
+            textAlign: { xs: 'center', sm: 'right' },
             whiteSpace: 'nowrap',
-            display: { xs: 'none', sm: 'block' }, // responsive
           }}
         >
-          © {FOOTER_YEAR} వాజసనేయీ సంధ్యావందనం |
-          యుక్తిశాల AI ప్రయోగశాల సమర్పణ |
-          ఆఫ్‌లైన్ | గోప్యత | ఓపెన్ సోర్స్
+          © {FOOTER_YEAR} వాజసనేయీ సంధ్యావందనం · యుక్తిశాల AI
         </Typography>
-
       </Stack>
     </Box>
   );
-}
+};
+
+export default Footer;
