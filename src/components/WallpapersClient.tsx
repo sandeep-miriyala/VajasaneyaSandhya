@@ -26,7 +26,7 @@ type Props = {
 const PAGE_SIZE = 5;
 
 /* ===== STATIC ZIP (PUBLIC) ===== */
-const WALLPAPERS_ZIP_URL = '/wallpapers.zip';
+const WALLPAPERS_ZIP_URL = '/zip/wallpapers.zip';
 
 /* ===== CACHE CONFIG ===== */
 const STORAGE_KEY = 'wallpapers-cache-v1';
