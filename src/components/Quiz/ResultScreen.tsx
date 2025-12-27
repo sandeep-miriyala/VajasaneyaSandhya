@@ -41,28 +41,31 @@ export default function ResultScreen({
   const [showAnswers, setShowAnswers] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
-  /* ---------------- DOWNLOAD FINAL CERTIFICATE ---------------- */
+  /* ---------------- DOWNLOAD CERTIFICATE ---------------- */
   const downloadCertificate = async () => {
     if (!certRef.current || downloading) return;
-    setDownloading(true);
 
-    const canvas = await html2canvas(certRef.current, {
-      scale: 2,
-      backgroundColor: "#fffbf5",
-      useCORS: true,
-    });
+    try {
+      setDownloading(true);
 
-    const link = document.createElement("a");
-    link.href = canvas.toDataURL("image/png");
-    link.download = `${name}-Yajnavalkya-Jnana-Certificate.png`;
-    link.click();
+      const canvas = await html2canvas(certRef.current, {
+        scale: 2,
+        backgroundColor: "#fffbf5",
+        useCORS: true,
+      });
 
-    setDownloading(false);
+      const link = document.createElement("a");
+      link.href = canvas.toDataURL("image/png");
+      link.download = `${name}-Yajnavalkya-Jnana-Certificate.png`;
+      link.click();
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
     <div className="space-y-6 text-center max-w-2xl mx-auto px-3">
-      {/* ---------------- RESULT HEADER ---------------- */}
+      {/* ---------- RESULT HEADER ---------- */}
       <div
         className={`p-4 rounded-lg font-bold text-base md:text-lg ${
           passed
@@ -79,12 +82,12 @@ export default function ResultScreen({
         )}
       </div>
 
-      {/* ---------------- SCORE ---------------- */}
+      {/* ---------- SCORE ---------- */}
       <p className="text-lg md:text-xl font-semibold">
         స్కోర్: {score} / {total}
       </p>
 
-      {/* ---------------- NEXT LEVEL UNLOCK ---------------- */}
+      {/* ---------- NEXT LEVEL ---------- */}
       {passed && !isFinalLevel && (
         <div className="bg-blue-50 p-4 rounded-lg space-y-3">
           <p className="font-semibold text-blue-700 flex justify-center gap-2">
@@ -101,7 +104,7 @@ export default function ResultScreen({
         </div>
       )}
 
-      {/* ---------------- FINAL LEVEL COMPLETED ---------------- */}
+      {/* ---------- FINAL LEVEL ---------- */}
       {passed && isFinalLevel && (
         <div className="bg-yellow-100 p-5 rounded-lg space-y-4">
           <p className="text-lg md:text-xl font-bold text-yellow-700 flex justify-center gap-2">
@@ -112,17 +115,17 @@ export default function ResultScreen({
           <p className="text-gray-700 text-sm md:text-base">
             శ్రీ యాజ్ఞవల్క్య మహర్షి జ్ఞానంలో మీరు ప్రావీణ్యం సాధించారు 🙏
           </p>
+    `
+                <CertificateCard
+        ref={certRef}
+        name={name}
+        score={score}
+        total={total}
+        passed={true}
+        level={level}
+        maxLevel={5}
+      />`
 
-          {/* FINAL CERTIFICATE */}
-          <CertificateCard
-            ref={certRef}
-            name={name}
-            score={score}
-            total={total}
-            passed={true}
-            level={level}
-            maxLevel={5}
-          />
 
           <button
             onClick={downloadCertificate}
@@ -134,7 +137,7 @@ export default function ResultScreen({
         </div>
       )}
 
-      {/* ---------------- FAILED → RETRY ---------------- */}
+      {/* ---------- RETRY ---------- */}
       {!passed && (
         <button
           onClick={onRetryLevel}
@@ -144,7 +147,7 @@ export default function ResultScreen({
         </button>
       )}
 
-      {/* ---------------- VIEW ANSWERS ---------------- */}
+      {/* ---------- ANSWER REVIEW ---------- */}
       <div>
         <button
           onClick={() => setShowAnswers((v) => !v)}
@@ -157,10 +160,7 @@ export default function ResultScreen({
         {showAnswers && (
           <div className="mt-4 space-y-3 text-left">
             {questions.map((q, i) => (
-              <div
-                key={i}
-                className="p-3 border rounded bg-gray-50"
-              >
+              <div key={i} className="p-3 border rounded bg-gray-50">
                 <p className="font-semibold">{q.q}</p>
                 <p className="text-green-700">
                   ✔ Correct: {q.options[q.answer]}
@@ -176,7 +176,7 @@ export default function ResultScreen({
         )}
       </div>
 
-      {/* ---------------- RESTART ---------------- */}
+      {/* ---------- RESTART ---------- */}
       <button
         onClick={onRestart}
         className="text-sm text-gray-500 underline"

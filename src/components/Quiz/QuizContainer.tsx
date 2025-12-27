@@ -8,6 +8,7 @@ import { pickRandomQuestions } from "@/lib/quizUtils";
 import NameScreen from "./NameScreen";
 import QuestionCard from "./QuestionCard";
 import ResultScreen from "./ResultScreen";
+import CancelQuizButton from "./CancelQuizButton";
 
 const QUESTIONS_PER_LEVEL = 5;
 const PASS_SCORE = 3;
@@ -20,8 +21,20 @@ export default function QuizContainer() {
     score: 0,
     userName: "",
     questions: [],
-    level: 1, // ✅ start with Level 1
+    level: 1,
   });
+
+  /* ---------------- RESET (Cancel / Restart) ---------------- */
+  const resetQuiz = () => {
+    setState({
+      step: "name",
+      currentIndex: 0,
+      score: 0,
+      userName: "",
+      questions: [],
+      level: 1,
+    });
+  };
 
   /* ---------------- NAME SCREEN ---------------- */
   if (state.step === "name") {
@@ -45,46 +58,52 @@ export default function QuizContainer() {
   }
 
   /* ---------------- QUIZ SCREEN ---------------- */
-if (state.step === "quiz") {
-  const q = state.questions[state.currentIndex];
+  if (state.step === "quiz") {
+    const q = state.questions[state.currentIndex];
 
-  return (
-    <QuestionCard
-      question={q}
-      index={state.currentIndex}
-      total={state.questions.length}
-      onSelect={(index) => {
-        const updated = [...state.questions];
-        updated[state.currentIndex].selected = index;
-        setState({ ...state, questions: updated });
-      }}
-      onNext={() => {
-        const nextIndex = state.currentIndex + 1;
-        const isDone = nextIndex === state.questions.length;
+    return (
+      <div className="space-y-4">
+        {/* Cancel button – always visible */}
+        <div className="flex justify-end">
+          <CancelQuizButton onCancel={resetQuiz} />
+        </div>
 
-        const finalScore = isDone
-          ? state.questions.filter(
-              (q) => q.selected === q.answer
-            ).length
-          : state.score;
+        <QuestionCard
+          question={q}
+          index={state.currentIndex}
+          total={state.questions.length}
+          onSelect={(index) => {
+            const updated = [...state.questions];
+            updated[state.currentIndex].selected = index;
+            setState({ ...state, questions: updated });
+          }}
+          onNext={() => {
+            const nextIndex = state.currentIndex + 1;
+            const isDone = nextIndex === state.questions.length;
 
-        setState({
-          ...state,
-          currentIndex: nextIndex,
-          step: isDone ? "result" : "quiz",
-          score: finalScore,
-        });
-      }}
-      onPrev={() =>
-        setState({
-          ...state,
-          currentIndex: state.currentIndex - 1,
-        })
-      }
-    />
-  );
-}
+            const finalScore = isDone
+              ? state.questions.filter(
+                  (q) => q.selected === q.answer
+                ).length
+              : state.score;
 
+            setState({
+              ...state,
+              currentIndex: nextIndex,
+              step: isDone ? "result" : "quiz",
+              score: finalScore,
+            });
+          }}
+          onPrev={() =>
+            setState({
+              ...state,
+              currentIndex: state.currentIndex - 1,
+            })
+          }
+        />
+      </div>
+    );
+  }
 
   /* ---------------- RESULT SCREEN ---------------- */
   const passed = state.score >= PASS_SCORE;
@@ -124,16 +143,7 @@ if (state.step === "quiz") {
           ),
         })
       }
-      onRestart={() =>
-        setState({
-          step: "name",
-          currentIndex: 0,
-          score: 0,
-          userName: "",
-          questions: [],
-          level: 1,
-        })
-      }
+      onRestart={resetQuiz}
     />
   );
 }

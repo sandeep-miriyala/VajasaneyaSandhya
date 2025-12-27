@@ -1,36 +1,128 @@
 "use client";
 
-import { Box, Typography } from "@mui/material";
+import {
+  Box,
+  Typography,
+  Paper,
+  Divider,
+  Stack,
+} from "@mui/material";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import CancelIcon from "@mui/icons-material/Cancel";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+
 import { Question } from "@/types/quiz";
 
-export default function AnswerReview({
-  questions,
-}: {
+interface Props {
   questions: Question[];
-}) {
+}
+
+export default function AnswerReview({ questions }: Props) {
   return (
     <Box mt={4}>
-      <Typography variant="h6" mb={2}>
-        సమాధానాల సమీక్ష
-      </Typography>
+      {/* ---------- TITLE ---------- */}
+      <Stack
+        direction="row"
+        alignItems="center"
+        spacing={1}
+        mb={2}
+      >
+        <HelpOutlineIcon color="primary" />
+        <Typography
+          variant="h6"
+          fontWeight="bold"
+        >
+          సమాధానాల సమీక్ష
+        </Typography>
+      </Stack>
 
-      {questions.map((q, i) => (
-        <Box key={i} mb={2}>
-          <Typography fontWeight="bold">
-            {i + 1}. {q.q}
-          </Typography>
+      {/* ---------- QUESTIONS ---------- */}
+      <Stack spacing={2}>
+        {questions.map((q, i) => {
+          const isCorrect = q.selected === q.answer;
 
-          <Typography color="success.main">
-            ✔️ సరైనది: {q.options[q.answer]}
-          </Typography>
+          return (
+            <Paper
+              key={i}
+              elevation={2}
+              sx={{
+                p: { xs: 2, sm: 2.5 },
+                borderRadius: 2,
+                bgcolor: isCorrect
+                  ? "success.light"
+                  : "error.light",
+              }}
+            >
+              {/* QUESTION */}
+              <Typography
+                fontWeight="bold"
+                sx={{
+                  fontSize: {
+                    xs: "0.95rem",
+                    sm: "1rem",
+                    md: "1.05rem",
+                  },
+                }}
+              >
+                {i + 1}. {q.q}
+              </Typography>
 
-          {q.selected !== q.answer && q.selected !== null && (
-            <Typography color="error.main">
-              ❌ మీరు ఎంచుకున్నది: {q.options[q.selected]}
-            </Typography>
-          )}
-        </Box>
-      ))}
+              <Divider sx={{ my: 1 }} />
+
+              {/* CORRECT ANSWER */}
+              <Stack
+                direction="row"
+                spacing={1}
+                alignItems="center"
+              >
+                <CheckCircleIcon
+                  fontSize="small"
+                  color="success"
+                />
+                <Typography
+                  color="success.dark"
+                  sx={{
+                    fontSize: {
+                      xs: "0.85rem",
+                      sm: "0.9rem",
+                    },
+                  }}
+                >
+                  సరైన సమాధానం:{" "}
+                  <b>{q.options[q.answer]}</b>
+                </Typography>
+              </Stack>
+
+              {/* USER ANSWER (IF WRONG) */}
+              {!isCorrect && q.selected !== null && (
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  mt={0.5}
+                >
+                  <CancelIcon
+                    fontSize="small"
+                    color="error"
+                  />
+                  <Typography
+                    color="error.dark"
+                    sx={{
+                      fontSize: {
+                        xs: "0.85rem",
+                        sm: "0.9rem",
+                      },
+                    }}
+                  >
+                    మీరు ఎంచుకున్నది:{" "}
+                    <b>{q.options[q.selected]}</b>
+                  </Typography>
+                </Stack>
+              )}
+            </Paper>
+          );
+        })}
+      </Stack>
     </Box>
   );
 }
