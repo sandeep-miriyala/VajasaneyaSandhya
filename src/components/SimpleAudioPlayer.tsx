@@ -8,7 +8,7 @@ type AudioItem = {
   label: string;
 };
 
-const AUDIO_ZIP_URL = '/zip/sandhya-mantras-audio.zip';
+const AUDIO_ZIP_URL = '/sandhya-mantras-audio.zip';
 
 const audioFiles: AudioItem[] = [
   { file: '1-tejosi-eka-1.mp3', label: '1-tejosi-eka-1' },
