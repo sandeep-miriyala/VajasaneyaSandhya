@@ -85,22 +85,10 @@ export default function WallpapersClient({ images }: Props) {
         align="center"
         sx={{ opacity: 0.7, mb: 2 }}
       >
-        సంధ్యావందనం • సూర్యోపాసన • ధర్మస్మరణ
+        సంధ్యావందనం కోసం ప్రత్యేకంగా రూపొందించిన వాల్‌పేపర్లు. మీరు ఇష్టపడతారని ఆశిస్తున్నాము!
       </Typography>
 
-      {/* ===== ZIP DOWNLOAD (STATIC) ===== */}
-      <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-        <Button
-          component="a"
-          href={WALLPAPERS_ZIP_URL}
-          download="wallpapers.zip"
-          startIcon={<DownloadIcon />}
-          variant="outlined"
-        >
-          అన్ని వాల్‌పేపర్లు డౌన్‌లోడ్ (ZIP)
-        </Button>
-      </Box>
-
+    
       {/* GRID */}
       {pageImages.length === 0 ? (
         <Typography align="center" sx={{ mt: 4, opacity: 0.6 }}>
