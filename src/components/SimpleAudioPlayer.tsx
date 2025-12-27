@@ -2,13 +2,13 @@
 
 import React, { useRef, useState } from 'react';
 import { FiPlay, FiPause, FiMusic, FiDownload } from 'react-icons/fi';
-import JSZip from 'jszip';
-import { saveAs } from 'file-saver';
 
 type AudioItem = {
   file: string;
   label: string;
 };
+
+const AUDIO_ZIP_URL = '/zip/sandhya-mantras-audio.zip';
 
 const audioFiles: AudioItem[] = [
   { file: '1-tejosi-eka-1.mp3', label: '1-tejosi-eka-1' },
@@ -42,56 +42,40 @@ const audioFiles: AudioItem[] = [
   { file: 'deva-gatuvidah-eka.mp3', label: 'Deva-gatuvidah-eka' },
   { file: 'drupadadiva-eka-1.mp3', label: 'Drupadadiva-eka-1' },
   { file: 'sumitriyana-eka-1.mp3', label: 'Sumitriyana-eka-1' },
-    { file: 'SriYājñavalkyaSuprabhātaStotram.mp3', label: 'SriYājñavalkyaSuprabhātaStotram' },
+  { file: 'SriYājñavalkyaSuprabhātaStotram.mp3', label: 'SriYājñavalkyaSuprabhātaStotram' },
 ];
 
 export default function SimpleAudioPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [currentIndex, setCurrentIndex] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [downloading, setDownloading] = useState(false);
 
   const onPlayClick = (index: number) => {
     if (!audioRef.current) return;
 
     if (currentIndex === index) {
-      audioRef.current.paused ? audioRef.current.play() : audioRef.current.pause();
+      audioRef.current.paused
+        ? audioRef.current.play()
+        : audioRef.current.pause();
       setPlaying(!audioRef.current.paused);
       return;
     }
 
     setCurrentIndex(index);
     setPlaying(true);
-
     audioRef.current.pause();
-    audioRef.current.src = `/audio/${audioFiles[index].file}?v=${Date.now()}`;
+    audioRef.current.src = `/audio/${audioFiles[index].file}`;
     audioRef.current.play().catch(() => setPlaying(false));
-  };
-
-  const downloadAll = async () => {
-    setDownloading(true);
-    const zip = new JSZip();
-    const folder = zip.folder('sandhya-mantras')!;
-
-    for (const item of audioFiles) {
-      const res = await fetch(`/audio/${item.file}`);
-      const blob = await res.blob();
-      folder.file(item.file, blob);
-    }
-
-    const content = await zip.generateAsync({ type: 'blob' });
-    saveAs(content, 'sandhya-mantras-audio.zip');
-    setDownloading(false);
   };
 
   const renderGroup = (title: string, files: AudioItem[]) => (
     <>
-      <h2 className="mt-6 mb-2 font-bold text-[#4e342e]">
+      <h2 className="mt-6 mb-2 font-bold text-gray-800">
         {title} (మంత్రాలు: {files.length})
       </h2>
 
       <div className="space-y-3">
-        {files.map((item) => {
+        {files.map(item => {
           const index = audioFiles.indexOf(item);
           const active = index === currentIndex;
 
@@ -99,8 +83,12 @@ export default function SimpleAudioPlayer() {
             <button
               key={item.file}
               onClick={() => onPlayClick(index)}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-lg border
-                ${active ? 'bg-[#b71c1c]/10 border-[#b71c1c]' : 'bg-white border-gray-200'}
+              className={`
+                w-full flex items-center justify-between px-4 py-3 rounded-lg border
+                focus-visible:ring-2 focus-visible:ring-indigo-600
+                ${active
+                  ? 'bg-indigo-50 border-indigo-600 text-indigo-800'
+                  : 'bg-white border-gray-200 text-gray-800 hover:bg-gray-50'}
               `}
             >
               <span className="flex items-center gap-2">
@@ -117,15 +105,22 @@ export default function SimpleAudioPlayer() {
 
   return (
     <section className="max-w-xl mx-auto">
-      <button
-        onClick={downloadAll}
-        disabled={downloading}
-        className="mb-4 flex items-center gap-2 text-[#b71c1c] font-semibold"
+
+      {/* STATIC ZIP DOWNLOAD */}
+      <a
+        href={AUDIO_ZIP_URL}
+        download="sandhya-mantras-audio.zip"
+        className="
+          mb-4 inline-flex items-center gap-2 font-semibold
+          text-indigo-700 hover:text-indigo-800
+          focus-visible:ring-2 focus-visible:ring-indigo-600
+        "
       >
         <FiDownload />
-        {downloading ? 'డౌన్‌లోడ్ అవుతోంది…' : 'అన్ని మంత్రాలు డౌన్‌లోడ్ చేయండి'}
-      </button>
+        అన్ని మంత్రాలు డౌన్‌లోడ్ చేయండి (ZIP)
+      </a>
 
+      {/* AUDIO PLAYER */}
       <audio
         ref={audioRef}
         controls
@@ -140,13 +135,16 @@ export default function SimpleAudioPlayer() {
       {renderGroup('🌅 ఉదయం', audioFiles.filter(a => a.file.startsWith('morning')))}
       {renderGroup('☀️ మధ్యాహ్నం', audioFiles.filter(a => a.file.startsWith('noon')))}
       {renderGroup('🌇 సాయంత్రం', audioFiles.filter(a => a.file.startsWith('evening')))}
-      {renderGroup('🌙 ఇతరాలు', audioFiles.filter(a =>
-        !a.file.startsWith('morning') &&
-        !a.file.startsWith('noon') &&
-        !a.file.startsWith('evening')
-      ))}
+      {renderGroup(
+        '🌙 ఇతరాలు',
+        audioFiles.filter(a =>
+          !a.file.startsWith('morning') &&
+          !a.file.startsWith('noon') &&
+          !a.file.startsWith('evening')
+        )
+      )}
 
-      <div className="mt-8 font-semibold text-center text-[#3e2723]">
+      <div className="mt-8 font-semibold text-center text-gray-700">
         మొత్తం మంత్రాలు: {audioFiles.length}
       </div>
     </section>

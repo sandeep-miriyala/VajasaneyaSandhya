@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { FiHome, FiDownload, FiMusic, FiHeart, FiImage } from 'react-icons/fi';
+import { FiHome, FiDownload, FiHeart } from 'react-icons/fi';
 import { FaUserTie } from 'react-icons/fa';
 
 import DedicationSection from './DedicationSection';
@@ -16,14 +16,14 @@ import WallpapersSection from './WallpapersSection';
 type TabName =
   | 'home'
   | 'yagnavalkyaInfo'
-  | 'downloads'
-  | 'audio'
-  | 'wallpapers'
+  | 'library'
   | 'dedication';
+
+type LibraryTab = 'audio' | 'books' | 'wallpapers';
 
 type TabConfig = {
   name: TabName;
-  label?: string;
+  label: string;
   icon: React.ReactElement;
   title?: string;
 };
@@ -41,24 +41,10 @@ const tabs: readonly TabConfig[] = [
   },
 
   {
-    name: 'downloads',
-    label: 'డౌన్లోడ్లు',
+    name: 'library',
+    label: 'సంపూర్ణ గ్రంథాలయం',
     icon: <FiDownload size={20} />,
-    title: 'ఫైళ్ళు డౌన్లోడ్ చేసుకోండి',
-  },
-
-  {
-    name: 'audio',
-    label: 'ఆడియో',
-    icon: <FiMusic size={20} />,
-    title: 'ఆడియో మంత్రాలు',
-  },
-
-  {
-    name: 'wallpapers',
-    label: 'వాల్‌పేపర్లు',
-    icon: <FiImage size={20} />,
-    title: 'ధార్మిక వాల్‌పేపర్లు',
+    title: 'ఆడియో • గ్రంథాలు • వాల్‌పేపర్లు • ఆఫ్‌లైన్ ప్యాక్',
   },
 
   {
@@ -73,26 +59,33 @@ const tabs: readonly TabConfig[] = [
 
 const TabsSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabName>('home');
+  const [libraryTab, setLibraryTab] = useState<LibraryTab>('audio');
   const [isMounted, setIsMounted] = useState(false);
 
-  /* Restore last tab (client-only) */
+  /* Restore state */
   useEffect(() => {
     setIsMounted(true);
 
-    const saved = localStorage.getItem('activeTab') as TabName | null;
-    if (saved && tabs.some(t => t.name === saved)) {
-      setActiveTab(saved);
+    const savedTab = localStorage.getItem('activeTab') as TabName | null;
+    const savedLibraryTab = localStorage.getItem('libraryTab') as LibraryTab | null;
+
+    if (savedTab && tabs.some(t => t.name === savedTab)) {
+      setActiveTab(savedTab);
+    }
+    if (savedLibraryTab) {
+      setLibraryTab(savedLibraryTab);
     }
   }, []);
 
-  /* Persist tab */
+  /* Persist state */
   useEffect(() => {
     if (isMounted) {
       localStorage.setItem('activeTab', activeTab);
+      localStorage.setItem('libraryTab', libraryTab);
     }
-  }, [activeTab, isMounted]);
+  }, [activeTab, libraryTab, isMounted]);
 
-  /* 🔒 Hydration safety */
+  /* Hydration safety */
   if (!isMounted) {
     return (
       <section className="mt-8 px-4">
@@ -108,12 +101,8 @@ const TabsSection: React.FC = () => {
     <section className="mt-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
 
-        {/* ================= TAB HEADER ================= */}
-        <div
-          role="tablist"
-          aria-label="Content Tabs"
-          className="flex flex-wrap justify-center border-b border-gray-200"
-        >
+        {/* ================= TOP TABS ================= */}
+        <div role="tablist" className="flex flex-wrap justify-center border-b border-gray-200">
           {tabs.map(tab => (
             <button
               key={tab.name}
@@ -122,10 +111,10 @@ const TabsSection: React.FC = () => {
               onClick={() => setActiveTab(tab.name)}
               title={tab.title}
               className={`
-                py-2 px-4 font-bold text-lg transition-colors duration-200
+                py-2 px-4 font-bold text-lg transition
                 ${activeTab === tab.name
-                  ? 'text-[#b71c1c] border-b-2 border-[#b71c1c]'
-                  : 'text-gray-500 hover:text-[#b71c1c]'
+                  ? 'text-indigo-700 border-b-2 border-indigo-600'
+                  : 'text-gray-600 hover:text-indigo-700'
                 }
               `}
             >
@@ -140,27 +129,84 @@ const TabsSection: React.FC = () => {
         {/* ================= TAB CONTENT ================= */}
         <div className="mt-8">
 
+          {/* HOME */}
           {activeTab === 'home' && (
             <StartSandhyavandanamButton className="mt-12" showLogo />
           )}
 
+          {/* YAGNAVALKYA */}
           {activeTab === 'yagnavalkyaInfo' && <YagnavalkyaInfo />}
 
-          {activeTab === 'downloads' && <DownloadFile />}
+          {/* DEDICATION */}
+          {activeTab === 'dedication' && <DedicationSection />}
 
-          {activeTab === 'audio' && (
-            <div className="bg-gradient-to-br from-[#fff8e1] to-[#fff3cd] p-6 rounded-xl shadow-xl">
-              <h2 className="text-3xl font-black text-center mb-6 text-[#b71c1c]">
-                ఆడియో మంత్రాలు
+          {/* ================= LIBRARY ================= */}
+          {activeTab === 'library' && (
+            <div className="bg-gradient-to-br from-slate-50 to-indigo-50 p-8 rounded-2xl shadow-xl">
+
+              <h2 className="text-3xl font-black text-center text-indigo-700 mb-4">
+                🏛️ సంపూర్ణ గ్రంథాలయం
               </h2>
-              <SimpleAudioPlayer />
+
+              <p className="text-center text-lg text-gray-700 mb-6">
+                ఆడియో • గ్రంథాలు • వాల్‌పేపర్లు
+              </p>
+
+             
+
+              {/* ===== LIBRARY CHILD TABS ===== */}
+              <div className="flex justify-center gap-6 border-b mb-8">
+                {[
+                  { key: 'audio', label: '🎧 ఆడియో' },
+                  { key: 'books', label: '📘 గ్రంథాలు' },
+                  { key: 'wallpapers', label: '🖼️ వాల్‌పేపర్లు' },
+                ].map(tab => (
+                  <button
+                    key={tab.key}
+                    onClick={() => setLibraryTab(tab.key as LibraryTab)}
+                    className={`
+                      pb-2 font-bold text-lg transition
+                      ${libraryTab === tab.key
+                        ? 'text-indigo-700 border-b-2 border-indigo-600'
+                        : 'text-gray-600 hover:text-indigo-700'
+                      }
+                    `}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* ===== LIBRARY CONTENT ===== */}
+              {libraryTab === 'audio' && (
+                <section>
+                  <h3 className="text-2xl font-bold text-indigo-700 mb-4">
+                    🎧 ఆడియో పఠనం
+                  </h3>
+                  <SimpleAudioPlayer />
+                </section>
+              )}
+
+              {libraryTab === 'books' && (
+                <section>
+                  <h3 className="text-2xl font-bold text-indigo-700 mb-4">
+                    📘 గ్రంథాలు
+                  </h3>
+                  <DownloadFile />
+                </section>
+              )}
+
+              {libraryTab === 'wallpapers' && (
+                <section>
+                  <h3 className="text-2xl font-bold text-indigo-700 mb-4">
+                    🖼️ ధార్మిక వాల్‌పేపర్లు
+                  </h3>
+                  <WallpapersSection />
+                </section>
+              )}
+
             </div>
           )}
-
-          {/* ✅ WALLPAPERS (SERVER COMPONENT) */}
-          {activeTab === 'wallpapers' && <WallpapersSection />}
-
-          {activeTab === 'dedication' && <DedicationSection />}
 
         </div>
       </div>

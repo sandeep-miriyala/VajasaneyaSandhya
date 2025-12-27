@@ -25,10 +25,13 @@ type Props = {
 
 const PAGE_SIZE = 5;
 
+/* ===== STATIC ZIP (PUBLIC) ===== */
+const WALLPAPERS_ZIP_URL = '/zip/wallpapers.zip';
+
 /* ===== CACHE CONFIG ===== */
 const STORAGE_KEY = 'wallpapers-cache-v1';
 const TIME_KEY = 'wallpapers-cache-time-v1';
-const CACHE_TTL = 1000 * 60 * 60 * 24 * 3; // ⏳ 3 days
+const CACHE_TTL = 1000 * 60 * 60 * 24 * 3; // 3 days
 
 export default function WallpapersClient({ images }: Props) {
   const origin =
@@ -38,7 +41,7 @@ export default function WallpapersClient({ images }: Props) {
   const [page, setPage] = useState(1);
   const [preview, setPreview] = useState<string | null>(null);
 
-  /* ===== LOAD FROM CACHE OR SERVER (WITH TTL) ===== */
+  /* ===== LOAD FROM CACHE OR SERVER ===== */
   useEffect(() => {
     const cached = localStorage.getItem(STORAGE_KEY);
     const cachedTime = localStorage.getItem(TIME_KEY);
@@ -46,19 +49,15 @@ export default function WallpapersClient({ images }: Props) {
 
     if (cached && cachedTime) {
       const age = now - Number(cachedTime);
-
       if (age < CACHE_TTL) {
-        // ✅ Cache still valid
         setAllImages(JSON.parse(cached));
         return;
       } else {
-        // 🧹 Cache expired (silent clear)
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(TIME_KEY);
       }
     }
 
-    // 🔄 Fresh load
     setAllImages(images);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(images));
     localStorage.setItem(TIME_KEY, String(now));
@@ -89,6 +88,19 @@ export default function WallpapersClient({ images }: Props) {
         సంధ్యావందనం • సూర్యోపాసన • ధర్మస్మరణ
       </Typography>
 
+      {/* ===== ZIP DOWNLOAD (STATIC) ===== */}
+      <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+        <Button
+          component="a"
+          href={WALLPAPERS_ZIP_URL}
+          download="wallpapers.zip"
+          startIcon={<DownloadIcon />}
+          variant="outlined"
+        >
+          అన్ని వాల్‌పేపర్లు డౌన్‌లోడ్ (ZIP)
+        </Button>
+      </Box>
+
       {/* GRID */}
       {pageImages.length === 0 ? (
         <Typography align="center" sx={{ mt: 4, opacity: 0.6 }}>
@@ -112,7 +124,11 @@ export default function WallpapersClient({ images }: Props) {
                 component="img"
                 image={src}
                 loading="lazy"
-                sx={{ height: 220, objectFit: 'cover', cursor: 'pointer' }}
+                sx={{
+                  height: 220,
+                  objectFit: 'cover',
+                  cursor: 'pointer',
+                }}
                 onClick={() => setPreview(src)}
               />
 
@@ -173,7 +189,7 @@ export default function WallpapersClient({ images }: Props) {
           <Button
             size="small"
             disabled={page === 1}
-            onClick={() => setPage(p => p - 1)}
+            onClick={() => setPage((p) => p - 1)}
           >
             ముందు
           </Button>
@@ -185,7 +201,7 @@ export default function WallpapersClient({ images }: Props) {
           <Button
             size="small"
             disabled={page === totalPages}
-            onClick={() => setPage(p => p + 1)}
+            onClick={() => setPage((p) => p + 1)}
           >
             తరువాత
           </Button>
