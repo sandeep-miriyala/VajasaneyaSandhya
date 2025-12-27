@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Sun, Sparkles, ArrowRight } from 'lucide-react';
+import { Sun, Sparkles, ArrowRight, Brain } from 'lucide-react';
 import { ritualsMantras } from '@/data/ritualsMantras';
 
 type Props = {
@@ -49,88 +49,114 @@ export default function StartSandhyavandanamButton({
     return currentTime ? getSandhyaLabel(currentTime) : null;
   }, [currentTime]);
 
-  /* ===== SHORT BUTTON TEXT ===== */
-  const buttonLabel =
+  const primaryLabel =
     label ??
     (sandhyaLabel
       ? `${sandhyaLabel} సంధ్యావందనం`
       : 'సంధ్యావందనం ప్రారంభించండి');
 
-  const handleStart = () => {
-    if (!firstRitualKey) return;
-    router.push(`/ritualsMantras/${firstRitualKey}`);
-  };
-
   return (
-    <div className={`flex flex-col items-center gap-2 ${className}`}>
-      {/* ===== LOGO ===== */}
+    <div className={`flex flex-col items-center gap-4 ${className}`}>
+      {/* ===== LOGO (decorative) ===== */}
       {showLogo && (
         <Image
           src="/icons/LogoStand.png"
-          alt="సంధ్యావందనం"
+          alt=""
+          aria-hidden="true"
           width={160}
           height={160}
           priority
-          className="mb-1 opacity-90 w-28 sm:w-36"
+          className="opacity-90 w-28 sm:w-36"
         />
       )}
 
-      {/* ===== BUTTON ===== */}
+      {/* ================= PRIMARY BUTTON ================= */}
       <button
         type="button"
-        onClick={handleStart}
+        onClick={() =>
+          firstRitualKey && router.push(`/ritualsMantras/${firstRitualKey}`)
+        }
         disabled={!firstRitualKey}
-        aria-label={buttonLabel}
+        aria-disabled={!firstRitualKey}
+        aria-label={primaryLabel}
+        aria-describedby="sandhya-help"
         className={`
           group relative flex items-center justify-center gap-2
           ${compact ? 'px-6 py-3 text-base' : 'px-8 sm:px-10 py-4 text-lg'}
           rounded-full
-          bg-gradient-to-r from-[#5d4037] via-[#6d4c41] to-[#8d6e63]
+          bg-[#4e342e]
+          hover:bg-[#3e2723]
           text-white font-semibold tracking-wide
-          shadow-md shadow-[#6d4c41]/40
-          hover:scale-[1.04] hover:shadow-lg
-          transition-all duration-300
-          focus:outline-none focus:ring-2 focus:ring-[#d7ccc8]
+          shadow-md
+          motion-safe:hover:scale-[1.03]
+          transition
+          focus-visible:outline-none
+          focus-visible:ring-4
+          focus-visible:ring-[#bcaaa4]
+          focus-visible:ring-offset-2
+          focus-visible:ring-offset-white
           disabled:opacity-50 disabled:cursor-not-allowed
           min-h-[52px]
           whitespace-nowrap
         `}
       >
-        {/* Soft glow */}
-        <span
-          aria-hidden
-          className="
-            absolute inset-0 rounded-full
-            bg-white/10 blur-lg
-            opacity-0 group-hover:opacity-70
-            transition
-          "
-        />
-
-        {/* Icons */}
-        <Sun className={`${compact ? 'w-5 h-5' : 'w-6 h-6'} text-yellow-300`} />
+        <Sun aria-hidden className="w-6 h-6 text-yellow-300" />
         {!compact && (
-          <Sparkles className="w-5 h-5 text-yellow-200 hidden sm:block" />
+          <Sparkles
+            aria-hidden
+            className="w-5 h-5 text-yellow-200 hidden sm:block"
+          />
         )}
-
-        {/* Text */}
-        <span className="relative z-10 text-center">
-          {buttonLabel}
-        </span>
-
-        {/* Arrow */}
+        <span className="drop-shadow-sm">{primaryLabel}</span>
         <ArrowRight
-          className={`
-            ${compact ? 'w-5 h-5' : 'w-6 h-6'}
-            transition-transform
-            group-hover:translate-x-1
-          `}
+          aria-hidden
+          className="w-6 h-6 motion-safe:group-hover:translate-x-1 transition-transform"
         />
       </button>
 
-      {/* ===== TAGLINE ===== */}
-      <span className="text-sm text-[#6d4c41] italic select-none">
-        సంధ్యావందనం చేయండి — చేయించండి
+      {/* ================= SECONDARY QUIZ BUTTON ================= */}
+      <button
+        type="button"
+        onClick={() => router.push('/quiz')}
+        aria-label="మహర్షి పై క్విజ్"
+        className={`
+          group flex items-center justify-center gap-2
+          px-6 py-3 text-base
+          rounded-full
+          bg-[#1a237e]
+          hover:bg-[#0d154f]
+          text-white font-medium
+          shadow-sm
+          motion-safe:hover:scale-[1.02]
+          transition
+          focus-visible:outline-none
+          focus-visible:ring-4
+          focus-visible:ring-[#9fa8da]
+          focus-visible:ring-offset-2
+          focus-visible:ring-offset-white
+          min-h-[48px]
+          whitespace-nowrap
+        `}
+      >
+        <Brain aria-hidden className="w-5 h-5 text-indigo-200" />
+        <span> మహర్షి పై క్విజ్.</span>
+        <ArrowRight
+          aria-hidden
+          className="w-5 h-5 motion-safe:group-hover:translate-x-1 transition-transform"
+        />
+      </button>
+
+      {/* ===== Screen reader helper ===== */}
+      <span id="sandhya-help" className="sr-only">
+        ఈ బటన్ సంధ్యావందనం మంత్రాలను క్రమంగా ప్రారంభిస్తుంది
+      </span>
+
+      {/* ===== Visible tagline ===== */}
+      <span
+        className="text-sm text-[#5d4037] italic select-none"
+        aria-hidden="true"
+      >
+        సంధ్యావందనం చేయండి — చేయించండి.
       </span>
     </div>
   );
