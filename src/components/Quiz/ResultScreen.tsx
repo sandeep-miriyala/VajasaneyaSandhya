@@ -61,10 +61,10 @@ export default function ResultScreen({
   };
 
   return (
-    <div className="space-y-6 text-center max-w-2xl mx-auto">
+    <div className="space-y-6 text-center max-w-2xl mx-auto px-3">
       {/* ---------------- RESULT HEADER ---------------- */}
       <div
-        className={`p-4 rounded-lg font-bold text-lg ${
+        className={`p-4 rounded-lg font-bold text-base md:text-lg ${
           passed
             ? "bg-green-100 text-green-700"
             : "bg-red-100 text-red-700"
@@ -80,7 +80,7 @@ export default function ResultScreen({
       </div>
 
       {/* ---------------- SCORE ---------------- */}
-      <p className="text-xl font-semibold">
+      <p className="text-lg md:text-xl font-semibold">
         స్కోర్: {score} / {total}
       </p>
 
@@ -94,7 +94,7 @@ export default function ResultScreen({
 
           <button
             onClick={onNextLevel}
-            className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 w-full md:w-auto"
           >
             Start Level {level + 1}
           </button>
@@ -104,33 +104,32 @@ export default function ResultScreen({
       {/* ---------------- FINAL LEVEL COMPLETED ---------------- */}
       {passed && isFinalLevel && (
         <div className="bg-yellow-100 p-5 rounded-lg space-y-4">
-          <p className="text-xl font-bold text-yellow-700 flex justify-center gap-2">
+          <p className="text-lg md:text-xl font-bold text-yellow-700 flex justify-center gap-2">
             <EmojiEventsIcon />
             All Levels Completed 🏆
           </p>
 
-          <p className="text-gray-700">
+          <p className="text-gray-700 text-sm md:text-base">
             శ్రీ యాజ్ఞవల్క్య మహర్షి జ్ఞానంలో మీరు ప్రావీణ్యం సాధించారు 🙏
           </p>
 
           {/* FINAL CERTIFICATE */}
-         <CertificateCard
-  ref={certRef}
-  name={name}
-  score={score}
-  total={total}
-  passed={true}
-  level={level}
-  maxLevel={5}
-/>
-
+          <CertificateCard
+            ref={certRef}
+            name={name}
+            score={score}
+            total={total}
+            passed={true}
+            level={level}
+            maxLevel={5}
+          />
 
           <button
             onClick={downloadCertificate}
             disabled={downloading}
-            className="px-6 py-2 bg-purple-700 text-white rounded hover:bg-purple-800 disabled:opacity-60"
+            className="px-6 py-2 bg-purple-700 text-white rounded hover:bg-purple-800 disabled:opacity-60 w-full md:w-auto"
           >
-            Download Certificate 🧾
+            {downloading ? "Preparing..." : "Download Certificate 🧾"}
           </button>
         </div>
       )}
@@ -139,7 +138,7 @@ export default function ResultScreen({
       {!passed && (
         <button
           onClick={onRetryLevel}
-          className="px-6 py-2 bg-red-600 text-white rounded flex gap-2 justify-center mx-auto"
+          className="px-6 py-2 bg-red-600 text-white rounded flex gap-2 justify-center mx-auto w-full md:w-auto"
         >
           <ReplayIcon /> Retry Level {level}
         </button>
@@ -149,7 +148,7 @@ export default function ResultScreen({
       <div>
         <button
           onClick={() => setShowAnswers((v) => !v)}
-          className="text-blue-600 underline flex gap-1 justify-center mx-auto"
+          className="text-blue-600 underline flex gap-1 justify-center mx-auto text-sm md:text-base"
         >
           <VisibilityIcon />
           {showAnswers ? "సమాధానాలు దాచు" : "సరైన సమాధానాలు చూడండి"}
