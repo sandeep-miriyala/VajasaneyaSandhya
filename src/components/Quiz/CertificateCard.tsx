@@ -1,0 +1,78 @@
+"use client";
+
+import { forwardRef } from "react";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import PersonIcon from "@mui/icons-material/Person";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+
+interface Props {
+  name: string;
+  score: number;
+  total: number;
+  passed: boolean;
+  level: number;
+  maxLevel: number;
+}
+
+const CertificateCard = forwardRef<HTMLDivElement, Props>(
+  ({ name, score, total, passed }, ref) => {
+    const now = new Date();
+
+    return (
+      <div
+        ref={ref}
+        className="bg-[#fffbf5] border-4 border-purple-700 p-6 rounded-lg text-center space-y-3"
+      >
+        {/* Title */}
+        <div className="flex justify-center items-center gap-2 text-purple-800">
+          <EmojiEventsIcon fontSize="large" />
+          <h2 className="text-2xl font-bold">
+            శ్రీ యాజ్ఞవల్క్య జ్ఞానధృవపత్రం
+          </h2>
+        </div>
+
+        {/* Date & Time */}
+        <div className="flex justify-center gap-4 text-sm text-gray-600">
+          <span className="flex items-center gap-1">
+            <CalendarTodayIcon fontSize="small" />
+            {now.toLocaleDateString("te-IN")}
+          </span>
+          <span className="flex items-center gap-1">
+            <AccessTimeIcon fontSize="small" />
+            {now.toLocaleTimeString("te-IN")}
+          </span>
+        </div>
+
+        {/* Name */}
+        <div className="flex justify-center items-center gap-2 bg-purple-100 px-4 py-1 rounded w-fit mx-auto">
+          <PersonIcon fontSize="small" />
+          <span className="text-2xl font-extrabold">
+            {name}
+          </span>
+        </div>
+
+        {/* Score */}
+        <p className="text-lg font-semibold">
+          స్కోర్: {score} / {total}
+        </p>
+
+        {/* Status */}
+        {passed && (
+          <div className="flex justify-center items-center gap-1 text-green-600 font-bold">
+            <CheckCircleIcon />
+            అన్ని స్థాయిలు విజయవంతంగా పూర్తయ్యాయి
+          </div>
+        )}
+
+        <footer className="text-xs text-gray-500 pt-3 border-t">
+          ఓం పూర్ణమదః పూర్ణమిదం…
+        </footer>
+      </div>
+    );
+  }
+);
+
+CertificateCard.displayName = "CertificateCard";
+export default CertificateCard;

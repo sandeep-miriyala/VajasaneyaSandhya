@@ -26,7 +26,8 @@ const YOUR_TABS = [
   { key: "pravarform", label: "ప్రవర", href: "/pravarform", icon: BookOpen },
   { key: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker", icon: Clock },
   { key: "kshetrasankalpa", label: "క్షేత్ర సంకల్పం", href: "/kshetrasankalpa", icon: Clock },
-  { key: "selftest", label: "స్వీయ పరీక్ష", href: "/selftest", icon: Sun },
+
+   { key: "QUIZ", label: "పరీక్ష", href: "/quiz", icon: Sun },
 ];
 
 const SILENT_BASE_ROUTES = [
