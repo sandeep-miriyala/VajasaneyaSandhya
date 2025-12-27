@@ -31,7 +31,7 @@ const WALLPAPERS_ZIP_URL = '/zip/wallpapers.zip';
 /* ===== CACHE CONFIG ===== */
 const STORAGE_KEY = 'wallpapers-cache-v1';
 const TIME_KEY = 'wallpapers-cache-time-v1';
-const CACHE_TTL = 1000 * 60 * 60 * 24 * 3; // 3 days
+const CACHE_TTL = 1000 * 60 * 0.5; // 30 minutes
 
 export default function WallpapersClient({ images }: Props) {
   const origin =
@@ -74,7 +74,6 @@ export default function WallpapersClient({ images }: Props) {
 
   return (
     <Box sx={{ px: { xs: 1, sm: 2 }, py: 2 }}>
-
       {/* TITLE */}
       <Typography variant="h6" align="center" fontWeight={800}>
         వాల్‌పేపర్లు ({totalImages})
@@ -87,8 +86,7 @@ export default function WallpapersClient({ images }: Props) {
       >
         సంధ్యావందనం కోసం ప్రత్యేకంగా రూపొందించిన వాల్‌పేపర్లు. మీరు ఇష్టపడతారని ఆశిస్తున్నాము!
       </Typography>
-
-    
+      
       {/* GRID */}
       {pageImages.length === 0 ? (
         <Typography align="center" sx={{ mt: 4, opacity: 0.6 }}>
