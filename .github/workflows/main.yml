@@ -15,9 +15,11 @@ on:
 permissions:
   contents: read
 
-# 🚦 Prevent multiple parallel runs (UI double-click safe)
+# 🚦 Event-aware concurrency (FIXED)
+# - Push / PR runs won't cancel each other
+# - UI double-click cancels previous UI run
 concurrency:
-  group: e2e-ritual
+  group: e2e-${{ github.event_name }}-${{ github.event.inputs.testType || 'default' }}
   cancel-in-progress: true
 
 jobs:
@@ -77,3 +79,4 @@ jobs:
         with:
           name: playwright-json
           path: public/e2e/playwright-report.json
+          retention-days: 1   # 🧹 Auto-delete after 24 hours
