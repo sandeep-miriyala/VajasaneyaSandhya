@@ -12,7 +12,15 @@ type TestRow = {
   startTime: string;
 };
 
+/* =========================
+   ENV + HARD-CODED PROD URL
+========================= */
 const IS_PROD = process.env.NODE_ENV === "production";
+
+/* 🔴 HARD-CODED FOR TESTING (change to env later) */
+const API_BASE = IS_PROD
+  ? "https://vajasaneyasandhya.vercel.app"
+  : "";
 
 export default function RitualE2ETestPage() {
   const [mounted, setMounted] = useState(false);
@@ -56,7 +64,7 @@ export default function RitualE2ETestPage() {
   useEffect(() => {
     async function loadLast() {
       try {
-        const res = await fetch("/api/run-e2e", {
+        const res = await fetch(`${API_BASE}/api/run-e2e`, {
           method: "GET",
           cache: "no-store",
         });
@@ -72,13 +80,9 @@ export default function RitualE2ETestPage() {
         if (rows.length > 0) {
           setTests(rows);
           setHasPreviousRun(true);
-          setMessage(
-            "చివరి CI E2E ఫలితాలు చూపిస్తున్నాము."
-          );
+          setMessage("చివరి CI E2E ఫలితాలు చూపిస్తున్నాము.");
         } else {
-          setMessage(
-            "ఇంతవరకు E2E టెస్టులు నడవలేదు."
-          );
+          setMessage("ఇంతవరకు E2E టెస్టులు నడవలేదు.");
         }
       } catch {
         setMessage("CI ఫలితాలు లోడ్ చేయలేకపోయాం.");
@@ -104,7 +108,7 @@ export default function RitualE2ETestPage() {
       setMessage("రిటువల్ E2E టెస్టులు నడుస్తున్నాయి…");
       setTests([]);
 
-      const res = await fetch("/api/run-e2e", {
+      const res = await fetch(`${API_BASE}/api/run-e2e`, {
         method: "POST",
       });
 
@@ -123,9 +127,7 @@ export default function RitualE2ETestPage() {
 
       setTests(rows);
       setHasPreviousRun(true);
-      setMessage(
-        `రిటువల్ E2E టెస్టులు పూర్తయ్యాయి ✅ (${rows.length})`
-      );
+      setMessage(`రిటువల్ E2E టెస్టులు పూర్తయ్యాయి ✅ (${rows.length})`);
     } catch (err) {
       setMessage("Error: " + String(err));
     } finally {
@@ -175,20 +177,14 @@ export default function RitualE2ETestPage() {
             <tr>
               <th className="border px-3 py-2">Test Case</th>
               <th className="border px-3 py-2">Status</th>
-              <th className="border px-3 py-2">
-                Duration (ms)
-              </th>
-              <th className="border px-3 py-2">
-                Time (IST)
-              </th>
+              <th className="border px-3 py-2">Duration (ms)</th>
+              <th className="border px-3 py-2">Time (IST)</th>
             </tr>
           </thead>
           <tbody>
             {tests.map((t, i) => (
               <tr key={i}>
-                <td className="border px-3 py-2">
-                  {t.title}
-                </td>
+                <td className="border px-3 py-2">{t.title}</td>
                 <td className="border px-3 py-2 font-semibold">
                   {t.status === "passed" ? (
                     <span className="text-green-700 flex items-center gap-1">
@@ -202,14 +198,11 @@ export default function RitualE2ETestPage() {
                     </span>
                   )}
                 </td>
+                <td className="border px-3 py-2">{t.duration}</td>
                 <td className="border px-3 py-2">
-                  {t.duration}
-                </td>
-                <td className="border px-3 py-2">
-                  {new Date(t.startTime).toLocaleString(
-                    "en-IN",
-                    { timeZone: "Asia/Kolkata" }
-                  )}
+                  {new Date(t.startTime).toLocaleString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                  })}
                 </td>
               </tr>
             ))}
