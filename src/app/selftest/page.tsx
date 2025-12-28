@@ -5,6 +5,9 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 
+/* =========================
+   Types
+========================= */
 type TestRow = {
   title: string;
   status: string;
@@ -13,15 +16,14 @@ type TestRow = {
 };
 
 /* =========================
-   ENV + HARD-CODED PROD URL
+   API BASE
+   (Dev → relative, Prod → same origin)
 ========================= */
-const IS_PROD = process.env.NODE_ENV === "production";
+const API_BASE = "";
 
-/* 🔴 HARD-CODED FOR TESTING */
-const API_BASE = IS_PROD
-  ? "https://vajasaneyasandhya.vercel.app"
-  : "";
-
+/* =========================================================
+   PAGE
+========================================================= */
 export default function RitualE2ETestPage() {
   const [mounted, setMounted] = useState(false);
   const [running, setRunning] = useState(false);
@@ -37,14 +39,13 @@ export default function RitualE2ETestPage() {
   }, []);
 
   /* =========================
-     ✅ FIXED: Recursive Playwright parser
+     Parse Playwright JSON
   ========================= */
   function parsePlaywright(json: any): TestRow[] {
     const rows: TestRow[] = [];
 
     function walkSuites(suites: any[]) {
       for (const suite of suites ?? []) {
-        // specs at this level
         for (const spec of suite.specs ?? []) {
           for (const test of spec.tests ?? []) {
             const r = test.results?.[0];
@@ -52,13 +53,10 @@ export default function RitualE2ETestPage() {
               title: spec.title,
               status: r?.status ?? "unknown",
               duration: r?.duration ?? 0,
-              startTime:
-                r?.startTime ?? new Date().toISOString(),
+              startTime: r?.startTime ?? new Date().toISOString(),
             });
           }
         }
-
-        // nested suites (describe blocks)
         if (suite.suites?.length) {
           walkSuites(suite.suites);
         }
@@ -70,7 +68,7 @@ export default function RitualE2ETestPage() {
   }
 
   /* =========================
-     1️⃣ PAGE LOAD → GET last CI result
+     Load last CI results
   ========================= */
   useEffect(() => {
     async function loadLast() {
@@ -86,8 +84,6 @@ export default function RitualE2ETestPage() {
         }
 
         const json = await res.json();
-        console.log("CI E2E results:", json);
-
         const rows = parsePlaywright(json);
 
         if (rows.length > 0) {
@@ -97,8 +93,7 @@ export default function RitualE2ETestPage() {
         } else {
           setMessage("ఇంతవరకు E2E టెస్టులు నడవలేదు.");
         }
-      } catch (err) {
-        console.error(err);
+      } catch {
         setMessage("CI ఫలితాలు లోడ్ చేయలేకపోయాం.");
       }
     }
@@ -107,20 +102,14 @@ export default function RitualE2ETestPage() {
   }, []);
 
   /* =========================
-     2️⃣ RUN NEW E2E (CLICK ALWAYS FIRES)
+     Trigger GitHub E2E
   ========================= */
   async function runRitualTests() {
-    // 🔴 IMPORTANT: click allowed, logic blocked here
-    if (IS_PROD) {
-      setMessage(
-        "🚫 Production లో E2E టెస్టులు నడపడం అనుమతించబడదు. CI ఫలితాలు మాత్రమే చూపిస్తాము."
-      );
-      return;
-    }
-
     try {
       setRunning(true);
-      setMessage("రిటువల్ E2E టెస్టులు నడుస్తున్నాయి…");
+      setMessage(
+        "🟡 GitHub లో ఆటోమేటిక్ E2E టెస్టులు ప్రారంభమయ్యాయి. దయచేసి కొంతసేపు వేచిచూడండి…"
+      );
       setTests([]);
 
       const res = await fetch(`${API_BASE}/api/run-e2e`, {
@@ -128,21 +117,14 @@ export default function RitualE2ETestPage() {
       });
 
       if (!res.ok) {
-        setMessage("E2E టెస్టులు ప్రారంభించలేకపోయాం");
+        setMessage("❌ GitHub E2E టెస్టులు ప్రారంభించలేకపోయాం.");
         return;
       }
 
-      const json = await res.json();
-      const rows = parsePlaywright(json);
-
-      if (rows.length === 0) {
-        setMessage("టెస్ట్ డేటా అందుబాటులో లేదు");
-        return;
-      }
-
-      setTests(rows);
       setHasPreviousRun(true);
-      setMessage(`రిటువల్ E2E టెస్టులు పూర్తయ్యాయి ✅ (${rows.length})`);
+      setMessage(
+        "✅ E2E టెస్టులు GitHub లో నడుస్తున్నాయి. పూర్తయ్యాక ఈ పేజీలో ఫలితాలు కనిపిస్తాయి."
+      );
     } catch (err) {
       setMessage("Error: " + String(err));
     } finally {
@@ -150,15 +132,16 @@ export default function RitualE2ETestPage() {
     }
   }
 
+  /* =========================
+     UI
+  ========================= */
   return (
     <main className="min-h-screen bg-yellow-50 px-4 py-10 flex flex-col items-center">
       {/* ===== Title ===== */}
       <h1 className="text-2xl font-bold mb-6">
         రిటువల్ E2E స్వీయ పరీక్ష
         {mounted && (
-          <span className="ml-2 text-sm text-gray-600">
-            (CI Dashboard)
-          </span>
+          <span className="ml-2 text-sm text-gray-600">(CI Dashboard)</span>
         )}
       </h1>
 
@@ -169,14 +152,15 @@ export default function RitualE2ETestPage() {
         </div>
       )}
 
-      {/* ===== Action Button (NOT DISABLED) ===== */}
+      {/* ===== Action Button ===== */}
       <button
         onClick={runRitualTests}
+        disabled={running}
         className="px-6 py-3 mb-6 rounded bg-purple-700 text-white flex items-center gap-2 disabled:opacity-60"
       >
         <PlayArrowIcon />
         {running
-          ? "టెస్టులు నడుస్తున్నాయి…"
+          ? "GitHub లో టెస్టులు నడుస్తున్నాయి…"
           : hasPreviousRun
           ? "Run E2E Again"
           : "Run First E2E Test"}
@@ -221,6 +205,32 @@ export default function RitualE2ETestPage() {
           </tbody>
         </table>
       )}
+
+      {/* ===== Page Description ===== */}
+      <div className="mt-10 max-w-3xl text-center text-sm text-gray-700 leading-relaxed bg-white p-4 rounded border">
+        <p className="font-semibold mb-2">ఈ పేజీ గురించి</p>
+
+        <p>
+          ఇది <b>సంధ్యావందనం యాప్ సరిగా పనిచేస్తుందా లేదా</b> అన్నది
+          తనిఖీ చేయడానికి ఉపయోగించే స్వీయ పరీక్ష పేజీ.
+        </p>
+
+        <p className="mt-2">
+          ఇక్కడ చూపించే ఫలితాలు <b>GitHub లో ఆటోమేటిక్‌గా నడిచే పరీక్షల (CI)</b>{" "}
+          నుండి వస్తాయి.
+        </p>
+
+        <p className="mt-2">
+          <b>Run E2E</b> బటన్ నొక్కితే, యాప్ యొక్క ముఖ్యమైన బటన్లు,
+          నావిగేషన్ మరియు పేజీలు సరిగా పనిచేస్తున్నాయా లేదా అని
+          GitHub లో పరీక్షలు నడుస్తాయి.
+        </p>
+
+        <p className="mt-2">
+          ✅ ఇది సాధారణ భక్తులకు కనిపించే ఫీచర్ కాదు <br />
+          🛠️ డెవలపర్లు మరియు నిర్వహణ కోసం మాత్రమే
+        </p>
+      </div>
     </main>
   );
 }
