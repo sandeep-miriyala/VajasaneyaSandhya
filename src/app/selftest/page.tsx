@@ -12,6 +12,8 @@ type TestRow = {
   startTime: string;
 };
 
+const IS_PROD = process.env.NODE_ENV === "production";
+
 export default function RitualE2ETestPage() {
   const [mounted, setMounted] = useState(false);
   const [running, setRunning] = useState(false);
@@ -49,7 +51,7 @@ export default function RitualE2ETestPage() {
   }
 
   /* =========================
-     1️⃣ PAGE LOAD → GET last result
+     1️⃣ PAGE LOAD → GET last CI result
   ========================= */
   useEffect(() => {
     async function loadLast() {
@@ -59,7 +61,10 @@ export default function RitualE2ETestPage() {
           cache: "no-store",
         });
 
-        if (!res.ok) return;
+        if (!res.ok) {
+          setMessage("E2E ఫలితాలు అందుబాటులో లేవు");
+          return;
+        }
 
         const json = await res.json();
         const rows = parsePlaywright(json);
@@ -68,16 +73,15 @@ export default function RitualE2ETestPage() {
           setTests(rows);
           setHasPreviousRun(true);
           setMessage(
-            "చివరి E2E ఫలితాలు చూపిస్తున్నాము. కొత్తగా నడపాలా?"
+            "చివరి CI E2E ఫలితాలు చూపిస్తున్నాము."
           );
         } else {
-          setHasPreviousRun(false);
           setMessage(
             "ఇంతవరకు E2E టెస్టులు నడవలేదు."
           );
         }
       } catch {
-        setHasPreviousRun(false);
+        setMessage("CI ఫలితాలు లోడ్ చేయలేకపోయాం.");
       }
     }
 
@@ -85,9 +89,16 @@ export default function RitualE2ETestPage() {
   }, []);
 
   /* =========================
-     2️⃣ RUN NEW E2E → POST
+     2️⃣ RUN NEW E2E (LOCAL / CI ONLY)
   ========================= */
   async function runRitualTests() {
+    if (IS_PROD) {
+      setMessage(
+        "🚫 Production లో E2E టెస్టులు నడపడం అనుమతించబడదు. CI ఫలితాలు మాత్రమే చూడవచ్చు."
+      );
+      return;
+    }
+
     try {
       setRunning(true);
       setMessage("రిటువల్ E2E టెస్టులు నడుస్తున్నాయి…");
@@ -96,6 +107,11 @@ export default function RitualE2ETestPage() {
       const res = await fetch("/api/run-e2e", {
         method: "POST",
       });
+
+      if (!res.ok) {
+        setMessage("E2E టెస్టులు ప్రారంభించలేకపోయాం");
+        return;
+      }
 
       const json = await res.json();
       const rows = parsePlaywright(json);
@@ -124,14 +140,14 @@ export default function RitualE2ETestPage() {
         రిటువల్ E2E స్వీయ పరీక్ష
         {mounted && (
           <span className="ml-2 text-sm text-gray-600">
-            (CI)
+            (CI Dashboard)
           </span>
         )}
       </h1>
 
       {/* ===== Message ===== */}
       {message && (
-        <div className="mb-4 font-semibold text-center">
+        <div className="mb-4 font-semibold text-center max-w-xl">
           {message}
         </div>
       )}
@@ -139,11 +155,13 @@ export default function RitualE2ETestPage() {
       {/* ===== Action Button ===== */}
       <button
         onClick={runRitualTests}
-        disabled={running}
+        disabled={running || IS_PROD}
         className="px-6 py-3 mb-6 rounded bg-purple-700 text-white flex items-center gap-2 disabled:opacity-60"
       >
         <PlayArrowIcon />
-        {running
+        {IS_PROD
+          ? "CI Results Only"
+          : running
           ? "టెస్టులు నడుస్తున్నాయి…"
           : hasPreviousRun
           ? "Run E2E Again"
