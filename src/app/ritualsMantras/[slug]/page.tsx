@@ -9,14 +9,17 @@ interface PageParams {
   slug: string;
 }
 
+/* ===== Helper ===== */
 function getRitualData(slug: string): RitualData | undefined {
   return ritualsMantras[slug as keyof typeof ritualsMantras];
 }
 
+/* ===== Static Params ===== */
 export async function generateStaticParams() {
   return Object.keys(ritualsMantras).map((slug) => ({ slug }));
 }
 
+/* ===== Metadata ===== */
 export async function generateMetadata(
   { params }: { params: PageParams }
 ): Promise<Metadata> {
@@ -27,25 +30,38 @@ export async function generateMetadata(
   };
 }
 
+/* ===== Page ===== */
 export default function RitualPage({ params }: { params: PageParams }) {
   const ritual = getRitualData(params.slug);
 
   if (!ritual) notFound();
 
   const ritualSlugs = Object.keys(ritualsMantras);
-  const currentIndex = ritualSlugs.indexOf(params.slug);
+  const totalRitualsCount = ritualSlugs.length;
 
-  const prevSlug = currentIndex > 0 ? ritualSlugs[currentIndex - 1] : null;
+  const zeroBasedIndex = ritualSlugs.indexOf(params.slug);
+  const currentIndex = zeroBasedIndex + 1; // ✅ 1-based for UI
+
+  const prevSlug =
+    zeroBasedIndex > 0 ? ritualSlugs[zeroBasedIndex - 1] : null;
+
   const nextSlug =
-    currentIndex < ritualSlugs.length - 1
-      ? ritualSlugs[currentIndex + 1]
+    zeroBasedIndex < ritualSlugs.length - 1
+      ? ritualSlugs[zeroBasedIndex + 1]
       : null;
+
+  const nextRitualPreview = nextSlug
+    ? ritualsMantras[nextSlug as keyof typeof ritualsMantras]
+    : null;
 
   return (
     <RitualClientContent
       ritual={ritual}
       prevSlug={prevSlug}
       nextSlug={nextSlug}
+      totalRitualsCount={totalRitualsCount}
+      currentIndex={currentIndex}
+      nextRitualPreview={nextRitualPreview}
     />
   );
 }
