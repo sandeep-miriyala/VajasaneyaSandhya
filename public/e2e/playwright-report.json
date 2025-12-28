@@ -12,24 +12,24 @@
     "maxFailures": 0,
     "metadata": {
       "ci": {
-        "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/10dfea44414f394cf464e4a4202a912e3f6a1aef",
-        "commitHash": "10dfea44414f394cf464e4a4202a912e3f6a1aef",
-        "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20554399177"
+        "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/fcfd56c3faf05b78aaa33d2ed9049ac2812372de",
+        "commitHash": "fcfd56c3faf05b78aaa33d2ed9049ac2812372de",
+        "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20554606679"
       },
       "gitCommit": {
-        "shortHash": "10dfea4",
-        "hash": "10dfea44414f394cf464e4a4202a912e3f6a1aef",
+        "shortHash": "fcfd56c",
+        "hash": "fcfd56c3faf05b78aaa33d2ed9049ac2812372de",
         "subject": "Update Playwright E2E report (ritual)",
         "body": "Update Playwright E2E report (ritual)\n",
         "author": {
           "name": "github-actions",
           "email": "github-actions@github.com",
-          "time": 1766928097000
+          "time": 1766928908000
         },
         "committer": {
           "name": "github-actions",
           "email": "github-actions@github.com",
-          "time": 1766928097000
+          "time": 1766928908000
         },
         "branch": "main"
       },
@@ -56,24 +56,24 @@
         "retries": 0,
         "metadata": {
           "ci": {
-            "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/10dfea44414f394cf464e4a4202a912e3f6a1aef",
-            "commitHash": "10dfea44414f394cf464e4a4202a912e3f6a1aef",
-            "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20554399177"
+            "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/fcfd56c3faf05b78aaa33d2ed9049ac2812372de",
+            "commitHash": "fcfd56c3faf05b78aaa33d2ed9049ac2812372de",
+            "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20554606679"
           },
           "gitCommit": {
-            "shortHash": "10dfea4",
-            "hash": "10dfea44414f394cf464e4a4202a912e3f6a1aef",
+            "shortHash": "fcfd56c",
+            "hash": "fcfd56c3faf05b78aaa33d2ed9049ac2812372de",
             "subject": "Update Playwright E2E report (ritual)",
             "body": "Update Playwright E2E report (ritual)\n",
             "author": {
               "name": "github-actions",
               "email": "github-actions@github.com",
-              "time": 1766928097000
+              "time": 1766928908000
             },
             "committer": {
               "name": "github-actions",
               "email": "github-actions@github.com",
-              "time": 1766928097000
+              "time": 1766928908000
             },
             "branch": "main"
           },
@@ -127,12 +127,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1362,
+                      "duration": 1249,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-12-28T13:25:51.643Z",
+                      "startTime": "2025-12-28T13:43:59.896Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -161,12 +161,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1081,
+                      "duration": 1119,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-12-28T13:25:54.122Z",
+                      "startTime": "2025-12-28T13:44:02.485Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -195,12 +195,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 434,
+                      "duration": 654,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-12-28T13:25:55.228Z",
+                      "startTime": "2025-12-28T13:44:03.622Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -229,12 +229,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 530,
+                      "duration": 619,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-12-28T13:25:55.684Z",
+                      "startTime": "2025-12-28T13:44:04.290Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -254,13 +254,13 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2025-12-28T13:25:50.899Z",
-    "duration": 5404.8769999999995,
+    "startTime": "2025-12-28T13:43:59.204Z",
+    "duration": 5764.5289999999995,
     "expected": 4,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
   },
-  "generatedAt": "2025-12-28T13:25:56.367Z",
+  "generatedAt": "2025-12-28T13:44:05.017Z",
   "triggeredBy": "UI click"
 }
