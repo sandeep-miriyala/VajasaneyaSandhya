@@ -17,7 +17,7 @@ type TestRow = {
 ========================= */
 const IS_PROD = process.env.NODE_ENV === "production";
 
-/* 🔴 HARD-CODED FOR TESTING (change to env later) */
+/* 🔴 HARD-CODED FOR TESTING */
 const API_BASE = IS_PROD
   ? "https://vajasaneyasandhya.vercel.app"
   : "";
@@ -37,25 +37,36 @@ export default function RitualE2ETestPage() {
   }, []);
 
   /* =========================
-     Playwright JSON → rows
+     ✅ FIXED: Recursive Playwright parser
   ========================= */
   function parsePlaywright(json: any): TestRow[] {
-    return (
-      json?.data?.suites?.flatMap((suite: any) =>
-        suite.specs.flatMap((spec: any) =>
-          spec.tests.map((test: any) => {
+    const rows: TestRow[] = [];
+
+    function walkSuites(suites: any[]) {
+      for (const suite of suites ?? []) {
+        // specs at this level
+        for (const spec of suite.specs ?? []) {
+          for (const test of spec.tests ?? []) {
             const r = test.results?.[0];
-            return {
-              title: test.title,
+            rows.push({
+              title: spec.title,
               status: r?.status ?? "unknown",
               duration: r?.duration ?? 0,
               startTime:
                 r?.startTime ?? new Date().toISOString(),
-            };
-          })
-        )
-      ) ?? []
-    );
+            });
+          }
+        }
+
+        // nested suites (describe blocks)
+        if (suite.suites?.length) {
+          walkSuites(suite.suites);
+        }
+      }
+    }
+
+    walkSuites(json?.data?.suites ?? []);
+    return rows;
   }
 
   /* =========================
@@ -75,6 +86,8 @@ export default function RitualE2ETestPage() {
         }
 
         const json = await res.json();
+        console.log("CI E2E results:", json);
+
         const rows = parsePlaywright(json);
 
         if (rows.length > 0) {
@@ -84,7 +97,8 @@ export default function RitualE2ETestPage() {
         } else {
           setMessage("ఇంతవరకు E2E టెస్టులు నడవలేదు.");
         }
-      } catch {
+      } catch (err) {
+        console.error(err);
         setMessage("CI ఫలితాలు లోడ్ చేయలేకపోయాం.");
       }
     }
@@ -93,12 +107,13 @@ export default function RitualE2ETestPage() {
   }, []);
 
   /* =========================
-     2️⃣ RUN NEW E2E (LOCAL / CI ONLY)
+     2️⃣ RUN NEW E2E (CLICK ALWAYS FIRES)
   ========================= */
   async function runRitualTests() {
+    // 🔴 IMPORTANT: click allowed, logic blocked here
     if (IS_PROD) {
       setMessage(
-        "🚫 Production లో E2E టెస్టులు నడపడం అనుమతించబడదు. CI ఫలితాలు మాత్రమే చూడవచ్చు."
+        "🚫 Production లో E2E టెస్టులు నడపడం అనుమతించబడదు. CI ఫలితాలు మాత్రమే చూపిస్తాము."
       );
       return;
     }
@@ -154,16 +169,13 @@ export default function RitualE2ETestPage() {
         </div>
       )}
 
-      {/* ===== Action Button ===== */}
+      {/* ===== Action Button (NOT DISABLED) ===== */}
       <button
         onClick={runRitualTests}
-        disabled={running || IS_PROD}
         className="px-6 py-3 mb-6 rounded bg-purple-700 text-white flex items-center gap-2 disabled:opacity-60"
       >
         <PlayArrowIcon />
-        {IS_PROD
-          ? "CI Results Only"
-          : running
+        {running
           ? "టెస్టులు నడుస్తున్నాయి…"
           : hasPreviousRun
           ? "Run E2E Again"
