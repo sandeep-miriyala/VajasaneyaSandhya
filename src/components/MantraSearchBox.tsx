@@ -1,4 +1,5 @@
-// components/MantraSearchBox.tsx
+"use client";
+
 import React from "react";
 import { TextField, Button, Box } from "@mui/material";
 import ShowHideSection from "@/components/ShowHideSection";
@@ -16,22 +17,36 @@ const MantraSearchBox: React.FC<Props> = ({ value, onChange }) => {
       openLabel="దాచు"
       defaultOpen={false}
       align="right"
-    >sfasfdsafasfs
-      <Box sx={{ display: "flex", justifyContent: "center", width: "100%" }}>
+    >
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          width: "100%",
+          gap: 1,
+          flexWrap: "wrap",
+        }}
+      >
         <TextField
           size="small"
           label="మంత్రంలో శోధించండి"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           sx={{ width: "92%", maxWidth: 430 }}
+          inputProps={{
+            "aria-label": "మంత్రంలో శోధించండి",
+          }}
         />
 
         {value && (
           <Button
             variant="outlined"
             color="error"
+            size="small"
             onClick={() => onChange("")}
-            sx={{ ml: 0.75, height: 40 }}
+            aria-label="శోధన తొలగించు"
+            sx={{ minHeight: 40 }}
           >
             Clear
           </Button>
