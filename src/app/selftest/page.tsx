@@ -54,7 +54,7 @@ export default function RitualE2ETestPage() {
   useEffect(() => {
     async function loadLast() {
       try {
-        const res = await fetch("/api/e2e", {
+        const res = await fetch("/api/run-e2e", {
           method: "GET",
           cache: "no-store",
         });
@@ -93,7 +93,7 @@ export default function RitualE2ETestPage() {
       setMessage("రిటువల్ E2E టెస్టులు నడుస్తున్నాయి…");
       setTests([]);
 
-      const res = await fetch("/api/e2e", {
+      const res = await fetch("/api/run-e2e", {
         method: "POST",
       });
 
