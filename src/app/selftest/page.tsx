@@ -24,15 +24,25 @@ export default function RitualE2ETestPage() {
       setTests([]);
 
       const res = await fetch("/api/run-e2e", { method: "POST" });
-      const data = await res.json();
+      const json = await res.json();
 
-      if (!res.ok || !Array.isArray(data.tests)) {
+      console.log("Ritual E2E API response:", json);
+
+      // ✅ Support BOTH response formats
+      const rows: TestRow[] =
+        Array.isArray(json?.tests)
+          ? json.tests
+          : Array.isArray(json?.data?.tests)
+          ? json.data.tests
+          : [];
+
+      if (!res.ok || rows.length === 0) {
         setMessage("టెస్ట్ డేటా అందుబాటులో లేదు");
         return;
       }
 
-      setTests(data.tests);
-      setMessage(`రిటువల్ E2E టెస్టులు పూర్తయ్యాయి ✅ (${data.count})`);
+      setTests(rows);
+      setMessage(`రిటువల్ E2E టెస్టులు పూర్తయ్యాయి ✅ (${rows.length})`);
     } catch (err) {
       setMessage("Error: " + String(err));
     } finally {

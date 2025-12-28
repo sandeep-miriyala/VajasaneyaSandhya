@@ -7,15 +7,18 @@ const OWNER = "sandeepmiriyala03";
 const REPO = "VajasaneyaSandhya";
 const WORKFLOW_FILE = "main.yml";
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function sleep(ms: number) {
+  return new Promise((r) => setTimeout(r, ms));
 }
 
 export async function POST(): Promise<Response> {
   try {
     const token = process.env.GH_E2E_TOKEN;
     if (!token) {
-      return NextResponse.json({ error: "GH_E2E_TOKEN missing" }, { status: 500 });
+      return NextResponse.json(
+        { error: "GH_E2E_TOKEN missing" },
+        { status: 500 }
+      );
     }
 
     const headers = {
@@ -27,25 +30,31 @@ export async function POST(): Promise<Response> {
     /* 1️⃣ Trigger workflow */
     await fetch(
       `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`,
-      { method: "POST", headers, body: JSON.stringify({ ref: "main" }) }
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ ref: "main" }),
+      }
     );
 
-    /* 2️⃣ Wait + get run */
+    /* 2️⃣ Wait for workflow to start */
     await sleep(5000);
 
-    const runs = await fetch(
+    /* 3️⃣ Get latest run */
+    const runsRes = await fetch(
       `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/runs?per_page=1`,
       { headers }
-    ).then((r) => r.json());
+    );
+    const runsJson = await runsRes.json();
 
-    const run = runs.workflow_runs?.[0];
+    const run = runsJson.workflow_runs?.[0];
     if (!run) {
       return NextResponse.json({ error: "No workflow run found" });
     }
 
     const runId = run.id;
 
-    /* 3️⃣ Wait until completed */
+    /* 4️⃣ Poll until completed */
     for (let i = 0; i < 15; i++) {
       const r = await fetch(
         `https://api.github.com/repos/${OWNER}/${REPO}/actions/runs/${runId}`,
@@ -56,65 +65,53 @@ export async function POST(): Promise<Response> {
       await sleep(4000);
     }
 
-    /* 4️⃣ Fetch artifact */
-    const artifacts = await fetch(
+    /* 5️⃣ Fetch artifacts */
+    const artifactsRes = await fetch(
       `https://api.github.com/repos/${OWNER}/${REPO}/actions/runs/${runId}/artifacts`,
       { headers }
-    ).then((r) => r.json());
+    );
+    const artifactsJson = await artifactsRes.json();
 
-    const artifact = artifacts.artifacts?.find(
+    const artifact = artifactsJson.artifacts?.find(
       (a: any) => a.name === "playwright-json"
     );
+
     if (!artifact) {
-      return NextResponse.json({ error: "Artifact not found" });
+      return NextResponse.json({
+        error: "playwright-json artifact not found",
+      });
     }
 
-    /* 5️⃣ Download + parse */
-    const zipBuf = await fetch(artifact.archive_download_url, { headers }).then(
-      (r) => r.arrayBuffer()
-    );
+    /* 6️⃣ Download ZIP */
+    const zipBuffer = await fetch(artifact.archive_download_url, {
+      headers,
+    }).then((r) => r.arrayBuffer());
 
-    const zip = await JSZip.loadAsync(zipBuf);
-    const file = zip.file("test-results.json");
+    const zip = await JSZip.loadAsync(zipBuffer);
+
+    /* ✅ ONLY playwright-report.json (latest, overwritten) */
+    const file = zip.file("playwright-report.json");
+
     if (!file) {
-      return NextResponse.json({ error: "test-results.json missing" });
+      return NextResponse.json({
+        error: "playwright-report.json not found in artifact",
+      });
     }
 
-    const json = JSON.parse(await file.async("string"));
+    const playwrightJson = JSON.parse(await file.async("string"));
 
-    /* 6️⃣ Normalize */
-    const tests: {
-      title: string;
-      status: string;
-      duration: number;
-      startTime: string;
-    }[] = [];
-
-    for (const f of json.suites || []) {
-      for (const g of f.suites || []) {
-        for (const s of g.specs || []) {
-          for (const t of s.tests || []) {
-            const r = t.results?.[0];
-            if (!r) continue;
-            tests.push({
-              title: s.title,
-              status: r.status,
-              duration: r.duration,
-              startTime: r.startTime,
-            });
-          }
-        }
-      }
-    }
-
+    /* 7️⃣ Return LATEST JSON (AS-IS) */
     return NextResponse.json({
       runner: "github-actions",
+      workflow: WORKFLOW_FILE,
       runId,
       generatedAt: new Date().toISOString(),
-      count: tests.length,
-      tests,
+      data: playwrightJson, // 🔥 FULL, LATEST, OVERWRITTEN JSON
     });
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+    return NextResponse.json(
+      { error: String(err) },
+      { status: 500 }
+    );
   }
 }
