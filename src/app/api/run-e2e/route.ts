@@ -121,23 +121,41 @@ export async function POST(_req: Request): Promise<Response> {
     const jsonStr = await file.async("string");
     const json = JSON.parse(jsonStr);
 
-    /* 7️⃣ Return FULL Playwright JSON (LOCAL = CI parity) */
-    return NextResponse.json({
-      source: "playwright-json",
-      runner: "github-actions",
-      repository: `${OWNER}/${REPO}`,
-      workflow: WORKFLOW_FILE,
-      runId,
-      file: "test-results.json",
-      generatedAt: new Date().toISOString(),
+  
+   /* 7️⃣ Normalize ONLY ritual test results (UI friendly) */
 
-      // 👇 EXACT local Playwright output
-      data: json,
-    });
-  } catch (err) {
-    return NextResponse.json(
-      { error: String(err) },
-      { status: 500 }
-    );
+const rows: Array<{
+  title: string;
+  status: string;
+  duration: number;
+  startTime: string;
+}> = [];
+
+for (const fileSuite of json.suites || []) {
+  for (const groupSuite of fileSuite.suites || []) {
+    for (const spec of groupSuite.specs || []) {
+      for (const test of spec.tests || []) {
+        const result = test.results?.[0];
+        if (!result) continue;
+
+        rows.push({
+          title: spec.title,
+          status: result.status,
+          duration: result.duration,
+          startTime: result.startTime,
+        });
+      }
+    }
   }
 }
+
+return NextResponse.json({
+  runner: "github-actions",
+  workflow: WORKFLOW_FILE,
+  runId,
+  generatedAt: new Date().toISOString(),
+
+  // ✅ ONLY what UI needs
+  tests: rows,
+});
+
