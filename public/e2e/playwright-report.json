@@ -12,24 +12,24 @@
     "maxFailures": 0,
     "metadata": {
       "ci": {
-        "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/cf6978bc10d8e0f80302812cf09548e158aa3798",
-        "commitHash": "cf6978bc10d8e0f80302812cf09548e158aa3798",
-        "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20497201730"
+        "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/10dfea44414f394cf464e4a4202a912e3f6a1aef",
+        "commitHash": "10dfea44414f394cf464e4a4202a912e3f6a1aef",
+        "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20554399177"
       },
       "gitCommit": {
-        "shortHash": "cf6978b",
-        "hash": "cf6978bc10d8e0f80302812cf09548e158aa3798",
-        "subject": "Merge branch 'main' of https://github.com/sandeepmiriyala03/VajasaneyaSandhya",
-        "body": "Merge branch 'main' of https://github.com/sandeepmiriyala03/VajasaneyaSandhya\n",
+        "shortHash": "10dfea4",
+        "hash": "10dfea44414f394cf464e4a4202a912e3f6a1aef",
+        "subject": "Update Playwright E2E report (ritual)",
+        "body": "Update Playwright E2E report (ritual)\n",
         "author": {
-          "name": "sandeepmiriyala",
-          "email": "vanisandeep@gmail.com",
-          "time": 1766627931000
+          "name": "github-actions",
+          "email": "github-actions@github.com",
+          "time": 1766928097000
         },
         "committer": {
-          "name": "sandeepmiriyala",
-          "email": "vanisandeep@gmail.com",
-          "time": 1766627931000
+          "name": "github-actions",
+          "email": "github-actions@github.com",
+          "time": 1766928097000
         },
         "branch": "main"
       },
@@ -56,24 +56,24 @@
         "retries": 0,
         "metadata": {
           "ci": {
-            "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/cf6978bc10d8e0f80302812cf09548e158aa3798",
-            "commitHash": "cf6978bc10d8e0f80302812cf09548e158aa3798",
-            "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20497201730"
+            "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/10dfea44414f394cf464e4a4202a912e3f6a1aef",
+            "commitHash": "10dfea44414f394cf464e4a4202a912e3f6a1aef",
+            "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20554399177"
           },
           "gitCommit": {
-            "shortHash": "cf6978b",
-            "hash": "cf6978bc10d8e0f80302812cf09548e158aa3798",
-            "subject": "Merge branch 'main' of https://github.com/sandeepmiriyala03/VajasaneyaSandhya",
-            "body": "Merge branch 'main' of https://github.com/sandeepmiriyala03/VajasaneyaSandhya\n",
+            "shortHash": "10dfea4",
+            "hash": "10dfea44414f394cf464e4a4202a912e3f6a1aef",
+            "subject": "Update Playwright E2E report (ritual)",
+            "body": "Update Playwright E2E report (ritual)\n",
             "author": {
-              "name": "sandeepmiriyala",
-              "email": "vanisandeep@gmail.com",
-              "time": 1766627931000
+              "name": "github-actions",
+              "email": "github-actions@github.com",
+              "time": 1766928097000
             },
             "committer": {
-              "name": "sandeepmiriyala",
-              "email": "vanisandeep@gmail.com",
-              "time": 1766627931000
+              "name": "github-actions",
+              "email": "github-actions@github.com",
+              "time": 1766928097000
             },
             "branch": "main"
           },
@@ -84,7 +84,7 @@
         "testDir": "/home/runner/work/VajasaneyaSandhya/VajasaneyaSandhya/src/tests",
         "testIgnore": [],
         "testMatch": [
-          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+          "**/ritual.e2e.spec.ts"
         ],
         "timeout": 30000
       }
@@ -99,89 +99,168 @@
   },
   "suites": [
     {
-      "title": "scenarios.spec.ts",
-      "file": "scenarios.spec.ts",
+      "title": "ritual.e2e.spec.ts",
+      "file": "ritual.e2e.spec.ts",
       "column": 0,
       "line": 0,
-      "specs": [
+      "specs": [],
+      "suites": [
         {
-          "title": "home-nav-desktop-main-your – డెస్క్‌టాప్ – MAIN + YOUR",
-          "ok": true,
-          "tags": [],
-          "tests": [
+          "title": "Ritual navigation buttons",
+          "file": "ritual.e2e.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
             {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
+              "title": "Top NEXT button navigates to next ritual",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 2664,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2025-12-25T02:01:21.392Z",
+                  "timeout": 30000,
                   "annotations": [],
-                  "attachments": []
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1362,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-12-28T13:25:51.643Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
                 }
               ],
-              "status": "expected"
-            }
-          ],
-          "id": "228c869e2a0e583b8177-46fa1f5fffb7021fbd26",
-          "file": "scenarios.spec.ts",
-          "line": 42,
-          "column": 7
-        },
-        {
-          "title": "home-nav-desktop-theme-toggle – డెస్క్‌టాప్ – థీమ్ టాగిల్",
-          "ok": true,
-          "tags": [],
-          "tests": [
+              "id": "e379de88aab5a717016a-b06509479b62c0167d21",
+              "file": "ritual.e2e.spec.ts",
+              "line": 5,
+              "column": 7
+            },
             {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
+              "title": "Top PREVIOUS button navigates back",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1302,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2025-12-25T02:01:24.908Z",
+                  "timeout": 30000,
                   "annotations": [],
-                  "attachments": []
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1081,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-12-28T13:25:54.122Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
                 }
               ],
-              "status": "expected"
+              "id": "e379de88aab5a717016a-cd39dbf60e9fbfd9cf71",
+              "file": "ritual.e2e.spec.ts",
+              "line": 15,
+              "column": 7
+            },
+            {
+              "title": "Bottom NEXT button navigates to next ritual",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 434,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-12-28T13:25:55.228Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e379de88aab5a717016a-a519e7db71ea280994c1",
+              "file": "ritual.e2e.spec.ts",
+              "line": 24,
+              "column": 7
+            },
+            {
+              "title": "Bottom PREVIOUS button navigates back",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 530,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-12-28T13:25:55.684Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e379de88aab5a717016a-f7e0c8b7a050aeae0c15",
+              "file": "ritual.e2e.spec.ts",
+              "line": 33,
+              "column": 7
             }
-          ],
-          "id": "228c869e2a0e583b8177-1998cb31c7fb29b92325",
-          "file": "scenarios.spec.ts",
-          "line": 42,
-          "column": 7
+          ]
         }
       ]
     }
   ],
   "errors": [],
   "stats": {
-    "startTime": "2025-12-25T02:01:20.713Z",
-    "duration": 5560.914,
-    "expected": 2,
+    "startTime": "2025-12-28T13:25:50.899Z",
+    "duration": 5404.8769999999995,
+    "expected": 4,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
-  }
+  },
+  "generatedAt": "2025-12-28T13:25:56.367Z",
+  "triggeredBy": "UI click"
 }
