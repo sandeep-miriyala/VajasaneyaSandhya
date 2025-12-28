@@ -5,10 +5,15 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      testType:
+        description: "Which E2E tests to run (all | ritual)"
+        required: false
+        default: "all"
 
 permissions:
-  contents: write   # 🔥 REQUIRED for git push
+  contents: write
 
 jobs:
   e2e:
@@ -29,7 +34,18 @@ jobs:
       - name: Run Playwright tests (prod)
         env:
           PLAYWRIGHT_BASE_URL: https://vajasaneyasandhya.vercel.app
-        run: npx playwright test
+        run: |
+          echo "Test Type: ${{ github.event.inputs.testType }}"
+          if [ "${{ github.event.inputs.testType }}" = "ritual" ]; then
+            npx playwright test src/tests/ritual.e2e.spec.ts --reporter=json
+          else
+            npx playwright test --reporter=json
+          fi
+
+      - name: Save Playwright JSON
+        run: |
+          mkdir -p public/e2e
+          cp playwright-report/*.json public/e2e/playwright-report.json || true
 
       - name: Commit Playwright JSON report
         run: |

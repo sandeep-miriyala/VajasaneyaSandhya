@@ -26,6 +26,7 @@ const YOUR_TABS = [
   { key: "pravarform", label: "ప్రవర", href: "/pravarform", icon: BookOpen },
   { key: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker", icon: Clock },
   { key: "kshetrasankalpa", label: "క్షేత్ర సంకల్పం", href: "/kshetrasankalpa", icon: Clock },
+  { key: "Test", label: "e2E", href: "/selftest", icon: Clock },
 
    { key: "QUIZ", label: "పరీక్ష", href: "/quiz", icon: Sun },
 ];
