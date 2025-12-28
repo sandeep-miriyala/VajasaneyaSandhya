@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
@@ -17,6 +17,39 @@ export default function RitualE2ETestPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [tests, setTests] = useState<TestRow[]>([]);
 
+  /* =========================
+     1️⃣ LOAD LAST JSON ON PAGE LOAD
+  ========================= */
+  useEffect(() => {
+    async function loadLastReport() {
+      try {
+        const res = await fetch("/e2e/playwright-report.json", {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+
+        const json = await res.json();
+
+        const rows =
+          Array.isArray(json?.tests)
+            ? json.tests
+            : [];
+
+        if (rows.length > 0) {
+          setTests(rows);
+          setMessage("చివరి E2E ఫలితాలు (Last Run)");
+        }
+      } catch {
+        // silent fail (first time deploy)
+      }
+    }
+
+    loadLastReport();
+  }, []);
+
+  /* =========================
+     2️⃣ RUN NEW E2E TESTS
+  ========================= */
   async function runRitualTests() {
     try {
       setRunning(true);
@@ -24,25 +57,15 @@ export default function RitualE2ETestPage() {
       setTests([]);
 
       const res = await fetch("/api/run-e2e", { method: "POST" });
-      const json = await res.json();
+      const data = await res.json();
 
-      console.log("Ritual E2E API response:", json);
-
-      // ✅ Support BOTH response formats
-      const rows: TestRow[] =
-        Array.isArray(json?.tests)
-          ? json.tests
-          : Array.isArray(json?.data?.tests)
-          ? json.data.tests
-          : [];
-
-      if (!res.ok || rows.length === 0) {
+      if (!res.ok || !Array.isArray(data.tests)) {
         setMessage("టెస్ట్ డేటా అందుబాటులో లేదు");
         return;
       }
 
-      setTests(rows);
-      setMessage(`రిటువల్ E2E టెస్టులు పూర్తయ్యాయి ✅ (${rows.length})`);
+      setTests(data.tests);
+      setMessage(`రిటువల్ E2E టెస్టులు పూర్తయ్యాయి ✅ (${data.count})`);
     } catch (err) {
       setMessage("Error: " + String(err));
     } finally {
@@ -69,10 +92,10 @@ export default function RitualE2ETestPage() {
         <table className="mt-8 w-full max-w-4xl border bg-white text-sm">
           <thead className="bg-gray-100">
             <tr>
-              <th className="border px-3 py-2 text-left">Test Case</th>
-              <th className="border px-3 py-2 text-left">Status</th>
-              <th className="border px-3 py-2 text-left">Duration (ms)</th>
-              <th className="border px-3 py-2 text-left">Time (IST)</th>
+              <th className="border px-3 py-2">Test Case</th>
+              <th className="border px-3 py-2">Status</th>
+              <th className="border px-3 py-2">Duration (ms)</th>
+              <th className="border px-3 py-2">Time (IST)</th>
             </tr>
           </thead>
           <tbody>

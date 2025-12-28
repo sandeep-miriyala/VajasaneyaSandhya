@@ -20,17 +20,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1️⃣ Checkout
       - uses: actions/checkout@v4
 
+      # 2️⃣ Node
       - uses: actions/setup-node@v4
         with:
           node-version: 18
 
+      # 3️⃣ Install deps + Playwright
       - name: Install dependencies
         run: |
           npm ci
           npx playwright install --with-deps
 
+      # 4️⃣ Run Playwright tests (ONLY ritual by default)
       - name: Run Playwright tests
         env:
           PLAYWRIGHT_BASE_URL: https://vajasaneyasandhya.vercel.app
@@ -42,24 +46,34 @@ jobs:
             npx playwright test
           fi
 
-      # ⭐ FORCE OVERWRITE (VERY IMPORTANT)
+      # 5️⃣ Ensure JSON exists (Playwright reporter output)
+      - name: Verify Playwright JSON exists
+        run: |
+          if [ ! -f public/e2e/playwright-report.json ]; then
+            echo "❌ playwright-report.json not found"
+            exit 1
+          fi
+
+      # 6️⃣ FORCE overwrite metadata (UI click awareness)
       - name: Force overwrite playwright JSON
         run: |
           node -e "
             const fs = require('fs');
             const path = 'public/e2e/playwright-report.json';
-
-            if (!fs.existsSync(path)) {
-              console.error('playwright-report.json not found');
-              process.exit(1);
-            }
-
             const json = JSON.parse(fs.readFileSync(path, 'utf8'));
             json.generatedAt = new Date().toISOString();
             json.triggeredBy = 'UI click';
             fs.writeFileSync(path, JSON.stringify(json, null, 2));
           "
 
+      # ⭐ 7️⃣ UPLOAD ARTIFACT (THIS FIXES YOUR ISSUE)
+      - name: Upload Playwright JSON artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-json
+          path: public/e2e/playwright-report.json
+
+      # 8️⃣ Commit JSON for public access (optional but good)
       - name: Commit Playwright JSON report
         run: |
           git config user.name "github-actions"
