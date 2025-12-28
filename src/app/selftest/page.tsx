@@ -5,6 +5,23 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 
+/* ================= HELPERS ================= */
+
+function extractSpecs(suites: any[]): any[] {
+  let specs: any[] = [];
+
+  for (const suite of suites) {
+    if (suite.specs?.length) {
+      specs.push(...suite.specs);
+    }
+    if (suite.suites?.length) {
+      specs.push(...extractSpecs(suite.suites));
+    }
+  }
+
+  return specs;
+}
+
 /* ================= PAGE ================= */
 
 export default function RitualE2ETestPage() {
@@ -22,7 +39,7 @@ export default function RitualE2ETestPage() {
       const res = await fetch("/api/run-e2e", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ testType: "ritual" }), // 🔥 IMPORTANT
+        body: JSON.stringify({ testType: "ritual" }),
       });
 
       if (!res.ok) {
@@ -39,6 +56,8 @@ export default function RitualE2ETestPage() {
       setRunning(false);
     }
   }
+
+  const specs = report?.suites ? extractSpecs(report.suites) : [];
 
   return (
     <main className="min-h-screen bg-yellow-50 px-4 py-10 flex flex-col items-center">
@@ -61,53 +80,56 @@ export default function RitualE2ETestPage() {
       )}
 
       {/* ===== RESULTS TABLE ===== */}
-      {report?.suites && (
+      {specs.length > 0 && (
         <table className="mt-8 w-full max-w-4xl border border-gray-300 bg-white text-sm">
           <thead className="bg-gray-100">
             <tr>
               <th className="border px-3 py-2 text-left">Test Case</th>
               <th className="border px-3 py-2 text-left">Status</th>
               <th className="border px-3 py-2 text-left">Duration (ms)</th>
+              <th className="border px-3 py-2 text-left">Start Time (IST)</th>
             </tr>
           </thead>
           <tbody>
-            {report.suites.flatMap((suite: any) =>
-              suite.specs.flatMap((spec: any) =>
-                spec.tests.map((test: any, idx: number) => {
-                  const result = test.results?.[0];
-                  const passed = result?.status === "passed";
+            {specs.map((spec: any, idx: number) => {
+              const test = spec.tests?.[0];
+              const result = test?.results?.[0];
+              const passed = result?.status === "passed";
 
-                  return (
-                    <tr key={`${spec.id}-${idx}`}>
-                      <td className="border px-3 py-2">
-                        {spec.title}
-                      </td>
+              return (
+                <tr key={idx}>
+                  <td className="border px-3 py-2">{spec.title}</td>
 
-                      <td className="border px-3 py-2 font-semibold">
-                        {passed ? (
-                          <span className="text-green-700 flex items-center gap-1">
-                            <CheckCircleIcon fontSize="small" />
-                            passed
-                          </span>
-                        ) : (
-                          <span className="text-red-700 flex items-center gap-1">
-                            <CancelIcon fontSize="small" />
-                            failed
-                          </span>
-                        )}
-                      </td>
+                  <td className="border px-3 py-2 font-semibold">
+                    {passed ? (
+                      <span className="text-green-700 flex items-center gap-1">
+                        <CheckCircleIcon fontSize="small" />
+                        passed
+                      </span>
+                    ) : (
+                      <span className="text-red-700 flex items-center gap-1">
+                        <CancelIcon fontSize="small" />
+                        failed
+                      </span>
+                    )}
+                  </td>
 
-                      <td className="border px-3 py-2">
-                        {result?.duration}
-                      </td>
-                    </tr>
-                  );
-                })
-              )
-            )}
+                  <td className="border px-3 py-2">
+                    {result?.duration}
+                  </td>
+
+                  <td className="border px-3 py-2 text-gray-600">
+                    {new Date(result?.startTime).toLocaleString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                    })}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}
     </main>
   );
 }
+    /* ---------- Poll until workflow completes ---------- */
