@@ -23,54 +23,43 @@ function getSandhyaLabel(date: Date) {
   return null;
 }
 
-/* 🔔 Pure JS Temple Bell (no file, always plays) */
+/* 🔔 Pure JS Temple Bell */
 function playBellSound() {
   if (typeof window === 'undefined') return;
 
   const AudioContext =
     window.AudioContext || (window as any).webkitAudioContext;
   const ctx = new AudioContext();
-
   if (ctx.state === 'suspended') ctx.resume();
 
-  const oscillator = ctx.createOscillator();
-  const gainNode = ctx.createGain();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
 
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime(
-    840 + Math.random() * 80,
-    ctx.currentTime
-  );
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(840 + Math.random() * 80, ctx.currentTime);
 
-  gainNode.gain.setValueAtTime(0.0001, ctx.currentTime);
-  gainNode.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
-  gainNode.gain.exponentialRampToValueAtTime(
-    0.0001,
-    ctx.currentTime + 1.2
-  );
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
 
-  oscillator.connect(gainNode);
-  gainNode.connect(ctx.destination);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
 
-  oscillator.start();
-  oscillator.stop(ctx.currentTime + 1.2);
+  osc.start();
+  osc.stop(ctx.currentTime + 1.2);
 }
 
-/* 🔊 Text-to-Speech (Telugu) */
+/* 🔊 Telugu TTS */
 function speakText(text: string) {
   if (!('speechSynthesis' in window)) return;
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'te-IN';
-  utterance.rate = 0.9;
-  utterance.pitch = 1.0;
-  utterance.volume = 0.9;
-
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'te-IN';
+  u.rate = 0.9;
   window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance);
+  window.speechSynthesis.speak(u);
 }
 
-/* 🌸 Encouragement messages (10% steps) */
+/* 🌸 Encouragement */
 const BASE_ENCOURAGEMENT_MAP: Record<number, string> = {
   10: 'శుభారంభం 🙏 కొనసాగించండి',
   20: 'మంచి ఆరంభం 🌱',
@@ -83,14 +72,13 @@ const BASE_ENCOURAGEMENT_MAP: Record<number, string> = {
   90: 'చివరి దశలో ఉన్నారు',
 };
 
-/* ✅ Props (matches page.tsx) */
 interface RitualClientContentProps {
   ritual: RitualData;
   prevSlug: string | null;
   nextSlug: string | null;
   totalRitualsCount?: number;
   currentIndex?: number;
-  nextRitualPreview?: RitualData | null; // accepted (unused for now)
+  nextRitualPreview?: RitualData | null;
 }
 
 export const RitualClientContent = ({
@@ -99,28 +87,26 @@ export const RitualClientContent = ({
   nextSlug,
   totalRitualsCount,
   currentIndex,
-  nextRitualPreview,
 }: RitualClientContentProps) => {
   const sharedFontStyle: React.CSSProperties = {};
 
-  /* 📊 Progress percentage */
+  /* 📊 Progress % */
   const progressPercent = useMemo(() => {
     if (!totalRitualsCount || !currentIndex) return 0;
     return Math.round((currentIndex / totalRitualsCount) * 100);
   }, [totalRitualsCount, currentIndex]);
 
-  /* 🧘 Encouragement text */
   const rounded10 = Math.floor(progressPercent / 10) * 10;
   const sandhyaLabel = getSandhyaLabel(new Date());
 
   const encouragementMessage =
     progressPercent === 100
       ? sandhyaLabel
-        ? `${sandhyaLabel}  సంధ్యావందనం సంపూర్ణం.`
-        : ' సంధ్యావందనం సంపూర్ణం.'
+        ? `${sandhyaLabel} సంధ్యావందనం సంపూర్ణం.`
+        : 'సంధ్యావందనం సంపూర్ణం.'
       : BASE_ENCOURAGEMENT_MAP[rounded10] || '';
 
-  /* 🔔 + 🗣️ Always play at 100% */
+  /* 🔔 + 🗣️ on completion */
   useEffect(() => {
     if (progressPercent !== 100) return;
     playBellSound();
@@ -133,22 +119,28 @@ export const RitualClientContent = ({
       {/* 🔝 TOP NAV + STATUS */}
       {totalRitualsCount && currentIndex && (
         <div className="mb-6 flex items-center justify-between">
+
           {prevSlug ? (
             <Link
               href={`/ritualsMantras/${prevSlug}`}
-              aria-label="మునుపటి మంత్రం"
-              className="p-2 rounded-full bg-indigo-700 text-white hover:bg-indigo-800"
+              className="p-2 rounded-full bg-indigo-700 text-white"
             >
               <ArrowLeft size={20} />
             </Link>
           ) : <span />}
 
+          {/* ✅ PAGE NUMBERS ADDED HERE */}
           <div className="text-center" aria-live="polite">
-            <div className="text-sm sm:text-base font-semibold text-indigo-700 dark:text-indigo-300">
+            <div className="text-sm font-semibold text-indigo-700">
               {progressPercent}% పూర్తైంది
             </div>
+
+            <div className="text-xs text-gray-600">
+              మంత్రం {currentIndex} / {totalRitualsCount}
+            </div>
+
             {encouragementMessage && (
-              <div className="mt-1 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+              <div className="mt-1 text-xs text-gray-500">
                 {encouragementMessage}
               </div>
             )}
@@ -157,8 +149,7 @@ export const RitualClientContent = ({
           {nextSlug ? (
             <Link
               href={`/ritualsMantras/${nextSlug}`}
-              aria-label="తదుపరి మంత్రం"
-              className="p-2 rounded-full bg-indigo-700 text-white hover:bg-indigo-800"
+              className="p-2 rounded-full bg-indigo-700 text-white"
             >
               <ArrowRight size={20} />
             </Link>
@@ -184,19 +175,19 @@ export const RitualClientContent = ({
       {/* 🕉 Title */}
       <div className="flex items-center justify-center gap-3 mb-4">
         <FaPrayingHands className="text-blue-600 w-8 h-8" />
-        <h1 className="text-4xl font-extrabold text-center text-blue-900 dark:text-white">
+        <h1 className="text-4xl font-extrabold text-center text-blue-900">
           {ritual.title}
         </h1>
         <FaBookmark className="text-yellow-500 w-6 h-6" />
       </div>
 
       {ritual.description && (
-        <p className="text-center text-gray-600 dark:text-gray-400 mb-8">
+        <p className="text-center text-gray-600 mb-8">
           {ritual.description}
         </p>
       )}
 
-      {/* 📖 Preliminary Verses (TS-safe) */}
+      {/* 📖 Preliminary Verses */}
       {Array.isArray(ritual.preliminaryVerses) &&
         ritual.preliminaryVerses.length > 0 && (
           <>
@@ -209,17 +200,12 @@ export const RitualClientContent = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {ritual.preliminaryVerses.map((v, i) => (
-                <div
-                  key={i}
-                  className="p-3 border rounded bg-white dark:bg-gray-800"
-                >
+                <div key={i} className="p-3 border rounded">
                   <div className="flex gap-2 font-serif text-lg">
                     <Music className="text-green-500 mt-1" />
-                    {typeof v.verse === 'string' ? (
-                      <span style={sharedFontStyle}>{v.verse}</span>
-                    ) : (
-                      <MantraRenderer content={v.verse} />
-                    )}
+                    {typeof v.verse === 'string'
+                      ? <span style={sharedFontStyle}>{v.verse}</span>
+                      : <MantraRenderer content={v.verse} />}
                   </div>
                 </div>
               ))}
@@ -227,34 +213,23 @@ export const RitualClientContent = ({
           </>
         )}
 
-      {/* 🪔 Instructions (TS-safe) */}
+      {/* 🪔 Instructions */}
       {Array.isArray(ritual.instructions) &&
         ritual.instructions.length > 0 && (
           <div className="mt-10 space-y-6">
             {ritual.instructions.map((inst, i) => (
-              <div
-                key={i}
-                className="border rounded-lg p-5 bg-white dark:bg-gray-900"
-              >
+              <div key={i} className="border rounded-lg p-5">
                 <div className="flex gap-2 mb-2">
                   <CheckCircle className="text-indigo-600 mt-1" />
-                  {typeof inst.mantra === 'string' ? (
-                    <p className="font-serif italic">{inst.mantra}</p>
-                  ) : (
-                    <MantraRenderer content={inst.mantra} />
-                  )}
+                  {typeof inst.mantra === 'string'
+                    ? <p className="font-serif italic">{inst.mantra}</p>
+                    : <MantraRenderer content={inst.mantra} />}
                 </div>
-
                 {inst.action && (
-                  <p className="font-semibold text-indigo-700">
-                    {inst.action}
-                  </p>
+                  <p className="font-semibold text-indigo-700">{inst.action}</p>
                 )}
-
                 {inst.explanation && (
-                  <p className="text-gray-700 dark:text-gray-300">
-                    {inst.explanation}
-                  </p>
+                  <p className="text-gray-700">{inst.explanation}</p>
                 )}
               </div>
             ))}
