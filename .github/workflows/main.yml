@@ -13,7 +13,12 @@ on:
         default: "ritual"
 
 permissions:
-  contents: write
+  contents: read
+
+# 🚦 Prevent multiple parallel runs (UI double-click safe)
+concurrency:
+  group: e2e-ritual
+  cancel-in-progress: true
 
 jobs:
   e2e:
@@ -23,18 +28,18 @@ jobs:
       # 1️⃣ Checkout
       - uses: actions/checkout@v4
 
-      # 2️⃣ Node
+      # 2️⃣ Setup Node
       - uses: actions/setup-node@v4
         with:
           node-version: 18
 
-      # 3️⃣ Install deps + Playwright
+      # 3️⃣ Install dependencies + Playwright
       - name: Install dependencies
         run: |
           npm ci
           npx playwright install --with-deps
 
-      # 4️⃣ Run Playwright tests (ONLY ritual by default)
+      # 4️⃣ Run Playwright tests
       - name: Run Playwright tests
         env:
           PLAYWRIGHT_BASE_URL: https://vajasaneyasandhya.vercel.app
@@ -46,7 +51,7 @@ jobs:
             npx playwright test
           fi
 
-      # 5️⃣ Ensure JSON exists (Playwright reporter output)
+      # 5️⃣ Verify Playwright JSON exists
       - name: Verify Playwright JSON exists
         run: |
           if [ ! -f public/e2e/playwright-report.json ]; then
@@ -54,30 +59,21 @@ jobs:
             exit 1
           fi
 
-      # 6️⃣ FORCE overwrite metadata (UI click awareness)
-      - name: Force overwrite playwright JSON
+      # 6️⃣ Overwrite metadata (always unique)
+      - name: Update Playwright JSON metadata
         run: |
           node -e "
             const fs = require('fs');
             const path = 'public/e2e/playwright-report.json';
             const json = JSON.parse(fs.readFileSync(path, 'utf8'));
             json.generatedAt = new Date().toISOString();
-            json.triggeredBy = 'UI click';
+            json.triggeredBy = process.env.GITHUB_EVENT_NAME;
             fs.writeFileSync(path, JSON.stringify(json, null, 2));
           "
 
-      # ⭐ 7️⃣ UPLOAD ARTIFACT (THIS FIXES YOUR ISSUE)
+      # 7️⃣ Upload artifact (USED BY API + UI)
       - name: Upload Playwright JSON artifact
         uses: actions/upload-artifact@v4
         with:
           name: playwright-json
           path: public/e2e/playwright-report.json
-
-      # 8️⃣ Commit JSON for public access (optional but good)
-      - name: Commit Playwright JSON report
-        run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@github.com"
-          git add public/e2e/playwright-report.json
-          git commit -m "Update Playwright E2E report (ritual)" || echo "No changes"
-          git push
