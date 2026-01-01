@@ -165,8 +165,10 @@ BhumiPrarthana: {
 GayatriVahanam: {
   title: " గాయత్ర్యావాహనే ",
   description: " మంత్రం",
+
   instructions: [
     {
+           audioUrl: "/audio/1-tejosi-eka-1.mp3",  
       mantra: [
         [
           {
