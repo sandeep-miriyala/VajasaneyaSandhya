@@ -173,7 +173,61 @@ GayatriVahanam: {
             subheading: " గాయత్ర్యావాహనే ",
             char: "తేజోఽసీత్యస్య మంత్రస్య, ప్రజాపతి ఋషిః అనుష్టుప్ ఛందః | సౌవర్ణం నిష్కం దేవతా | గాయత్ర్యావాహనే వినియోగః ॥"
           }
-        ]
+        ],
+        
+         [
+  { char: "ఓమ్" },
+
+  { char: " తే" },
+  { char: " జో", pitch: "high" },
+  { char: " ఽసి" },
+
+  { char: " శు", pitch: "low" },
+  { char: " క్ర" },
+  { char: " మ", pitch: "low" },
+
+  { char: " మృ" },
+  { char: " త", pitch: "high" },
+
+  { char: " మా" },
+  { char: " యు", pitch: "low" },
+  { char: " ష్పా" },
+
+  { char: " ఆ" },
+
+  { char: " యు", pitch: "low" },
+  { char: " ర్మే" },
+  { char: " పాహి |" },
+
+  { char: " దే", pitch: "low" },
+    { char: " వ"},
+  { char: " స్య", pitch: "high" },
+  { char: " త్వా" },
+  { char: " స" },
+  { char: " వి", pitch: "low" },
+  { char: " తుః" },
+
+  { char: " ప్ర", pitch: "high" },
+  { char: " స", pitch: "low" },
+  { char: " వే", pitch: "low" },
+
+  { char: " ఽశ్వి" },
+    { char: "నో", pitch: "high" },
+  { char: " ర్బా", pitch: "low" },
+   { char: " హు" },
+  { char: " భ్యాం", pitch: "high" },
+
+  { char: " పూ", pitch: "low" },
+  { char: " ష్ణో" },
+  { char: " హ" },
+  { char: " స్తా", pitch: "high" },
+  { char: " భ్యా", pitch: "low" },
+    { char: " మా"},
+      { char: " ద" , pitch: "high" },
+  { char: " ధే ||" }
+]
+
+
        
       ]
     }
