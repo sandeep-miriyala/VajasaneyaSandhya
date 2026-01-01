@@ -162,6 +162,29 @@ BhumiPrarthana: {
   ]
 },
 
+GayatriVahanam: {
+  title: "గాయత్ర్య వాహనము",
+  description: " మంత్రం",
+  instructions: [
+    {
+      mantra: [
+        [
+          {
+            subheading: "గాయత్ర్య వాహనము",
+            char: ""
+          }
+        ],
+        [
+          {
+            char: "తేజో 2 సీత్యస్య మంత్రస్య :- ప్రజాపతిరృషిః |అనుష్టుప్ ఛన్దః | సౌవర్ణం నిష్కం దేవతా | గాయత్ర్యావాహనే వినియోగః ॥"
+          }
+        ]
+       
+      ]
+    }
+  ]
+},
+
 Nyasam: {
   title: "న్యాసము",
   description: "",
