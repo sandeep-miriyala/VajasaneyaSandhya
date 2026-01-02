@@ -228,14 +228,30 @@ GayatriVahanam: {
       { char: " ద" , pitch: "high" },
   { char: " ధే ||" }
 ]
-
-
        
       ]
     }
   ]
 },
 
+
+prarthanaCard: {
+  title: "ప్రార్థనము",
+  description: "",
+  instructions: [
+    {
+    audioUrl: "/audio/gayatryasya-ekapadi-eka.mp3",  
+      mantra: [
+      
+        [
+          {     subheading: "ప్రార్థనము (త్రిః కాలము)",
+            char: "గాయత్ర్యస్య ఏకపదీ ద్విపదీ త్రిపదీ చతుష్పదీ పదసి న హి పద్యసే । నమస్తే తురీయాయ దర్శతాయ పదాయ పరోరజసే సావదో మా ప్రాపత్ ॥"
+          }
+        ] 
+  ]
+},
+  ]
+},
 Nyasam: {
   title: "న్యాసము",
   description: "",
