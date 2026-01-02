@@ -7,12 +7,13 @@ import {
   ArrowLeft,
   ArrowRight,
   Music,
-  BookOpen,
-  CheckCircle,
-} from 'lucide-react';
+  BookOpen} from 'lucide-react';
 import { FaPrayingHands, FaBookmark } from 'react-icons/fa';
 import { RitualData } from '@/data/ritualsMantras';
 import MantraRenderer from '@/components/MantraRenderer';
+
+import { Typography } from '@mui/material';
+
 
 /* 🕰 Sandhya label */
 function getSandhyaLabel(date: Date) {
@@ -172,7 +173,7 @@ export const RitualClientContent = ({
         </div>
       )}
 
-      {/* 🕉 Title */}
+  
       <div className="flex items-center justify-center gap-3 mb-4">
         <FaPrayingHands className="text-blue-600 w-8 h-8" />
         <h1 className="text-4xl font-extrabold text-center text-blue-900">
@@ -219,12 +220,31 @@ export const RitualClientContent = ({
           <div className="mt-10 space-y-6">
             {ritual.instructions.map((inst, i) => (
               <div key={i} className="border rounded-lg p-5">
-                <div className="flex gap-2 mb-2">
-                  <CheckCircle className="text-indigo-600 mt-1" />
-                  {typeof inst.mantra === 'string'
-                    ? <p className="font-serif italic">{inst.mantra}</p>
-                    : <MantraRenderer content={inst.mantra} />}
-                </div>
+                <div className="flex flex-col gap-2 mb-2">
+
+  {inst.audioUrl && (
+    <Typography
+      variant="body2"
+      sx={{
+        color: '#2E7D32',
+        fontWeight: 500,
+      }}
+    >
+      🔊 శుద్ధ ఉచ్చారణ కోసం ఆడియో వినండి
+    </Typography>
+  )}
+
+  {typeof inst.mantra === 'string' ? (
+    <p className="font-serif italic">{inst.mantra}</p>
+  ) : (
+    <MantraRenderer
+      content={inst.mantra}
+      audioUrl={inst.audioUrl}
+      videoUrl={ritual.videoUrl}
+    />
+  )}
+</div>
+
                 {inst.action && (
                   <p className="font-semibold text-indigo-700">{inst.action}</p>
                 )}
