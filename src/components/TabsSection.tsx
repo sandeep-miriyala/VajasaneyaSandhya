@@ -23,33 +23,26 @@ import WallpapersSection from './WallpapersSection';
 type TabName = 'home' | 'yagnavalkyaInfo' | 'calendar' | 'library';
 type LibraryTab = 'audio' | 'books' | 'wallpapers';
 
+/* ================= TABS CONFIG ================= */
+
+const TABS: { key: TabName; label: string; icon: JSX.Element }[] = [
+  { key: 'home', label: 'ఆరంభం', icon: <FiHome /> },
+  { key: 'yagnavalkyaInfo', label: 'యాజ్ఞవల్క్య', icon: <FaUserTie /> },
+  { key: 'calendar', label: 'క్యాలెండర్', icon: <FiDownload /> },
+  { key: 'library', label: 'గ్రంథాలయం', icon: <FiDownload /> },
+];
+
 /* ================= DATA ================= */
 
-// Telugu lunar months (Month 1 → 12)
 const TELUGU_MONTHS = [
-  'చైత్రం',
-  'వైశాఖం',
-  'జ్యేష్ఠం',
-  'ఆషాఢం',
-  'శ్రావణం',
-  'భాద్రపదం',
-  'ఆశ్వయుజం',
-  'కార్తీకం',
-  'మార్గశిరం',
-  'పౌష్యం',
-  'మాఘం',
-  'ఫాల్గుణం',
+  'చైత్రం','వైశాఖం','జ్యేష్ఠం','ఆషాఢం','శ్రావణం','భాద్రపదం',
+  'ఆశ్వయుజం','కార్తీకం','మార్గశిరం','పౌష్యం','మాఘం','ఫాల్గుణం',
 ];
 
 const CALENDAR_IMAGES = Array.from({ length: 12 }).map((_, i) => ({
-  src: `/icons/Calendar/${String(i + 1).padStart(2, '')}.png`,
+  src: `/icons/Calendar/${String(i + 1).padStart(2, '0')}.png`,
   label: `${TELUGU_MONTHS[i]} (నెల ${i + 1})`,
 }));
-
-const STORY_TEXT = `
-యాజ్ఞవల్క్య మహర్షి పట్ల అపార భక్తితో శ్రీ చండ్రుపట్ల బాపిరాజు గారు ఆవిష్కరించిన చిత్రమూలానికి కొనసాగింపుగా, కళకు గౌరవంతో మరియు సంప్రదాయానికి నిబద్ధతతో AI సాధనాల సహాయంతో ఈ 12 నెలల తెలుగు క్యాలెండర్ రూపొందించబడింది.
-ఈ విశేషాలను తెలియజేసిన వారి మనవడు లక్ష్మిపతి గారికి, మనవరాలు బాల గారికి మరియు వారి కుటుంబ సభ్యులందరికీ నా హృదయపూర్వక నమస్కారములు.
-`;
 
 /* ================= COMPONENT ================= */
 
@@ -58,101 +51,49 @@ const TabsSection: React.FC = () => {
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('audio');
   const [isMounted, setIsMounted] = useState(false);
 
-  /* Slideshow state */
   const [showSlideshow, setShowSlideshow] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
 
-  /* Touch swipe (mobile) */
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  useEffect(() => setIsMounted(true), []);
+  if (!isMounted) return null;
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  /* Auto slideshow */
-  useEffect(() => {
-    if (!showSlideshow || !isPlaying) return;
-    const id = setInterval(() => {
-      setCurrentSlide(i => (i + 1) % CALENDAR_IMAGES.length);
-    }, 3000);
-    return () => clearInterval(id);
-  }, [showSlideshow, isPlaying]);
-
-  /* ZIP download */
   const downloadAllAsZip = async () => {
     const zip = new JSZip();
     const folder = zip.folder('Yajnavalkya-Calendar');
     for (const img of CALENDAR_IMAGES) {
       const res = await fetch(img.src);
-      const blob = await res.blob();
-      folder?.file(img.src.split('/').pop()!, blob);
+      folder?.file(img.src.split('/').pop()!, await res.blob());
     }
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    saveAs(zipBlob, 'Yajnavalkya-Calendar.zip');
+    saveAs(await zip.generateAsync({ type: 'blob' }), 'Yajnavalkya-Calendar.zip');
   };
-
-  /* Swipe handlers */
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchStartX(e.touches[0].clientX);
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX === null) return;
-    const endX = e.changedTouches[0].clientX;
-    const diff = touchStartX - endX;
-    if (Math.abs(diff) > 50) {
-      if (diff > 0) {
-        setCurrentSlide(i => (i + 1) % CALENDAR_IMAGES.length);
-      } else {
-        setCurrentSlide(i =>
-          i === 0 ? CALENDAR_IMAGES.length - 1 : i - 1
-        );
-      }
-    }
-    setTouchStartX(null);
-  };
-
-  if (!isMounted) return null;
 
   return (
-    <section className="mt-8 px-4 max-w-4xl mx-auto">
+    <section className="mt-8 px-4 max-w-4xl mx-auto pb-20">
 
-      {/* ================= TOP TABS ================= */}
-      <div className="flex justify-center border-b mb-8">
-        {[
-          ['home', 'ఆరంభం', <FiHome />],
-          ['yagnavalkyaInfo', 'యాజ్ఞవల్క్య', <FaUserTie />],
-          ['calendar', 'క్యాలెండర్', <FiDownload />],
-          ['library', 'గ్రంథాలయం', <FiDownload />],
-        ].map(([key, label, icon]) => (
+      {/* ================= DESKTOP / TABLET TABS ================= */}
+      <div className="hidden sm:flex justify-center border-b mb-8">
+        {TABS.map(tab => (
           <button
-            key={key as string}
-            onClick={() => setActiveTab(key as TabName)}
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key)}
             className={`px-4 py-2 font-bold flex gap-2 items-center
-              ${activeTab === key ? 'text-indigo-700 border-b-2' : 'text-gray-600'}
+              ${activeTab === tab.key
+                ? 'text-indigo-700 border-b-2'
+                : 'text-gray-600'}
             `}
           >
-            {icon} {label}
+            {tab.icon} {tab.label}
           </button>
         ))}
       </div>
 
-      {/* ================= HOME ================= */}
+      {/* ================= TAB CONTENT ================= */}
       {activeTab === 'home' && <StartSandhyavandanamButton showLogo />}
-
       {activeTab === 'yagnavalkyaInfo' && <YagnavalkyaInfo />}
 
-      {/* ================= CALENDAR ================= */}
       {activeTab === 'calendar' && (
         <>
-          <div className="bg-white p-5 rounded-lg mb-6 border-l-4 border-indigo-600">
-            <h3 className="font-black text-indigo-700 mb-2">
-              🖼️ ఈ చిత్రం వెనుక కథ
-            </h3>
-            <p className="whitespace-pre-line">{STORY_TEXT}</p>
-          </div>
-
           <div className="flex gap-4 justify-center mb-6">
             <button
               onClick={() => setShowSlideshow(true)}
@@ -185,16 +126,17 @@ const TabsSection: React.FC = () => {
         </>
       )}
 
-      {/* ================= LIBRARY ================= */}
       {activeTab === 'library' && (
         <div className="bg-slate-50 p-6 rounded-xl shadow">
           <div className="flex justify-center gap-6 border-b mb-6">
-            {['audio', 'books', 'wallpapers'].map(t => (
+            {(['audio','books','wallpapers'] as LibraryTab[]).map(t => (
               <button
                 key={t}
-                onClick={() => setLibraryTab(t as LibraryTab)}
+                onClick={() => setLibraryTab(t)}
                 className={`font-bold pb-2
-                  ${libraryTab === t ? 'text-indigo-700 border-b-2' : 'text-gray-600'}
+                  ${libraryTab === t
+                    ? 'text-indigo-700 border-b-2'
+                    : 'text-gray-600'}
                 `}
               >
                 {t.toUpperCase()}
@@ -208,27 +150,40 @@ const TabsSection: React.FC = () => {
         </div>
       )}
 
-      {/* ================= SLIDESHOW MODAL ================= */}
+      {/* ================= MOBILE BOTTOM TABS ================= */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t shadow sm:hidden z-40">
+        <div className="flex justify-around py-2">
+          {TABS.map(tab => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`flex flex-col items-center text-xs
+                ${activeTab === tab.key
+                  ? 'text-indigo-700 font-bold'
+                  : 'text-gray-500'}
+              `}
+              aria-label={tab.label}
+            >
+              <div className="text-lg">{tab.icon}</div>
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ================= SLIDESHOW ================= */}
       {showSlideshow && (
         <div className="fixed inset-0 bg-black bg-opacity-90 z-50 flex flex-col items-center justify-center">
           <img
             src={CALENDAR_IMAGES[currentSlide].src}
             alt={CALENDAR_IMAGES[currentSlide].label}
-            className="max-h-[80vh] max-w-full mb-4 select-none"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            draggable={false}
+            className="max-h-[80vh] max-w-full mb-4"
           />
-
-          <p className="text-gray-300 text-sm mb-4">
-            {CALENDAR_IMAGES[currentSlide].label} • Swipe ⬅️➡️
-          </p>
-
-          <div className="flex gap-6">
-            <button onClick={() => setIsPlaying(p => !p)} className="text-white">
+          <div className="flex gap-6 text-white">
+            <button onClick={() => setIsPlaying(p => !p)}>
               {isPlaying ? <PauseIcon /> : <PlayArrowIcon />}
             </button>
-            <button onClick={() => setShowSlideshow(false)} className="text-white">
+            <button onClick={() => setShowSlideshow(false)}>
               <CloseIcon />
             </button>
           </div>
