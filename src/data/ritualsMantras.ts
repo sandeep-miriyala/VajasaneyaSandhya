@@ -168,7 +168,7 @@ GayatriVahanam: {
 
   instructions: [
     {
-           audioUrl: "/audio/1-tejosi-eka-1.mp3",  
+      audioUrl: "/audio/1-tejosi-eka-1.mp3",  
       mantra: [
         [
           {
@@ -316,6 +316,7 @@ PuranoktaGayatri_JapaLakshanam: {
   description: ".",
   instructions: [
     {
+      audioUrl: "/audio/om-bhurbhuvah-svah-eka.mp3",  
       mantra: [
         [
           {
@@ -394,9 +395,7 @@ PuranoktaGayatri_JapaLakshanam: {
         ]
       ]
     }
-   
   
-   
     
   ]
 },
