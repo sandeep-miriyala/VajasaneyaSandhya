@@ -40,7 +40,7 @@ const TELUGU_MONTHS = [
 ];
 
 const CALENDAR_IMAGES = Array.from({ length: 12 }).map((_, i) => ({
-  src: `/icons/Calendar/${String(i + 1).padStart(2, '0')}.png`,
+  src: `/icons/Calendar/${String(i + 1).padStart(2, '')}.png`,
   label: `${TELUGU_MONTHS[i]} (నెల ${i + 1})`,
 }));
 
