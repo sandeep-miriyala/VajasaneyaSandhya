@@ -25,7 +25,7 @@ type LibraryTab = 'audio' | 'books' | 'wallpapers';
 
 /* ================= TABS CONFIG ================= */
 
-const TABS: { key: TabName; label: string; icon: JSX.Element }[] = [
+const TABS: { key: TabName; label: string; icon:  React.ReactNode}[] = [
   { key: 'home', label: 'ఆరంభం', icon: <FiHome /> },
   { key: 'yagnavalkyaInfo', label: 'యాజ్ఞవల్క్య', icon: <FaUserTie /> },
   { key: 'calendar', label: 'క్యాలెండర్', icon: <FiDownload /> },
