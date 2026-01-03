@@ -29,8 +29,14 @@ const MantraRenderer: React.FC<Props> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const mantraRef = useRef<HTMLDivElement>(null);
-const GLOBAL_TEST_VIDEO = "/video/1.mp4";
+  const GLOBAL_TEST_VIDEO = "/video/1.mp4";
+const GLOBAL_TEST_AUDIO = "/audio/om-bhurbhuvah-svah-eka.mp3";
 
+const audioList: string[] = useMemo(() => {
+  if (Array.isArray(audioUrl)) return audioUrl;
+  if (typeof audioUrl === "string") return [audioUrl];
+  return [GLOBAL_TEST_AUDIO]; // ✅ GLOBAL fallback
+}, [audioUrl]);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [internalSearch, setInternalSearch] = useState("");
@@ -160,53 +166,66 @@ const GLOBAL_TEST_VIDEO = "/video/1.mp4";
           </Typography>
         )}
 
-        {/* AUDIO PLAYER */}
-        {audioUrl && (
-          <Stack spacing={1} sx={{ px: 1 }}>
-            {(Array.isArray(audioUrl) ? audioUrl : [audioUrl]).map((url, i) => (
-              <audio key={i} controls style={{ width: "100%" }}>
-                <source src={url} />
-              </audio>
-            ))}
-          </Stack>
-        )}
+      <ShowHideSection
+  id="mantra-audio"
+  closedLabel="🔊 ఆడియో వినండి"
+  openLabel="🔊 ఆడియో దాచు"
+  defaultOpen={false}
+  align="right"
+>
+  <Stack spacing={1} sx={{ px: 1 }}>
+    {audioList.map((url, i) => (
+      <audio key={i} controls style={{ width: "100%" }}>
+        <source src={url} />
+      </audio>
+    ))}
+  </Stack>
+</ShowHideSection>
 
-          {/* VIDEO PLAYER */}
-        {(videoUrl || GLOBAL_TEST_VIDEO) ? (
-          <Paper elevation={2} sx={{ width: "100%", position: "relative" }}>
-            <video
-              ref={videoRef}
-              src={videoUrl || GLOBAL_TEST_VIDEO}
-              controls
-              playsInline
-              preload="metadata"
-              style={{
-                width: "100%",
-                minHeight: "220px",
-                background: "#000",
-                borderRadius: 8,
-              }}
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-            />
 
-            {!isPlaying && (
-              <IconButton
-                onClick={toggleVideo}
-                sx={{
-                  position: "absolute",
-                  top: "50%",
-                  left: "50%",
-                  transform: "translate(-50%, -50%)",
-                  color: "white",
-                }}
-              >
-                <PlayCircleFilledWhiteIcon sx={{ fontSize: 70 }} />
-              </IconButton>
-            )}
-          </Paper>
-        ) : null}
+<ShowHideSection
+  id="mantra-video"
+  closedLabel="🎥 వీడియో చూపించు"
+  openLabel="🎥 వీడియో దాచు"
+  defaultOpen={false}
+  align="right"
+>
+  {/* VIDEO PLAYER */}
+  {(videoUrl || GLOBAL_TEST_VIDEO) ? (
+    <Paper elevation={2} sx={{ width: "100%", position: "relative" }}>
+      <video
+        ref={videoRef}
+        src={videoUrl || GLOBAL_TEST_VIDEO}
+        controls
+        playsInline
+        preload="metadata"
+        style={{
+          width: "100%",
+          minHeight: "220px",
+          background: "#000",
+          borderRadius: 8,
+        }}
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+      />
 
+      {!isPlaying && (
+        <IconButton
+          onClick={toggleVideo}
+          sx={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            color: "white",
+          }}
+        >
+          <PlayCircleFilledWhiteIcon sx={{ fontSize: 70 }} />
+        </IconButton>
+      )}
+    </Paper>
+  ) : null}
+</ShowHideSection>
 
 
         {/* MANTRA TEXT */}

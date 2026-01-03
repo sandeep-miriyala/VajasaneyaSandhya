@@ -13,6 +13,7 @@ import { RitualData } from '@/data/ritualsMantras';
 import MantraRenderer from '@/components/MantraRenderer';
 
 import { Typography } from '@mui/material';
+import ShowHideSection from '@/components/ShowHideSection';
 
 
 /* 🕰 Sandhya label */
@@ -99,7 +100,7 @@ export const RitualClientContent = ({
 
   const rounded10 = Math.floor(progressPercent / 10) * 10;
   const sandhyaLabel = getSandhyaLabel(new Date());
-  const [showImage, setShowImage] = React.useState(false);
+
 
 const GLOBAL_TEST_IMAGE = "/icons/logo.jpg";
   const encouragementMessage =
@@ -160,17 +161,26 @@ const GLOBAL_TEST_IMAGE = "/icons/logo.jpg";
         </div>
       )}
 
-            <div className="flex justify-center mb-6">
-            <div className="relative w-full max-w-md h-64">
-              <Image
-                src={ritual.imageUrl || GLOBAL_TEST_IMAGE}
-                alt={ritual.title}
-                fill
-                className="object-contain rounded-lg shadow-lg"
-                priority
-              />
-            </div>
+                  <ShowHideSection
+        id="ritual-image"
+        closedLabel="🖼️ చిత్రం చూపించు"
+        openLabel="🖼️ చిత్రం దాచు"
+        defaultOpen={false}
+        align="center"
+      >
+        <div className="flex justify-center mb-6">
+          <div className="relative w-full max-w-md h-64">
+            <Image
+              src={ritual.imageUrl || GLOBAL_TEST_IMAGE}
+              alt={ritual.title}
+              fill
+              className="object-contain rounded-lg shadow-lg"
+              priority
+            />
           </div>
+        </div>
+      </ShowHideSection>
+
   
       <div className="flex items-center justify-center gap-3 mb-4">
         <FaPrayingHands className="text-blue-600 w-8 h-8" />
