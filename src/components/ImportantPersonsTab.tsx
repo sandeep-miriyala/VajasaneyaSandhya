@@ -12,7 +12,7 @@ const PERSONS: Person[] = [
     id: "veeraraghava-sastry",
     name: "శ్రీకారం వీర రాఘవ శాస్త్రి గారు",
     title: "సూర్యోపాసకులు",
-    image: "/icons/Srikara.jpeg",
+    image: "/icons/srikara.jpeg",
   },
 ];
 
