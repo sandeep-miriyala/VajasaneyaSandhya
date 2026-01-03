@@ -99,7 +99,9 @@ export const RitualClientContent = ({
 
   const rounded10 = Math.floor(progressPercent / 10) * 10;
   const sandhyaLabel = getSandhyaLabel(new Date());
+  const [showImage, setShowImage] = React.useState(false);
 
+const GLOBAL_TEST_IMAGE = "/icons/logo.jpg";
   const encouragementMessage =
     progressPercent === 100
       ? sandhyaLabel
@@ -158,21 +160,17 @@ export const RitualClientContent = ({
         </div>
       )}
 
-      {/* 🖼 Image */}
-      {ritual.imageUrl && (
-        <div className="flex justify-center mb-6">
-          <div className="relative w-full max-w-md h-64">
-            <Image
-              src={ritual.imageUrl}
-              alt={ritual.title}
-              fill
-              className="object-contain rounded-lg shadow-lg"
-              priority
-            />
+            <div className="flex justify-center mb-6">
+            <div className="relative w-full max-w-md h-64">
+              <Image
+                src={ritual.imageUrl || GLOBAL_TEST_IMAGE}
+                alt={ritual.title}
+                fill
+                className="object-contain rounded-lg shadow-lg"
+                priority
+              />
+            </div>
           </div>
-        </div>
-      )}
-
   
       <div className="flex items-center justify-center gap-3 mb-4">
         <FaPrayingHands className="text-blue-600 w-8 h-8" />

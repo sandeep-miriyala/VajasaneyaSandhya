@@ -8,6 +8,7 @@ import { Syllable } from "../data/ritualsMantras";
 import ShareButtons from "./ShareBar";
 import ShowHideSection from "@/components/ShowHideSection";
 
+
 type Props = {
   content: string | Syllable[] | Syllable[][] | undefined;
   audioUrl?: string | string[];
@@ -28,6 +29,8 @@ const MantraRenderer: React.FC<Props> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const mantraRef = useRef<HTMLDivElement>(null);
+const GLOBAL_TEST_VIDEO = "/video/1.mp4";
+
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [internalSearch, setInternalSearch] = useState("");
@@ -168,35 +171,43 @@ const MantraRenderer: React.FC<Props> = ({
           </Stack>
         )}
 
-        {/* VIDEO PLAYER */}
-        {videoUrl && (
+          {/* VIDEO PLAYER */}
+        {(videoUrl || GLOBAL_TEST_VIDEO) ? (
           <Paper elevation={2} sx={{ width: "100%", position: "relative" }}>
             <video
               ref={videoRef}
-              src={videoUrl}
-              style={{ width: "100%", background: "#000", borderRadius: 8 }}
+              src={videoUrl || GLOBAL_TEST_VIDEO}
+              controls
+              playsInline
+              preload="metadata"
+              style={{
+                width: "100%",
+                minHeight: "220px",
+                background: "#000",
+                borderRadius: 8,
+              }}
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
             />
 
-            <IconButton
-              onClick={toggleVideo}
-              sx={{
-                position: "absolute",
-                top: "45%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
-                color: "white",
-              }}
-            >
-              {isPlaying ? (
-                <PauseCircleFilledIcon sx={{ fontSize: 70 }} />
-              ) : (
+            {!isPlaying && (
+              <IconButton
+                onClick={toggleVideo}
+                sx={{
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                  transform: "translate(-50%, -50%)",
+                  color: "white",
+                }}
+              >
                 <PlayCircleFilledWhiteIcon sx={{ fontSize: 70 }} />
-              )}
-            </IconButton>
+              </IconButton>
+            )}
           </Paper>
-        )}
+        ) : null}
+
+
 
         {/* MANTRA TEXT */}
         <div ref={mantraRef} style={mergedStyle}>
