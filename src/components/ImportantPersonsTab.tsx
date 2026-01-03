@@ -1,5 +1,4 @@
 import { Card, CardContent, Typography, Avatar } from "@mui/material";
-import Grid from "@mui/material/Grid";
 
 type Person = {
   id: string;
@@ -15,7 +14,6 @@ const PERSONS: Person[] = [
     title: "సూర్యోపాసకులు",
     image: "/icons/Srikara.jpeg",
   },
-  // 👉 ఇక్కడ 100+ మందిని add చేయవచ్చు
 ];
 
 const ImportantPersonsTab = () => {
@@ -31,33 +29,30 @@ const ImportantPersonsTab = () => {
         ముఖ్యమైన మహానుభావులు
       </Typography>
 
-      <Grid container spacing={2}>
+      {/* ✅ Tailwind Grid – NO MUI GRID */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {PERSONS.map((person) => (
-          <Grid item xs={12} sm={6} md={4} key={person.id}>
-            <Card elevation={2}>
-              <CardContent
-                sx={{ display: "flex", gap: 2, alignItems: "center" }}
-              >
-                <Avatar
-                  src={person.image}
-                  alt={person.name}
-                  sx={{ width: 56, height: 56 }}
-                />
-                <div>
-                  <Typography fontWeight={600}>
-                    {person.name}
+          <Card key={person.id} elevation={2}>
+            <CardContent className="flex gap-4 items-center">
+              <Avatar
+                src={person.image}
+                alt={person.name}
+                sx={{ width: 56, height: 56 }}
+              />
+              <div>
+                <Typography fontWeight={600}>
+                  {person.name}
+                </Typography>
+                {person.title && (
+                  <Typography variant="body2" color="text.secondary">
+                    {person.title}
                   </Typography>
-                  {person.title && (
-                    <Typography variant="body2" color="text.secondary">
-                      {person.title}
-                    </Typography>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </Grid>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         ))}
-      </Grid>
+      </div>
 
       <Typography
         variant="caption"
