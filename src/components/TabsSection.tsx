@@ -17,10 +17,11 @@ import YagnavalkyaInfo from './YagnavalkyaInfo';
 import SimpleAudioPlayer from './SimpleAudioPlayer';
 import StartSandhyavandanamButton from './StartSandhyavandanamButton';
 import WallpapersSection from './WallpapersSection';
+import ImportantPersonsTab from "./ImportantPersonsTab";
 
 /* ================= TYPES ================= */
 
-type TabName = 'home' | 'yagnavalkyaInfo' | 'calendar' | 'library';
+type TabName = 'home' | 'yagnavalkyaInfo' | 'calendar' | 'library'   | 'importantPersons';
 type LibraryTab = 'audio' | 'books' | 'wallpapers';
 
 /* ================= TABS CONFIG ================= */
@@ -29,6 +30,8 @@ const TABS: { key: TabName; label: string; icon:  React.ReactNode}[] = [
   { key: 'home', label: 'ఆరంభం', icon: <FiHome /> },
   { key: 'yagnavalkyaInfo', label: 'యాజ్ఞవల్క్య', icon: <FaUserTie /> },
   { key: 'calendar', label: 'క్యాలెండర్', icon: <FiDownload /> },
+
+  { key: 'importantPersons', label: 'మహానుభావులు', icon: <FaUserTie /> },
   { key: 'library', label: 'గ్రంథాలయం', icon: <FiDownload /> },
 ];
 
@@ -91,6 +94,7 @@ const TabsSection: React.FC = () => {
       {/* ================= TAB CONTENT ================= */}
       {activeTab === 'home' && <StartSandhyavandanamButton showLogo />}
       {activeTab === 'yagnavalkyaInfo' && <YagnavalkyaInfo />}
+      {activeTab === 'importantPersons' && <ImportantPersonsTab />}
 
       {activeTab === 'calendar' && (
         <>
