@@ -156,7 +156,7 @@ export default function StartSandhyavandanamButton({
         className="text-sm text-[#5d4037] italic select-none"
         aria-hidden="true"
       >
-        సంధ్యావందనం చేయండి — చేయించండి.
+        సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
       </span>
     </div>
   );

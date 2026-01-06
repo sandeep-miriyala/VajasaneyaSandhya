@@ -235,7 +235,7 @@ export default function WallpapersClient({ images }: Props) {
         align="center"
         sx={{ mt: 3, display: 'block', opacity: 0.6 }}
       >
-        సంధ్యావందనం చేయండి — చేయించండి
+        సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
       </Typography>
     </Box>
   );

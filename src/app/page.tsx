@@ -32,7 +32,7 @@ export default function HomePage() {
           variant="body1"
           className="mt-2 text-gray-700"
         >
-          సంధ్యావందనం చేయండి — చేయించండి.
+          సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
         </Typography>
       </header>
 

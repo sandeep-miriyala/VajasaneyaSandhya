@@ -22,7 +22,7 @@ export default function OfflinePage() {
         <div className="border-t border-[#b71c1c]/30 pt-4"></div>
 
         <p className="italic text-sm opacity-85">
-          సంధ్యావందనం చేయండి — చేయించండి 🙏
+          సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
         </p>
       </div>
     </main>
