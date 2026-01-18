@@ -269,8 +269,6 @@ MarjanaAndMantrachamanam: {
       }
     ]
   },
-
-
 SmrutyAchama: {
   title: "స్మృత్యాచమనం",
   description: "స్మృత్యాచమనం",
@@ -301,13 +299,130 @@ SmrutyAchama: {
 },
 
 
+
+AghamarshanaShatrukshaya: {
+  title: "శత్రుక్షయార్థ అఘమర్షణము",
+  description: "ప్రాతః, మధ్యాహ్న, సాయంకాలము",
+  instructions: [
+    {
+      mantra: [
+        [
+          {
+            subheading: "శత్రుక్షయార్థ అఘమర్షణము",
+            char:
+              "సుమిత్ర్యాన ద్రుపదాదివ ఇత్యస్య మంత్రస్య :- ప్రజాపతి, కోకిలరాజపుత్ర ఋషిః | అనుష్టుప్ ఛందః | ఆపో దేవతా | శత్రుక్షయార్థే, అఘమర్షణే చ వినియోగః ॥",
+          },
+        ],
+
+        /* ====== మంత్ర పాఠం – పంక్తి 1 ====== */
+        [
+          { char: "ఓమ్" },
+
+          { char: " సు", pitch: "low" },
+          { char: " మి", pitch: "low" },
+          { char: " త్రి", pitch: "low" },
+          { char: " యా" },
+          { char: " న", pitch: "low" },
+
+          { char: " ఆ" },
+          { char: " ప" },
+          { char: " ఓ" },
+          { char: " ష", pitch: "high" },
+          { char: " ధ" },
+          { char: " య"},
+          { char: " స్స"},
+          { char: " న్తు" },
+
+          { char: " దు" },
+          { char: " ర్మి" },
+          { char: " త్రి", pitch: "low" },
+          { char: " యా" },
+          { char: " స్త",},
+          { char: " స్మై",pitch: "high" },
+          { char: " స" },
+          { char: " న్తు |" },
+        ],
+
+        /* ====== మంత్ర పాఠం – పంక్తి 2 ====== */
+        [
+          { char: " యో", pitch: "low" },
+  
+          { char: " స్మా" },
+          { char: " న్", },
+          { char: " ద్వే" },
+          { char: " ష్టి" ,pitch: "low" },
+
+          { char: " యo", pitch: "low" },
+          { char: " చ", pitch: "high" },
+
+          { char: " వ", pitch: "low" },
+          { char: " యః" },
+
+          { char: " వ", pitch: "low" },
+          { char: " ష్మః ॥", pitch: "low" }
+        ],
+
+        /* ====== మంత్ర పాఠం – పంక్తి 3 ====== */
+        [
+          { char: "ఓమ్" },
+
+          { char: " ద్రు", pitch: "low" },
+          { char: " ప", pitch: "low" },
+          { char: " దా"},
+          { char: " దీ", pitch: "low" },
+          { char: " వ" },
+
+          { char: " ము" },
+          { char: " ము" },
+          { char: " చా", pitch: "low" },
+          { char: " న" },
+
+          { char: " స్స్వి", pitch: "low" },
+          { char: " న్న"},
+          { char: " స్నా", pitch: "low" },
+          { char: " తో" },
+
+          { char: " మ" },
+          { char: " లా", pitch: "high" },
+          { char: " ది"},
+          { char: " వ |" },
+        ],
+
+        /* ====== మంత్ర పాఠం – పంక్తి 4 ====== */
+        [
+          { char: " పూ", pitch: "low" },
+          { char: " తం" },
+          { char: " ప", pitch: "low" },
+          { char: " వి" },
+          { char: " త్రే", pitch: "high" },
+          { char: " ణే", pitch: "low" },
+          { char: " వా",},
+          { char: " జ్యం", pitch: "low" },
+          { char: " మా"},
+        { char: " ప" , pitch: "high" },  
+          { char: " శ్శు" },
+          { char: " ధం" },
+          { char: " తు" , pitch: "low" },    
+          { char: " మై", pitch: "low" },
+          { char: " న", pitch: "low" },
+          { char: " సః ॥" },
+       
+        ],
+      ],
+    },
+  ],
+},
+
+
+
+
 GayatriVahanam: {
   title: " గాయత్ర్యావాహనే ",
   description: " మంత్రం",
 
   instructions: [
     {
-      audioUrl: "/audio/1-tejosi-eka-1.mp3",  
+     
       mantra: [
         [
           {
