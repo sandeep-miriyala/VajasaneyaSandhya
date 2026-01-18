@@ -36,9 +36,6 @@ const TELUGU_FONTS = [
   { label: "సిరివెన్నెల", value: "Sirivennela", family: "Sirivennela" },
   { label: "రమణీయ", value: "Ramaneeya", family: "Ramaneeya" },
   { label: "టానా", value: "TANA", family: "TANA" },
-
-  // Newly added fonts (Jan 18, 2026)
-
 { label: "గిడుగు", value: "Gidugu", family: "Gidugu" },
 { label: "గిడుగు (ఇటాలిక్)", value: "Gidugu-Italic", family: "Gidugu-Italic" },
 
