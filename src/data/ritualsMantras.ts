@@ -163,7 +163,7 @@ BhumiPrarthana: {
 },
 Sankalpa: {
   title: "సంకల్పము",
-  description: "సంధ్యావందన సంకల్పము",
+  description: " సంకల్పము",
   instructions: [
     {
       mantra: [
