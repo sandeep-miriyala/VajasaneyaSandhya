@@ -36,6 +36,36 @@ const TELUGU_FONTS = [
   { label: "సిరివెన్నెల", value: "Sirivennela", family: "Sirivennela" },
   { label: "రమణీయ", value: "Ramaneeya", family: "Ramaneeya" },
   { label: "టానా", value: "TANA", family: "TANA" },
+
+  // Newly added fonts (Jan 18, 2026)
+
+{ label: "గిడుగు", value: "Gidugu", family: "Gidugu" },
+{ label: "గిడుగు (ఇటాలిక్)", value: "Gidugu-Italic", family: "Gidugu-Italic" },
+
+{ label: "లక్కిరెడ్డి", value: "LakkiReddy", family: "LakkiReddy" },
+
+{ label: "నందకం", value: "Nandakam", family: "Nandakam" },
+{ label: "నందకం (ఇటాలిక్)", value: "Nandakam-Italic", family: "Nandakam-Italic" },
+
+{ label: "పెద్దన", value: "Peddana", family: "Peddana" },
+
+{ label: "పురుషోత్తమ", value: "Purushothamaa", family: "Purushothamaa" },
+{ label: "పురుషోత్తమ (ఇటాలిక్)", value: "Purushothamaa-Italic", family: "Purushothamaa-Italic" },
+
+{ label: "రామభద్ర", value: "Ramabhadra", family: "Ramabhadra" },
+{ label: "రామభద్ర (ఇటాలిక్)", value: "Ramabhadra-Italic", family: "Ramabhadra-Italic" },
+
+{ label: "శ్రీ కృష్ణదేవరాయ", value: "SreeKrushnadevaraya", family: "SreeKrushnadevaraya" },
+{ label: "శ్రీ కృష్ణదేవరాయ (ఇటాలిక్)", value: "SreeKrushnadevaraya-Italic", family: "SreeKrushnadevaraya-Italic" },
+
+{ label: "సురన్న (Regular)", value: "Suranna-Regular", family: "Suranna-Regular" },
+{ label: "సురన్న (Bold)", value: "Suranna-Bold", family: "Suranna-Bold" },
+{ label: "సురన్న (Italic)", value: "Suranna-Italic", family: "Suranna-Italic" },
+{ label: "సురన్న (Bold Italic)", value: "Suranna-BoldItalic", family: "Suranna-BoldItalic" },
+
+{ label: "సురవరం", value: "Suravaram", family: "Suravaram" },
+{ label: "సురవరం (ఇటాలిక్)", value: "Suravaram-Italic", family: "Suravaram-Italic" },
+
 ];
 
 // Device-wise min/max bounds
