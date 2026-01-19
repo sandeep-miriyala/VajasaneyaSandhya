@@ -348,7 +348,7 @@ ApoHishthaMantra: {
         /* ===== స్మృత్యాచమనం ===== */
         [
           {
-            subheading: "స్మృత్యాచమనం",
+            subheading: "పునర్మార్జనమ్",
             char: ""
           }
         ],
