@@ -704,7 +704,101 @@ Suryopasthanam: {
             char:
               "ఉదుత్య మిత్యస్యాః ప్రస్కణ్వ ఋషిః సవితా దేవతా గాయత్రీ ఛందః | చిత్రం దేవానామిత్యస్యాః కుత్స ఋషిః సూర్యో దేవతా త్రిష్టుప్ ఛందః సూర్యోపస్థానే వినియోగః ||"
           }
-        ]
+        ],
+        [
+  /* ===== ఉదుత్యం ===== */
+  { char: "ఓమ్" },
+
+  { char: " ఉ" },
+  { char: " దు", pitch: "low" },
+  { char: " త్యం" },
+
+  { char: " జా", pitch: "low" },
+  { char: " త" },
+  { char: " వే", pitch: "high" },
+
+  { char: " దసం" },
+
+  { char: " దే", pitch: "low" },
+  { char: " వం" },
+
+  { char: " వ", pitch: "high" },
+
+  { char: " హన్తి" },
+
+  { char: " కే", pitch: "low" },
+  { char: " త" },
+  { char: " వః |", pitch: "high" },
+
+  { char: " దృ", pitch: "low" },
+  { char: " శే" },
+  { char: " వి" },
+
+  { char: " శ్వా", pitch: "high" },
+  { char: " య", pitch: "low" },
+
+  { char: " సూ" },
+  { char: " ర్య", pitch: "high" },
+  { char: " మ్ ||" },
+
+  /* ===== చిత్రం దేవానాం ===== */
+  { char: "ఓమ్" },
+
+  { char: " చి", pitch: "low" },
+  { char: " త్రం" },
+
+  { char: " దే", pitch: "low" },
+  { char: " వా" },
+  { char: " నా", pitch: "low" },
+  { char: " ముద" },
+  { char: " గా", pitch: "low" },
+  { char: " ద" },
+  { char: " నీ", pitch: "high" },
+  { char: " కం", pitch: "low" },
+
+  { char: " చ" },
+  { char: " క్షు", pitch: "high" },
+  { char: " ర్మి", pitch: "low" },
+
+  { char: " త్ర" },
+  { char: " స్య", pitch: "low" },
+
+  { char: " వ" },
+  { char: " రు", pitch: "high" },
+  { char: " ణ" },
+  { char: " స్యా", pitch: "low" },
+  { char: " గ్నేః |" },
+
+  { char: " ఆ" },
+  { char: " ప్రా", pitch: "low" },
+  { char: " ద్యా" },
+  { char: " వా", pitch: "high" },
+
+  { char: " పృ" },
+  { char: " థి", pitch: "low" },
+  { char: " వీ" },
+
+  { char: " అ", pitch: "low" },
+  { char: " న్త" },
+  { char: " రి", pitch: "high" },
+  { char: " క్ష", pitch: "low" },
+  { char: " గ్", pitch: "low" },
+
+  { char: " సూ" },
+  { char: " ర్య", pitch: "high" },
+
+  { char: " ఆ", pitch: "low" },
+  { char: " త్మా" },
+
+  { char: " జ" },
+  { char: " గ", pitch: "high" },
+  { char: " త" },
+  { char: " స్త", pitch: "low" },
+  { char: " స్థు" },
+  { char: " ష", pitch: "high" },
+  { char: " శ్చ ||" }
+]
+
       ]
     }
   ]
