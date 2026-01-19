@@ -298,17 +298,16 @@ SmrutyAchama: {
   ]
 },
 
-
-
 AghamarshanaShatrukshaya: {
-  title: "శత్రుక్షయార్థ అఘమర్షణము",
+  title: "శత్రుక్షయార్థ ",
   description: "ప్రాతః, మధ్యాహ్న, సాయంకాలము",
   instructions: [
     {
       mantra: [
+        /* ====== శత్రుక్షయార్థ – వినియోగం ====== */
         [
           {
-            subheading: "శత్రుక్షయార్థ అఘమర్షణము",
+            subheading: "శత్రుక్షయార్థ",
             char:
               "సుమిత్ర్యాన ద్రుపదాదివ ఇత్యస్య మంత్రస్య :- ప్రజాపతి, కోకిలరాజపుత్ర ఋషిః | అనుష్టుప్ ఛందః | ఆపో దేవతా | శత్రుక్షయార్థే, అఘమర్షణే చ వినియోగః ॥",
           },
@@ -317,7 +316,6 @@ AghamarshanaShatrukshaya: {
         /* ====== మంత్ర పాఠం – పంక్తి 1 ====== */
         [
           { char: "ఓమ్" },
-
           { char: " సు", pitch: "low" },
           { char: " మి", pitch: "low" },
           { char: " త్రి", pitch: "low" },
@@ -329,16 +327,16 @@ AghamarshanaShatrukshaya: {
           { char: " ఓ" },
           { char: " ష", pitch: "high" },
           { char: " ధ" },
-          { char: " య"},
-          { char: " స్స"},
+          { char: " య" },
+          { char: " స్స" },
           { char: " న్తు" },
 
           { char: " దు" },
           { char: " ర్మి" },
           { char: " త్రి", pitch: "low" },
           { char: " యా" },
-          { char: " స్త",},
-          { char: " స్మై",pitch: "high" },
+          { char: " స్త" },
+          { char: " స్మై", pitch: "high" },
           { char: " స" },
           { char: " న్తు |" },
         ],
@@ -346,11 +344,10 @@ AghamarshanaShatrukshaya: {
         /* ====== మంత్ర పాఠం – పంక్తి 2 ====== */
         [
           { char: " యో", pitch: "low" },
-  
           { char: " స్మా" },
-          { char: " న్", },
+          { char: " న్" },
           { char: " ద్వే" },
-          { char: " ష్టి" ,pitch: "low" },
+          { char: " ష్టి", pitch: "low" },
 
           { char: " యo", pitch: "low" },
           { char: " చ", pitch: "high" },
@@ -359,16 +356,20 @@ AghamarshanaShatrukshaya: {
           { char: " యః" },
 
           { char: " వ", pitch: "low" },
-          { char: " ష్మః ॥", pitch: "low" }
+          { char: " ష్మః ॥", pitch: "low" },
+        ],
+
+        /* ====== అఘమర్షణము ====== */
+        [
+          { subheading: "అఘమర్షణము", char: "" }
         ],
 
         /* ====== మంత్ర పాఠం – పంక్తి 3 ====== */
         [
           { char: "ఓమ్" },
-
           { char: " ద్రు", pitch: "low" },
           { char: " ప", pitch: "low" },
-          { char: " దా"},
+          { char: " దా" },
           { char: " దీ", pitch: "low" },
           { char: " వ" },
 
@@ -378,13 +379,13 @@ AghamarshanaShatrukshaya: {
           { char: " న" },
 
           { char: " స్స్వి", pitch: "low" },
-          { char: " న్న"},
+          { char: " న్న" },
           { char: " స్నా", pitch: "low" },
           { char: " తో" },
 
           { char: " మ" },
           { char: " లా", pitch: "high" },
-          { char: " ది"},
+          { char: " ది" },
           { char: " వ |" },
         ],
 
@@ -396,55 +397,43 @@ AghamarshanaShatrukshaya: {
           { char: " వి" },
           { char: " త్రే", pitch: "high" },
           { char: " ణే", pitch: "low" },
-          { char: " వా",},
+          { char: " వా" },
           { char: " జ్యం", pitch: "low" },
-          { char: " మా"},
-        { char: " ప" , pitch: "high" },  
+          { char: " మా" },
+          { char: " ప", pitch: "high" },
           { char: " శ్శు" },
           { char: " ధం" },
-          { char: " తు" , pitch: "low" },    
+          { char: " తు", pitch: "low" },
           { char: " మై", pitch: "low" },
           { char: " న", pitch: "low" },
           { char: " సః ॥" },
-       
         ],
-      ],
-    },
-  ],
-},
 
-PapakshayaMarjanam: {
-  title: "పాపక్షయార్థ మార్జనమ్",
-  description: "మార్జన క్రియ",
-  instructions: [
-    {
-      mantra: [
-        /* ===== శీర్షిక ===== */
+        /* ====== పాపక్షయార్థ మార్జనమ్ ====== */
         [
           {
-            subheading: "పాపక్షయార్థ మార్జనమ్ ॥",
+            subheading: "పాపక్షయార్థ మార్జనమ్",
             char:
               "ఇదమాప ఇత్యస్య మంత్రస్య, ఉచక్ష్య ఋషిః | ఆపో దేవతా | అనుష్టుప్ ఛందః | దురితక్షయార్థ మార్జనే వినియోగః ॥",
           },
         ],
 
-        /* ===== మంత్రం – పంక్తి 1 ===== */
+        /* ====== ఇదమాపః – పంక్తి 1 ====== */
         [
           { char: "ఓం" },
-
           { char: " ఇ", pitch: "low" },
           { char: " ద" },
           { char: " మా" },
-          { char: " పః" , pitch: "low" },
+          { char: " పః", pitch: "low" },
 
           { char: " ప్ర" },
           { char: " వ", pitch: "high" },
-          { char: " హ"},
-          { char: " త" , pitch: "low" },
+          { char: " హ" },
+          { char: " త", pitch: "low" },
 
-          { char: " య", },
+          { char: " య" },
           { char: " త్" },
-          { char: " కి"},
+          { char: " కి" },
           { char: " ం" },
           { char: " చ", pitch: "high" },
 
@@ -452,25 +441,25 @@ PapakshayaMarjanam: {
           { char: " రి", pitch: "low" },
           { char: " తం" },
 
-          { char: " మ"},
+          { char: " మ" },
           { char: " యి |", pitch: "high" },
         ],
 
-        /* ===== మంత్రం – పంక్తి 2 ===== */
+        /* ====== ఇదమాపః – పంక్తి 2 ====== */
         [
-          { char: " య"},
+          { char: " య" },
           { char: " ద్" },
           { char: " వా", pitch: "low" },
 
-          { char: " హ"},
+          { char: " హ" },
           { char: " మ", pitch: "high" },
           { char: " భి" },
 
           { char: " దు", pitch: "low" },
-          { char: " ద్రో"},
+          { char: " ద్రో" },
           { char: " హ", pitch: "low" },
 
-          { char: " య"},
+          { char: " య" },
           { char: " ద్" },
           { char: " వా", pitch: "high" },
 
@@ -478,7 +467,7 @@ PapakshayaMarjanam: {
           { char: " ప" },
 
           { char: " ఉ", pitch: "low" },
-          { char: " తా"},
+          { char: " తా" },
           { char: " నృ", pitch: "high" },
           { char: " త" },
           { char: " మ్ ||" },
@@ -487,7 +476,6 @@ PapakshayaMarjanam: {
     },
   ],
 },
-
 SandhyaTarpanam: {
   title: "సంధ్యా తర్పణమ్",
   description: "ప్రాతః, మధ్యాహ్న, సాయంత్ర కాలములు",
@@ -572,7 +560,6 @@ SandhyaTarpanam: {
     },
   ],
 },
-
 
 GayatriVahanam: {
   title: " గాయత్ర్యావాహనే ",
