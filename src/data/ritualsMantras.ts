@@ -298,6 +298,143 @@ SmrutyAchama: {
   ]
 },
 
+ApoHishthaMantra: {
+  title: "పునర్మార్జనమ్",
+  description: "పునర్మార్జనమ్",
+  instructions: [
+    {
+      mantra: [
+
+        /* ===== గాయత్రీ మహామంత్రం ===== */
+        [
+          {
+            subheading: "పునర్మార్జనమ్ ",
+            char: ""
+          }
+        ],
+        [
+          { char: "ఓమ్" },
+          { char: " భూర్భు" },
+          { char: " వ", pitch: "low" },
+          { char: " స్స్వః|", pitch: "high" },
+
+          { char: " త" },
+
+          { char: " త్స", pitch: "high" },
+          { char: " వి ", pitch: "low" },
+          { char: " తుర్వ" },
+
+          { char: " రే", pitch: "high" },
+          { char: " ణ్యం", pitch: "low" },
+
+          { char: " భ" },
+          { char: " ర్గో", pitch: "high" },
+          { char: " దే", pitch: "low" },
+          { char: " వ" },
+          { char: " స్య", pitch: "high" },
+
+          { char: " ధీమహి |" },
+
+          { char: " ధి " },
+          { char: " యో", pitch: "high" },
+          { char: " యో" },
+
+          { char: " నః ", pitch: "high" },
+          { char: " ప్ర " },
+          { char: " చో ", pitch: "low" },
+          { char: " ద యాత్ ||" }
+        ],
+
+        /* ===== స్మృత్యాచమనం ===== */
+        [
+          {
+            subheading: "స్మృత్యాచమనం",
+            char: ""
+          }
+        ],
+
+        /* ===== పంక్తి 1–3 (ఒకే లైన్) ===== */
+        [
+          { char: "ఆ" },
+          { char: " పో", pitch: "low" },
+          { char: " హిష్ఠా" },
+          { char: " మ", pitch: "high" },
+          { char: " యో", pitch: "low" },
+          { char: " భు" },
+          { char: " వ", pitch: "low" },
+          { char: " స్తా" },
+          { char: " న", pitch: "high" },
+          { char: " ఊ", pitch: "low" },
+          { char: " ర్జే" },
+          { char: " ద", pitch: "high" },
+          { char: " ధాతన |" },
+
+          { char: " మ", pitch: "low" },
+          { char: " హేర" },
+          { char: " ణా", pitch: "high" },
+          { char: " య", pitch: "low" },
+          { char: " చ" },
+          { char: " క్ష", pitch: "high" },
+          { char: " సే |" },
+
+          { char: " యో" },
+          { char: " వ", pitch: "high" },
+          { char: " శ్శి", pitch: "low" },
+          { char: " వ" },
+          { char: " త", pitch: "high" },
+          { char: " మో", pitch: "low" },
+          { char: " ర" },
+          { char: " స", pitch: "low" },
+          { char: " స్త" },
+          { char: " స్య", pitch: "high" },
+          { char: " భాజయ" },
+          { char: " తే", pitch: "low" },
+          { char: " హ" },
+          { char: " నః |", pitch: "high" },
+        ],
+
+        /* ===== పంక్తి 4–6 (ఒకే లైన్) ===== */
+        [
+          { char: " ఉ", pitch: "low" },
+          { char: " శ", pitch: "low" },
+          { char: " తీ" },
+          { char: " రి", pitch: "high" },
+          { char: " వ" },
+          { char: " మా", pitch: "low" },
+          { char: " త" },
+          { char: " రః |", pitch: "high" },
+
+          { char: " త" },
+          { char: " స్మా", pitch: "low" },
+          { char: " అ" },
+          { char: " రం", pitch: "high" },
+          { char: " గమామ" },
+          { char: " వో", pitch: "low" },
+          { char: " య" },
+          { char: " స్య", pitch: "low" },
+          { char: " క్ష" },
+          { char: " యా", pitch: "high" },
+          { char: " య", pitch: "low" },
+          { char: " జి" },
+          { char: " న్వ", pitch: "high" },
+          { char: " థ |" },
+
+          { char: " ఆ" },
+          { char: " పో", pitch: "high" },
+          { char: " జ", pitch: "low" },
+          { char: " న" },
+          { char: " య", pitch: "high" },
+          { char: " థా" },
+          { char: " చ" },
+          { char: " నః ||" },
+        ],
+      ],
+    },
+  ],
+},
+
+
+
 AghamarshanaShatrukshaya: {
   title: "శత్రుక్షయార్థ ",
   description: "ప్రాతః, మధ్యాహ్న, సాయంకాలము",
