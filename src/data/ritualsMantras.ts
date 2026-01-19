@@ -413,6 +413,80 @@ AghamarshanaShatrukshaya: {
   ],
 },
 
+PapakshayaMarjanam: {
+  title: "పాపక్షయార్థ మార్జనమ్",
+  description: "మార్జన క్రియ",
+  instructions: [
+    {
+      mantra: [
+        /* ===== శీర్షిక ===== */
+        [
+          {
+            subheading: "పాపక్షయార్థ మార్జనమ్ ॥",
+            char:
+              "ఇదమాప ఇత్యస్య మంత్రస్య, ఉచక్ష్య ఋషిః | ఆపో దేవతా | అనుష్టుప్ ఛందః | దురితక్షయార్థ మార్జనే వినియోగః ॥",
+          },
+        ],
+
+        /* ===== మంత్రం – పంక్తి 1 ===== */
+        [
+          { char: "ఓం" },
+
+          { char: " ఇ", pitch: "low" },
+          { char: " ద" },
+          { char: " మా" },
+          { char: " పః" , pitch: "low" },
+
+          { char: " ప్ర" },
+          { char: " వ", pitch: "high" },
+          { char: " హ"},
+          { char: " త" , pitch: "low" },
+
+          { char: " య", },
+          { char: " త్" },
+          { char: " కి"},
+          { char: " ం" },
+          { char: " చ", pitch: "high" },
+
+          { char: " దు" },
+          { char: " రి", pitch: "low" },
+          { char: " తం" },
+
+          { char: " మ"},
+          { char: " యి |", pitch: "high" },
+        ],
+
+        /* ===== మంత్రం – పంక్తి 2 ===== */
+        [
+          { char: " య"},
+          { char: " ద్" },
+          { char: " వా", pitch: "low" },
+
+          { char: " హ"},
+          { char: " మ", pitch: "high" },
+          { char: " భి" },
+
+          { char: " దు", pitch: "low" },
+          { char: " ద్రో"},
+          { char: " హ", pitch: "low" },
+
+          { char: " య"},
+          { char: " ద్" },
+          { char: " వా", pitch: "high" },
+
+          { char: " శే", pitch: "low" },
+          { char: " ప" },
+
+          { char: " ఉ", pitch: "low" },
+          { char: " తా"},
+          { char: " నృ", pitch: "high" },
+          { char: " త" },
+          { char: " మ్ ||" },
+        ],
+      ],
+    },
+  ],
+},
 
 
 
