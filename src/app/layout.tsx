@@ -12,6 +12,7 @@ import GlobalFontController from "@/components/GlobalFontController";
 import ClientProviders from "@/components/ClientProviders";
 import InstallAppFab from "@/components/InstallAppFab";
 import NetworkStatus from "@/components/NetworkStatus";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -59,8 +60,9 @@ export default function RootLayout({
 
           <main className="p-4 min-h-[70vh] telugu-content content-surface">
             {children}
+           
           </main>
-
+      <GoogleAnalytics />
           <Footer />
           <ScrollToTopButton />
           <InstallAppFab />

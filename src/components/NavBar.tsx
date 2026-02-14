@@ -12,7 +12,6 @@ import {
   Menu,
   User,
   ChevronDown,
-  ChevronLeft,
 } from "lucide-react";
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { useThemeMode } from "@/components/ThemeModeContext";
