@@ -5,7 +5,7 @@ import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-
+import AudioMantraPlayer from "@/components/AudioMantraPlayer";
 import FontControlsTelugu from "@/components/FontSelection";
 import ShowHideSection from "@/components/ShowHideSection";
 
@@ -97,7 +97,9 @@ export default function GlobalFontController() {
         }}
       >
         ఓం పూర్ణమదః పూర్ణమిదం ।పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ ।పూర్ణమే వావశిష్యతే ॥
+
       </Typography>
+     
 
       {/* ℹ️ Helper */}
       <Typography
