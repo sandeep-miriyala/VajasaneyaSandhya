@@ -20,40 +20,78 @@ type Props = {
 
 // Make sure these names match your @font-face font-family values in globals.css
 const TELUGU_FONTS = [
-  { label: "ఎన్‌టిఆర్", value: "NTR", family: "NTR" },
-  { label: "గురజాడ", value: "Gurajada", family: "Gurajada" },
+  { label: "ఎన్‌టిఆర్", value: "NTR-Regular", family: "NTR-Regular" },
+  { label: "గురజాడ", value: "Gurajada-Regular", family: "Gurajada-Regular" },
+
   { label: "చతుర (Regular)", value: "Chathura-Regular", family: "Chathura-Regular" },
   { label: "చతుర (Light)", value: "Chathura-Light", family: "Chathura-Light" },
+  { label: "చతుర (Thin)", value: "Chathura-Thin", family: "Chathura-Thin" },
   { label: "చతుర (Bold)", value: "Chathura-Bold", family: "Chathura-Bold" },
   { label: "చతుర (ExtraBold)", value: "Chathura-ExtraBold", family: "Chathura-ExtraBold" },
-  { label: "రామరాజ", value: "Ramaraja", family: "Ramaraja" },
+
+  { label: "అన్నమయ్య", value: "Annamayya", family: "Annamayya" },
+  { label: "అన్నమయ్య (Bold)", value: "AnnamayyaBold", family: "AnnamayyaBold" },
+  { label: "అన్నమయ్య (Italic)", value: "AnnamayyaItalic", family: "AnnamayyaItalic" },
+  { label: "అన్నమయ్య (Bold Italic)", value: "AnnamayyaBoldItalic", family: "AnnamayyaBoldItalic" },
+
+  { label: "ధూర్జటి", value: "Dhurjati", family: "Dhurjati" },
+  { label: "ధూర్జటి (Italic)", value: "Dhurjati-Italic", family: "Dhurjati-Italic" },
+
+  { label: "జిమ్స్", value: "JIMS", family: "JIMS" },
+  { label: "జిమ్స్ (Italic)", value: "JIMSItalic", family: "JIMSItalic" },
+
+  { label: "కనకదుర్గ", value: "KanakaDurga", family: "KanakaDurga" },
+  { label: "కనకదుర్గ (Italic)", value: "KanakaDurga-Italic", family: "KanakaDurga-Italic" },
+
+  { label: "మండలి", value: "Mandali-Regular", family: "Mandali-Regular" },
+  { label: "మండలి (Bold)", value: "Mandali-Bold", family: "Mandali-Bold" },
+  { label: "మండలి (Italic)", value: "Mandali-Italic", family: "Mandali-Italic" },
+  { label: "మండలి (Bold Italic)", value: "Mandali-Bold Italic", family: "Mandali-Bold Italic" },
+
+  { label: "నాట్స్", value: "NATS", family: "NATS" },
+  { label: "నాట్స్ (Italic)", value: "NATS-Italic", family: "NATS-Italic" },
+
+  { label: "పొన్నల", value: "Ponnala-Regular", family: "Ponnala-Regular" },
+  { label: "పొట్టి శ్రీరాములు", value: "Potti Sreeramulu", family: "Potti Sreeramulu" },
+
+  { label: "రామరాజ", value: "Ramaraja-Regular", family: "Ramaraja-Regular" },
   { label: "రవి ప్రకాష్", value: "RaviPrakash", family: "RaviPrakash" },
-  { label: "తెనాలి రామకృష్ణ", value: "TenaliRamakrishna", family: "TenaliRamakrishna" },
-  { label: "తిమ్మన", value: "Timmana", family: "Timmana" },
+  { label: "తెనాలి రామకృష్ణ", value: "TenaliRamakrishna-Regular", family: "TenaliRamakrishna-Regular" },
+  { label: "తిమ్మన", value: "TimmanaRegular", family: "TimmanaRegular" },
   { label: "వేటూరి", value: "Veturi", family: "Veturi" },
   { label: "సిరివెన్నెల", value: "Sirivennela", family: "Sirivennela" },
-  { label: "రమణీయ", value: "Ramaneeya", family: "Ramaneeya" },
-{ label: "టానా", value: "TANA", family: "TANA" },
-{ label: "గిడుగు", value: "Gidugu", family: "Gidugu" },
-{ label: "గిడుగు (ఇటాలిక్)", value: "Gidugu-Italic", family: "Gidugu-Italic" },
-{ label: "లక్కిరెడ్డి", value: "LakkiReddy", family: "LakkiReddy" },
-{ label: "నందకం", value: "Nandakam", family: "Nandakam" },
-{ label: "నందకం (ఇటాలిక్)", value: "Nandakam-Italic", family: "Nandakam-Italic" },
-{ label: "పెద్దన", value: "Peddana", family: "Peddana" },
-{ label: "పురుషోత్తమ", value: "Purushothamaa", family: "Purushothamaa" },
-{ label: "పురుషోత్తమ (ఇటాలిక్)", value: "Purushothamaa-Italic", family: "Purushothamaa-Italic" },
-{ label: "రామభద్ర", value: "Ramabhadra", family: "Ramabhadra" },
-{ label: "రామభద్ర (ఇటాలిక్)", value: "Ramabhadra-Italic", family: "Ramabhadra-Italic" },
-{ label: "శ్రీ కృష్ణదేవరాయ", value: "SreeKrushnadevaraya", family: "SreeKrushnadevaraya" },
-{ label: "శ్రీ కృష్ణదేవరాయ (ఇటాలిక్)", value: "SreeKrushnadevaraya-Italic", family: "SreeKrushnadevaraya-Italic" },
-{ label: "సురన్న (Regular)", value: "Suranna-Regular", family: "Suranna-Regular" },
-{ label: "సురన్న (Bold)", value: "Suranna-Bold", family: "Suranna-Bold" },
-{ label: "సురన్న (Italic)", value: "Suranna-Italic", family: "Suranna-Italic" },
-{ label: "సురన్న (Bold Italic)", value: "Suranna-BoldItalic", family: "Suranna-BoldItalic" },
-{ label: "సురవరం", value: "Suravaram", family: "Suravaram" },
-{ label: "సురవరం (ఇటాలిక్)", value: "Suravaram-Italic", family: "Suravaram-Italic" },
+  { label: "రమణీయ", value: "RamaneeyaWin", family: "RamaneeyaWin" },
 
+  { label: "టానా", value: "TANA", family: "TANA" },
+
+  { label: "గిడుగు", value: "Gidugu", family: "Gidugu" },
+  { label: "గిడుగు (ఇటాలిక్)", value: "Gidugu-Italic", family: "Gidugu-Italic" },
+
+  { label: "లక్కిరెడ్డి", value: "LakkiReddy", family: "LakkiReddy" },
+
+  { label: "నందకం", value: "Nandakam", family: "Nandakam" },
+  { label: "నందకం (ఇటాలిక్)", value: "Nandakam-Italic", family: "Nandakam-Italic" },
+
+  { label: "పెద్దన", value: "Peddana-Regular", family: "Peddana-Regular" },
+
+  { label: "పురుషోత్తమ", value: "Purushothamaa", family: "Purushothamaa" },
+  { label: "పురుషోత్తమ (ఇటాలిక్)", value: "Purushothamaa-Italic", family: "Purushothamaa-Italic" },
+
+  { label: "రామభద్ర", value: "Ramabhadra", family: "Ramabhadra" },
+  { label: "రామభద్ర (ఇటాలిక్)", value: "Ramabhadra-Italic", family: "Ramabhadra-Italic" },
+
+  { label: "శ్రీ కృష్ణదేవరాయ", value: "Sree Krushnadevaraya", family: "Sree Krushnadevaraya" },
+  { label: "శ్రీ కృష్ణదేవరాయ (ఇటాలిక్)", value: "Sree Krushnadevaraya-Italic", family: "Sree Krushnadevaraya-Italic" },
+
+  { label: "సురన్న (Regular)", value: "Suranna Regular", family: "Suranna Regular" },
+  { label: "సురన్న (Bold)", value: "Suranna Bold", family: "Suranna Bold" },
+  { label: "సురన్న (Italic)", value: "Suranna-Italic", family: "Suranna-Italic" },
+  { label: "సురన్న (Bold Italic)", value: "Suranna Bold Italic", family: "Suranna Bold Italic" },
+
+  { label: "సురవరం", value: "Suravaram", family: "Suravaram" },
+  { label: "సురవరం (ఇటాలిక్)", value: "Suravaram-Italic", family: "Suravaram-Italic" },
 ];
+
 
 // Device-wise min/max bounds
 function getDeviceBounds() {
