@@ -9,7 +9,7 @@ import AudioMantraPlayer from "@/components/AudioMantraPlayer";
 import FontControlsTelugu from "@/components/FontSelection";
 import ShowHideSection from "@/components/ShowHideSection";
 
-const DEFAULT_FONT = "Gurajada";
+const DEFAULT_FONT = "Gidugu";
 const DEFAULT_SIZE = 1.0;
 
 export default function GlobalFontController() {

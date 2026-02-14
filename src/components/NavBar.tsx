@@ -20,6 +20,7 @@ import { useThemeMode } from "@/components/ThemeModeContext";
 
 const MAIN_TABS = [
   { key: "aarambham", label: "ఆరంభం", href: "/", icon: Sun },
+  { key: "research", label: "పరిశోధన", href: "/dedication", icon: BookOpen }, 
 ];
 
 const YOUR_TABS = [
@@ -48,7 +49,7 @@ export default function NavBar() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileView, setMobileView] =
-    useState<"main" | "your" | "rituals">("main");
+    useState<"main" |"dedication" | "your" | "rituals">("main");
 
   const [dropdowns, setDropdowns] = useState({
     your: false,
@@ -251,7 +252,13 @@ export default function NavBar() {
               >
                 ఆరంభం
               </Link>
-
+                    <Link
+                href="/dedication"
+                onClick={closeMobileMenu}
+                className="mobile-menu-item p-4"
+              >
+                పరిశోధన
+              </Link>
               <button
                 className="mobile-menu-item p-4 w-full text-left"
                 onClick={() => setMobileView("your")}
