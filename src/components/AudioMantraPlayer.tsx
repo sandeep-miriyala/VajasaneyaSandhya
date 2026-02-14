@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
@@ -12,72 +12,21 @@ type Props = {
 };
 
 export default function AudioMantraPlayer({ text, title }: Props) {
-
-  /* ---------------- ALL HOOKS FIRST ---------------- */
-
-  const [mounted, setMounted] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [speechRate, setSpeechRate] = useState(0.9);
-  const [repeat, setRepeat] = useState(false);
+  const synthRef = useRef<SpeechSynthesis | null>(null);
 
-  /* Mount guard */
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  /* Load voices */
-  useEffect(() => {
-    if (!mounted) return;
-
-    const synth = window.speechSynthesis;
-
-    const loadVoices = () => {
-      synth.getVoices();
-    };
-
-    loadVoices();
-    synth.onvoiceschanged = loadVoices;
+    synthRef.current = window.speechSynthesis;
 
     return () => {
-      synth.cancel();
+      synthRef.current?.cancel();
     };
-  }, [mounted]);
+  }, []);
 
-  /* Speak function */
-  const speakMantra = useCallback(() => {
-    const synth = window.speechSynthesis;
+  const handleToggle = () => {
+    if (!synthRef.current) return;
 
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    const voices = synth.getVoices();
-    const teluguVoice =
-      voices.find((v) => v.lang === "te-IN") ||
-      voices.find((v) => v.lang?.startsWith("te")) ||
-      null;
-
-    if (teluguVoice) {
-      utterance.voice = teluguVoice;
-    }
-
-    utterance.lang = "te-IN";
-    utterance.rate = speechRate;
-
-    utterance.onend = () => {
-      if (repeat) {
-        speakMantra();
-      } else {
-        setIsSpeaking(false);
-      }
-    };
-
-    utterance.onerror = () => setIsSpeaking(false);
-
-    synth.speak(utterance);
-  }, [text, speechRate, repeat]);
-
-  /* Toggle */
-  const handleAudioToggle = () => {
-    const synth = window.speechSynthesis;
+    const synth = synthRef.current;
 
     if (isSpeaking) {
       synth.cancel();
@@ -85,17 +34,17 @@ export default function AudioMantraPlayer({ text, title }: Props) {
       return;
     }
 
-    if (synth.speaking) synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "te-IN";
+    utterance.rate = 0.75;
 
+    utterance.onend = () => {
+      setIsSpeaking(false);
+    };
+
+    synth.speak(utterance);
     setIsSpeaking(true);
-    speakMantra();
   };
-
-  /* ---------------- AFTER ALL HOOKS ---------------- */
-
-  if (!mounted) return null;
-
-  /* ---------------- UI ---------------- */
 
   return (
     <Paper elevation={1} sx={{ p: 3, borderRadius: 3, textAlign: "center", mt: 2 }}>
@@ -107,33 +56,11 @@ export default function AudioMantraPlayer({ text, title }: Props) {
 
       <Button
         variant="contained"
-        onClick={handleAudioToggle}
+        onClick={handleToggle}
         startIcon={isSpeaking ? <Pause size={18} /> : <Volume2 size={18} />}
-        sx={{ mb: 2, borderRadius: 20 }}
-      >
-        {isSpeaking ? "ఆపు" : "శ్రవణం"}
-      </Button>
-
-      <Typography variant="caption" display="block" sx={{ mb: 1 }}>
-        వేగం: {speechRate.toFixed(1)}x
-      </Typography>
-
-      <input
-        type="range"
-        min="0.7"
-        max="1.3"
-        step="0.1"
-        value={speechRate}
-        onChange={(e) => setSpeechRate(parseFloat(e.target.value))}
-        style={{ width: "100%", marginBottom: "16px" }}
-      />
-
-      <Button
-        variant={repeat ? "contained" : "outlined"}
-        onClick={() => setRepeat(!repeat)}
         sx={{ borderRadius: 20 }}
       >
-        {repeat ? "🔁 పునరావృతం ఆన్" : "🔁 పునరావృతం ఆఫ్"}
+        {isSpeaking ? "ఆపు" : "శ్రవణం"}
       </Button>
     </Paper>
   );

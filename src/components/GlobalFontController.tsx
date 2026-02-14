@@ -97,10 +97,8 @@ export default function GlobalFontController() {
         }}
       >
         ఓం పూర్ణమదః పూర్ణమిదం ।పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ ।పూర్ణమే వావశిష్యతే ॥
-
+    
       </Typography>
-     
-
       {/* ℹ️ Helper */}
       <Typography
         variant="caption"
