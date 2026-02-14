@@ -1,10 +1,11 @@
 import { MetadataRoute } from "next";
 import { ritualsMantras } from "@/data/ritualsMantras";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://vajasaneyasandhya.vercel.app";
 
-  // Static pages
   const staticRoutes = [
     "",
     "/pravarform",
@@ -21,7 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === "" ? 1.0 : 0.8,
   }));
 
-  // Dynamic ritual pages
   const ritualKeys = Object.keys(ritualsMantras);
 
   const ritualUrls = ritualKeys.map((key) => ({
