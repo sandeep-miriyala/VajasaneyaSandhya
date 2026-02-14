@@ -1230,3 +1230,185 @@ button {
   font-style: italic;
   font-display: swap;
 }
+/* =========================
+   ANNAMAYYA
+========================= */
+
+@font-face {
+  font-family: "Annamayya";
+  src: url("/Fonts/Annamayya.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AnnamayyaBold";
+  src: url("/Fonts/AnnamayyaBold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AnnamayyaItalic";
+  src: url("/Fonts/AnnamayyaItalic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AnnamayyaBoldItalic";
+  src: url("/Fonts/AnnamayyaBoldItalic.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+
+/* =========================
+   DHURJATI
+========================= */
+
+@font-face {
+  font-family: "Dhurjati";
+  src: url("/Fonts/Dhurjati.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dhurjati-Italic";
+  src: url("/Fonts/Dhurjati-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+
+/* =========================
+   JIMS
+========================= */
+
+@font-face {
+  font-family: "JIMS";
+  src: url("/Fonts/JIMS.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JIMSItalic";
+  src: url("/Fonts/JIMSItalic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+
+/* =========================
+   KANAKA DURGA
+========================= */
+
+@font-face {
+  font-family: "KanakaDurga";
+  src: url("/Fonts/KanakaDurga.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KanakaDurga-Italic";
+  src: url("/Fonts/KanakaDurga-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+
+/* =========================
+   MANDALI
+========================= */
+
+@font-face {
+  font-family: "Mandali-Regular";
+  src: url("/Fonts/Mandali-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mandali-Bold";
+  src: url("/Fonts/Mandali-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mandali-Italic";
+  src: url("/Fonts/Mandali-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mandali-BoldItalic";
+  src: url("/Fonts/Mandali-Bold Italic.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+
+/* =========================
+   NATS
+========================= */
+
+@font-face {
+  font-family: "NATS";
+  src: url("/Fonts/NATS.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NATS-Italic";
+  src: url("/Fonts/NATS-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+
+/* =========================
+   PONNALA
+========================= */
+
+@font-face {
+  font-family: "Ponnala-Regular";
+  src: url("/Fonts/Ponnala-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* =========================
+   POTTI SREERAMULU
+========================= */
+
+@font-face {
+  font-family: "PottiSreeramulu";
+  src: url("/Fonts/Potti Sreeramulu.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
