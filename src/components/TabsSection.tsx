@@ -29,10 +29,9 @@ type LibraryTab = 'audio' | 'books' | 'wallpapers';
 const TABS: { key: TabName; label: string; icon:  React.ReactNode}[] = [
   { key: 'home', label: 'ఆరంభం', icon: <FiHome /> },
   { key: 'yagnavalkyaInfo', label: 'యాజ్ఞవల్క్య', icon: <FaUserTie /> },
-  { key: 'calendar', label: 'క్యాలెండర్', icon: <FiDownload /> },
-
-  { key: 'importantPersons', label: 'మహానుభావులు', icon: <FaUserTie /> },
   { key: 'library', label: 'గ్రంథాలయం', icon: <FiDownload /> },
+  { key: 'calendar', label: 'క్యాలెండర్', icon: <FiDownload /> },
+  { key: 'importantPersons', label: 'మహానుభావులు', icon: <FaUserTie /> },
 ];
 
 /* ================= DATA ================= */
