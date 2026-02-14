@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Sun, Sparkles, ArrowRight, Brain } from 'lucide-react';
+import { User,Sun, Sparkles, ArrowRight, Brain } from 'lucide-react';
 import { ritualsMantras } from '@/data/ritualsMantras';
 
 type Props = {
@@ -145,6 +145,38 @@ export default function StartSandhyavandanamButton({
           className="w-5 h-5 motion-safe:group-hover:translate-x-1 transition-transform"
         />
       </button>
+
+{/* ================= PRAVAR BUTTON ================= */}
+<button
+  type="button"
+  onClick={() => router.push('/pravarform')}
+  aria-label="మీ ప్రవర వివరాలు చూడండి"
+  className={`
+    group flex items-center justify-center gap-2
+    px-6 py-3 text-base
+    rounded-full
+    bg-[#00695c]
+    hover:bg-[#004d40]
+    text-white font-medium
+    shadow-sm
+    motion-safe:hover:scale-[1.02]
+    transition
+    focus-visible:outline-none
+    focus-visible:ring-4
+    focus-visible:ring-[#80cbc4]
+    focus-visible:ring-offset-2
+    focus-visible:ring-offset-white
+    min-h-[48px]
+    whitespace-nowrap
+  `}
+>
+  <User aria-hidden className="w-5 h-5 text-emerald-200" />
+  <span>మీ ప్రవర తెలుసుకోండి</span>
+  <ArrowRight
+    aria-hidden
+    className="w-5 h-5 motion-safe:group-hover:translate-x-1 transition-transform"
+  />
+</button>
 
       {/* ===== Screen reader helper ===== */}
       <span id="sandhya-help" className="sr-only">
