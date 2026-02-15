@@ -252,13 +252,7 @@ export default function NavBar() {
               >
                 ఆరంభం
               </Link>
-                    <Link
-                href="/dedication"
-                onClick={closeMobileMenu}
-                className="mobile-menu-item p-4"
-              >
-                పరిశోధన
-              </Link>
+                  
               <button
                 className="mobile-menu-item p-4 w-full text-left"
                 onClick={() => setMobileView("your")}
@@ -318,6 +312,13 @@ export default function NavBar() {
               ))}
             </div>
           )}
+            <Link
+                href="/dedication"
+                onClick={closeMobileMenu}
+                className="mobile-menu-item p-4"
+              >
+                పరిశోధన
+              </Link>
         </div>
       )}
     </nav>
