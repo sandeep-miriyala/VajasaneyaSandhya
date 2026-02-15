@@ -163,6 +163,8 @@ export default function NavBar() {
             )}
           </div>
 
+
+
           {/* RITUALS */}
           <div className="relative">
             <button
@@ -267,7 +269,28 @@ export default function NavBar() {
               </button>
             </div>
           )}
+          {mobileView === "your" && (
+            <div className="p-6 max-h-screen overflow-y-auto">
+              <button
+                className="mobile-menu-item p-4 mb-4"
+                onClick={() => setMobileView("main")}
+              >
+                ← వెనక్కి
+              </button>
 
+              {YOUR_TABS.map((tab) => (
+                <Link
+                  key={tab.key}
+                  href={tab.href}
+                  onClick={closeMobileMenu}
+                  className="mobile-menu-item p-4 border-b flex items-center gap-2"
+                >
+                  <tab.icon size={16} />
+                  {tab.label}
+                </Link>
+              ))}
+            </div>
+          )}
             {mobileView === "rituals" && (
             <div className="p-6 max-h-screen overflow-y-auto">
               <button
@@ -290,10 +313,6 @@ export default function NavBar() {
               ))}
             </div>
           )}
-
-            
-
-
           {mobileView === "general" && (
             <div className="p-6 max-h-screen overflow-y-auto">
               <button
