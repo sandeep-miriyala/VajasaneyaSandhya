@@ -268,6 +268,32 @@ export default function NavBar() {
             </div>
           )}
 
+            {mobileView === "rituals" && (
+            <div className="p-6 max-h-screen overflow-y-auto">
+              <button
+                className="mobile-menu-item p-4 mb-4"
+                onClick={() => setMobileView("main")}
+              >
+                ← వెనక్కి
+              </button>
+
+              {ritualKeys.map((k) => (
+                <Link
+                  key={k}
+                  href={`/ritualsMantras/${k}`}
+                  onClick={closeMobileMenu}
+                  className="mobile-menu-item p-4 border-b flex items-center gap-2"
+                >
+                  <BookOpen size={16} />
+                  {ritualsMantras[k]?.title}
+                </Link>
+              ))}
+            </div>
+          )}
+
+            
+
+
           {mobileView === "general" && (
             <div className="p-6 max-h-screen overflow-y-auto">
               <button
