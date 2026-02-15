@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { IconButton, Stack } from "@mui/material";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
@@ -11,47 +13,65 @@ type Props = {
 
 export default function ShareButtons({ targetRef }: Props) {
 
-  const generateImage = async () => {
+  const isMobile = typeof window !== "undefined" &&
+    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  /* ================= Generate Optimized Image ================= */
+
+  const generateImage = async (): Promise<Blob | null> => {
     if (!targetRef.current) return null;
 
     const element = targetRef.current;
 
+    // Ensure fonts are loaded
+    await new Promise((r) => setTimeout(r, 150));
+
     const canvas = await html2canvas(element, {
-      scale: window.devicePixelRatio || 2,
+      scale: isMobile ? 1.8 : 2, // Slightly lighter on mobile
       backgroundColor: "#ffffff",
-      width: 360,              // ✅ mobile-friendly width
-      windowWidth: 360,
-      scrollY: -window.scrollY,
       useCORS: true,
+      scrollX: 0,
+      scrollY: -window.scrollY,
     });
 
-    return canvas.toDataURL("image/png");
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), "image/png", 0.95);
+    });
   };
+
+  /* ================= Download ================= */
 
   const downloadPng = async () => {
-    const img = await generateImage();
-    if (!img) return;
+    const blob = await generateImage();
+    if (!blob) return;
+
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.href = img;
-    link.download = "mantra.png";
+    link.href = url;
+    link.download = "vedic-mantra.png";
     link.click();
+    URL.revokeObjectURL(url);
   };
 
-  const shareTo = async () => {
-    const img = await generateImage();
-    if (!img) return;
+  /* ================= Share ================= */
 
-    const blob = await (await fetch(img)).blob();
-    const file = new File([blob], "mantra.png", { type: "image/png" });
+  const shareImage = async () => {
+    const blob = await generateImage();
+    if (!blob) return;
 
-    if (navigator.canShare?.({ files: [file] })) {
+    const file = new File([blob], "vedic-mantra.png", {
+      type: "image/png",
+    });
+
+    // Native mobile share
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({
         files: [file],
-        title: "Mantra",
+        title: "Vedic Mantra",
         text: "🙏 Vedic Mantra",
       });
     } else {
-      downloadPng(); // fallback for desktop
+      downloadPng(); // fallback
     }
   };
 
@@ -62,11 +82,11 @@ export default function ShareButtons({ targetRef }: Props) {
       justifyContent="center"
       sx={{ my: 2, flexWrap: "wrap" }}
     >
-      <IconButton color="success" onClick={shareTo}>
+      <IconButton color="success" onClick={shareImage}>
         <WhatsAppIcon />
       </IconButton>
 
-      <IconButton color="primary" onClick={shareTo}>
+      <IconButton color="primary" onClick={shareImage}>
         <TelegramIcon />
       </IconButton>
 
