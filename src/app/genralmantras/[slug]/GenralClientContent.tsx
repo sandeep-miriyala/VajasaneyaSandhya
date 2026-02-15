@@ -1,19 +1,14 @@
 'use client';
 
-import React, { useEffect, useMemo } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Music,
-  BookOpen
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { FaPrayingHands, FaBookmark } from 'react-icons/fa';
 import MantraRenderer from '@/components/MantraRenderer';
 import { Typography } from '@mui/material';
 import ShowHideSection from '@/components/ShowHideSection';
-import { RitualData } from '@/data//veda/shuklayajurveda';
+import { RitualData } from '@/data/veda/shuklayajurveda';
 
 interface MantraClientContentProps {
   ritual: RitualData;
@@ -31,8 +26,6 @@ export const GenralMantraClientContent = ({
   currentIndex,
 }: MantraClientContentProps) => {
 
- 
-
   const GLOBAL_TEST_IMAGE = "/icons/logo.jpg";
 
   return (
@@ -44,18 +37,20 @@ export const GenralMantraClientContent = ({
 
           {prevSlug ? (
             <Link
-              href={`/mantra-library/${prevSlug}`}
+              href={`/genralmantras/${prevSlug}`}
               className="p-2 rounded-full bg-indigo-700 text-white"
             >
               <ArrowLeft size={20} />
             </Link>
           ) : <span />}
 
-       
+          <div className="text-sm text-gray-600">
+            {currentIndex} / {totalRitualsCount}
+          </div>
 
           {nextSlug ? (
             <Link
-              href={`/mantra-library/${nextSlug}`}
+              href={`/genralmantras/${nextSlug}`}
               className="p-2 rounded-full bg-indigo-700 text-white"
             >
               <ArrowRight size={20} />
@@ -100,71 +95,57 @@ export const GenralMantraClientContent = ({
         </p>
       )}
 
-      {/* 📖 Preliminary Content */}
-      {Array.isArray(ritual.preliminaryVerses) &&
-        ritual.preliminaryVerses.length > 0 && (
-          <>
-            <div className="flex justify-center gap-2 mb-4">
-              <BookOpen className="text-blue-700" />
-              <h2 className="text-2xl font-semibold text-blue-800">
-                Introduction
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {ritual.preliminaryVerses.map((v, i) => (
-                <div key={i} className="p-3 border rounded">
-                  <div className="flex gap-2 font-serif text-lg">
-                    <Music className="text-green-500 mt-1" />
-                    {typeof v.verse === 'string'
-                      ? <span>{v.verse}</span>
-                      : <MantraRenderer content={v.verse} />}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-
       {/* 📜 Main Content */}
       {Array.isArray(ritual.instructions) &&
         ritual.instructions.length > 0 && (
-          <div className="mt-10 space-y-6">
+          <div className="mt-10 space-y-8">
             {ritual.instructions.map((inst, i) => (
               <div key={i} className="border rounded-lg p-5">
-                <div className="flex flex-col gap-2 mb-2">
 
-                  {inst.audioUrl && (
-                    <Typography
-                      variant="body2"
-                      sx={{ color: '#2E7D32', fontWeight: 500 }}
-                    >
-                      🔊 Listen to pronunciation
-                    </Typography>
-                  )}
+                {/* ✅ SUBHEADING */}
+                {inst.subheading && (
+                  <h3 className="text-2xl font-semibold text-center mb-4 text-indigo-800">
+                    {inst.subheading}
+                  </h3>
+                )}
 
-                  {typeof inst.mantra === 'string' ? (
-                    <p className="font-serif italic">{inst.mantra}</p>
-                  ) : (
-                    <MantraRenderer
-                      content={inst.mantra}
-                      audioUrl={inst.audioUrl}
-                      videoUrl={ritual.videoUrl}
-                    />
-                  )}
-                </div>
+                {/* 🔊 Audio */}
+                {inst.audioUrl && (
+                  <Typography
+                    variant="body2"
+                    sx={{ color: '#2E7D32', fontWeight: 500 }}
+                  >
+                    🔊 Listen to pronunciation
+                  </Typography>
+                )}
 
+                {/* 📖 Mantra */}
+                {typeof inst.mantra === 'string' ? (
+                  <p className="font-serif italic whitespace-pre-line">
+                    {inst.mantra}
+                  </p>
+                ) : (
+                  <MantraRenderer
+                    content={inst.mantra}
+                    audioUrl={inst.audioUrl}
+                    videoUrl={ritual.videoUrl}
+                  />
+                )}
+
+                {/* 🪔 Action */}
                 {inst.action && (
-                  <p className="font-semibold text-indigo-700">
+                  <p className="font-semibold text-indigo-700 mt-2">
                     {inst.action}
                   </p>
                 )}
 
+                {/* 📘 Explanation */}
                 {inst.explanation && (
-                  <p className="text-gray-700">
+                  <p className="text-gray-700 mt-2">
                     {inst.explanation}
                   </p>
                 )}
+
               </div>
             ))}
           </div>
@@ -174,7 +155,7 @@ export const GenralMantraClientContent = ({
       <div className="mt-12 flex justify-between">
         {prevSlug ? (
           <Link
-            href={`/mantra-library/${prevSlug}`}
+            href={`/genralmantras/${prevSlug}`}
             className="p-3 rounded-full bg-indigo-700 text-white"
           >
             <ArrowLeft size={22} />
@@ -183,13 +164,14 @@ export const GenralMantraClientContent = ({
 
         {nextSlug ? (
           <Link
-            href={`/mantra-library/${nextSlug}`}
+            href={`/genralmantras/${nextSlug}`}
             className="p-3 rounded-full bg-indigo-700 text-white"
           >
             <ArrowRight size={22} />
           </Link>
         ) : <span />}
       </div>
+
     </div>
   );
 };
