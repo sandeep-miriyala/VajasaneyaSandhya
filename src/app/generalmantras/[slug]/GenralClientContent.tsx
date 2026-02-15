@@ -37,7 +37,7 @@ export const GenralMantraClientContent = ({
 
           {prevSlug ? (
             <Link
-              href={`/genralmantras/${prevSlug}`}
+              href={`/generalmantras/${prevSlug}`}
               className="p-2 rounded-full bg-indigo-700 text-white"
             >
               <ArrowLeft size={20} />
@@ -50,7 +50,7 @@ export const GenralMantraClientContent = ({
 
           {nextSlug ? (
             <Link
-              href={`/genralmantras/${nextSlug}`}
+              href={`/generalmantras/${nextSlug}`}
               className="p-2 rounded-full bg-indigo-700 text-white"
             >
               <ArrowRight size={20} />
@@ -155,7 +155,7 @@ export const GenralMantraClientContent = ({
       <div className="mt-12 flex justify-between">
         {prevSlug ? (
           <Link
-            href={`/genralmantras/${prevSlug}`}
+            href={`/generalmantras/${prevSlug}`}
             className="p-3 rounded-full bg-indigo-700 text-white"
           >
             <ArrowLeft size={22} />
@@ -164,7 +164,7 @@ export const GenralMantraClientContent = ({
 
         {nextSlug ? (
           <Link
-            href={`/genralmantras/${nextSlug}`}
+            href={`/generalmantras/${nextSlug}`}
             className="p-3 rounded-full bg-indigo-700 text-white"
           >
             <ArrowRight size={22} />
