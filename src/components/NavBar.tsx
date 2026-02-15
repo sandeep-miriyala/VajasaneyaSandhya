@@ -14,13 +14,14 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { ritualsMantras } from "@/data/ritualsMantras";
+import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 import { useThemeMode } from "@/components/ThemeModeContext";
 
 /* ================= CONFIG ================= */
 
 const MAIN_TABS = [
   { key: "aarambham", label: "ఆరంభం", href: "/", icon: Sun },
-  { key: "research", label: "పరిశోధన", href: "/dedication", icon: BookOpen }, 
+  { key: "research", label: "పరిశోధన", href: "/dedication", icon: BookOpen },
 ];
 
 const YOUR_TABS = [
@@ -31,29 +32,21 @@ const YOUR_TABS = [
   { key: "Test", label: "e2E", href: "/selftest", icon: Clock },
 ];
 
-const SILENT_BASE_ROUTES = [
-  "/",
-  "/pravarform",
-  "/practicetracker",
-  "/kshetrasankalpa",
-  "/selftest",
-  "/quiz",
-];
-
-/* ================= COMPONENT ================= */
-
 export default function NavBar() {
   const pathname = usePathname() || "/";
   const { mode, setMode } = useThemeMode();
+
   const ritualKeys = Object.keys(ritualsMantras);
+  const generalKeys = Object.keys(shuklaYajurveda);
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileView, setMobileView] =
-    useState<"main" |"dedication" | "your" | "rituals">("main");
+    useState<"main" | "your" | "rituals" | "general">("main");
 
   const [dropdowns, setDropdowns] = useState({
     your: false,
     rituals: false,
+    general: false,
   });
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -64,7 +57,7 @@ export default function NavBar() {
       containerRef.current &&
       !containerRef.current.contains(event.target as Node)
     ) {
-      setDropdowns({ your: false, rituals: false });
+      setDropdowns({ your: false, rituals: false, general: false });
     }
   }, []);
 
@@ -74,48 +67,27 @@ export default function NavBar() {
       document.removeEventListener("mousedown", handleClickOutside);
   }, [handleClickOutside]);
 
-  /* ===== Silent preload ===== */
-  useEffect(() => {
-    if (!navigator.onLine || !("serviceWorker" in navigator)) return;
-
-    const KEY = "navbar-preload-v1";
-    if (sessionStorage.getItem(KEY)) return;
-    sessionStorage.setItem(KEY, "true");
-
-    const ritualRoutes = ritualKeys.slice(0, 10).map(
-      (k) => `/ritualsMantras/${k}`
-    );
-    const allRoutes = [...SILENT_BASE_ROUTES, ...ritualRoutes];
-
-    setTimeout(() => {
-      allRoutes.forEach((route, i) => {
-        setTimeout(() => fetch(route).catch(() => {}), i * 100);
-      });
-    }, 1000);
-  }, [ritualKeys]);
-
-  const closeMobileMenu = useCallback(() => {
-    setMobileOpen(false);
-    setMobileView("main");
-  }, []);
-
+  /* ===== Dropdown Toggle ===== */
   const toggleDropdown = useCallback(
-    (type: "your" | "rituals") => {
-      setDropdowns((prev) => ({
-        ...prev,
-        [type]: !prev[type],
-        [type === "your" ? "rituals" : "your"]: false,
-      }));
+    (type: "your" | "rituals" | "general") => {
+      setDropdowns({
+        your: type === "your" ? !dropdowns.your : false,
+        rituals: type === "rituals" ? !dropdowns.rituals : false,
+        general: type === "general" ? !dropdowns.general : false,
+      });
     },
-    []
+    [dropdowns]
   );
 
-  /* ================= JSX ================= */
+  const closeMobileMenu = () => {
+    setMobileOpen(false);
+    setMobileView("main");
+  };
 
   return (
     <nav className="navbar">
       <div className="navbar-container" ref={containerRef}>
-        {/* Logo + Theme */}
+        {/* Logo */}
         <div className="flex items-center gap-3">
           <Link
             href="/"
@@ -136,7 +108,7 @@ export default function NavBar() {
 
           <button
             onClick={() => setMode(mode === "dark" ? "light" : "dark")}
-            className="p-2 rounded-full border border-yellow-400/30 hover:bg-yellow-400/20"
+            className="p-2 rounded-full border border-yellow-400/30"
           >
             {mode === "dark" ? (
               <Sun className="w-5 h-5 text-yellow-400" />
@@ -161,7 +133,7 @@ export default function NavBar() {
             </Link>
           ))}
 
-          {/* Your */}
+          {/* YOUR */}
           <div className="relative">
             <button
               className="nav-btn flex items-center gap-1"
@@ -169,10 +141,7 @@ export default function NavBar() {
             >
               <User size={18} />
               <span>మీవి</span>
-              <ChevronDown
-                size={16}
-                className={dropdowns.your ? "rotate-180" : ""}
-              />
+              <ChevronDown size={16} />
             </button>
 
             {dropdowns.your && (
@@ -182,9 +151,9 @@ export default function NavBar() {
                     key={tab.key}
                     href={tab.href}
                     onClick={() =>
-                      setDropdowns({ your: false, rituals: false })
+                      setDropdowns({ your: false, rituals: false, general: false })
                     }
-                    className="dropdown-link flex items-center gap-2 p-3"
+                    className="dropdown-link p-3 flex items-center gap-2"
                   >
                     <tab.icon size={16} />
                     {tab.label}
@@ -194,7 +163,7 @@ export default function NavBar() {
             )}
           </div>
 
-          {/* Rituals */}
+          {/* RITUALS */}
           <div className="relative">
             <button
               className="nav-btn flex items-center gap-1"
@@ -202,10 +171,7 @@ export default function NavBar() {
             >
               <Menu size={18} />
               <span>సంధ్యావందనం</span>
-              <ChevronDown
-                size={16}
-                className={dropdowns.rituals ? "rotate-180" : ""}
-              />
+              <ChevronDown size={16} />
             </button>
 
             {dropdowns.rituals && (
@@ -215,12 +181,42 @@ export default function NavBar() {
                     key={k}
                     href={`/ritualsMantras/${k}`}
                     onClick={() =>
-                      setDropdowns({ your: false, rituals: false })
+                      setDropdowns({ your: false, rituals: false, general: false })
                     }
-                    className="dropdown-link flex items-center gap-2 p-3"
+                    className="dropdown-link p-3 flex items-center gap-2"
                   >
                     <BookOpen size={16} />
                     {ritualsMantras[k].title}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* GENERAL MANTRAS */}
+          <div className="relative">
+            <button
+              className="nav-btn flex items-center gap-1"
+              onClick={() => toggleDropdown("general")}
+            >
+              <BookOpen size={18} />
+              <span>సాధారణ మంత్రాలు</span>
+              <ChevronDown size={16} />
+            </button>
+
+            {dropdowns.general && (
+              <div className="dropdown-menu max-h-80 overflow-y-auto">
+                {generalKeys.map((k) => (
+                  <Link
+                    key={k}
+                    href={`/generalmantras/${k}`}
+                    onClick={() =>
+                      setDropdowns({ your: false, rituals: false, general: false })
+                    }
+                    className="dropdown-link p-3 flex items-center gap-2"
+                  >
+                    <BookOpen size={16} />
+                    {shuklaYajurveda[k].title}
                   </Link>
                 ))}
               </div>
@@ -245,14 +241,10 @@ export default function NavBar() {
         <div className="md:hidden mobile-menu">
           {mobileView === "main" && (
             <div className="p-6 space-y-4">
-              <Link
-                href="/"
-                onClick={closeMobileMenu}
-                className="mobile-menu-item p-4"
-              >
+              <Link href="/" onClick={closeMobileMenu} className="mobile-menu-item p-4">
                 ఆరంభం
               </Link>
-                  
+
               <button
                 className="mobile-menu-item p-4 w-full text-left"
                 onClick={() => setMobileView("your")}
@@ -266,32 +258,17 @@ export default function NavBar() {
               >
                 సంధ్యావందనం →
               </button>
-            </div>
-          )}
 
-          {mobileView === "your" && (
-            <div className="p-6">
               <button
-                className="mobile-menu-item p-4 mb-4"
-                onClick={() => setMobileView("main")}
+                className="mobile-menu-item p-4 w-full text-left"
+                onClick={() => setMobileView("general")}
               >
-                ← వెనక్కి
+                సాధారణ మంత్రాలు →
               </button>
-
-              {YOUR_TABS.map((tab) => (
-                <Link
-                  key={tab.key}
-                  href={tab.href}
-                  onClick={closeMobileMenu}
-                  className="mobile-menu-item p-4"
-                >
-                  {tab.label}
-                </Link>
-              ))}
             </div>
           )}
 
-          {mobileView === "rituals" && (
+          {mobileView === "general" && (
             <div className="p-6 max-h-screen overflow-y-auto">
               <button
                 className="mobile-menu-item p-4 mb-4"
@@ -300,25 +277,18 @@ export default function NavBar() {
                 ← వెనక్కి
               </button>
 
-              {ritualKeys.map((k) => (
+              {generalKeys.map((k) => (
                 <Link
                   key={k}
-                  href={`/ritualsMantras/${k}`}
+                  href={`/generalmantras/${k}`}
                   onClick={closeMobileMenu}
                   className="mobile-menu-item p-4 border-b"
                 >
-                  {ritualsMantras[k].title}
+                  {shuklaYajurveda[k].title}
                 </Link>
               ))}
             </div>
           )}
-            <Link
-                href="/dedication"
-                onClick={closeMobileMenu}
-                className="mobile-menu-item p-4"
-              >
-                పరిశోధన
-              </Link>
         </div>
       )}
     </nav>
