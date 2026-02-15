@@ -15,8 +15,6 @@ import { Typography } from '@mui/material';
 import ShowHideSection from '@/components/ShowHideSection';
 import { RitualData } from '@/data//veda/shuklayajurveda';
 
-
-
 interface MantraClientContentProps {
   ritual: RitualData;
   prevSlug: string | null;
