@@ -16,6 +16,8 @@ import {
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 import { useThemeMode } from "@/components/ThemeModeContext";
+import { MessageCircle } from "lucide-react";
+
 
 /* ================= CONFIG ================= */
 
@@ -224,6 +226,17 @@ export default function NavBar() {
               </div>
             )}
           </div>
+          {/* FEEDBACK */}
+      <a
+        href="https://forms.gle/HmmAGobm4QVBED6X9"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="nav-btn flex items-center gap-2"
+      >
+        <MessageCircle size={18} />
+        <span>అభిప్రాయం</span>
+      </a>
+
         </div>
 
         {/* ================= MOBILE TOGGLE ================= */}
@@ -246,7 +259,7 @@ export default function NavBar() {
               <Link href="/" onClick={closeMobileMenu} className="mobile-menu-item p-4">
                 ఆరంభం
               </Link>
-
+      
               <button
                 className="mobile-menu-item p-4 w-full text-left"
                 onClick={() => setMobileView("your")}
@@ -267,6 +280,18 @@ export default function NavBar() {
               >
                 సాధారణ మంత్రాలు →
               </button>
+              
+            {/* ADD FEEDBACK HERE */}
+            <a
+              href="https://forms.gle/HmmAGobm4QVBED6X9"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={closeMobileMenu}
+              className="mobile-menu-item p-4 flex items-center gap-2"
+            >
+              <MessageCircle size={18} />
+              అభిప్రాయం
+            </a>
             </div>
           )}
           {mobileView === "your" && (
@@ -334,6 +359,8 @@ export default function NavBar() {
               ))}
             </div>
           )}
+      
+
         </div>
       )}
     </nav>
