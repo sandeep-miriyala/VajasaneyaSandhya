@@ -227,15 +227,15 @@ export default function NavBar() {
             )}
           </div>
           {/* FEEDBACK */}
-      <a
-        href="https://forms.gle/HmmAGobm4QVBED6X9"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="nav-btn flex items-center gap-2"
-      >
-        <MessageCircle size={18} />
-        <span>అభిప్రాయం</span>
-      </a>
+            <a
+              href="https://forms.gle/HmmAGobm4QVBED6X9"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nav-btn flex items-center gap-2"
+            >
+              <MessageCircle size={18} />
+              <span>అభిప్రాయం</span>
+            </a>
 
         </div>
 
