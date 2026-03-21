@@ -1,19 +1,26 @@
 /* ======================================================
-   🛕 Vajasaneya Sandhyā – FINAL SERVICE WORKER (v9)
-   AUTO CLEAN + AUTO UPDATE + NEXT SAFE
+   🛕 Vajasaneya Sandhyā – FINAL SERVICE WORKER (v10)
+   Silent Cache + Fast Load + Next.js Safe
    ===================================================== */
 
-const CACHE_NAME = "vajasaneya-runtime-v9";
+const CACHE_NAME = "vajasaneya-runtime-v10";
 const OFFLINE_URL = "/offline.html";
+
+/* 🔥 Pre-cache essential files */
+const PRECACHE = [
+  "/",
+  OFFLINE_URL,
+  "/manifest.json",
+  "/icons/logo-192x192.png",
+  "/icons/logo-512x512.png",
+];
 
 /* ================= INSTALL ================= */
 self.addEventListener("install", (event) => {
-  self.skipWaiting(); // 🔥 activate immediately
+  self.skipWaiting();
 
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll([OFFLINE_URL]).catch(() => {});
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE))
   );
 });
 
@@ -21,34 +28,30 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      // 🔥 DELETE ALL OLD CACHES
+      // 🧹 Clean old caches
       const keys = await caches.keys();
       await Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
+          if (key !== CACHE_NAME) return caches.delete(key);
         })
       );
 
-      // 🔥 TAKE CONTROL IMMEDIATELY
       await self.clients.claim();
 
-      // 🔥 FORCE CLIENT REFRESH (SILENT UPDATE)
-      const clients = await self.clients.matchAll({
-        type: "window",
-        includeUncontrolled: true,
-      });
-
-      for (const client of clients) {
-        client.navigate(client.url);
-      }
-
-      // Navigation preload
+      // ⚡ Enable navigation preload
       if (self.registration.navigationPreload) {
         try {
           await self.registration.navigationPreload.enable();
         } catch {}
+      }
+
+      // 🔄 Soft refresh (only if needed)
+      const clients = await self.clients.matchAll({
+        type: "window",
+      });
+
+      for (const client of clients) {
+        client.postMessage({ type: "SW_UPDATED" });
       }
     })()
   );
@@ -65,10 +68,8 @@ self.addEventListener("fetch", (event) => {
   /* ❌ Skip cross-origin */
   if (url.origin !== self.location.origin) return;
 
-  /* 🚫 NEVER CACHE NEXT.JS FILES */
-  if (url.pathname.startsWith("/_next/")) {
-    return; // always network
-  }
+  /* 🚫 NEVER CACHE Next.js internal files */
+  if (url.pathname.startsWith("/_next/")) return;
 
   /* 🔊 AUDIO → NETWORK ONLY */
   if (req.destination === "audio" || url.pathname.endsWith(".mp3")) {
@@ -76,21 +77,21 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /* 🧭 PAGE NAVIGATION */
+  /* 🧭 PAGE NAVIGATION (BEST STRATEGY) */
   if (req.mode === "navigate") {
     event.respondWith(handleNavigation(req, event));
     return;
   }
 
-  /* ⚡ STATIC SAFE CACHE */
+  /* ⚡ STATIC FILES */
   if (
-    url.pathname.startsWith("/ritualsMantras/") ||
-    url.pathname.startsWith("/rituals/") ||
-    url.pathname.startsWith("/Fonts/") ||
-    url.pathname.startsWith("/tessdata/") ||
     req.destination === "image" ||
     req.destination === "style" ||
-    req.destination === "font"
+    req.destination === "font" ||
+    url.pathname.startsWith("/ritualsMantras/") ||
+   url.pathname.startsWith("/generalmantras/") ||
+    url.pathname.startsWith("/rituals/") ||
+    url.pathname.startsWith("/Fonts/") 
   ) {
     event.respondWith(cacheFirst(req));
     return;
@@ -102,6 +103,7 @@ self.addEventListener("fetch", (event) => {
 
 /* ================= HELPERS ================= */
 
+/* 🧭 Navigation (fast + safe) */
 async function handleNavigation(req, event) {
   const cache = await caches.open(CACHE_NAME);
 
@@ -110,7 +112,7 @@ async function handleNavigation(req, event) {
     const network = preload || (await fetch(req));
 
     if (network && network.ok) {
-      cache.put(req, network.clone());
+      cache.put(req, network.clone()); // 🔥 silent caching
     }
 
     return network;
@@ -119,6 +121,7 @@ async function handleNavigation(req, event) {
   }
 }
 
+/* ⚡ Cache First */
 async function cacheFirst(req) {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(req);
@@ -127,23 +130,28 @@ async function cacheFirst(req) {
 
   try {
     const network = await fetch(req);
+
     if (network && network.ok) {
       cache.put(req, network.clone());
     }
+
     return network;
   } catch {
     return caches.match(OFFLINE_URL);
   }
 }
 
+/* 🌐 Network First */
 async function networkFirst(req) {
   const cache = await caches.open(CACHE_NAME);
 
   try {
     const network = await fetch(req);
+
     if (network && network.ok) {
       cache.put(req, network.clone());
     }
+
     return network;
   } catch {
     return cache.match(req) || caches.match(OFFLINE_URL);
