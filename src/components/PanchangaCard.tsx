@@ -281,23 +281,7 @@ function PanchangaPopup({ dt, onClose }: { dt: Date; onClose: () => void }) {
           ))}
         </div>
 
-        {/* Kaala nisheda */}
-        <div className="px-5 pb-2 pt-2">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-            ⏰ కాల నిషేధాలు — ఈ సమయంలో సంధ్య చేయకండి
-          </p>
-          <div className="space-y-2">
-            {kaalas.map(k => (
-              <div key={k.label} className={`rounded-2xl border px-4 py-2.5 flex items-center justify-between ${k.cls}`}>
-                <div className="flex items-center gap-2">
-                  <span>{k.icon}</span>
-                  <span className="text-xs font-bold">{k.label}</span>
-                </div>
-                <span className="text-xs font-black">{k.value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+     
         <p className="text-center text-xs text-gray-300 py-3">* DrikPanchang తో verify చేయండి</p>
       </div>
     </div>
