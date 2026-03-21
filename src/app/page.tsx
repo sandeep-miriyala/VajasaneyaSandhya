@@ -1,7 +1,5 @@
 'use client';
 
-// src/app/page.tsx
-
 import TabsSection from '@/components/TabsSection';
 import { Typography } from '@mui/material';
 import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
