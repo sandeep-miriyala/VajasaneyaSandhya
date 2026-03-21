@@ -1,12 +1,12 @@
 /* ======================================================
-   🛕 Vajasaneya Sandhyā – FINAL SERVICE WORKER (v10)
-   Silent Cache + Fast Load + Next.js Safe
+   🛕 Vajasaneya Sandhyā – FINAL SERVICE WORKER
+   Next.js 16 + Full Offline (App Shell Model)
    ===================================================== */
 
-const CACHE_NAME = "vajasaneya-runtime-v10";
+const CACHE_NAME = "vajasaneya-runtime-final-v2";
 const OFFLINE_URL = "/offline.html";
 
-/* 🔥 Pre-cache essential files */
+/* 🔥 App Shell (minimal required) */
 const PRECACHE = [
   "/",
   OFFLINE_URL,
@@ -28,31 +28,14 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      // 🧹 Clean old caches
       const keys = await caches.keys();
+
+      // 🧹 delete old caches
       await Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) return caches.delete(key);
-        })
+        keys.map((key) => key !== CACHE_NAME && caches.delete(key))
       );
 
       await self.clients.claim();
-
-      // ⚡ Enable navigation preload
-      if (self.registration.navigationPreload) {
-        try {
-          await self.registration.navigationPreload.enable();
-        } catch {}
-      }
-
-      // 🔄 Soft refresh (only if needed)
-      const clients = await self.clients.matchAll({
-        type: "window",
-      });
-
-      for (const client of clients) {
-        client.postMessage({ type: "SW_UPDATED" });
-      }
     })()
   );
 });
@@ -65,33 +48,38 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  /* ❌ Skip cross-origin */
+  /* ❌ Skip external */
   if (url.origin !== self.location.origin) return;
 
-  /* 🚫 NEVER CACHE Next.js internal files */
+  /* 🚫 NEVER cache Next.js internal */
   if (url.pathname.startsWith("/_next/")) return;
 
-  /* 🔊 AUDIO → NETWORK ONLY */
+  /* 🔊 AUDIO → always network */
   if (req.destination === "audio" || url.pathname.endsWith(".mp3")) {
     event.respondWith(fetch(req));
     return;
   }
 
-  /* 🧭 PAGE NAVIGATION (BEST STRATEGY) */
+  /* 🧭 NAVIGATION (dynamic routes handled here) */
   if (req.mode === "navigate") {
-    event.respondWith(handleNavigation(req, event));
+    event.respondWith(handleNavigation(req));
     return;
   }
 
-  /* ⚡ STATIC FILES */
+  /* ⚡ STATIC FILES (FINAL FIX) */
   if (
     req.destination === "image" ||
     req.destination === "style" ||
     req.destination === "font" ||
-    url.pathname.startsWith("/ritualsMantras/") ||
-   url.pathname.startsWith("/generalmantras/") ||
-    url.pathname.startsWith("/rituals/") ||
-    url.pathname.startsWith("/Fonts/") 
+
+    // ✅ Fonts folder (all subfolders)
+    url.pathname.startsWith("/Fonts/") ||
+
+    // ✅ Icons
+    url.pathname.startsWith("/icons/") ||
+
+    // ✅ Optional static data
+    url.pathname.startsWith("/ritualsMantras/")
   ) {
     event.respondWith(cacheFirst(req));
     return;
@@ -103,21 +91,24 @@ self.addEventListener("fetch", (event) => {
 
 /* ================= HELPERS ================= */
 
-/* 🧭 Navigation (fast + safe) */
-async function handleNavigation(req, event) {
+/* 🧭 Navigation (App Shell Logic) */
+async function handleNavigation(req) {
   const cache = await caches.open(CACHE_NAME);
 
   try {
-    const preload = await event.preloadResponse;
-    const network = preload || (await fetch(req));
+    const network = await fetch(req);
 
     if (network && network.ok) {
-      cache.put(req, network.clone()); // 🔥 silent caching
+      cache.put(req, network.clone()); // cache visited page
     }
 
     return network;
   } catch {
-    return (await cache.match(req)) || caches.match(OFFLINE_URL);
+    return (
+      (await cache.match(req)) ||     // visited page
+      (await cache.match("/")) ||     // 🔥 app shell
+      (await caches.match(OFFLINE_URL))
+    );
   }
 }
 
