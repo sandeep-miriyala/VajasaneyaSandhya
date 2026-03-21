@@ -2,10 +2,89 @@
 <html lang="te">
 <head>
   <meta charset="UTF-8" />
-  <title>ఆఫ్‌లైన్</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>ఆఫ్‌లైన్ | వాజసనేయీ సంధ్యావందనం</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Telugu", sans-serif;
+      background: linear-gradient(to bottom, #fff8e1, #f3e5f5);
+      color: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 420px;
+      padding: 24px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      color: #8b4513;
+    }
+
+    p {
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      background: #8b4513;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #6d3410;
+    }
+
+    .note {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: #666;
+    }
+  </style>
 </head>
-<body style="text-align:center;padding:40px;">
-  <h1>మీరు ఆఫ్‌లైన్‌లో ఉన్నారు</h1>
-  <p>ఇంటర్నెట్ లేనప్పుడు కూడా ఇప్పటికే తెరిచిన పేజీలు పని చేస్తాయి.</p>
+
+<body>
+  <div class="container">
+    <div class="icon">📴</div>
+
+    <h1>మీరు ఆఫ్‌లైన్‌లో ఉన్నారు</h1>
+
+    <p>
+      ఇంటర్నెట్ కనెక్షన్ లేదు.  
+      మీరు ముందుగా తెరిచిన సంధ్యావందన పేజీలు ఇంకా పనిచేస్తాయి.
+    </p>
+
+    <button onclick="location.reload()">
+      🔄 మళ్లీ ప్రయత్నించండి
+    </button>
+
+    <div class="note">
+      📱 ఈ అప్లికేషన్ ఆఫ్‌లైన్‌లో కూడా పని చేస్తుంది
+    </div>
+  </div>
 </body>
 </html>
