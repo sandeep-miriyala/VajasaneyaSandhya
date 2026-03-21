@@ -1,13 +1,11 @@
-import { notFound } from 'next/navigation';
-import { ritualsMantras, RitualData } from '@/data/ritualsMantras';
-import { RitualClientContent } from './RitualClientContent';
-import type { Metadata } from 'next';
+// app/ritualsMantras/[slug]/page.tsx
+
+import { notFound } from "next/navigation";
+import { ritualsMantras, RitualData } from "@/data/ritualsMantras";
+import { RitualClientContent } from "./RitualClientContent";
+import type { Metadata } from "next";
 
 export const revalidate = false; // 🔒 STATIC FOREVER
-
-interface PageParams {
-  slug: string;
-}
 
 /* ===== Helper ===== */
 function getRitualData(slug: string): RitualData | undefined {
@@ -21,26 +19,32 @@ export async function generateStaticParams() {
 
 /* ===== Metadata ===== */
 export async function generateMetadata(
-  { params }: { params: PageParams }
+  { params }: { params: Promise<{ slug: string }> }
 ): Promise<Metadata> {
-  const ritual = getRitualData(params.slug);
+  const { slug } = await params; // ✅ FIX
+
+  const ritual = getRitualData(slug);
 
   return {
-    title: ritual ? ritual.title : 'Ritual Not Found',
+    title: ritual ? ritual.title : "Ritual Not Found",
   };
 }
 
 /* ===== Page ===== */
-export default function RitualPage({ params }: { params: PageParams }) {
-  const ritual = getRitualData(params.slug);
+export default async function RitualPage(
+  { params }: { params: Promise<{ slug: string }> }
+) {
+  const { slug } = await params; // ✅ FIX
+
+  const ritual = getRitualData(slug);
 
   if (!ritual) notFound();
 
   const ritualSlugs = Object.keys(ritualsMantras);
   const totalRitualsCount = ritualSlugs.length;
 
-  const zeroBasedIndex = ritualSlugs.indexOf(params.slug);
-  const currentIndex = zeroBasedIndex + 1; // ✅ 1-based for UI
+  const zeroBasedIndex = ritualSlugs.indexOf(slug);
+  const currentIndex = zeroBasedIndex + 1;
 
   const prevSlug =
     zeroBasedIndex > 0 ? ritualSlugs[zeroBasedIndex - 1] : null;

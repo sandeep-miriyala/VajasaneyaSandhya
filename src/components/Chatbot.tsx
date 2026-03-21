@@ -11,50 +11,36 @@ import {
   Button,
 } from "@mui/material";
 
-// ICONS (MUI ONLY – BEST)
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 
-/* =========================================================
-   STEP 1️⃣ : DOMAIN KNOWLEDGE
-========================================================= */
+/* ================= DOMAIN MAP ================= */
 const KEYWORD_MAP: Record<string, string> = {
   gayatri: "PuranoktaGayatri_JapaLakshanam",
   గాయత్రి: "PuranoktaGayatri_JapaLakshanam",
-
   dhyanam: "TrikalaGayatriDhyanam",
   ధ్యానం: "TrikalaGayatriDhyanam",
-
   achamanam: "Achamanam",
   ఆచమనం: "Achamanam",
-
   smrutyachamanam: "SmrutyAchamanam",
   స్మృత్యాచమనం: "SmrutyAchamanam",
-
   yajnavalkya: "YajnavalkyaPrarthana",
   యాజ్ఞవల్క్య: "YajnavalkyaPrarthana",
-
   apavitra: "ApavitrahPavitra",
   అపవిత్రః: "ApavitrahPavitra",
-
   bhumi: "BhumiPrarthana",
   భూమి: "BhumiPrarthana",
-
   nyasam: "Nyasam",
   న్యాసం: "Nyasam",
-
   pravara: "Pravara",
   ప్రవర: "Pravara",
-
   japaphalam: "Japaphalam",
   జపఫలం: "Japaphalam",
 };
 
-/* =========================================================
-   NLP HELPERS
-========================================================= */
+/* ================= NLP ================= */
 const normalize = (t: string) => t.toLowerCase().trim();
 const tokenize = (t: string) => normalize(t).split(/[\s,.-]+/);
 
@@ -81,10 +67,9 @@ function resolveRitualSlug(input: string): string | null {
   return null;
 }
 
-/* =========================================================
-   CHATBOT COMPONENT
-========================================================= */
+/* ================= COMPONENT ================= */
 export default function AIChatbot() {
+  const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
 
@@ -97,41 +82,31 @@ export default function AIChatbot() {
     },
   ]);
 
-  /* ---------- AUTO SCROLL ---------- */
   const scrollRef = useRef<HTMLDivElement>(null);
+  const touchStartY = useRef<number | null>(null);
+
+  useEffect(() => setMounted(true), []);
+
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  /* ---------- SWIPE TO CLOSE ---------- */
-  const touchStartY = useRef<number | null>(null);
+  if (!mounted) return null;
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartY.current = e.touches[0].clientY;
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartY.current === null) return;
-    const diff = e.changedTouches[0].clientY - touchStartY.current;
-    if (diff > 120) setOpen(false);
-    touchStartY.current = null;
-  };
-
-  /* ---------- SEND MESSAGE ---------- */
+  /* ---------- ACTIONS ---------- */
   const sendMessage = () => {
     if (!input.trim()) return;
 
-    const userText = input;
-    const slug = resolveRitualSlug(userText);
+    const slug = resolveRitualSlug(input);
 
-    setMessages((p) => [...p, { sender: "user", text: userText }]);
+    setMessages((p) => [...p, { sender: "user", text: input }]);
 
     if (!slug || !ritualsMantras[slug]) {
       setMessages((p) => [
         ...p,
         {
           sender: "bot",
-          text: "🤖 అర్థం కాలేదు.\nఉదాహరణ: గాయత్రి / gay / achamanam",
+          text: "🤖 అర్థం కాలేదు.\nఉదాహరణ: గాయత్రి / achamanam",
         },
       ]);
       setInput("");
@@ -140,60 +115,58 @@ export default function AIChatbot() {
 
     const ritual = ritualsMantras[slug];
 
-    const response = `
-🕉️ ${ritual.title}
+    setMessages((p) => [
+      ...p,
+      {
+        sender: "bot",
+        text: `🕉️ ${ritual.title}\n\n${ritual.description ?? ""}`,
+      },
+    ]);
 
-${ritual.description ?? ""}
-
-🔹 ఇది సంధ్యావందనంలో ముఖ్యమైన భాగం  
-🔹 శుద్ధి మరియు ఏకాగ్రత కోసం  
-🔹 నిత్యం ఆచరించుట శ్రేయస్కరం
-`.trim();
-
-    setMessages((p) => [...p, { sender: "bot", text: response }]);
     setInput("");
   };
 
-  /* ---------- CLEAR CHAT ---------- */
   const clearChat = () => {
     setMessages([
       {
         sender: "bot",
-        text: "🧹 చాట్ క్లియర్ చేయబడింది. కొత్త ప్రశ్న అడగండి.",
+        text: "🧹 చాట్ క్లియర్ అయింది. కొత్త ప్రశ్న అడగండి.",
       },
     ]);
   };
 
+  /* ---------- SWIPE ---------- */
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStartY.current) return;
+    if (e.changedTouches[0].clientY - touchStartY.current > 120) {
+      setOpen(false);
+    }
+  };
+
   return (
     <>
-      {/* ===== AI BOT FAB ===== */}
+      {/* FAB */}
       {!open && (
         <IconButton
           onClick={() => setOpen(true)}
-          aria-label="AI సంధ్యావందన సహాయకుడు"
           sx={{
             position: "fixed",
             bottom: 20,
             right: 20,
-            width: 56,
-            height: 56,
-            borderRadius: "50%",
             bgcolor: "primary.main",
             color: "#fff",
             zIndex: 9999,
-            boxShadow: "0 8px 24px rgba(0,0,0,0.3)",
-            "&:hover": {
-              bgcolor: "primary.dark",
-              transform: "scale(1.06)",
-            },
-            transition: "all 0.2s ease-in-out",
           }}
         >
-          <SmartToyIcon fontSize="medium" />
+          <SmartToyIcon />
         </IconButton>
       )}
 
-      {/* ===== CHAT WINDOW ===== */}
+      {/* CHAT */}
       {open && (
         <Paper
           onTouchStart={handleTouchStart}
@@ -212,12 +185,12 @@ ${ritual.description ?? ""}
           {/* HEADER */}
           <Box
             sx={{
-              bgcolor: "primary.main",
-              color: "#fff",
-              p: 1,
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
+              bgcolor: "primary.main",
+              color: "#fff",
+              p: 1,
             }}
           >
             <Typography fontWeight={600}>
@@ -228,6 +201,7 @@ ${ritual.description ?? ""}
               <IconButton onClick={clearChat} sx={{ color: "#fff" }}>
                 <DeleteSweepIcon />
               </IconButton>
+
               <IconButton onClick={() => setOpen(false)} sx={{ color: "#fff" }}>
                 <CloseIcon />
               </IconButton>
@@ -235,50 +209,25 @@ ${ritual.description ?? ""}
           </Box>
 
           {/* MESSAGES */}
-          <Box sx={{ flex: 1, p: 1.5, overflowY: "auto" }}>
+          <Box sx={{ flex: 1, overflowY: "auto", p: 1 }}>
             {messages.map((m, i) => (
-              <Box
-                key={i}
-                sx={{
-                  mb: 1,
-                  textAlign: m.sender === "user" ? "right" : "left",
-                }}
-              >
-                <Paper
-                  sx={{
-                    p: 1,
-                    display: "inline-block",
-                    bgcolor:
-                      m.sender === "user"
-                        ? "primary.light"
-                        : "grey.200",
-                  }}
-                >
-                  <Typography whiteSpace="pre-line" fontSize="0.9rem">
-                    {m.text}
-                  </Typography>
-                </Paper>
-              </Box>
+              <Typography key={i} whiteSpace="pre-line">
+                {m.text}
+              </Typography>
             ))}
             <div ref={scrollRef} />
           </Box>
 
           {/* INPUT */}
-          <Box sx={{ p: 1, display: "flex", gap: 1 }}>
+          <Box sx={{ display: "flex", p: 1 }}>
             <TextField
               fullWidth
               size="small"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  sendMessage();
-                }
-              }}
-              placeholder="gay / గాయత్రి / achamanam"
+              onKeyDown={(e) => e.key === "Enter" && sendMessage()}
             />
-            <Button variant="contained" onClick={sendMessage}>
+            <Button onClick={sendMessage}>
               <SendIcon />
             </Button>
           </Box>

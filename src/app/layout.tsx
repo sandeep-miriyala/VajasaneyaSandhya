@@ -2,6 +2,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
@@ -12,6 +13,9 @@ import ClientProviders from "@/components/ClientProviders";
 import InstallAppFab from "@/components/InstallAppFab";
 import NetworkStatus from "@/components/NetworkStatus";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+
+import SWRegister from "@/components/sw";
+
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -23,7 +27,7 @@ export const metadata: Metadata = {
   },
 
   description:
-    "శుక్ల యజుర్వేద వాజసనేయీ సంధ్యావందనం – పూర్తిగా ఆఫ్‌లైన్‌లో పనిచేసే PWA అప్లికేషన్. భక్తితో, సరళంగా, శాస్త్రీయంగా.",
+    "శుక్ల యజుర్వేద వాజసనేయీ సంధ్యావందనం – పూర్తిగా ఆఫ్‌లైన్‌లో పనిచేసే PWA అప్లికేషన్.",
 
   keywords: [
     "వాజసనేయీ సంధ్యావందనం",
@@ -33,7 +37,7 @@ export const metadata: Metadata = {
     "Telugu Sandhyavandanam",
     "Gayatri Mantra",
     "Hindu rituals app",
-    "PWA Sandhyavandanam"
+    "PWA Sandhyavandanam",
   ],
 
   authors: [{ name: "Sandeep Miriyala" }],
@@ -78,10 +82,14 @@ export const metadata: Metadata = {
     shortcut: "/favicon.png",
     apple: "/apple-touch-icon.png",
   },
-
-  themeColor: "#4f46e5",
 };
 
+/* ✅ Next.js 16 way */
+export const viewport = {
+  themeColor: "#4f46e5",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export default function RootLayout({
   children,
@@ -90,36 +98,18 @@ export default function RootLayout({
 }) {
   return (
     <html lang="te" suppressHydrationWarning>
-      <head>
-        {/* 🔑 Service worker registration for public/sw.js */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-                window.addEventListener('load', function () {
-                  navigator.serviceWorker
-                    .register('/sw.js')
-                    .catch(function (err) {
-                      console.error('SW registration failed', err);
-                    });
-                });
-              }
-            `,
-          }}
-        />
-      </head>
-
       <body className={inter.className}>
         <ClientProviders>
-          <NavBar />
+          <SWRegister />
 
+          <NavBar />
           <GlobalFontController />
 
           <main className="p-4 min-h-[70vh] telugu-content content-surface">
             {children}
-           
           </main>
-         <GoogleAnalytics />
+
+          <GoogleAnalytics />
           <Footer />
           <ScrollToTopButton />
           <InstallAppFab />

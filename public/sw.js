@@ -1,24 +1,19 @@
 /* ======================================================
-   🛕 Vajasaneya Sandhyā – FINAL SERVICE WORKER
-   Next.js App Router | Vercel | Offline-First (Safe)
-   Audio → Network-Only (FIXED)
+   🛕 Vajasaneya Sandhyā – FINAL SERVICE WORKER (v9)
+   AUTO CLEAN + AUTO UPDATE + NEXT SAFE
    ===================================================== */
 
-const CACHE_NAME = "vajasaneya-runtime-v6";
+const CACHE_NAME = "vajasaneya-runtime-v9";
 const OFFLINE_URL = "/offline.html";
 
 /* ================= INSTALL ================= */
 self.addEventListener("install", (event) => {
+  self.skipWaiting(); // 🔥 activate immediately
+
   event.waitUntil(
-    (async () => {
-      try {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.add(OFFLINE_URL); // must exist in /public
-      } catch (err) {
-        console.error("Offline page precache failed", err);
-      }
-      self.skipWaiting();
-    })()
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll([OFFLINE_URL]).catch(() => {});
+    })
   );
 });
 
@@ -26,16 +21,35 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      // 🔥 DELETE ALL OLD CACHES
       const keys = await caches.keys();
       await Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        keys.map((key) => {
+          if (key !== CACHE_NAME) {
+            return caches.delete(key);
+          }
+        })
       );
 
-      if (self.registration.navigationPreload) {
-        await self.registration.navigationPreload.enable();
+      // 🔥 TAKE CONTROL IMMEDIATELY
+      await self.clients.claim();
+
+      // 🔥 FORCE CLIENT REFRESH (SILENT UPDATE)
+      const clients = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+
+      for (const client of clients) {
+        client.navigate(client.url);
       }
 
-      await self.clients.claim();
+      // Navigation preload
+      if (self.registration.navigationPreload) {
+        try {
+          await self.registration.navigationPreload.enable();
+        } catch {}
+      }
     })()
   );
 });
@@ -46,41 +60,34 @@ self.addEventListener("fetch", (event) => {
 
   if (req.method !== "GET") return;
 
-  /* 🔊 AUDIO FILES → ALWAYS NETWORK (CRITICAL FIX) */
-  if (req.destination === "audio" || req.url.endsWith(".mp3")) {
+  const url = new URL(req.url);
+
+  /* ❌ Skip cross-origin */
+  if (url.origin !== self.location.origin) return;
+
+  /* 🚫 NEVER CACHE NEXT.JS FILES */
+  if (url.pathname.startsWith("/_next/")) {
+    return; // always network
+  }
+
+  /* 🔊 AUDIO → NETWORK ONLY */
+  if (req.destination === "audio" || url.pathname.endsWith(".mp3")) {
     event.respondWith(fetch(req));
     return;
   }
 
-  /* 🧭 PAGE NAVIGATION (HTML) */
+  /* 🧭 PAGE NAVIGATION */
   if (req.mode === "navigate") {
-    event.respondWith(
-      (async () => {
-        const cache = await caches.open(CACHE_NAME);
-        try {
-          const preload = await event.preloadResponse;
-          const response = preload || (await fetch(req));
-
-          if (response && response.ok) {
-            await cache.put(req, response.clone());
-          }
-          return response;
-        } catch {
-          const cached = await cache.match(req);
-          return cached || (await caches.match(OFFLINE_URL));
-        }
-      })()
-    );
+    event.respondWith(handleNavigation(req, event));
     return;
   }
 
-  /* ⚡ STATIC ASSETS – CACHE FIRST */
+  /* ⚡ STATIC SAFE CACHE */
   if (
-    req.url.includes("/_next/static/") ||
-    req.url.includes("/ritualsMantras/") ||
-    req.url.includes("/rituals/") ||
-    req.url.includes("/Fonts/") ||
-    req.url.includes("/tessdata/") ||
+    url.pathname.startsWith("/ritualsMantras/") ||
+    url.pathname.startsWith("/rituals/") ||
+    url.pathname.startsWith("/Fonts/") ||
+    url.pathname.startsWith("/tessdata/") ||
     req.destination === "image" ||
     req.destination === "style" ||
     req.destination === "font"
@@ -89,29 +96,56 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /* 🌐 EVERYTHING ELSE → NETWORK */
+  /* 🌐 DEFAULT */
+  event.respondWith(networkFirst(req));
 });
 
 /* ================= HELPERS ================= */
 
+async function handleNavigation(req, event) {
+  const cache = await caches.open(CACHE_NAME);
+
+  try {
+    const preload = await event.preloadResponse;
+    const network = preload || (await fetch(req));
+
+    if (network && network.ok) {
+      cache.put(req, network.clone());
+    }
+
+    return network;
+  } catch {
+    return (await cache.match(req)) || caches.match(OFFLINE_URL);
+  }
+}
+
 async function cacheFirst(req) {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(req);
+
   if (cached) return cached;
 
   try {
     const network = await fetch(req);
     if (network && network.ok) {
-      await cache.put(req, network.clone());
+      cache.put(req, network.clone());
     }
     return network;
   } catch {
-    return (
-      (await caches.match(OFFLINE_URL)) ||
-      new Response("Offline", {
-        status: 503,
-        headers: { "Content-Type": "text/plain" },
-      })
-    );
+    return caches.match(OFFLINE_URL);
+  }
+}
+
+async function networkFirst(req) {
+  const cache = await caches.open(CACHE_NAME);
+
+  try {
+    const network = await fetch(req);
+    if (network && network.ok) {
+      cache.put(req, network.clone());
+    }
+    return network;
+  } catch {
+    return cache.match(req) || caches.match(OFFLINE_URL);
   }
 }

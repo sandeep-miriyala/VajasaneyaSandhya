@@ -5,7 +5,7 @@ import WifiIcon from "@mui/icons-material/Wifi";
 import WifiOffIcon from "@mui/icons-material/WifiOff";
 
 export default function NetworkStatus() {
-  const [online, setOnline] = useState(true);
+  const [online, setOnline] = useState<boolean | null>(null); // ✅ FIX
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -21,6 +21,7 @@ export default function NetworkStatus() {
     };
 
     update();
+
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
 
@@ -29,6 +30,9 @@ export default function NetworkStatus() {
       window.removeEventListener("offline", update);
     };
   }, []);
+
+  // 🔥 VERY IMPORTANT (prevents hydration mismatch)
+  if (online === null) return null;
 
   if (!visible && online) return null;
 

@@ -1,13 +1,12 @@
-import { notFound } from 'next/navigation';
-import { shuklaYajurveda } from '@/data/veda/shuklayajurveda';
-import { GenralMantraClientContent } from './GenralClientContent';
-import type { Metadata } from 'next';
+import { notFound } from "next/navigation";
+import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
+import { GenralMantraClientContent } from "./GenralClientContent";
+import type { Metadata } from "next";
 
 export const revalidate = false;
 
-interface PageParams {
-  slug: string;
-}
+/* ===== Types ===== */
+type Params = Promise<{ slug: string }>;
 
 /* ===== Helper ===== */
 function getMantraData(slug: string) {
@@ -23,37 +22,41 @@ export async function generateStaticParams() {
 
 /* ===== Metadata ===== */
 export async function generateMetadata(
-  { params }: { params: PageParams }
+  { params }: { params: Params }
 ): Promise<Metadata> {
-  const mantra = getMantraData(params.slug);
+  const { slug } = await params;
+
+  const mantra = getMantraData(slug);
 
   return {
-    title: mantra ? mantra.title : 'Not Found',
+    title: mantra ? mantra.title : "Not Found",
   };
 }
 
 /* ===== Page ===== */
-export default function Page({
+export default async function Page({
   params,
 }: {
-  params: PageParams;
+  params: Params;
 }) {
-  const mantra = getMantraData(params.slug);
+  const { slug } = await params;
+
+  const mantra = getMantraData(slug);
 
   if (!mantra) {
     notFound();
   }
 
   const slugs = Object.keys(shuklaYajurveda);
-  const index = slugs.indexOf(params.slug);
+  const index = slugs.indexOf(slug);
 
-  const prevSlug =
-    index > 0 ? slugs[index - 1] : null;
+  // ✅ safer fallback
+  if (index === -1) notFound();
+
+  const prevSlug = index > 0 ? slugs[index - 1] : null;
 
   const nextSlug =
-    index < slugs.length - 1
-      ? slugs[index + 1]
-      : null;
+    index < slugs.length - 1 ? slugs[index + 1] : null;
 
   return (
     <GenralMantraClientContent
