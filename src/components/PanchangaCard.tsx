@@ -38,24 +38,26 @@ const AYANA_TE   = ["ఉత్తరాయణం","ఉత్తరాయణం",
 
 // Samvatsara — Ugadi based lookup
 // Key = Gregorian year, Value = [before Ugadi, after Ugadi]
+// PanchangaCard.tsx లో ఈ function fix చేయండి:
+
 const SAMVATSARA_BY_YEAR: Record<number, [string, string]> = {
-  2024: ["శోభకృత్",   "క్రోధి"],
-  2025: ["క్రోధి",    "సిద్ధార్థి"],
-  2026: ["సిద్ధార్థి","రౌద్రి"],
-  2027: ["రౌద్రి",    "దుర్మతి"],
+  2024: ["క్రోధి",     "విశ్వావసు"],   // before/after Ugadi Apr 9
+  2025: ["విశ్వావసు", "పరాభవ"],       // before/after Ugadi Mar 30
+  2026: ["పరాభవ",     "ప్లవంగ"],      // before/after Ugadi Mar 19 ✅
+  2027: ["ప్లవంగ",    "కీలక"],        // before/after Ugadi Apr 7
 };
-// Approximate Ugadi month-day for Telugu (Chaitra Shukla Pratipada ≈ Mar/Apr)
+
 const UGADI_APPROX: Record<number, string> = {
   2024: "2024-04-09",
   2025: "2025-03-30",
-  2026: "2026-04-18", // approx
+  2026: "2026-03-19",  // ✅ FIXED — April 18 కాదు, March 19!
   2027: "2027-04-07",
 };
 
 function getSamvatsara(date: Date): string {
   const y = date.getFullYear();
   const entry = SAMVATSARA_BY_YEAR[y];
-  if (!entry) return "సిద్ధార్థి"; // fallback
+  if (!entry) return "పరాభవ "; // fallback
   const ugadiStr = UGADI_APPROX[y];
   const ugadi = ugadiStr ? new Date(ugadiStr) : new Date(`${y}-04-01`);
   return date >= ugadi ? entry[1] : entry[0];
