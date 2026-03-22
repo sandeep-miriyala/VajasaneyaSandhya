@@ -309,6 +309,114 @@ function allMonths() {
 const isSpecialTithi = (tIdx: number) =>
   [0,7,10,11,14,23,24,29].includes(tIdx);
 
+
+// ══════════════════════════════════════════════
+// WHATSAPP FLYER DOWNLOAD (simple text card)
+// Opens print window — screenshot or Save as PDF → share on WhatsApp
+// Layout exactly matches sample: line-by-line Telugu text
+// ══════════════════════════════════════════════
+function downloadWhatsApp(dt: Date) {
+  const p      = calcForDate(dt);
+  const ugadi  = findUgadi(dt.getFullYear());
+  const isU    = dt.toDateString() === ugadi.toDateString();
+  const d      = dt.getDate();
+  const m      = MONTH_TE[dt.getMonth()];
+  const y      = dt.getFullYear();
+  const dateDisp = `${String(d).padStart(2,"0")}-${String(dt.getMonth()+1).padStart(2,"0")}-${y}`;
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Noto Sans Telugu',sans-serif;
+  background:#e5ddd5;
+  display:flex;justify-content:center;align-items:flex-start;
+  padding:20px;min-height:100vh;
+}
+.card{
+  width:400px;
+  background:#fff;
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 4px 20px rgba(0,0,0,.18);
+}
+.card-header{
+  background:#128c7e;
+  padding:16px 18px 12px;
+  text-align:center;
+}
+.blessing{color:#a7f3d0;font-size:13px;font-weight:700;letter-spacing:1px;margin-bottom:5px}
+.date-line{color:#fff;font-size:19px;font-weight:900;line-height:1.3}
+.samvat-line{color:#d1fae5;font-size:12px;margin-top:5px}
+.card-body{padding:10px 16px 8px}
+.line{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:5px 0;border-bottom:1px solid #f0f0f0;gap:8px;
+}
+.line:last-child{border-bottom:none}
+.lbl{font-size:12.5px;color:#555;font-weight:700;flex-shrink:0;min-width:112px}
+.val{font-size:13px;color:#111;font-weight:600;text-align:right;flex:1;line-height:1.5}
+.next{font-size:11px;color:#888;display:block}
+.gap{height:6px;background:#f7f7f7;margin:0 -16px;border-top:1px solid #eee;border-bottom:1px solid #eee}
+.card-footer{
+  background:#128c7e;
+  padding:10px 16px;
+  text-align:center;
+}
+.shubham{color:#fff;font-size:16px;font-weight:900;letter-spacing:1px}
+.warn{color:#a7f3d0;font-size:9px;margin-top:3px}
+@media print{
+  body{padding:0;background:#e5ddd5}
+  .card{box-shadow:none}
+  @page{margin:8mm;size:A5}
+}
+</style></head><body>
+<div class="card">
+  <div class="card-header">
+    <div class="blessing">🙏 శ్రీ గురుభ్యో నమః 🙏</div>
+    <div class="date-line">${p.vara} (${p.varaLong})${isU ? " 🌸" : ""}</div>
+    <div class="samvat-line">శ్రీ ${p.samvatsara} నామ సంవత్సరం</div>
+  </div>
+  <div class="card-body">
+    <div class="line"><span class="lbl">అయనం / ఋతువు</span><span class="val">${p.ayana}, ${p.ritu} ఋతువు</span></div>
+    <div class="line"><span class="lbl">మాసం / పక్షం</span><span class="val">${p.masa} మాసము, ${p.paksha}</span></div>
+    <div class="gap"></div>
+    <div class="line"><span class="lbl">తిధి</span><span class="val">${p.pakshaS} ${p.tithi} — ${p.tithiEnd}<span class="next">తదుపరి: ${p.tithiNext}</span></span></div>
+    <div class="line"><span class="lbl">నక్షత్రం</span><span class="val">${p.nak} — ${p.nakEnd}<span class="next">తదుపరి: ${p.nakNext}</span></span></div>
+    <div class="line"><span class="lbl">యోగం</span><span class="val">${p.yoga}<span class="next">తదుపరి: ${p.yogaNext}</span></span></div>
+    <div class="line"><span class="lbl">కరణం</span><span class="val">${p.karana}<span class="next">తదుపరి: ${p.karana2}</span></span></div>
+    <div class="gap"></div>
+    <div class="line"><span class="lbl">వర్జ్యము</span><span class="val">${p.varjyam}</span></div>
+    <div class="line"><span class="lbl">అమృతకాలం</span><span class="val">${p.amritakalam}</span></div>
+    <div class="line"><span class="lbl">దుర్ముహూర్తం</span><span class="val">${p.durmuhurtam}</span></div>
+    <div class="gap"></div>
+    <div class="line"><span class="lbl">సూర్యరాశి</span><span class="val">${p.sunRashi}</span></div>
+    <div class="line"><span class="lbl">చంద్రరాశి</span><span class="val">${p.moonRashi}</span></div>
+    <div class="gap"></div>
+    <div class="line"><span class="lbl">రాహుకాలము</span><span class="val">${p.rahuKaal}</span></div>
+    <div class="line"><span class="lbl">యమగండము</span><span class="val">${p.yamaGanda}</span></div>
+    <div class="line"><span class="lbl">గుళికకాలము</span><span class="val">${p.guliKaal}</span></div>
+    <div class="gap"></div>
+    <div class="line"><span class="lbl">సూర్యోదయం</span><span class="val">${p.sunrise}</span></div>
+    <div class="line"><span class="lbl">సూర్యాస్తమయం</span><span class="val">${p.sunset}</span></div>
+  </div>
+  <div class="card-footer">
+    <div class="shubham">${dateDisp} శుభమస్తు 🙏</div>
+    <div class="warn">* AI generated — DrikPanchang తో verify చేయండి</div>
+  </div>
+</div>
+<script>
+  document.fonts.ready.then(() => { window.print(); });
+<\/script>
+</body></html>`;
+
+  const win = window.open("", "_blank", "width=480,height:900");
+  if (!win) { alert("Popup blocked — allow popups and try again"); return; }
+  win.document.write(html);
+  win.document.close();
+}
+
 // ══════════════════════════════════════════════
 // POSTER DOWNLOAD (1080×1080, WCAG black/white)
 // ══════════════════════════════════════════════
@@ -502,6 +610,9 @@ function PanchangaPopup({ dt, onClose }: { dt: Date; onClose: () => void }) {
               )}
             </div>
             <div className="flex gap-2 ml-2">
+              <button onClick={() => downloadWhatsApp(dt)}
+                className="bg-white/20 hover:bg-white/35 rounded-full w-9 h-9 flex items-center justify-center text-white text-sm font-bold"
+                title="WhatsApp Flyer">💬</button>
               <button onClick={() => downloadPoster(dt)}
                 className="bg-white/20 hover:bg-white/35 rounded-full w-9 h-9 flex items-center justify-center text-white text-sm font-bold"
                 title="పోస్టర్ డౌన్లోడ్">🖼️</button>
@@ -771,7 +882,7 @@ export default function PanchangaCalendar() {
         style={{ background: "linear-gradient(135deg,#7c2d12,#c2410c,#d97706)" }}>
         <div className="px-5 pt-5 pb-3 flex items-start justify-between">
           <div>
-            <p className="text-amber-200 text-xs font-semibold"> శ్రీ గురుభ్యో నమః</p>
+            <p className="text-amber-200 text-xs font-semibold">🙏 శ్రీ గురుభ్యో నమః</p>
             <h1 className="text-white font-black text-xl mt-0.5">పంచాంగం కేలండర్</h1>
             <p className="text-amber-200 text-xs mt-0.5">శ్రీ {samv} నామ సంవత్సరం</p>
             <p className="text-amber-100/60 text-xs">మార్చి 2026 — ఏప్రిల్ 2028</p>
@@ -821,7 +932,11 @@ export default function PanchangaCalendar() {
               {now.toLocaleDateString("te-IN", { weekday:"long", day:"numeric", month:"long" })}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
+            <button onClick={() => downloadWhatsApp(now)}
+              className="text-xs text-green-700 font-semibold bg-green-50 border border-green-200 rounded-xl px-3 py-1.5 hover:bg-green-100 transition">
+              💬 WhatsApp
+            </button>
             <button onClick={() => downloadPoster(now)}
               className="text-xs text-gray-600 font-semibold bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 hover:bg-gray-100 transition">
               🖼️ పోస్టర్
