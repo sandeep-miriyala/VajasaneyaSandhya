@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>పంచాంగం పోస్టర్</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700;900&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#f5f5f5;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:24px 16px;
+  font-family:'Noto Sans Telugu',sans-serif;
+}
+
+/* ── Controls ── */
+.controls{
+  display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+  margin-bottom:24px;
+}
+.ctrl-group{display:flex;flex-direction:column;gap:4px;align-items:center}
+.ctrl-group label{color:#111;font-size:11px;letter-spacing:.5px;text-transform:uppercase;font-weight:600}
+input[type=date]{
+  background:#fff;border:2px solid #111;color:#111;
+  padding:8px 12px;border-radius:8px;font-size:14px;cursor:pointer;
+  font-family:'Noto Sans Telugu',sans-serif;
+}
+.btn{
+  padding:10px 24px;border-radius:10px;font-size:14px;font-weight:700;
+  cursor:pointer;border:2px solid #111;transition:all .2s;
+  font-family:'Noto Sans Telugu',sans-serif;
+}
+.btn-dl{background:#111;color:#fff;}
+.btn-dl:hover{background:#333;}
+.btn-refresh{background:#fff;color:#111;}
+.btn-refresh:hover{background:#f0f0f0;}
+
+/* ── Poster ── */
+#poster{
+  width:1080px;
+  height:1080px;
+  position:relative;
+  overflow:hidden;
+  background:#ffffff;
+  flex-shrink:0;
+  transform-origin:top center;
+}
+
+/* Top/bottom border */
+.top-strip{
+  position:absolute;top:0;left:0;right:0;height:8px;
+  background:#111;
+}
+.bottom-strip{
+  position:absolute;bottom:0;left:0;right:0;height:8px;
+  background:#111;
+}
+.left-strip{
+  position:absolute;top:0;left:0;bottom:0;width:8px;
+  background:#111;
+}
+.right-strip{
+  position:absolute;top:0;right:0;bottom:0;width:8px;
+  background:#111;
+}
+
+/* Header */
+.header{
+  position:absolute;top:24px;left:24px;right:24px;
+  border-bottom:2px solid #111;
+  padding-bottom:14px;
+}
+.header-blessing{
+  font-size:13px;color:#444;letter-spacing:2px;margin-bottom:4px;
+  font-weight:600;
+}
+.header-row{display:flex;align-items:flex-end;justify-content:space-between;}
+.header-title{
+  font-family:'Cinzel',serif;
+  font-size:56px;font-weight:900;
+  color:#111;
+  letter-spacing:6px;
+  line-height:1;
+}
+.header-right{text-align:right}
+.header-samvat{
+  font-size:15px;color:#111;font-weight:700;
+  margin-bottom:4px;
+}
+.header-sub{font-size:13px;color:#555;}
+
+/* Date band */
+.date-band{
+  position:absolute;top:168px;left:24px;right:24px;
+  background:#111;
+  padding:18px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.date-main{font-size:32px;font-weight:900;color:#fff;line-height:1}
+.date-vara{font-size:16px;color:#ccc;margin-top:5px}
+.date-right{text-align:right}
+.date-en{font-family:'Cinzel',serif;font-size:20px;color:#fff;font-weight:700}
+.date-day{font-size:13px;color:#aaa;margin-top:4px}
+
+/* Main grid */
+.main-grid{
+  position:absolute;
+  top:268px;left:24px;right:24px;bottom:56px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr 1fr;
+  gap:12px;
+}
+
+/* Card */
+.card{
+  border:2px solid #111;
+  padding:14px 18px;
+  background:#fff;
+}
+.card-title{
+  font-size:11px;color:#111;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:10px;
+  border-bottom:1px solid #111;
+  padding-bottom:7px;
+}
+
+/* Panchanga rows */
+.pancha-row{
+  display:flex;align-items:baseline;justify-content:space-between;
+  padding:5px 0;
+  border-bottom:1px solid #e5e5e5;
+}
+.pancha-row:last-child{border-bottom:none}
+.pancha-label{font-size:12px;color:#555;min-width:72px;font-weight:600}
+.pancha-val{font-size:15px;color:#111;font-weight:700;text-align:right;flex:1}
+.pancha-time{font-size:10px;color:#333;text-align:right;margin-top:1px}
+.pancha-next{font-size:10px;color:#555;text-align:right}
+
+/* Kala grid */
+.kala-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 12px;
+  border:1px solid #ccc;
+  margin-bottom:6px;
+}
+.kala-item:last-child{margin-bottom:0}
+.kala-rahu{border-left:4px solid #111}
+.kala-yama{border-left:4px solid #555}
+.kala-guli{border-left:4px solid #999}
+.kala-label{font-size:12px;font-weight:700;color:#111}
+.kala-val{font-size:12px;color:#333;font-family:monospace}
+
+/* Muhurta */
+.muhu-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:5px 0;border-bottom:1px solid #e5e5e5;
+}
+.muhu-item:last-child{border-bottom:none}
+.muhu-label{font-size:11px;color:#333;font-weight:700}
+.muhu-val{font-size:11px;color:#111;text-align:right}
+
+/* Rashi boxes */
+.rashi-row{display:flex;gap:8px;margin-bottom:10px}
+.rashi-box{
+  flex:1;text-align:center;
+  border:1px solid #ccc;
+  padding:10px 6px;
+}
+.rashi-lbl{font-size:10px;color:#555;font-weight:600}
+.rashi-name{font-size:15px;color:#111;font-weight:900;margin-top:3px}
+
+/* Sun info */
+.sun-row{display:flex;gap:8px;margin-bottom:10px}
+.sun-box{
+  flex:1;text-align:center;
+  border:1px solid #111;
+  padding:10px 6px;
+  background:#111;
+}
+.sun-lbl{font-size:10px;color:#aaa;font-weight:600}
+.sun-val{font-size:18px;color:#fff;font-weight:900;margin-top:3px;font-family:'Cinzel',serif}
+
+/* Footer */
+.footer{
+  position:absolute;bottom:16px;left:24px;right:24px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.footer-warn{font-size:11px;color:#555;font-weight:600}
+.footer-site{font-size:11px;color:#111;font-weight:700;letter-spacing:.5px}
+
+/* Divider label */
+.section-divider{
+  font-size:10px;color:#555;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;
+  border-bottom:1px solid #ccc;
+  padding-bottom:5px;margin:8px 0 6px;
+}
+
+@media(max-width:1140px){
+  #poster{transform:scale(0.75)}
+  #poster-wrap{height:810px}
+}
+@media(max-width:860px){
+  #poster{transform:scale(0.5)}
+  #poster-wrap{height:540px}
+}
+@media(max-width:580px){
+  #poster{transform:scale(0.35)}
+  #poster-wrap{height:378px}
+}
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="ctrl-group">
+    <label>తేదీ ఎంచుకోండి</label>
+    <input type="date" id="datePicker">
+  </div>
+  <div class="ctrl-group" style="justify-content:flex-end;padding-top:18px">
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-refresh" onclick="renderPoster()">🔄 నవీకరించు</button>
+      <button class="btn btn-dl" onclick="downloadPoster()">⬇️ డౌన్లోడ్ PNG</button>
+    </div>
+  </div>
+</div>
+
+<div id="poster-wrap" style="display:flex;justify-content:center">
+<div id="poster">
+  <div class="top-strip"></div>
+  <div class="bottom-strip"></div>
+  <div class="left-strip"></div>
+  <div class="right-strip"></div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-blessing">శ్రీ గురుభ్యో నమః</div>
+    <div class="header-row">
+      <div class="header-title">PANCHĀNGAM</div>
+      <div class="header-right">
+        <div class="header-samvat" id="h-samvat"></div>
+        <div class="header-sub">వాజసనేయీ సంధ్యావందనం</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATE BAND -->
+  <div class="date-band">
+    <div>
+      <div class="date-main" id="d-telugu"></div>
+      <div class="date-vara" id="d-vara"></div>
+    </div>
+    <div class="date-right">
+      <div class="date-en" id="d-en"></div>
+      <div class="date-day" id="d-ayana"></div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- Card 1: పంచాంగం అంగాలు -->
+    <div class="card">
+      <div class="card-title">పంచాంగం అంగాలు</div>
+      <div id="pancha-rows"></div>
+    </div>
+
+    <!-- Card 2: రాశులు + సూర్యోదయం -->
+    <div class="card">
+      <div class="card-title">రాశులు &amp; సూర్యోదయం</div>
+      <div class="rashi-row">
+        <div class="rashi-box">
+          <div class="rashi-lbl">సూర్యరాశి</div>
+          <div class="rashi-name" id="r-sun"></div>
+        </div>
+        <div class="rashi-box">
+          <div class="rashi-lbl">చంద్రరాశి</div>
+          <div class="rashi-name" id="r-moon"></div>
+        </div>
+      </div>
+      <div class="sun-row">
+        <div class="sun-box">
+          <div class="sun-lbl">సూర్యోదయం</div>
+          <div class="sun-val" id="r-rise"></div>
+        </div>
+        <div class="sun-box">
+          <div class="sun-lbl">సూర్యాస్తమయం</div>
+          <div class="sun-val" id="r-set"></div>
+        </div>
+      </div>
+      <div class="section-divider">శుభ ముహూర్తాలు</div>
+      <div id="muhu-rows"></div>
+    </div>
+
+    <!-- Card 3: అశుభ కాలాలు -->
+    <div class="card" style="grid-column:1/2">
+      <div class="card-title">అశుభ కాలాలు</div>
+      <div id="kala-rows"></div>
+    </div>
+
+    <!-- Card 4: మాసం / ఋతువు -->
+    <div class="card" style="grid-column:2/3">
+      <div class="card-title">కాలమానం</div>
+      <div id="kala-masa"></div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-warn">* AI generated — DrikPanchang తో manually verify చేయండి</div>
+    <div class="footer-site">vajasaneyasandhya.vercel.app</div>
+  </div>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// TELUGU DATA
+// ════════════════════════════════════════════
+const VARA_FULL   = ["ఆదివారం","సోమవారం","మంగళవారం","బుధవారం","గురువారం","శుక్రవారం","శనివారం"];
+const VARA_TE_LONG= ["భాను వాసరే","సోమ వాసరే","మంగళ వాసరే","బుధ వాసరే","గురు వాసరే","శుక్ర వాసరే","శని వాసరే"];
+const TITHI_TE = [
+  "పాడ్యమి","విదియ","తదియ","చవితి","పంచమి","షష్ఠి","సప్తమి","అష్టమి","నవమి","దశమి",
+  "ఏకాదశి","ద్వాదశి","త్రయోదశి","చతుర్దశి","పౌర్ణమి",
+  "పాడ్యమి","విదియ","తదియ","చవితి","పంచమి","షష్ఠి","సప్తమి","అష్టమి","నవమి","దశమి",
+  "ఏకాదశి","ద్వాదశి","త్రయోదశి","చతుర్దశి","అమావాస్య",
+];
+const NAK_TE = [
+  "అశ్వని","భరణి","కృత్తిక","రోహిణి","మృగశిర","ఆర్ద్ర","పునర్వసు","పుష్యమి","ఆశ్లేష","మఖ",
+  "పూర్వ ఫల్గుణి","ఉత్తర ఫల్గుణి","హస్త","చిత్త","స్వాతి","విశాఖ","అనూరాధ","జ్యేష్ఠ",
+  "మూల","పూర్వాషాఢ","ఉత్తరాషాఢ","శ్రవణ","ధనిష్ఠ","శతభిష","పూర్వాభాద్ర","ఉత్తరాభాద్ర","రేవతి",
+];
+const YOGA_TE = [
+  "విష్కంభ","ప్రీతి","ఆయుష్మాన్","సౌభాగ్య","శోభన","అతిగండ","సుకర్మ","ధృతి","శూల","గండ",
+  "వృద్ధి","ధ్రువ","వ్యాఘాత","హర్షణ","వజ్ర","సిద్ధి","వ్యతీపాత","వరీయాన్","పరిఘ","శివ",
+  "సిద్ధ","సాధ్య","శుభ","శుక్ల","బ్రహ్మ","ఇంద్ర","వైధృతి",
+];
+const KARANA_TE = ["బవ","బాలవ","కౌలవ","తైతిల","గర","వణిజ","విష్టి","శకుని","చతుష్పాద","నాగ","కింస్తుఘ్న"];
+const MASA_TE   = ["చైత్ర","వైశాఖ","జ్యేష్ఠ","ఆషాఢ","శ్రావణ","భాద్రపద","ఆశ్వయుజ","కార్తీక","మార్గశిర","పుష్య","మాఘ","ఫాల్గుణ"];
+const RASHI_TE  = ["మేషం","వృషభం","మిధునం","కర్కాటకం","సింహం","కన్య","తుల","వృశ్చికం","ధనుస్సు","మకరం","కుంభం","మీనం"];
+const RITU_TE   = ["వసంత","వసంత","గ్రీష్మ","గ్రీష్మ","వర్ష","వర్ష","శరద్","శరద్","హేమంత","హేమంత","శిశిర","శిశిర"];
+const AYANA_TE  = ["ఉత్తరాయణం","ఉత్తరాయణం","ఉత్తరాయణం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","ఉత్తరాయణం","ఉత్తరాయణం","ఉత్తరాయణం"];
+const SAMVATSARA= ["ప్రభవ","విభవ","శుక్ల","ప్రమోదూత","ప్రజోత్పత్తి","అంగీరస","శ్రీముఖ","భావ","యువ","ధాత","ఈశ్వర","బహుధాన్య","ప్రమాది","విక్రమ","వృష","చిత్రభాను","స్వభాను","తారణ","పార్థివ","వ్యయ","సర్వజిత్","సర్వధారి","విరోధి","వికృతి","ఖర","నందన","విజయ","జయ","మన్మధ","దుర్ముఖి","హేవిళంబి","విళంబి","వికారి","శార్వరి","ప్లవ","శుభకృత్","శోభకృత్","క్రోధి","విశ్వావసు","పరాభవ","ప్లవంగ","కీలక","సౌమ్య","సాధారణ","విరోధకృత్","పరీధావి","ప్రమాదీచ","ఆనంద","రాక్షస","నల","పింగళ","కాళయుక్తి","సిద్ధార్థి","రౌద్రి","దుర్మతి","దుందుభి","రుధిరోద్గారి","రక్తాక్షి","క్రోధన","అక్షయ"];
+const RAHU_SLOT   = [8,2,7,5,6,4,3];
+const YAMA_SLOT   = [5,4,3,2,1,7,6];
+const GULIKA_SLOT = [7,6,5,4,3,2,1];
+const VARJYA_OFF  = [6.50,7.25,8.00,5.75,6.50,7.25,8.00,5.75,6.50,7.25,8.00,5.75,6.50,7.25,8.00,5.75,6.50,7.25,8.00,5.75,6.50,7.25,8.00,5.75,6.50,7.25,8.00];
+const AMRITA_OFF  = [1.00,1.75,2.50,3.25,4.00,4.75,5.50,6.25,7.00,7.75,8.50,9.25,10.0,10.75,11.5,0.25,1.00,1.75,2.50,3.25,4.00,4.75,5.50,6.25,7.00,7.75,8.50];
+const DURMUHU_OFF = [3.50,6.00,7.00,5.00,4.50,5.50,4.00];
+const TE_MONTHS   = ["జనవరి","ఫిబ్రవరి","మార్చి","ఏప్రిల్","మే","జూన్","జులై","ఆగస్టు","సెప్టెంబర్","అక్టోబర్","నవంబర్","డిసెంబర్"];
+
+// ════════════════════════════════════════════
+// ASTRONOMY
+// ════════════════════════════════════════════
+const toRad  = d => d * Math.PI / 180;
+const mod360 = x => ((x % 360) + 360) % 360;
+
+function julianDay(dt) {
+  const Y = dt.getUTCFullYear(), M = dt.getUTCMonth() + 1;
+  const D = dt.getUTCDate() + dt.getUTCHours()/24 + dt.getUTCMinutes()/1440;
+  const A = Math.floor(Y/100), B = 2 - A + Math.floor(A/4);
+  return Math.floor(365.25*(Y+4716)) + Math.floor(30.6001*(M+1)) + D + B - 1524.5;
+}
+
+function sunLon(jd) {
+  const T = (jd-2451545)/36525;
+  const L0 = mod360(280.46646 + 36000.76983*T);
+  const M  = mod360(357.52911 + 35999.05029*T), Mr = toRad(M);
+  return mod360(L0 + (1.914602 - 0.004817*T)*Math.sin(Mr) + 0.019993*Math.sin(2*Mr) + 0.000289*Math.sin(3*Mr));
+}
+
+function moonLon(jd) {
+  const T=jd-2451545, t=T/36525, t2=t*t, t3=t2*t, t4=t3*t;
+  const Lp=mod360(218.3164477+481267.88123421*t-0.0015786*t2+t3/538841-t4/65194000);
+  const D =mod360(297.8501921+445267.1114034*t-0.0018819*t2+t3/545868-t4/113065000);
+  const M =mod360(357.5291092+35999.0502909*t-0.0001536*t2+t3/24490000);
+  const Mp=mod360(134.9633964+477198.8675055*t+0.0087414*t2+t3/69699-t4/14712000);
+  const F =mod360(93.2720950+483202.0175233*t-0.0036539*t2-t3/3526000+t4/863310000);
+  const A1=mod360(119.75+131.849*t), A2=mod360(53.09+479264.290*t);
+  const E=1-0.002516*t-0.0000074*t2, E2=E*E, r=toRad;
+  const terms=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,-596],[4,0,1,0,549],[0,0,4,0,537],[4,-1,0,0,520],[1,0,-2,0,-487]];
+  let SL=0;
+  for(const [dD,dM,dMp,dF,c] of terms){
+    let cc=c;
+    if(Math.abs(dM)===1) cc*=E; else if(Math.abs(dM)===2) cc*=E2;
+    SL+=cc*Math.sin(r(dD*D+dM*M+dMp*Mp+dF*F));
+  }
+  SL+=3958*Math.sin(r(A1))+1962*Math.sin(r(Lp-F))+318*Math.sin(r(A2));
+  return mod360(Lp+SL/1000000);
+}
+
+function ayanamsa(jd){ return 23.85022 + 0.013643*((jd-2451545)/36525); }
+
+// Ugadi cache
+const _uc={};
+function findUgadi(year){
+  if(_uc[year]) return _uc[year];
+  let d=new Date(Date.UTC(year,1,10));
+  for(let i=0;i<70;i++){
+    const jd=julianDay(d), ay=ayanamsa(jd);
+    const sL=mod360(sunLon(jd)-ay), mL=mod360(moonLon(jd)-ay);
+    const diff=mod360(mL-sL);
+    if((sL>=330||sL<30)&&diff>=0&&diff<13){ _uc[year]=new Date(d); return _uc[year]; }
+    d=new Date(d.getTime()+86400000);
+  }
+  _uc[year]=new Date(Date.UTC(year,2,25));
+  return _uc[year];
+}
+
+function getSamvatsara(dt){
+  const ugadi=findUgadi(dt.getFullYear());
+  const shaka=dt>=ugadi ? dt.getFullYear()-78 : dt.getFullYear()-79;
+  return SAMVATSARA[((shaka-1909)%60+60)%60];
+}
+
+function getTeluguMasaIdx(dt){
+  const ugadi=findUgadi(dt.getFullYear());
+  const ugadiBase=dt>=ugadi ? ugadi : findUgadi(dt.getFullYear()-1);
+  let masa=0, cursor=new Date(ugadiBase);
+  for(let m=0;m<13;m++){
+    const next=new Date(cursor.getTime()+29.5*86400000);
+    if(next>dt) break;
+    masa=m+1; cursor=next;
+  }
+  return masa%12;
+}
+
+function getSunriseSunset(dt){
+  const lat=17.385, lon=78.486, tz=5.5;
+  const jd=julianDay(new Date(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate(),6)));
+  const n=jd-2451545;
+  const L=mod360(280.46+0.9856474*n), g=mod360(357.528+0.9856003*n);
+  const lam=mod360(L+1.915*Math.sin(toRad(g))+0.020*Math.sin(toRad(2*g)));
+  const eps=23.439-0.0000004*n;
+  const RA=Math.atan2(Math.cos(toRad(eps))*Math.sin(toRad(lam)),Math.cos(toRad(lam)))*180/Math.PI;
+  const dec=Math.asin(Math.sin(toRad(eps))*Math.sin(toRad(lam)))*180/Math.PI;
+  const eot=(L-RA)*4;
+  const ha=Math.acos((Math.sin(toRad(-0.833))-Math.sin(toRad(lat))*Math.sin(toRad(dec)))/(Math.cos(toRad(lat))*Math.cos(toRad(dec))))*180/Math.PI;
+  const noon=12-eot/60-(lon-tz*15)/15;
+  return {sr:noon-ha/15, ss:noon+ha/15};
+}
+
+function fmtHHMM(h){
+  const hh=((Math.floor(h)%24)+24)%24, mm=Math.round((h-Math.floor(h))*60)%60;
+  return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+}
+function fmtT(h){
+  const hh24=((Math.floor(h)%24)+24)%24, mm=Math.round((h-Math.floor(h))*60)%60;
+  const suf=hh24>=18?'రా':hh24>=12?'సా':hh24>=6?'ఉ':'రా';
+  const hh12=hh24%12||12;
+  return `${suf} ${String(hh12).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+}
+function fmtRange(s,e){ return `${fmtT(s)} - ${fmtT(e)} వరకు`; }
+
+function slotTime(sr,ss,slot){
+  const h=(ss-sr)/8, s=sr+(slot-1)*h, e=s+h;
+  const fmt=v=>{
+    const hh=Math.floor(v)%12||12, mm=Math.round((v%1)*60);
+    return `${Math.floor(v)>=12?'సా':'ఉ'} ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+  };
+  return `${fmt(s)} - ${fmt(e)}`;
+}
+function endTimeStr(hrs){
+  const d=new Date(Date.now()+hrs*3600000);
+  const h=d.getHours(), m=d.getMinutes();
+  const suf=h>=18?'రా':h>=12?'సా':'ఉ';
+  return `${suf} ${String(h%12||12).padStart(2,'0')}:${String(m).padStart(2,'0')} వరకు`;
+}
+
+function calcForDate(dt){
+  const utc=new Date(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate(),0,30));
+  const jd=julianDay(utc), ay=ayanamsa(jd);
+  const sL=mod360(sunLon(jd)-ay), mL=mod360(moonLon(jd)-ay);
+  const diff=mod360(mL-sL);
+  const tIdx=Math.floor(diff/12)%30;
+  const nIdx=Math.floor(mL/(360/27))%27;
+  const yIdx=Math.floor(mod360(sL+mL)/(360/27))%27;
+  const kIdx=Math.floor(diff/6)%11;
+  const solarMIdx=Math.floor(sL/30)%12;
+  const mIdx=getTeluguMasaIdx(dt);
+  const vIdx=dt.getDay();
+  const {sr,ss}=getSunriseSunset(dt);
+  return {
+    vara:VARA_FULL[vIdx], varaLong:VARA_TE_LONG[vIdx], vIdx,
+    tithi:TITHI_TE[tIdx], tithiNext:TITHI_TE[(tIdx+1)%30],
+    tithiEnd:endTimeStr(((12-(diff%12))/12)*23.6),
+    paksha:tIdx<15?'శుక్ల పక్షం':'కృష్ణ పక్షం',
+    pakshaS:tIdx<15?'శు':'కృ',
+    nak:NAK_TE[nIdx], nakNext:NAK_TE[(nIdx+1)%27],
+    nakEnd:endTimeStr((1-(mL%(360/27))/(360/27))*0.93*24),
+    yoga:YOGA_TE[yIdx], yogaNext:YOGA_TE[(yIdx+1)%27],
+    karana:KARANA_TE[kIdx], karana2:KARANA_TE[(kIdx+1)%11],
+    masa:MASA_TE[mIdx], ritu:RITU_TE[mIdx], ayana:AYANA_TE[mIdx],
+    sunRashi:RASHI_TE[solarMIdx],
+    moonRashi:RASHI_TE[Math.floor(mL/30)%12],
+    samvatsara:getSamvatsara(dt),
+    sunrise:fmtHHMM(sr), sunset:fmtHHMM(ss),
+    rahuKaal:slotTime(sr,ss,RAHU_SLOT[vIdx]),
+    yamaGanda:slotTime(sr,ss,YAMA_SLOT[vIdx]),
+    guliKaal:slotTime(sr,ss,GULIKA_SLOT[vIdx]),
+    varjyam:fmtRange(sr+VARJYA_OFF[nIdx], sr+VARJYA_OFF[nIdx]+1.8),
+    amritakalam:fmtRange(sr+AMRITA_OFF[nIdx], sr+AMRITA_OFF[nIdx]+1.6),
+    durmuhurtam:fmtRange(sr+DURMUHU_OFF[vIdx], sr+DURMUHU_OFF[vIdx]+0.8),
+  };
+}
+
+// ════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════
+function renderPoster(){
+  const picker=document.getElementById('datePicker');
+  const dt=picker.value ? new Date(picker.value+'T06:00:00') : new Date();
+  const p=calcForDate(dt);
+  const ugadi=findUgadi(dt.getFullYear());
+  const isUgadi=dt.toDateString()===ugadi.toDateString();
+
+  // Header
+  document.getElementById('h-samvat').textContent=`శ్రీ ${p.samvatsara} నామ సంవత్సరం`;
+
+  // Date band
+  document.getElementById('d-telugu').textContent=
+    `${dt.getDate()} ${TE_MONTHS[dt.getMonth()]} ${dt.getFullYear()}${isUgadi?' 🌸':''}`;
+  document.getElementById('d-vara').textContent=`${p.vara} (${p.varaLong})`;
+  document.getElementById('d-en').textContent=
+    dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('d-ayana').textContent=`${p.ayana} | ${p.ritu} ఋతువు`;
+
+  // Panchanga rows
+  const panchaRows=[
+    {label:'తిధి',   val:`${p.pakshaS} ${p.tithi}`, time:p.tithiEnd, next:`తదుపరి: ${p.tithiNext}`},
+    {label:'నక్షత్రం',val:p.nak,                    time:p.nakEnd,   next:`తదుపరి: ${p.nakNext}`},
+    {label:'యోగం',   val:p.yoga,                    time:'',         next:`తదుపరి: ${p.yogaNext}`},
+    {label:'కరణం',   val:p.karana,                  time:'',         next:`తదుపరి: ${p.karana2}`},
+  ];
+  document.getElementById('pancha-rows').innerHTML=panchaRows.map(r=>`
+    <div class="pancha-row">
+      <div>
+        <div class="pancha-label">${r.label}</div>
+        <div style="font-size:9px;color:#333">${r.next}</div>
+      </div>
+      <div>
+        <div class="pancha-val">${r.val}</div>
+        ${r.time?`<div class="pancha-time">${r.time}</div>`:''}
+      </div>
+    </div>`).join('');
+
+  // Rashis
+  document.getElementById('r-sun').textContent=p.sunRashi;
+  document.getElementById('r-moon').textContent=p.moonRashi;
+  document.getElementById('r-rise').textContent=p.sunrise;
+  document.getElementById('r-set').textContent=p.sunset;
+
+  // Muhurtas
+  document.getElementById('muhu-rows').innerHTML=`
+    <div class="muhu-item muhu-varjya">
+      <span class="muhu-label">వర్జ్యము</span>
+      <span class="muhu-val">${p.varjyam}</span>
+    </div>
+    <div class="muhu-item muhu-amrita">
+      <span class="muhu-label">అమృతకాలం</span>
+      <span class="muhu-val">${p.amritakalam}</span>
+    </div>
+    <div class="muhu-item muhu-dur">
+      <span class="muhu-label">దుర్ముహూర్తం</span>
+      <span class="muhu-val">${p.durmuhurtam}</span>
+    </div>`;
+
+  // Kala
+  document.getElementById('kala-rows').innerHTML=`
+    <div class="kala-item kala-rahu">
+      <span class="kala-label">రాహుకాలము</span>
+      <span class="kala-val">${p.rahuKaal}</span>
+    </div>
+    <div class="kala-item kala-yama">
+      <span class="kala-label">యమగండము</span>
+      <span class="kala-val">${p.yamaGanda}</span>
+    </div>
+    <div class="kala-item kala-guli">
+      <span class="kala-label">గుళికకాలము</span>
+      <span class="kala-val">${p.guliKaal}</span>
+    </div>`;
+
+  // Masa kalaMana
+  document.getElementById('kala-masa').innerHTML=`
+    <div class="pancha-row"><div class="pancha-label">మాసం</div><div class="pancha-val">${p.masa} మాసము</div></div>
+    <div class="pancha-row"><div class="pancha-label">పక్షం</div><div class="pancha-val">${p.paksha}</div></div>
+    <div class="pancha-row"><div class="pancha-label">ఋతువు</div><div class="pancha-val">${p.ritu} ఋతువు</div></div>
+    <div class="pancha-row"><div class="pancha-label">అయనం</div><div class="pancha-val">${p.ayana}</div></div>
+    <div class="pancha-row" style="border:none"><div class="pancha-label">వారం</div><div class="pancha-val">${p.vara}</div></div>`;
+}
+
+function downloadPoster(){
+  const poster=document.getElementById('poster');
+  // Temporarily reset transform for capture
+  poster.style.transform='none';
+  html2canvas(poster,{
+    scale:2, useCORS:true, allowTaint:true,
+    backgroundColor:'#ffffff',
+    width:1080, height:1080,
+    logging:false
+  }).then(canvas=>{
+    poster.style.transform='';
+    const a=document.createElement('a');
+    const d=document.getElementById('datePicker').value||new Date().toISOString().slice(0,10);
+    a.download=`panchanga_${d}.png`;
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+  }).catch(e=>{
+    poster.style.transform='';
+    alert('Download failed: '+e.message);
+  });
+}
+
+// Init
+const today=new Date();
+document.getElementById('datePicker').value=today.toISOString().slice(0,10);
+renderPoster();
+document.getElementById('datePicker').addEventListener('change',renderPoster);
+</script>
+</body>
+</html>
