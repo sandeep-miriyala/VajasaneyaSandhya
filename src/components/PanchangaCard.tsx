@@ -771,7 +771,7 @@ export default function PanchangaCalendar() {
         style={{ background: "linear-gradient(135deg,#7c2d12,#c2410c,#d97706)" }}>
         <div className="px-5 pt-5 pb-3 flex items-start justify-between">
           <div>
-            <p className="text-amber-200 text-xs font-semibold">🙏 శ్రీ గురుభ్యో నమః</p>
+            <p className="text-amber-200 text-xs font-semibold"> శ్రీ గురుభ్యో నమః</p>
             <h1 className="text-white font-black text-xl mt-0.5">పంచాంగం కేలండర్</h1>
             <p className="text-amber-200 text-xs mt-0.5">శ్రీ {samv} నామ సంవత్సరం</p>
             <p className="text-amber-100/60 text-xs">మార్చి 2026 — ఏప్రిల్ 2028</p>
