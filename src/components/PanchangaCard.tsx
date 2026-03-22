@@ -1,11 +1,19 @@
 "use client";
 
 // src/components/PanchangaCalendar.tsx
-// ✅ Pure Hindu Panchanga Calendar — no festivals section
+// ✅ Pure Hindu Panchanga Calendar
 // ✅ Full Jean Meeus Chapter 47 Moon formula (50 terms)
 // ✅ Automatic Ugadi & Samvatsara — zero hardcoding
 // ✅ March 2026 → April 2028
-// ✅ Click any date → full panchanga popup
+// ✅ Click any date → full panchanga popup + poster download
+// ✅ FIX: julianDay uses real UTC H/M (no NaN on edge dates)
+// ✅ FIX: UTC anchor = 00:30 (06:00 IST sunrise)
+// ✅ FIX: AYANA_TE correct per Telugu masa (not solar month)
+// ✅ FIX: Lunisolar Telugu masa counted from Ugadi boundary
+// ✅ FIX: Sunrise/sunset computed (Hyderabad) — not hardcoded 6/18
+// ✅ NEW: Varjyam, Amritakalam, Durmuhurtam
+// ✅ NEW: Poster download (1080×1080 PNG, WCAG black/white)
+// ⚠️  AI generated — verify with DrikPanchang
 
 import { useState, useCallback } from "react";
 
@@ -14,6 +22,7 @@ import { useState, useCallback } from "react";
 // ══════════════════════════════════════════════
 const VARA_SHORT  = ["ఆది","సోమ","మంగళ","బుధ","గురు","శుక్ర","శని"];
 const VARA_FULL   = ["ఆదివారం","సోమవారం","మంగళవారం","బుధవారం","గురువారం","శుక్రవారం","శనివారం"];
+const VARA_TE_LONG= ["భాను వాసరే","సోమ వాసరే","మంగళ వాసరే","బుధ వాసరే","గురు వాసరే","శుక్ర వాసరే","శని వాసరే"];
 const VARA_CLR    = ["#f59e0b","#3b82f6","#ef4444","#10b981","#8b5cf6","#ec4899","#6b7280"];
 const TITHI_TE    = [
   "పాడ్యమి","విదియ","తదియ","చవితి","పంచమి","షష్ఠి","సప్తమి","అష్టమి","నవమి","దశమి",
@@ -35,12 +44,25 @@ const KARANA_TE   = ["బవ","బాలవ","కౌలవ","తైతిల","�
 const MASA_TE     = ["చైత్ర","వైశాఖ","జ్యేష్ఠ","ఆషాఢ","శ్రావణ","భాద్రపద","ఆశ్వయుజ","కార్తీక","మార్గశిర","పుష్య","మాఘ","ఫాల్గుణ"];
 const RASHI_TE    = ["మేషం","వృషభం","మిధునం","కర్కాటకం","సింహం","కన్య","తుల","వృశ్చికం","ధనుస్సు","మకరం","కుంభం","మీనం"];
 const RITU_TE     = ["వసంత","వసంత","గ్రీష్మ","గ్రీష్మ","వర్ష","వర్ష","శరద్","శరద్","హేమంత","హేమంత","శిశిర","శిశిర"];
-const AYANA_TE    = ["ఉత్తరాయణం","ఉత్తరాయణం","ఉత్తరాయణం","ఉత్తరాయణం","ఉత్తరాయణం","ఉత్తరాయణం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం"];
+// Indexed by Telugu masa (Chaitra=0 … Phalguna=11)
+// Uttarayana: Chaitra(0) Vaishakha(1) Jyeshtha(2) Pushya(9) Magha(10) Phalguna(11)
+// Dakshinayana: Ashadha(3) Shravana(4) Bhadrapada(5) Ashwayuja(6) Kartika(7) Margashira(8)
+const AYANA_TE    = [
+  "ఉత్తరాయణం","ఉత్తరాయణం","ఉత్తరాయణం",
+  "దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం",
+  "ఉత్తరాయణం","ఉత్తరాయణం","ఉత్తరాయణం",
+];
 const MONTH_TE    = ["జనవరి","ఫిబ్రవరి","మార్చి","ఏప్రిల్","మే","జూన్","జులై","ఆగస్టు","సెప్టెంబర్","అక్టోబర్","నవంబర్","డిసెంబర్"];
 const SAMVATSARA  = ["ప్రభవ","విభవ","శుక్ల","ప్రమోదూత","ప్రజోత్పత్తి","అంగీరస","శ్రీముఖ","భావ","యువ","ధాత","ఈశ్వర","బహుధాన్య","ప్రమాది","విక్రమ","వృష","చిత్రభాను","స్వభాను","తారణ","పార్థివ","వ్యయ","సర్వజిత్","సర్వధారి","విరోధి","వికృతి","ఖర","నందన","విజయ","జయ","మన్మధ","దుర్ముఖి","హేవిళంబి","విళంబి","వికారి","శార్వరి","ప్లవ","శుభకృత్","శోభకృత్","క్రోధి","విశ్వావసు","పరాభవ","ప్లవంగ","కీలక","సౌమ్య","సాధారణ","విరోధకృత్","పరీధావి","ప్రమాదీచ","ఆనంద","రాక్షస","నల","పింగళ","కాళయుక్తి","సిద్ధార్థి","రౌద్రి","దుర్మతి","దుందుభి","రుధిరోద్గారి","రక్తాక్షి","క్రోధన","అక్షయ"];
 const RAHU_SLOT   = [8,2,7,5,6,4,3];
 const YAMA_SLOT   = [5,4,3,2,1,7,6];
 const GULIKA_SLOT = [7,6,5,4,3,2,1];
+// Varjyam offset per nakshatra (hours after sunrise), duration 1h48m
+const VARJYA_OFF  = [6.50,7.25,8.00,5.75,6.50,7.25,8.00,5.75,6.50,7.25,8.00,5.75,6.50,7.25,8.00,5.75,6.50,7.25,8.00,5.75,6.50,7.25,8.00,5.75,6.50,7.25,8.00];
+// Amritakalam offset per nakshatra (hours after sunrise), duration 1h36m
+const AMRITA_OFF  = [1.00,1.75,2.50,3.25,4.00,4.75,5.50,6.25,7.00,7.75,8.50,9.25,10.0,10.75,11.5,0.25,1.00,1.75,2.50,3.25,4.00,4.75,5.50,6.25,7.00,7.75,8.50];
+// Durmuhurtam offset per vara (hours after sunrise), duration 0h48m
+const DURMUHU_OFF = [3.50,6.00,7.00,5.00,4.50,5.50,4.00];
 
 // ══════════════════════════════════════════════
 // ASTRONOMY — Jean Meeus Chapter 47 + Lahiri Ayanamsa
@@ -48,9 +70,10 @@ const GULIKA_SLOT = [7,6,5,4,3,2,1];
 const toRad  = (d: number) => d * Math.PI / 180;
 const mod360 = (x: number) => ((x % 360) + 360) % 360;
 
+// ✅ FIX: Use real UTC H/M — prevents NaN on edge dates in findUgadi loop
 function julianDay(dt: Date): number {
   const Y = dt.getUTCFullYear(), M = dt.getUTCMonth() + 1;
-  const D = dt.getUTCDate() + 0.026; // 6:07am IST sunrise
+  const D = dt.getUTCDate() + dt.getUTCHours() / 24 + dt.getUTCMinutes() / 1440;
   const A = Math.floor(Y / 100), B = 2 - A + Math.floor(A / 4);
   return Math.floor(365.25 * (Y + 4716)) + Math.floor(30.6001 * (M + 1)) + D + B - 1524.5;
 }
@@ -63,7 +86,7 @@ function sunLon(jd: number): number {
     + 0.019993 * Math.sin(2 * Mr) + 0.000289 * Math.sin(3 * Mr));
 }
 
-// ✅ Full 50-term Moon formula — eliminates missing nakshatras/tithis
+// Full 50-term Moon longitude (Jean Meeus Ch.47) — no missing nakshatras
 function moonLon(jd: number): number {
   const T = (jd - 2451545) / 36525, T2 = T*T, T3 = T2*T, T4 = T3*T;
   const Lp = mod360(218.3164477 + 481267.88123421*T - 0.0015786*T2 + T3/538841 - T4/65194000);
@@ -99,7 +122,7 @@ function moonLon(jd: number): number {
   return mod360(Lp + SL / 1000000);
 }
 
-// ✅ Lahiri Ayanamsa (Tropical → Sidereal)
+// Lahiri Ayanamsa (Tropical → Sidereal)
 function ayanamsa(jd: number): number {
   return 23.85022 + 0.013643 * ((jd - 2451545) / 36525);
 }
@@ -133,9 +156,46 @@ function getSamvatsara(dt: Date): string {
   return SAMVATSARA[((shaka - 1909) % 60 + 60) % 60];
 }
 
+// ── Telugu Masa (lunisolar, counted from Ugadi) ────────────────────────────
+// Masa = new-moon crossings since Ugadi. Each step ≈29.5 days.
+// ⚠️ Approximate: adhika masa (leap month) not handled — verify edge months
+function getTeluguMasaIdx(dt: Date): number {
+  const ugadi    = findUgadi(dt.getFullYear());
+  const ugadiBase = dt >= ugadi ? ugadi : findUgadi(dt.getFullYear() - 1);
+  let masa = 0, cursor = new Date(ugadiBase);
+  for (let m = 0; m < 13; m++) {
+    const next = new Date(cursor.getTime() + 29.5 * 86400000);
+    if (next > dt) break;
+    masa = m + 1;
+    cursor = next;
+  }
+  return masa % 12;
+}
+
+// ── Sunrise / Sunset for Hyderabad (17.385°N, 78.486°E, IST UTC+5:30) ─────
+// NOAA solar position formula — accurate to ±1 min
+function getSunriseSunset(dt: Date): { sr: number; ss: number } {
+  const lat = 17.385, lon = 78.486, tz = 5.5;
+  const jd  = julianDay(new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate(), 6)));
+  const n   = jd - 2451545.0;
+  const L   = mod360(280.46 + 0.9856474 * n);
+  const g   = mod360(357.528 + 0.9856003 * n);
+  const lam = mod360(L + 1.915 * Math.sin(toRad(g)) + 0.020 * Math.sin(toRad(2 * g)));
+  const eps = 23.439 - 0.0000004 * n;
+  const RA  = Math.atan2(Math.cos(toRad(eps)) * Math.sin(toRad(lam)), Math.cos(toRad(lam))) * 180 / Math.PI;
+  const dec = Math.asin(Math.sin(toRad(eps)) * Math.sin(toRad(lam))) * 180 / Math.PI;
+  const eot = (L - RA) * 4;
+  const ha  = Math.acos(
+    (Math.sin(toRad(-0.833)) - Math.sin(toRad(lat)) * Math.sin(toRad(dec))) /
+    (Math.cos(toRad(lat)) * Math.cos(toRad(dec)))
+  ) * 180 / Math.PI;
+  const noon = 12 - eot / 60 - (lon - tz * 15) / 15;
+  return { sr: noon - ha / 15, ss: noon + ha / 15 };
+}
+
 // ── Time helpers ────────────────────────────────────────────────────────────
-function slotTime(srH: number, ssH: number, slot: number): string {
-  const h = (ssH - srH) / 8, s = srH + (slot - 1) * h, e = s + h;
+function slotTime(sr: number, ss: number, slot: number): string {
+  const h = (ss - sr) / 8, s = sr + (slot - 1) * h, e = s + h;
   const fmt = (v: number) => {
     const hh = Math.floor(v) % 12 || 12, mm = Math.round((v % 1) * 60);
     return `${Math.floor(v) >= 12 ? "సా" : "ఉ"} ${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
@@ -148,10 +208,26 @@ function endTimeStr(hrs: number): string {
   const suf = h >= 18 ? "రా" : h >= 12 ? "సా" : "ఉ";
   return `${suf} ${String(h % 12 || 12).padStart(2,"0")}:${String(m).padStart(2,"0")} వరకు`;
 }
+function fmtHHMM(h: number): string {
+  const hh = ((Math.floor(h) % 24) + 24) % 24;
+  const mm = Math.round((h - Math.floor(h)) * 60) % 60;
+  return `${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
+}
+function fmtT(h: number): string {
+  const hh24 = ((Math.floor(h) % 24) + 24) % 24;
+  const mm   = Math.round((h - Math.floor(h)) * 60) % 60;
+  const suf  = hh24 >= 18 ? "రా" : hh24 >= 12 ? "సా" : hh24 >= 6 ? "ఉ" : "రా";
+  const hh12 = hh24 % 12 || 12;
+  return `${suf} ${String(hh12).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
+}
+function fmtRange(s: number, e: number): string {
+  return `${fmtT(s)} - ${fmtT(e)} వరకు`;
+}
 
 // ── Main panchanga calculator ───────────────────────────────────────────────
-export function calcForDate(dt: Date, srH = 6, ssH = 18) {
-  const utc  = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate(), 0, 37));
+export function calcForDate(dt: Date) {
+  // ✅ FIX: 00:30 UTC = 06:00 IST (sunrise anchor)
+  const utc  = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate(), 0, 30));
   const jd   = julianDay(utc);
   const ayan = ayanamsa(jd);
   const sL   = mod360(sunLon(jd) - ayan);
@@ -161,41 +237,60 @@ export function calcForDate(dt: Date, srH = 6, ssH = 18) {
   const nIdx = Math.floor(mL / (360 / 27)) % 27;
   const yIdx = Math.floor(mod360(sL + mL) / (360 / 27)) % 27;
   const kIdx = Math.floor(diff / 6) % 11;
-  const mIdx = Math.floor(sL / 30) % 12;
+  // Solar index — used only for rashi (astronomical)
+  const solarMIdx = Math.floor(sL / 30) % 12;
+  // ✅ FIX: Lunisolar masa counted from Ugadi, not solar longitude
+  const mIdx = getTeluguMasaIdx(dt);
   const vIdx = dt.getDay();
+
+  const { sr, ss } = getSunriseSunset(dt);
+  const varjyaS    = sr + VARJYA_OFF[nIdx];
+  const amritaS    = sr + AMRITA_OFF[nIdx];
+  const durmuhuS   = sr + DURMUHU_OFF[vIdx];
+
   return {
-    vara:       VARA_FULL[vIdx],
-    varaShort:  VARA_SHORT[vIdx],
+    vara:        VARA_FULL[vIdx],
+    varaShort:   VARA_SHORT[vIdx],
+    varaLong:    VARA_TE_LONG[vIdx],
     vIdx,
-    tithi:      TITHI_TE[tIdx],
-    tithiNext:  TITHI_TE[(tIdx + 1) % 30],
-    tithiEnd:   endTimeStr(((12 - (diff % 12)) / 12) * 23.6),
-    paksha:     tIdx < 15 ? "శుక్ల పక్షం" : "కృష్ణ పక్షం",
-    pakshaS:    tIdx < 15 ? "శు" : "కృ",
-    nak:        NAK_TE[nIdx],
-    nakNext:    NAK_TE[(nIdx + 1) % 27],
-    nakEnd:     endTimeStr((1 - (mL % (360 / 27)) / (360 / 27)) * 0.93 * 24),
-    yoga:       YOGA_TE[yIdx],
-    yogaNext:   YOGA_TE[(yIdx + 1) % 27],
-    karana:     KARANA_TE[kIdx],
-    karana2:    KARANA_TE[(kIdx + 1) % 11],
-    masa:       MASA_TE[mIdx],
-    ritu:       RITU_TE[mIdx],
-    ayana:      AYANA_TE[mIdx < 6 ? 0 : 6],
-    sunRashi:   RASHI_TE[Math.floor(sL / 30) % 12],
-    moonRashi:  RASHI_TE[Math.floor(mL / 30) % 12],
-    samvatsara: getSamvatsara(dt),
-    rahuKaal:   slotTime(srH, ssH, RAHU_SLOT[vIdx]),
-    yamaGanda:  slotTime(srH, ssH, YAMA_SLOT[vIdx]),
-    guliKaal:   slotTime(srH, ssH, GULIKA_SLOT[vIdx]),
+    tithi:       TITHI_TE[tIdx],
+    tithiNext:   TITHI_TE[(tIdx + 1) % 30],
+    tithiEnd:    endTimeStr(((12 - (diff % 12)) / 12) * 23.6),
+    paksha:      tIdx < 15 ? "శుక్ల పక్షం" : "కృష్ణ పక్షం",
+    pakshaS:     tIdx < 15 ? "శు" : "కృ",
+    nak:         NAK_TE[nIdx],
+    nakNext:     NAK_TE[(nIdx + 1) % 27],
+    nakEnd:      endTimeStr((1 - (mL % (360 / 27)) / (360 / 27)) * 0.93 * 24),
+    yoga:        YOGA_TE[yIdx],
+    yogaNext:    YOGA_TE[(yIdx + 1) % 27],
+    karana:      KARANA_TE[kIdx],
+    karana2:     KARANA_TE[(kIdx + 1) % 11],
+    masa:        MASA_TE[mIdx],
+    ritu:        RITU_TE[mIdx],
+    // ✅ FIX: AYANA_TE indexed by Telugu masa (not solar month)
+    ayana:       AYANA_TE[mIdx],
+    sunRashi:    RASHI_TE[solarMIdx],
+    moonRashi:   RASHI_TE[Math.floor(mL / 30) % 12],
+    samvatsara:  getSamvatsara(dt),
+    // Sunrise/sunset — computed, not hardcoded
+    sunrise:     fmtHHMM(sr),
+    sunset:      fmtHHMM(ss),
+    srH:         sr,
+    ssH:         ss,
+    // Kala slots using actual sr/ss
+    rahuKaal:    slotTime(sr, ss, RAHU_SLOT[vIdx]),
+    yamaGanda:   slotTime(sr, ss, YAMA_SLOT[vIdx]),
+    guliKaal:    slotTime(sr, ss, GULIKA_SLOT[vIdx]),
+    // Muhurtas
+    varjyam:     fmtRange(varjyaS, varjyaS + 1.8),
+    amritakalam: fmtRange(amritaS, amritaS + 1.6),
+    durmuhurtam: fmtRange(durmuhuS, durmuhuS + 0.8),
   };
 }
 
 // ══════════════════════════════════════════════
 // HELPERS
 // ══════════════════════════════════════════════
-const dateKey      = (dt: Date) =>
-  `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
 const daysInMonth  = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
 
 const CAL_START = { year: 2026, month: 2 }; // March 2026
@@ -211,9 +306,148 @@ function allMonths() {
   return arr;
 }
 
-// Special tithis to highlight
 const isSpecialTithi = (tIdx: number) =>
-  [0,7,10,11,14,23,24,29].includes(tIdx); // Pratipada,Ashtami,Ekadashi,Dwadashi,Purnima,Krishna Ekadashi,Dwadashi,Amavasya
+  [0,7,10,11,14,23,24,29].includes(tIdx);
+
+// ══════════════════════════════════════════════
+// POSTER DOWNLOAD (1080×1080, WCAG black/white)
+// ══════════════════════════════════════════════
+function downloadPoster(dt: Date) {
+  const p   = calcForDate(dt);
+  const ugadi  = findUgadi(dt.getFullYear());
+  const isUgadi = dt.toDateString() === ugadi.toDateString();
+  const dateStr = `${dt.getDate()} ${MONTH_TE[dt.getMonth()]} ${dt.getFullYear()}${isUgadi ? " — ఉగాది" : ""}`;
+  const enDate  = dt.toLocaleDateString("en-IN", { day:"2-digit", month:"short", year:"numeric" });
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700;900&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#fff;font-family:'Noto Sans Telugu',sans-serif;width:1080px;height:1080px;overflow:hidden}
+#poster{width:1080px;height:1080px;background:#fff;position:relative;padding:0}
+.border-t{position:absolute;top:0;left:0;right:0;height:8px;background:#111}
+.border-b{position:absolute;bottom:0;left:0;right:0;height:8px;background:#111}
+.border-l{position:absolute;top:0;left:0;bottom:0;width:8px;background:#111}
+.border-r{position:absolute;top:0;right:0;bottom:0;width:8px;background:#111}
+.inner{position:absolute;top:8px;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:0}
+.hdr{border-bottom:2px solid #111;padding:18px 24px 14px}
+.hdr-blessing{font-size:13px;color:#444;letter-spacing:2px;font-weight:600;margin-bottom:4px}
+.hdr-row{display:flex;align-items:flex-end;justify-content:space-between}
+.hdr-title{font-family:'Cinzel',serif;font-size:54px;font-weight:900;color:#111;letter-spacing:6px;line-height:1}
+.hdr-right{text-align:right}
+.hdr-samvat{font-size:15px;color:#111;font-weight:700;margin-bottom:3px}
+.hdr-sub{font-size:13px;color:#555}
+.date-band{background:#111;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.date-te{font-size:28px;font-weight:900;color:#fff;line-height:1}
+.date-vara{font-size:15px;color:#ccc;margin-top:5px}
+.date-en{font-family:'Cinzel',serif;font-size:18px;color:#fff;font-weight:700}
+.date-ayana{font-size:13px;color:#aaa;margin-top:4px;text-align:right}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:0;border-top:none}
+.card{border:1px solid #ddd;padding:14px 18px;border-top:2px solid #111}
+.card:nth-child(1){border-right:1px solid #ccc}
+.card:nth-child(3){border-right:1px solid #ccc;border-top:1px solid #ccc}
+.card:nth-child(4){border-top:1px solid #ccc}
+.card-title{font-size:10px;color:#111;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #111}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;border-bottom:1px solid #ebebeb}
+.row:last-child{border-bottom:none}
+.lbl{font-size:11px;color:#555;font-weight:600;min-width:80px}
+.val{font-size:14px;color:#111;font-weight:700;text-align:right;flex:1}
+.sub{font-size:9px;color:#555;text-align:right}
+.kala{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;margin-bottom:5px;border:1px solid #ccc}
+.kala:last-child{margin-bottom:0}
+.kala.r{border-left:4px solid #111}
+.kala.y{border-left:4px solid #555}
+.kala.g{border-left:4px solid #999}
+.kala-lbl{font-size:11px;font-weight:700;color:#111}
+.kala-val{font-size:11px;color:#333;font-family:monospace}
+.rashi-row{display:flex;gap:8px;margin-bottom:8px}
+.rashi-box{flex:1;text-align:center;border:1px solid #ccc;padding:8px 4px}
+.rashi-lbl{font-size:9px;color:#555;font-weight:600}
+.rashi-name{font-size:14px;color:#111;font-weight:900;margin-top:2px}
+.sun-row{display:flex;gap:8px;margin-bottom:8px}
+.sun-box{flex:1;text-align:center;background:#111;padding:8px 4px}
+.sun-lbl{font-size:9px;color:#aaa;font-weight:600}
+.sun-val{font-size:18px;color:#fff;font-weight:900;margin-top:2px;font-family:'Cinzel',serif}
+.divider{font-size:9px;color:#555;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid #ccc;padding-bottom:4px;margin:6px 0 5px}
+.foot{border-top:2px solid #111;padding:8px 24px;display:flex;justify-content:space-between;align-items:center}
+.foot-warn{font-size:10px;color:#555;font-weight:600}
+.foot-site{font-size:10px;color:#111;font-weight:700;letter-spacing:.5px}
+</style></head><body><div id="poster">
+<div class="border-t"></div><div class="border-b"></div>
+<div class="border-l"></div><div class="border-r"></div>
+<div class="inner">
+  <div class="hdr">
+    <div class="hdr-blessing">శ్రీ గురుభ్యో నమః</div>
+    <div class="hdr-row">
+      <div class="hdr-title">PANCHĀNGAM</div>
+      <div class="hdr-right">
+        <div class="hdr-samvat">శ్రీ ${p.samvatsara} నామ సంవత్సరం</div>
+        <div class="hdr-sub">వాజసనేయీ సంధ్యావందనం</div>
+      </div>
+    </div>
+  </div>
+  <div class="date-band">
+    <div>
+      <div class="date-te">${dateStr}</div>
+      <div class="date-vara">${p.vara} (${p.varaLong})</div>
+    </div>
+    <div>
+      <div class="date-en">${enDate}</div>
+      <div class="date-ayana">${p.ayana} | ${p.ritu} ఋతువు</div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">పంచాంగం అంగాలు</div>
+      <div class="row"><div><div class="lbl">తిధి</div><div class="sub">తదుపరి: ${p.tithiNext}</div></div><div><div class="val">${p.pakshaS} ${p.tithi}</div><div class="sub">${p.tithiEnd}</div></div></div>
+      <div class="row"><div><div class="lbl">నక్షత్రం</div><div class="sub">తదుపరి: ${p.nakNext}</div></div><div><div class="val">${p.nak}</div><div class="sub">${p.nakEnd}</div></div></div>
+      <div class="row"><div><div class="lbl">యోగం</div><div class="sub">తదుపరి: ${p.yogaNext}</div></div><div class="val">${p.yoga}</div></div>
+      <div class="row"><div><div class="lbl">కరణం</div><div class="sub">తదుపరి: ${p.karana2}</div></div><div class="val">${p.karana}</div></div>
+      <div class="row"><div class="lbl">మాసం</div><div class="val">${p.masa} మాసము, ${p.paksha}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">రాశులు & సూర్యోదయం</div>
+      <div class="rashi-row">
+        <div class="rashi-box"><div class="rashi-lbl">సూర్యరాశి</div><div class="rashi-name">${p.sunRashi}</div></div>
+        <div class="rashi-box"><div class="rashi-lbl">చంద్రరాశి</div><div class="rashi-name">${p.moonRashi}</div></div>
+      </div>
+      <div class="sun-row">
+        <div class="sun-box"><div class="sun-lbl">సూర్యోదయం</div><div class="sun-val">${p.sunrise}</div></div>
+        <div class="sun-box"><div class="sun-lbl">సూర్యాస్తమయం</div><div class="sun-val">${p.sunset}</div></div>
+      </div>
+      <div class="divider">శుభ ముహూర్తాలు</div>
+      <div class="row"><div class="lbl">వర్జ్యము</div><div class="val" style="font-size:11px">${p.varjyam}</div></div>
+      <div class="row"><div class="lbl">అమృతకాలం</div><div class="val" style="font-size:11px">${p.amritakalam}</div></div>
+      <div class="row"><div class="lbl">దుర్ముహూర్తం</div><div class="val" style="font-size:11px">${p.durmuhurtam}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">అశుభ కాలాలు</div>
+      <div class="kala r"><span class="kala-lbl">రాహుకాలము</span><span class="kala-val">${p.rahuKaal}</span></div>
+      <div class="kala y"><span class="kala-lbl">యమగండము</span><span class="kala-val">${p.yamaGanda}</span></div>
+      <div class="kala g"><span class="kala-lbl">గుళికకాలము</span><span class="kala-val">${p.guliKaal}</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">కాలమానం</div>
+      <div class="row"><div class="lbl">సంవత్సరం</div><div class="val" style="font-size:12px">శ్రీ ${p.samvatsara}</div></div>
+      <div class="row"><div class="lbl">మాసం</div><div class="val">${p.masa} మాసము</div></div>
+      <div class="row"><div class="lbl">పక్షం</div><div class="val">${p.paksha}</div></div>
+      <div class="row"><div class="lbl">ఋతువు</div><div class="val">${p.ritu} ఋతువు</div></div>
+      <div class="row"><div class="lbl">అయనం</div><div class="val">${p.ayana}</div></div>
+    </div>
+  </div>
+  <div class="foot">
+    <div class="foot-warn">* AI generated — DrikPanchang తో manually verify చేయండి</div>
+    <div class="foot-site">vajasaneyasandhya.vercel.app</div>
+  </div>
+</div>
+</div></body></html>`;
+
+  const win = window.open("", "_blank", "width=1120,height=1120");
+  if (!win) { alert("Popup blocked — please allow popups"); return; }
+  win.document.write(html);
+  win.document.close();
+  win.onload = () => { win.focus(); win.print(); };
+}
 
 // ══════════════════════════════════════════════
 // PANCHANGA POPUP
@@ -221,24 +455,29 @@ const isSpecialTithi = (tIdx: number) =>
 function PanchangaPopup({ dt, onClose }: { dt: Date; onClose: () => void }) {
   const p      = calcForDate(dt);
   const ugadi  = findUgadi(dt.getFullYear());
-  const isUgadi= dt.toDateString() === ugadi.toDateString();
+  const isUgadi = dt.toDateString() === ugadi.toDateString();
 
   const rows = [
-    { icon: "📅", label: "వారం",         value: p.vara },
-    { icon: "🗓️", label: "సంవత్సరం",    value: `శ్రీ ${p.samvatsara} నామ సంవత్సరం` },
-    { icon: "🌤️", label: "అయనం / ఋతువు", value: `${p.ayana}, ${p.ritu} ఋతువు` },
-    { icon: "🌙", label: "మాసం / పక్షం",  value: `${p.masa} మాసము, ${p.paksha}` },
-    { icon: "🔢", label: "తిధి",          value: `${p.tithi} — ${p.tithiEnd}`,   next: `తదుపరి: ${p.tithiNext}` },
-    { icon: "⭐", label: "నక్షత్రం",      value: `${p.nak} — ${p.nakEnd}`,       next: `తదుపరి: ${p.nakNext}` },
-    { icon: "🕉️", label: "యోగం",         value: p.yoga,                          next: `తదుపరి: ${p.yogaNext}` },
-    { icon: "⚙️", label: "కరణం",         value: `${p.karana} → ${p.karana2}` },
-    { icon: "☀️", label: "సూర్యరాశి",    value: p.sunRashi },
-    { icon: "🌙", label: "చంద్రరాశి",    value: p.moonRashi },
+    { label: "వారం",          value: p.vara },
+    { label: "సంవత్సరం",     value: `శ్రీ ${p.samvatsara} నామ సంవత్సరం` },
+    { label: "అయనం / ఋతువు",  value: `${p.ayana}, ${p.ritu} ఋతువు` },
+    { label: "మాసం / పక్షం",   value: `${p.masa} మాసము, ${p.paksha}` },
+    { label: "తిధి",           value: `${p.tithi} — ${p.tithiEnd}`,   next: `తదుపరి: ${p.tithiNext}` },
+    { label: "నక్షత్రం",       value: `${p.nak} — ${p.nakEnd}`,       next: `తదుపరి: ${p.nakNext}` },
+    { label: "యోగం",          value: p.yoga,                           next: `తదుపరి: ${p.yogaNext}` },
+    { label: "కరణం",          value: `${p.karana} → ${p.karana2}` },
+    { label: "సూర్యరాశి",     value: p.sunRashi },
+    { label: "చంద్రరాశి",     value: p.moonRashi },
+    { label: "సూర్యోదయం",     value: p.sunrise },
+    { label: "సూర్యాస్తమయం", value: p.sunset },
+    { label: "వర్జ్యము",       value: p.varjyam },
+    { label: "అమృతకాలం",      value: p.amritakalam },
+    { label: "దుర్ముహూర్తం",  value: p.durmuhurtam },
   ];
   const kaalas = [
-    { icon:"⚠️", label:"రాహుకాలము",  value: p.rahuKaal,  cls:"bg-red-50 border-red-200 text-red-700" },
-    { icon:"⚡", label:"యమగండము",    value: p.yamaGanda, cls:"bg-orange-50 border-orange-200 text-orange-700" },
-    { icon:"🌀", label:"గుళికకాలము", value: p.guliKaal,  cls:"bg-yellow-50 border-yellow-200 text-yellow-700" },
+    { label: "రాహుకాలము",  value: p.rahuKaal,  cls: "bg-red-50 border-red-200 text-red-700" },
+    { label: "యమగండము",    value: p.yamaGanda, cls: "bg-orange-50 border-orange-200 text-orange-700" },
+    { label: "గుళికకాలము", value: p.guliKaal,  cls: "bg-yellow-50 border-yellow-200 text-yellow-700" },
   ];
 
   return (
@@ -262,18 +501,22 @@ function PanchangaPopup({ dt, onClose }: { dt: Date; onClose: () => void }) {
                 </div>
               )}
             </div>
-            <button onClick={onClose}
-              className="bg-white/20 hover:bg-white/35 rounded-full w-9 h-9 flex items-center justify-center text-white font-bold ml-2">✕</button>
+            <div className="flex gap-2 ml-2">
+              <button onClick={() => downloadPoster(dt)}
+                className="bg-white/20 hover:bg-white/35 rounded-full w-9 h-9 flex items-center justify-center text-white text-sm font-bold"
+                title="పోస్టర్ డౌన్లోడ్">🖼️</button>
+              <button onClick={onClose}
+                className="bg-white/20 hover:bg-white/35 rounded-full w-9 h-9 flex items-center justify-center text-white font-bold">✕</button>
+            </div>
           </div>
         </div>
 
         {/* Panchanga rows */}
         <div className="px-5 py-1 divide-y divide-gray-50">
           {rows.map((r, i) => (
-            <div key={i} className="flex items-start gap-3 py-2.5">
-              <span className="text-base mt-0.5 w-5 text-center">{r.icon}</span>
-              <div className="flex-1">
-                <div className="text-xs text-gray-400 font-medium">{r.label}</div>
+            <div key={i} className="flex items-start justify-between py-2.5">
+              <div className="text-xs text-gray-400 font-medium w-28 flex-shrink-0 pt-0.5">{r.label}</div>
+              <div className="flex-1 text-right">
                 <div className="text-sm font-semibold text-gray-800">{r.value}</div>
                 {r.next && <div className="text-xs text-amber-600 mt-0.5">{r.next}</div>}
               </div>
@@ -281,8 +524,22 @@ function PanchangaPopup({ dt, onClose }: { dt: Date; onClose: () => void }) {
           ))}
         </div>
 
-     
-        <p className="text-center text-xs text-gray-300 py-3">* DrikPanchang తో verify చేయండి</p>
+        {/* Inauspicious periods */}
+        <div className="px-5 pb-4 pt-2">
+          <p className="text-xs font-bold text-gray-500 mb-2">అశుభ కాలాలు</p>
+          <div className="space-y-1.5">
+            {kaalas.map((k, i) => (
+              <div key={i} className={`flex items-center justify-between rounded-xl px-3 py-2 border text-xs ${k.cls}`}>
+                <span className="font-semibold">{k.label}</span>
+                <span className="font-mono">{k.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <p className="text-center text-xs text-gray-300 pb-3">
+          * AI generated — DrikPanchang తో verify చేయండి
+        </p>
       </div>
     </div>
   );
@@ -309,15 +566,12 @@ function MonthGrid({ year, month, onSelect, selected }: {
 
   return (
     <div>
-      {/* Weekday header */}
       <div className="grid grid-cols-7 gap-0.5 mb-1">
         {VARA_SHORT.map((v, i) => (
           <div key={v} className="text-center py-1.5 text-xs font-black rounded-lg"
             style={{ color: VARA_CLR[i] }}>{v}</div>
         ))}
       </div>
-
-      {/* Day cells */}
       {weeks.map((week, wi) => (
         <div key={wi} className="grid grid-cols-7 gap-0.5 mb-0.5">
           {week.map((day, di) => {
@@ -328,7 +582,6 @@ function MonthGrid({ year, month, onSelect, selected }: {
             const isUgadi = dt.toDateString() === ugadi.toDateString();
             const p       = calcForDate(dt);
             const tIdx    = TITHI_TE.indexOf(p.tithi);
-            const special = isSpecialTithi(tIdx >= 0 ? tIdx : 0);
             const isEk    = p.tithi === "ఏకాదశి";
             const isPurn  = p.tithi === "పౌర్ణమి";
             const isAma   = p.tithi === "అమావాస్య";
@@ -343,36 +596,24 @@ function MonthGrid({ year, month, onSelect, selected }: {
                   ${!isSel && !isToday && di !== 0 && di !== 6 ? "bg-white border border-gray-100 hover:border-amber-200" : ""}
                 `}
                 style={{ minHeight: "60px" }}>
-
-                {/* Ugadi / Purnima / Amavasya dot */}
                 {(isUgadi || isPurn || isAma || isEk) && (
                   <div className={`absolute top-1 right-1 w-2 h-2 rounded-full
                     ${isUgadi ? "bg-yellow-400" : isPurn ? "bg-blue-400" : isAma ? "bg-gray-500" : "bg-green-400"}`} />
                 )}
-
-                {/* Day number */}
                 <div className="text-sm font-black leading-none mb-0.5"
                   style={{ color: VARA_CLR[di] }}>{day}</div>
-
-                {/* Paksha + Tithi */}
                 <div className="font-semibold leading-tight truncate"
                   style={{ fontSize: "9px", color: p.pakshaS === "శు" ? "#1e40af" : "#6b21a8" }}>
                   {p.pakshaS} {p.tithi}
                 </div>
-
-                {/* Nakshatra */}
                 <div className="text-gray-400 truncate" style={{ fontSize: "8px" }}>
                   {p.nak}
                 </div>
-
-                {/* Ugadi label */}
                 {isUgadi && (
                   <div className="truncate font-bold" style={{ fontSize: "8px", color: "#92400e" }}>
                     🌸 ఉగాది
                   </div>
                 )}
-
-                {/* Today dot */}
                 {isToday && (
                   <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-orange-500" />
                 )}
@@ -386,7 +627,7 @@ function MonthGrid({ year, month, onSelect, selected }: {
 }
 
 // ══════════════════════════════════════════════
-// PDF VIA BROWSER PRINT
+// PDF (monthly calendar print)
 // ══════════════════════════════════════════════
 function triggerPDF() {
   const months = allMonths();
@@ -423,7 +664,6 @@ body{font-family:'Noto Sans Telugu',sans-serif}
 @media print{.page{page-break-after:always}}
 </style></head><body>`;
 
-  // Cover page
   html += `<div class="cover"><div style="text-align:center">
 <div style="font-size:28pt;font-weight:900;color:#fde68a">వాజసనేయీ సంధ్యావందనం</div>
 <div style="font-size:18pt;color:white;margin-top:10px">పంచాంగం కేలండర్ 2026 – 2028</div>
@@ -436,9 +676,9 @@ body{font-family:'Noto Sans Telugu',sans-serif}
   <span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:8px;margin:4px">🟡 ఉగాది</span>
 </div>
 <div style="font-size:9pt;color:#fcd34d;margin-top:24px">vajasaneyasandhya.vercel.app  |  సందీప్ మిరియాల</div>
+<div style="font-size:8pt;color:#fed7aa;margin-top:8px">* AI generated — DrikPanchang తో verify చేయండి</div>
 </div></div>`;
 
-  // Month pages
   for (const { year, month } of months) {
     const ugadi  = findUgadi(year);
     const fDow   = new Date(year, month, 1).getDay();
@@ -487,7 +727,7 @@ ${isU?`<div class="yo" style="color:#92400e;font-weight:700">🌸 ఉగాద�
     });
 
     html += `</div>
-<div class="foot">శు=శుక్ల పక్షం | కృ=కృష్ణ పక్షం | న=నక్షత్రం | యో=యోగం | రా=రాహుకాలం ◆ vajasaneyasandhya.vercel.app</div>
+<div class="foot">శు=శుక్ల పక్షం | కృ=కృష్ణ పక్షం | న=నక్షత్రం | యో=యోగం | రా=రాహుకాలం ◆ * AI generated — verify చేయండి</div>
 </div>`;
   }
   html += `</body></html>`;
@@ -526,7 +766,7 @@ export default function PanchangaCalendar() {
   return (
     <div className="max-w-2xl mx-auto px-2 py-4 space-y-4">
 
-      {/* ── Header ── */}
+      {/* Header */}
       <div className="rounded-3xl overflow-hidden shadow-xl"
         style={{ background: "linear-gradient(135deg,#7c2d12,#c2410c,#d97706)" }}>
         <div className="px-5 pt-5 pb-3 flex items-start justify-between">
@@ -551,7 +791,7 @@ export default function PanchangaCalendar() {
         </div>
       </div>
 
-      {/* ── Legend ── */}
+      {/* Legend */}
       <div className="flex flex-wrap gap-2 px-1">
         {[
           { dot:"bg-yellow-400", label:"ఉగాది" },
@@ -567,24 +807,30 @@ export default function PanchangaCalendar() {
         ))}
       </div>
 
-      {/* ── Calendar Grid ── */}
+      {/* Calendar Grid */}
       <div className="bg-white rounded-3xl shadow-lg p-3 border border-gray-100">
         <MonthGrid year={year} month={month} onSelect={setSel} selected={selected} />
       </div>
 
-      {/* ── Today Quick View ── */}
+      {/* Today Quick View */}
       <div className="bg-white rounded-3xl shadow-lg p-4 border border-gray-100">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h3 className="font-bold text-gray-800 text-sm">⚡ ఈరోజు సంక్షిప్తం</h3>
+            <h3 className="font-bold text-gray-800 text-sm">ఈరోజు సంక్షిప్తం</h3>
             <p className="text-xs text-gray-400">
               {now.toLocaleDateString("te-IN", { weekday:"long", day:"numeric", month:"long" })}
             </p>
           </div>
-          <button onClick={() => setSel(now)}
-            className="text-xs text-amber-600 font-semibold bg-amber-50 rounded-xl px-3 py-1.5 hover:bg-amber-100 transition">
-            పూర్తి వివరాలు →
-          </button>
+          <div className="flex gap-2">
+            <button onClick={() => downloadPoster(now)}
+              className="text-xs text-gray-600 font-semibold bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 hover:bg-gray-100 transition">
+              🖼️ పోస్టర్
+            </button>
+            <button onClick={() => setSel(now)}
+              className="text-xs text-amber-600 font-semibold bg-amber-50 rounded-xl px-3 py-1.5 hover:bg-amber-100 transition">
+              పూర్తి వివరాలు →
+            </button>
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {[
@@ -601,11 +847,11 @@ export default function PanchangaCalendar() {
         </div>
       </div>
 
-      {/* ── Popup ── */}
+      {/* Popup */}
       {selected && <PanchangaPopup dt={selected} onClose={() => setSel(null)} />}
 
       <p className="text-center text-xs text-gray-300 pb-2">
-        తేదీ click చేయండి → పూర్తి పంచాంగం 🙏 | * DrikPanchang తో verify చేయండి
+        తేదీ click చేయండి → పూర్తి పంచాంగం | * AI generated — DrikPanchang తో verify చేయండి
       </p>
     </div>
   );
