@@ -311,251 +311,517 @@ const isSpecialTithi = (tIdx: number) =>
 
 
 // ══════════════════════════════════════════════
-// WHATSAPP FLYER DOWNLOAD (simple text card)
-// Opens print window — screenshot or Save as PDF → share on WhatsApp
-// Layout exactly matches sample: line-by-line Telugu text
+// CANVAS IMAGE DOWNLOAD UTILITIES
+// Pure Canvas 2D API — no popup, no PDF, direct PNG download
+// Telugu font loaded via FontFace API before drawing
 // ══════════════════════════════════════════════
-function downloadWhatsApp(dt: Date) {
+
+// Load Noto Sans Telugu into the document so canvas can use it
+async function loadTeluguFont(): Promise<void> {
+  if (document.fonts.check("700 16px 'Noto Sans Telugu'")) return;
+  const urls = [
+    "https://fonts.gstatic.com/s/notosanstelugu/v27/0nksC9PgP_wGh21A2oeqDeFW6zy2mhiNd_wT29OSyx1HK_ANhgIWxA.woff2",
+  ];
+  try {
+    const face = new FontFace("Noto Sans Telugu", `url(${urls[0]})`, { weight: "400 900" });
+    await face.load();
+    document.fonts.add(face);
+    await document.fonts.ready;
+  } catch {
+    // fallback — draw with system font, still works
+  }
+}
+
+function triggerImageDownload(canvas: HTMLCanvasElement, filename: string) {
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a   = document.createElement("a");
+    a.href     = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }, "image/png");
+}
+
+// ── Rounded rect helper ───────────────────────────────────────────────────
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number, y: number, w: number, h: number, r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// ══════════════════════════════════════════════
+// WHATSAPP FLYER — 1080×1920 portrait canvas
+// WhatsApp-green header + white body + all fields
+// ══════════════════════════════════════════════
+async function downloadWhatsApp(dt: Date) {
+  await loadTeluguFont();
+
   const p      = calcForDate(dt);
   const ugadi  = findUgadi(dt.getFullYear());
   const isU    = dt.toDateString() === ugadi.toDateString();
-  const d      = dt.getDate();
-  const m      = MONTH_TE[dt.getMonth()];
-  const y      = dt.getFullYear();
-  const dateDisp = `${String(d).padStart(2,"0")}-${String(dt.getMonth()+1).padStart(2,"0")}-${y}`;
+  const dd     = String(dt.getDate()).padStart(2, "0");
+  const mm     = String(dt.getMonth() + 1).padStart(2, "0");
+  const yyyy   = dt.getFullYear();
+  const dateDisp = `${dd}-${mm}-${yyyy}`;
 
-  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;700;900&display=swap" rel="stylesheet">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{
-  font-family:'Noto Sans Telugu',sans-serif;
-  background:#e5ddd5;
-  display:flex;justify-content:center;align-items:flex-start;
-  padding:20px;min-height:100vh;
-}
-.card{
-  width:400px;
-  background:#fff;
-  border-radius:12px;
-  overflow:hidden;
-  box-shadow:0 4px 20px rgba(0,0,0,.18);
-}
-.card-header{
-  background:#128c7e;
-  padding:16px 18px 12px;
-  text-align:center;
-}
-.blessing{color:#a7f3d0;font-size:13px;font-weight:700;letter-spacing:1px;margin-bottom:5px}
-.date-line{color:#fff;font-size:19px;font-weight:900;line-height:1.3}
-.samvat-line{color:#d1fae5;font-size:12px;margin-top:5px}
-.card-body{padding:10px 16px 8px}
-.line{
-  display:flex;justify-content:space-between;align-items:baseline;
-  padding:5px 0;border-bottom:1px solid #f0f0f0;gap:8px;
-}
-.line:last-child{border-bottom:none}
-.lbl{font-size:12.5px;color:#555;font-weight:700;flex-shrink:0;min-width:112px}
-.val{font-size:13px;color:#111;font-weight:600;text-align:right;flex:1;line-height:1.5}
-.next{font-size:11px;color:#888;display:block}
-.gap{height:6px;background:#f7f7f7;margin:0 -16px;border-top:1px solid #eee;border-bottom:1px solid #eee}
-.card-footer{
-  background:#128c7e;
-  padding:10px 16px;
-  text-align:center;
-}
-.shubham{color:#fff;font-size:16px;font-weight:900;letter-spacing:1px}
-.warn{color:#a7f3d0;font-size:9px;margin-top:3px}
-@media print{
-  body{padding:0;background:#e5ddd5}
-  .card{box-shadow:none}
-  @page{margin:8mm;size:A5}
-}
-</style></head><body>
-<div class="card">
-  <div class="card-header">
-    <div class="blessing">🙏 శ్రీ గురుభ్యో నమః 🙏</div>
-    <div class="date-line">${p.vara} (${p.varaLong})${isU ? " 🌸" : ""}</div>
-    <div class="samvat-line">శ్రీ ${p.samvatsara} నామ సంవత్సరం</div>
-  </div>
-  <div class="card-body">
-    <div class="line"><span class="lbl">అయనం / ఋతువు</span><span class="val">${p.ayana}, ${p.ritu} ఋతువు</span></div>
-    <div class="line"><span class="lbl">మాసం / పక్షం</span><span class="val">${p.masa} మాసము, ${p.paksha}</span></div>
-    <div class="gap"></div>
-    <div class="line"><span class="lbl">తిధి</span><span class="val">${p.pakshaS} ${p.tithi} — ${p.tithiEnd}<span class="next">తదుపరి: ${p.tithiNext}</span></span></div>
-    <div class="line"><span class="lbl">నక్షత్రం</span><span class="val">${p.nak} — ${p.nakEnd}<span class="next">తదుపరి: ${p.nakNext}</span></span></div>
-    <div class="line"><span class="lbl">యోగం</span><span class="val">${p.yoga}<span class="next">తదుపరి: ${p.yogaNext}</span></span></div>
-    <div class="line"><span class="lbl">కరణం</span><span class="val">${p.karana}<span class="next">తదుపరి: ${p.karana2}</span></span></div>
-    <div class="gap"></div>
-    <div class="line"><span class="lbl">వర్జ్యము</span><span class="val">${p.varjyam}</span></div>
-    <div class="line"><span class="lbl">అమృతకాలం</span><span class="val">${p.amritakalam}</span></div>
-    <div class="line"><span class="lbl">దుర్ముహూర్తం</span><span class="val">${p.durmuhurtam}</span></div>
-    <div class="gap"></div>
-    <div class="line"><span class="lbl">సూర్యరాశి</span><span class="val">${p.sunRashi}</span></div>
-    <div class="line"><span class="lbl">చంద్రరాశి</span><span class="val">${p.moonRashi}</span></div>
-    <div class="gap"></div>
-    <div class="line"><span class="lbl">రాహుకాలము</span><span class="val">${p.rahuKaal}</span></div>
-    <div class="line"><span class="lbl">యమగండము</span><span class="val">${p.yamaGanda}</span></div>
-    <div class="line"><span class="lbl">గుళికకాలము</span><span class="val">${p.guliKaal}</span></div>
-    <div class="gap"></div>
-    <div class="line"><span class="lbl">సూర్యోదయం</span><span class="val">${p.sunrise}</span></div>
-    <div class="line"><span class="lbl">సూర్యాస్తమయం</span><span class="val">${p.sunset}</span></div>
-  </div>
-  <div class="card-footer">
-    <div class="shubham">${dateDisp} శుభమస్తు 🙏</div>
-    <div class="warn">* AI generated — DrikPanchang తో verify చేయండి</div>
-  </div>
-</div>
-<script>
-  document.fonts.ready.then(() => { window.print(); });
-<\/script>
-</body></html>`;
+  // Canvas size — WhatsApp portrait 1080×1920
+  const W = 1080, H = 1920;
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d")!;
 
-  const win = window.open("", "_blank", "width=480,height:900");
-  if (!win) { alert("Popup blocked — allow popups and try again"); return; }
-  win.document.write(html);
-  win.document.close();
+  // ── Background ─────────────────────────────
+  ctx.fillStyle = "#f0f4f0";
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle grid texture
+  ctx.strokeStyle = "rgba(18,140,126,0.05)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  // ── Card shadow ────────────────────────────
+  const cx = 60, cy = 60, cw = W - 120, ch = H - 120, cr = 32;
+  ctx.shadowColor = "rgba(0,0,0,0.18)";
+  ctx.shadowBlur  = 40;
+  ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 8;
+  ctx.fillStyle = "#ffffff";
+  roundRect(ctx, cx, cy, cw, ch, cr);
+  ctx.fill();
+  ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
+
+  // ── Header block (WhatsApp green) ──────────
+  const hdrH = 280;
+  ctx.save();
+  roundRect(ctx, cx, cy, cw, hdrH, cr);
+  ctx.clip();
+  // gradient
+  const g1 = ctx.createLinearGradient(cx, cy, cx + cw, cy + hdrH);
+  g1.addColorStop(0,   "#0a7a6e");
+  g1.addColorStop(0.5, "#128c7e");
+  g1.addColorStop(1,   "#075e54");
+  ctx.fillStyle = g1;
+  ctx.fillRect(cx, cy, cw, hdrH);
+
+  // decorative circle top-right
+  ctx.beginPath();
+  ctx.arc(cx + cw - 60, cy + 60, 160, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,0.04)";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx + 80, cy + hdrH - 40, 100, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,0.04)";
+  ctx.fill();
+  ctx.restore();
+
+  // Header text
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#a7f3d0";
+  ctx.font      = "500 38px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText("🙏  శ్రీ గురుభ్యో నమః  🙏", W / 2, cy + 70);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font      = "900 54px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText(`${p.vara}${isU ? " 🌸" : ""}`, W / 2, cy + 140);
+
+  ctx.font      = "700 38px 'Noto Sans Telugu', sans-serif";
+  ctx.fillStyle = "#d1fae5";
+  ctx.fillText(`(${p.varaLong})`, W / 2, cy + 190);
+
+  ctx.font      = "600 32px 'Noto Sans Telugu', sans-serif";
+  ctx.fillStyle = "#a7f3d0";
+  ctx.fillText(`శ్రీ ${p.samvatsara} నామ సంవత్సరం`, W / 2, cy + 242);
+
+  // ── Body rows ──────────────────────────────
+  ctx.textAlign = "left";
+  const bx = cx + 48;   // body left padding
+  const rx = cx + cw - 48; // body right edge
+  let   ry = cy + hdrH + 36;
+  const lh = 68; // line height
+  const lblW = 360;
+
+  function drawRow(
+    lbl: string,
+    val: string,
+    next = "",
+    divider = false
+  ) {
+    if (divider) {
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth   = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(bx, ry - 10);
+      ctx.lineTo(rx, ry - 10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ry += 10;
+    }
+
+    // label
+    ctx.fillStyle = "#6b7280";
+    ctx.font      = "700 30px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText(lbl, bx, ry);
+
+    // value — right aligned
+    ctx.fillStyle = "#111827";
+    ctx.font      = "700 30px 'Noto Sans Telugu', sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(val, rx, ry);
+    ctx.textAlign = "left";
+
+    if (next) {
+      ry += 30;
+      ctx.fillStyle = "#9ca3af";
+      ctx.font      = "400 24px 'Noto Sans Telugu', sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`తదుపరి: ${next}`, rx, ry);
+      ctx.textAlign = "left";
+      ry += lh - 30;
+    } else {
+      ry += lh;
+    }
+
+    // separator line
+    ctx.strokeStyle = "#f3f4f6";
+    ctx.lineWidth   = 1.5;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(bx, ry - 14);
+    ctx.lineTo(rx, ry - 14);
+    ctx.stroke();
+  }
+
+  drawRow("అయనం / ఋతువు",  `${p.ayana}, ${p.ritu} ఋతువు`);
+  drawRow("మాసం / పక్షం",   `${p.masa} మాసము, ${p.paksha}`);
+  drawRow("తిధి",            `${p.pakshaS} ${p.tithi} — ${p.tithiEnd}`, p.tithiNext, true);
+  drawRow("నక్షత్రం",        `${p.nak} — ${p.nakEnd}`,                   p.nakNext);
+  drawRow("యోగం",           p.yoga,                                       p.yogaNext);
+  drawRow("కరణం",           p.karana,                                     p.karana2);
+  drawRow("వర్జ్యము",        p.varjyam,   "", true);
+  drawRow("అమృతకాలం",       p.amritakalam);
+  drawRow("దుర్ముహూర్తం",   p.durmuhurtam);
+  drawRow("సూర్యరాశి",       p.sunRashi,  "", true);
+  drawRow("చంద్రరాశి",       p.moonRashi);
+  drawRow("రాహుకాలము",       p.rahuKaal,  "", true);
+  drawRow("యమగండము",        p.yamaGanda);
+  drawRow("గుళికకాలము",      p.guliKaal);
+  drawRow("సూర్యోదయం",       p.sunrise,   "", true);
+  drawRow("సూర్యాస్తమయం",  p.sunset);
+
+  // ── Footer block ───────────────────────────
+  const footY = cy + ch - 120;
+  ctx.save();
+  roundRect(ctx, cx, footY, cw, 120, 0);
+  // clip bottom corners round
+  roundRect(ctx, cx, footY - cr, cw, 120 + cr, 0);
+  ctx.clip();
+
+  const g2 = ctx.createLinearGradient(cx, footY, cx + cw, footY + 120);
+  g2.addColorStop(0,   "#075e54");
+  g2.addColorStop(1,   "#128c7e");
+  ctx.fillStyle = g2;
+  ctx.fillRect(cx, footY, cw, 120);
+  ctx.restore();
+
+  // Round only bottom corners of footer
+  ctx.save();
+  roundRect(ctx, cx, footY, cw, 120, cr);
+  ctx.clip();
+  ctx.fillStyle = g2;
+  ctx.fillRect(cx, footY, cw, 120);
+  ctx.restore();
+
+  ctx.textAlign  = "center";
+  ctx.fillStyle  = "#ffffff";
+  ctx.font       = "900 44px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText(`${dateDisp}  శుభమస్తు 🙏`, W / 2, footY + 54);
+
+  ctx.fillStyle  = "#a7f3d0";
+  ctx.font       = "400 26px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText("* AI generated — DrikPanchang తో verify చేయండి", W / 2, footY + 98);
+
+  triggerImageDownload(canvas, `panchanga_whatsapp_${dateDisp}.png`);
 }
 
 // ══════════════════════════════════════════════
-// POSTER DOWNLOAD (1080×1080, WCAG black/white)
+// POSTER — 1080×1080 square canvas
+// Clean black/white editorial style
 // ══════════════════════════════════════════════
-function downloadPoster(dt: Date) {
-  const p   = calcForDate(dt);
-  const ugadi  = findUgadi(dt.getFullYear());
+async function downloadPoster(dt: Date) {
+  await loadTeluguFont();
+
+  const p       = calcForDate(dt);
+  const ugadi   = findUgadi(dt.getFullYear());
   const isUgadi = dt.toDateString() === ugadi.toDateString();
-  const dateStr = `${dt.getDate()} ${MONTH_TE[dt.getMonth()]} ${dt.getFullYear()}${isUgadi ? " — ఉగాది" : ""}`;
+  const dd      = String(dt.getDate()).padStart(2, "0");
+  const mmn     = String(dt.getMonth() + 1).padStart(2, "0");
+  const yyyy    = dt.getFullYear();
+  const dateStr = `${dt.getDate()} ${MONTH_TE[dt.getMonth()]} ${yyyy}${isUgadi ? " — ఉగాది" : ""}`;
   const enDate  = dt.toLocaleDateString("en-IN", { day:"2-digit", month:"short", year:"numeric" });
+  const dateDisp = `${dd}-${mmn}-${yyyy}`;
 
-  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700;900&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#fff;font-family:'Noto Sans Telugu',sans-serif;width:1080px;height:1080px;overflow:hidden}
-#poster{width:1080px;height:1080px;background:#fff;position:relative;padding:0}
-.border-t{position:absolute;top:0;left:0;right:0;height:8px;background:#111}
-.border-b{position:absolute;bottom:0;left:0;right:0;height:8px;background:#111}
-.border-l{position:absolute;top:0;left:0;bottom:0;width:8px;background:#111}
-.border-r{position:absolute;top:0;right:0;bottom:0;width:8px;background:#111}
-.inner{position:absolute;top:8px;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:0}
-.hdr{border-bottom:2px solid #111;padding:18px 24px 14px}
-.hdr-blessing{font-size:13px;color:#444;letter-spacing:2px;font-weight:600;margin-bottom:4px}
-.hdr-row{display:flex;align-items:flex-end;justify-content:space-between}
-.hdr-title{font-family:'Cinzel',serif;font-size:54px;font-weight:900;color:#111;letter-spacing:6px;line-height:1}
-.hdr-right{text-align:right}
-.hdr-samvat{font-size:15px;color:#111;font-weight:700;margin-bottom:3px}
-.hdr-sub{font-size:13px;color:#555}
-.date-band{background:#111;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
-.date-te{font-size:28px;font-weight:900;color:#fff;line-height:1}
-.date-vara{font-size:15px;color:#ccc;margin-top:5px}
-.date-en{font-family:'Cinzel',serif;font-size:18px;color:#fff;font-weight:700}
-.date-ayana{font-size:13px;color:#aaa;margin-top:4px;text-align:right}
-.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:0;border-top:none}
-.card{border:1px solid #ddd;padding:14px 18px;border-top:2px solid #111}
-.card:nth-child(1){border-right:1px solid #ccc}
-.card:nth-child(3){border-right:1px solid #ccc;border-top:1px solid #ccc}
-.card:nth-child(4){border-top:1px solid #ccc}
-.card-title{font-size:10px;color:#111;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #111}
-.row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;border-bottom:1px solid #ebebeb}
-.row:last-child{border-bottom:none}
-.lbl{font-size:11px;color:#555;font-weight:600;min-width:80px}
-.val{font-size:14px;color:#111;font-weight:700;text-align:right;flex:1}
-.sub{font-size:9px;color:#555;text-align:right}
-.kala{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;margin-bottom:5px;border:1px solid #ccc}
-.kala:last-child{margin-bottom:0}
-.kala.r{border-left:4px solid #111}
-.kala.y{border-left:4px solid #555}
-.kala.g{border-left:4px solid #999}
-.kala-lbl{font-size:11px;font-weight:700;color:#111}
-.kala-val{font-size:11px;color:#333;font-family:monospace}
-.rashi-row{display:flex;gap:8px;margin-bottom:8px}
-.rashi-box{flex:1;text-align:center;border:1px solid #ccc;padding:8px 4px}
-.rashi-lbl{font-size:9px;color:#555;font-weight:600}
-.rashi-name{font-size:14px;color:#111;font-weight:900;margin-top:2px}
-.sun-row{display:flex;gap:8px;margin-bottom:8px}
-.sun-box{flex:1;text-align:center;background:#111;padding:8px 4px}
-.sun-lbl{font-size:9px;color:#aaa;font-weight:600}
-.sun-val{font-size:18px;color:#fff;font-weight:900;margin-top:2px;font-family:'Cinzel',serif}
-.divider{font-size:9px;color:#555;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid #ccc;padding-bottom:4px;margin:6px 0 5px}
-.foot{border-top:2px solid #111;padding:8px 24px;display:flex;justify-content:space-between;align-items:center}
-.foot-warn{font-size:10px;color:#555;font-weight:600}
-.foot-site{font-size:10px;color:#111;font-weight:700;letter-spacing:.5px}
-</style></head><body><div id="poster">
-<div class="border-t"></div><div class="border-b"></div>
-<div class="border-l"></div><div class="border-r"></div>
-<div class="inner">
-  <div class="hdr">
-    <div class="hdr-blessing">శ్రీ గురుభ్యో నమః</div>
-    <div class="hdr-row">
-      <div class="hdr-title">PANCHĀNGAM</div>
-      <div class="hdr-right">
-        <div class="hdr-samvat">శ్రీ ${p.samvatsara} నామ సంవత్సరం</div>
-        <div class="hdr-sub">వాజసనేయీ సంధ్యావందనం</div>
-      </div>
-    </div>
-  </div>
-  <div class="date-band">
-    <div>
-      <div class="date-te">${dateStr}</div>
-      <div class="date-vara">${p.vara} (${p.varaLong})</div>
-    </div>
-    <div>
-      <div class="date-en">${enDate}</div>
-      <div class="date-ayana">${p.ayana} | ${p.ritu} ఋతువు</div>
-    </div>
-  </div>
-  <div class="grid">
-    <div class="card">
-      <div class="card-title">పంచాంగం అంగాలు</div>
-      <div class="row"><div><div class="lbl">తిధి</div><div class="sub">తదుపరి: ${p.tithiNext}</div></div><div><div class="val">${p.pakshaS} ${p.tithi}</div><div class="sub">${p.tithiEnd}</div></div></div>
-      <div class="row"><div><div class="lbl">నక్షత్రం</div><div class="sub">తదుపరి: ${p.nakNext}</div></div><div><div class="val">${p.nak}</div><div class="sub">${p.nakEnd}</div></div></div>
-      <div class="row"><div><div class="lbl">యోగం</div><div class="sub">తదుపరి: ${p.yogaNext}</div></div><div class="val">${p.yoga}</div></div>
-      <div class="row"><div><div class="lbl">కరణం</div><div class="sub">తదుపరి: ${p.karana2}</div></div><div class="val">${p.karana}</div></div>
-      <div class="row"><div class="lbl">మాసం</div><div class="val">${p.masa} మాసము, ${p.paksha}</div></div>
-    </div>
-    <div class="card">
-      <div class="card-title">రాశులు & సూర్యోదయం</div>
-      <div class="rashi-row">
-        <div class="rashi-box"><div class="rashi-lbl">సూర్యరాశి</div><div class="rashi-name">${p.sunRashi}</div></div>
-        <div class="rashi-box"><div class="rashi-lbl">చంద్రరాశి</div><div class="rashi-name">${p.moonRashi}</div></div>
-      </div>
-      <div class="sun-row">
-        <div class="sun-box"><div class="sun-lbl">సూర్యోదయం</div><div class="sun-val">${p.sunrise}</div></div>
-        <div class="sun-box"><div class="sun-lbl">సూర్యాస్తమయం</div><div class="sun-val">${p.sunset}</div></div>
-      </div>
-      <div class="divider">శుభ ముహూర్తాలు</div>
-      <div class="row"><div class="lbl">వర్జ్యము</div><div class="val" style="font-size:11px">${p.varjyam}</div></div>
-      <div class="row"><div class="lbl">అమృతకాలం</div><div class="val" style="font-size:11px">${p.amritakalam}</div></div>
-      <div class="row"><div class="lbl">దుర్ముహూర్తం</div><div class="val" style="font-size:11px">${p.durmuhurtam}</div></div>
-    </div>
-    <div class="card">
-      <div class="card-title">అశుభ కాలాలు</div>
-      <div class="kala r"><span class="kala-lbl">రాహుకాలము</span><span class="kala-val">${p.rahuKaal}</span></div>
-      <div class="kala y"><span class="kala-lbl">యమగండము</span><span class="kala-val">${p.yamaGanda}</span></div>
-      <div class="kala g"><span class="kala-lbl">గుళికకాలము</span><span class="kala-val">${p.guliKaal}</span></div>
-    </div>
-    <div class="card">
-      <div class="card-title">కాలమానం</div>
-      <div class="row"><div class="lbl">సంవత్సరం</div><div class="val" style="font-size:12px">శ్రీ ${p.samvatsara}</div></div>
-      <div class="row"><div class="lbl">మాసం</div><div class="val">${p.masa} మాసము</div></div>
-      <div class="row"><div class="lbl">పక్షం</div><div class="val">${p.paksha}</div></div>
-      <div class="row"><div class="lbl">ఋతువు</div><div class="val">${p.ritu} ఋతువు</div></div>
-      <div class="row"><div class="lbl">అయనం</div><div class="val">${p.ayana}</div></div>
-    </div>
-  </div>
-  <div class="foot">
-    <div class="foot-warn">* AI generated — DrikPanchang తో manually verify చేయండి</div>
-    <div class="foot-site">vajasaneyasandhya.vercel.app</div>
-  </div>
-</div>
-</div></body></html>`;
+  const W = 1080, H = 1080;
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d")!;
 
-  const win = window.open("", "_blank", "width=1120,height=1120");
-  if (!win) { alert("Popup blocked — please allow popups"); return; }
-  win.document.write(html);
-  win.document.close();
-  win.onload = () => { win.focus(); win.print(); };
+  // Background
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  // Outer border
+  ctx.strokeStyle = "#111111";
+  ctx.lineWidth   = 12;
+  ctx.strokeRect(6, 6, W - 12, H - 12);
+
+  // Inner border
+  ctx.strokeStyle = "#111111";
+  ctx.lineWidth   = 2;
+  ctx.strokeRect(22, 22, W - 44, H - 44);
+
+  // ── Header ─────────────────────────────────
+  ctx.textAlign  = "left";
+  ctx.fillStyle  = "#444444";
+  ctx.font       = "600 26px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText("శ్రీ గురుభ్యో నమః", 48, 68);
+
+  // Big title
+  ctx.fillStyle  = "#111111";
+  ctx.font       = "900 88px sans-serif";
+  ctx.fillText("PANCHĀNGAM", 48, 148);
+
+  // Right side samvat
+  ctx.textAlign  = "right";
+  ctx.fillStyle  = "#111111";
+  ctx.font       = "700 26px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText(`శ్రీ ${p.samvatsara} నామ సంవత్సరం`, W - 48, 112);
+  ctx.fillStyle  = "#555555";
+  ctx.font       = "400 22px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText("వాజసనేయీ సంధ్యావందనం", W - 48, 148);
+
+  // Divider line under header
+  ctx.strokeStyle = "#111111";
+  ctx.lineWidth   = 3;
+  ctx.beginPath(); ctx.moveTo(36, 168); ctx.lineTo(W - 36, 168); ctx.stroke();
+
+  // ── Date band ──────────────────────────────
+  ctx.fillStyle = "#111111";
+  ctx.fillRect(36, 176, W - 72, 96);
+
+  ctx.textAlign  = "left";
+  ctx.fillStyle  = "#ffffff";
+  ctx.font       = "900 42px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText(dateStr, 60, 228);
+
+  ctx.textAlign  = "right";
+  ctx.font       = "700 28px 'Noto Sans Telugu', sans-serif";
+  ctx.fillStyle  = "#cccccc";
+  ctx.fillText(`${enDate}  |  ${p.ayana}`, W - 60, 228);
+
+  ctx.textAlign  = "left";
+  ctx.fillStyle  = "#aaaaaa";
+  ctx.font       = "400 24px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText(`${p.vara} (${p.varaLong})  —  ${p.ritu} ఋతువు`, 60, 258);
+
+  // ── 4-quadrant grid ────────────────────────
+  const gx = 36, gy = 280, gw = W - 72, gh = H - 280 - 64;
+  const hw = gw / 2, hh = gh / 2;
+
+  // Grid lines
+  ctx.strokeStyle = "#dddddd";
+  ctx.lineWidth   = 1.5;
+  // vertical centre
+  ctx.beginPath(); ctx.moveTo(gx + hw, gy); ctx.lineTo(gx + hw, gy + gh); ctx.stroke();
+  // horizontal centre
+  ctx.beginPath(); ctx.moveTo(gx, gy + hh); ctx.lineTo(gx + gw, gy + hh); ctx.stroke();
+
+  // Top border of grid
+  ctx.strokeStyle = "#111111";
+  ctx.lineWidth   = 2;
+  ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.stroke();
+
+  function quadTitle(title: string, qx: number, qy: number) {
+    ctx.fillStyle = "#111111";
+    ctx.font      = "700 18px 'Noto Sans Telugu', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(title.toUpperCase(), qx + 16, qy + 26);
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth   = 1;
+    ctx.beginPath();
+    ctx.moveTo(qx + 16, qy + 34);
+    ctx.lineTo(qx + hw - 16, qy + 34);
+    ctx.stroke();
+  }
+
+  function quadRow(
+    lbl: string, val: string,
+    qx: number, y: number,
+    sub = ""
+  ) {
+    ctx.textAlign  = "left";
+    ctx.fillStyle  = "#666666";
+    ctx.font       = "600 20px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText(lbl, qx + 16, y);
+
+    ctx.textAlign  = "right";
+    ctx.fillStyle  = "#111111";
+    ctx.font       = "700 20px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText(val, qx + hw - 16, y);
+
+    if (sub) {
+      ctx.fillStyle = "#999999";
+      ctx.font      = "400 16px 'Noto Sans Telugu', sans-serif";
+      ctx.fillText(sub, qx + hw - 16, y + 18);
+    }
+
+    ctx.strokeStyle = "#f0f0f0";
+    ctx.lineWidth   = 1;
+    ctx.beginPath();
+    ctx.moveTo(qx + 16, y + (sub ? 26 : 8));
+    ctx.lineTo(qx + hw - 16, y + (sub ? 26 : 8));
+    ctx.stroke();
+  }
+
+  // ── Q1: పంచాంగం అంగాలు ─────────────────────
+  const q1x = gx, q1y = gy;
+  quadTitle("పంచాంగం అంగాలు", q1x, q1y);
+  let qy1 = q1y + 56;
+  const rs = 42;
+  quadRow("తిధి",     `${p.pakshaS} ${p.tithi}`,  q1x, qy1, `తదుపరి: ${p.tithiNext}`); qy1 += rs + 10;
+  quadRow("నక్షత్రం",  p.nak,                       q1x, qy1, `తదుపరి: ${p.nakNext}`);  qy1 += rs + 10;
+  quadRow("యోగం",    p.yoga,                       q1x, qy1, `తదుపరి: ${p.yogaNext}`); qy1 += rs + 10;
+  quadRow("కరణం",    p.karana,                     q1x, qy1, `తదుపరి: ${p.karana2}`);  qy1 += rs + 10;
+  quadRow("మాసం",    `${p.masa} మాసము`,             q1x, qy1);                          qy1 += rs;
+  quadRow("పక్షం",    p.paksha,                     q1x, qy1);
+
+  // ── Q2: రాశులు & సూర్యోదయం ────────────────
+  const q2x = gx + hw, q2y = gy;
+  quadTitle("రాశులు & సూర్యోదయం", q2x, q2y);
+  let qy2 = q2y + 56;
+
+  // Sun/moon rashi boxes
+  const bw2 = (hw - 48) / 2;
+  ctx.fillStyle = "#f9fafb";
+  ctx.strokeStyle = "#dddddd";
+  ctx.lineWidth = 1;
+  ctx.fillRect(q2x + 16, qy2, bw2, 64); ctx.strokeRect(q2x + 16, qy2, bw2, 64);
+  ctx.fillRect(q2x + 16 + bw2 + 16, qy2, bw2, 64); ctx.strokeRect(q2x + 16 + bw2 + 16, qy2, bw2, 64);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#666"; ctx.font = "600 18px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText("సూర్యరాశి", q2x + 16 + bw2 / 2, qy2 + 22);
+  ctx.fillStyle = "#111"; ctx.font = "700 22px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText(p.sunRashi, q2x + 16 + bw2 / 2, qy2 + 52);
+
+  ctx.fillStyle = "#666"; ctx.font = "600 18px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText("చంద్రరాశి", q2x + 16 + bw2 + 16 + bw2 / 2, qy2 + 22);
+  ctx.fillStyle = "#111"; ctx.font = "700 22px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText(p.moonRashi, q2x + 16 + bw2 + 16 + bw2 / 2, qy2 + 52);
+  qy2 += 80;
+
+  // Sunrise/set dark boxes
+  ctx.fillStyle = "#111111";
+  ctx.fillRect(q2x + 16, qy2, bw2, 60); ctx.fillRect(q2x + 16 + bw2 + 16, qy2, bw2, 60);
+  ctx.fillStyle = "#aaaaaa"; ctx.font = "600 17px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText("సూర్యోదయం", q2x + 16 + bw2 / 2, qy2 + 20);
+  ctx.fillText("సూర్యాస్తమయం", q2x + 16 + bw2 + 16 + bw2 / 2, qy2 + 20);
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 28px sans-serif";
+  ctx.fillText(p.sunrise, q2x + 16 + bw2 / 2, qy2 + 50);
+  ctx.fillText(p.sunset,  q2x + 16 + bw2 + 16 + bw2 / 2, qy2 + 50);
+  qy2 += 76;
+
+  ctx.textAlign = "left";
+  // Muhurtas label
+  ctx.fillStyle = "#555"; ctx.font = "700 18px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText("శుభ ముహూర్తాలు", q2x + 16, qy2); qy2 += 28;
+  ctx.strokeStyle = "#ccc"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(q2x + 16, qy2 - 6); ctx.lineTo(q2x + hw - 16, qy2 - 6); ctx.stroke();
+
+  function muhRow(lbl: string, val: string, y: number) {
+    ctx.textAlign = "left";  ctx.fillStyle = "#666"; ctx.font = "600 19px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText(lbl, q2x + 16, y);
+    ctx.textAlign = "right"; ctx.fillStyle = "#111"; ctx.font = "700 19px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText(val, q2x + hw - 16, y);
+  }
+  muhRow("వర్జ్యము",      p.varjyam,     qy2 + 22);
+  muhRow("అమృతకాలం",     p.amritakalam, qy2 + 50);
+  muhRow("దుర్ముహూర్తం", p.durmuhurtam, qy2 + 78);
+
+  // ── Q3: అశుభ కాలాలు ────────────────────────
+  const q3x = gx, q3y = gy + hh;
+  quadTitle("అశుభ కాలాలు", q3x, q3y);
+
+  function kalaRow(lbl: string, val: string, y: number, accent: string) {
+    ctx.fillStyle = accent;
+    ctx.fillRect(q3x + 16, y - 22, 6, 32);
+    ctx.textAlign = "left";  ctx.fillStyle = "#111"; ctx.font = "700 22px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText(lbl, q3x + 30, y);
+    ctx.textAlign = "right"; ctx.fillStyle = "#333"; ctx.font = "600 20px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText(val, q3x + hw - 16, y);
+    ctx.strokeStyle = "#eeeeee"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(q3x + 16, y + 10); ctx.lineTo(q3x + hw - 16, y + 10); ctx.stroke();
+  }
+
+  kalaRow("రాహుకాలము", p.rahuKaal,  q3y + 68,  "#111111");
+  kalaRow("యమగండము",  p.yamaGanda, q3y + 118, "#555555");
+  kalaRow("గుళికకాలము", p.guliKaal, q3y + 168, "#999999");
+
+  // ── Q4: కాలమానం ────────────────────────────
+  const q4x = gx + hw, q4y = gy + hh;
+  quadTitle("కాలమానం", q4x, q4y);
+  let qy4 = q4y + 56;
+  const rs4 = 38;
+
+  function q4Row(lbl: string, val: string) {
+    ctx.textAlign = "left";  ctx.fillStyle = "#666"; ctx.font = "600 20px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText(lbl, q4x + 16, qy4);
+    ctx.textAlign = "right"; ctx.fillStyle = "#111"; ctx.font = "700 20px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText(val, q4x + hw - 16, qy4);
+    ctx.strokeStyle = "#f0f0f0"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(q4x + 16, qy4 + 8); ctx.lineTo(q4x + hw - 16, qy4 + 8); ctx.stroke();
+    qy4 += rs4;
+  }
+
+  q4Row("సంవత్సరం", `శ్రీ ${p.samvatsara}`);
+  q4Row("మాసం",     `${p.masa} మాసము`);
+  q4Row("పక్షం",     p.paksha);
+  q4Row("ఋతువు",    `${p.ritu} ఋతువు`);
+  q4Row("అయనం",     p.ayana);
+  q4Row("వారం",      p.vara);
+
+  // ── Footer ─────────────────────────────────
+  const fy = H - 58;
+  ctx.strokeStyle = "#111111";
+  ctx.lineWidth   = 2;
+  ctx.beginPath(); ctx.moveTo(36, fy - 10); ctx.lineTo(W - 36, fy - 10); ctx.stroke();
+
+  ctx.textAlign  = "left";
+  ctx.fillStyle  = "#555555";
+  ctx.font       = "400 22px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText("* AI generated — DrikPanchang తో verify చేయండి", 48, fy + 22);
+
+  ctx.textAlign  = "right";
+  ctx.fillStyle  = "#111111";
+  ctx.font       = "700 22px 'Noto Sans Telugu', sans-serif";
+  ctx.fillText("vajasaneyasandhya.vercel.app", W - 48, fy + 22);
+
+  triggerImageDownload(canvas, `panchanga_poster_${dateDisp}.png`);
 }
+
 
 // ══════════════════════════════════════════════
 // PANCHANGA POPUP
