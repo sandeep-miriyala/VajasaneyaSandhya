@@ -69,12 +69,26 @@ const toRad  = (d: number) => d * Math.PI / 180;
 const mod360 = (x: number) => ((x % 360) + 360) % 360;
 
 function julianDay(dt: Date): number {
-  const Y = dt.getUTCFullYear(), M = dt.getUTCMonth() + 1;
-  const D = dt.getUTCDate() + dt.getUTCHours() / 24 + dt.getUTCMinutes() / 1440;
-  const A = Math.floor(Y / 100), B = 2 - A + Math.floor(A / 4);
-  return Math.floor(365.25 * (Y + 4716)) + Math.floor(30.6001 * (M + 1)) + D + B - 1524.5;
-}
+  const Y = dt.getFullYear();
+  const M = dt.getMonth() + 1;
 
+  const D =
+    dt.getDate() +
+    dt.getHours() / 24 +
+    dt.getMinutes() / 1440 +
+    dt.getSeconds() / 86400;
+
+  const A = Math.floor(Y / 100);
+  const B = 2 - A + Math.floor(A / 4);
+
+  return (
+    Math.floor(365.25 * (Y + 4716)) +
+    Math.floor(30.6001 * (M + 1)) +
+    D +
+    B -
+    1524.5
+  );
+}
 function sunLon(jd: number): number {
   const T = (jd - 2451545) / 36525;
   const L0 = mod360(280.46646 + 36000.76983 * T);
@@ -161,31 +175,63 @@ function getTeluguMasaIdx(dt: Date): number {
   return masa % 12;
 }
 
-// ── KEY CHANGE: accepts userLat/userLon, falls back to Hyderabad ──────────
 function getSunriseSunset(
   dt: Date,
   userLat = 17.385,
   userLon = 78.486
 ): { sr: number; ss: number } {
-  // Compute timezone offset from longitude (IST = UTC+5:30 for India)
-  // We keep tz as IST (5.5) for the clock display — users in India.
-  // For international use, derive: const tz = Math.round(userLon / 15 * 2) / 2;
-  const lat = userLat, lon = userLon, tz = 5.5;
-  const jd  = julianDay(new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate(), 6)));
+
+  const lat = userLat;
+  const lon = userLon;
+
+  // ✅ correct timezone (works worldwide)
+  const tz = -dt.getTimezoneOffset() / 60;
+
+  // ✅ FIX: use LOCAL NOON instead of fixed UTC 6
+  const localNoon = new Date(
+    dt.getFullYear(),
+    dt.getMonth(),
+    dt.getDate(),
+    12, 0, 0
+  );
+
+  const jd  = julianDay(localNoon);
   const n   = jd - 2451545.0;
+
   const L   = mod360(280.46 + 0.9856474 * n);
   const g   = mod360(357.528 + 0.9856003 * n);
-  const lam = mod360(L + 1.915 * Math.sin(toRad(g)) + 0.020 * Math.sin(toRad(2 * g)));
+
+  const lam = mod360(
+    L +
+    1.915 * Math.sin(toRad(g)) +
+    0.020 * Math.sin(toRad(2 * g))
+  );
+
   const eps = 23.439 - 0.0000004 * n;
-  const RA  = Math.atan2(Math.cos(toRad(eps)) * Math.sin(toRad(lam)), Math.cos(toRad(lam))) * 180 / Math.PI;
-  const dec = Math.asin(Math.sin(toRad(eps)) * Math.sin(toRad(lam))) * 180 / Math.PI;
+
+  const RA  = Math.atan2(
+    Math.cos(toRad(eps)) * Math.sin(toRad(lam)),
+    Math.cos(toRad(lam))
+  ) * 180 / Math.PI;
+
+  const dec = Math.asin(
+    Math.sin(toRad(eps)) * Math.sin(toRad(lam))
+  ) * 180 / Math.PI;
+
   const eot = (L - RA) * 4;
+
   const ha  = Math.acos(
-    (Math.sin(toRad(-0.833)) - Math.sin(toRad(lat)) * Math.sin(toRad(dec))) /
+    (Math.sin(toRad(-0.833)) -
+     Math.sin(toRad(lat)) * Math.sin(toRad(dec))) /
     (Math.cos(toRad(lat)) * Math.cos(toRad(dec)))
   ) * 180 / Math.PI;
+
   const noon = 12 - eot / 60 - (lon - tz * 15) / 15;
-  return { sr: noon - ha / 15, ss: noon + ha / 15 };
+
+  return {
+    sr: noon - ha / 15,
+    ss: noon + ha / 15
+  };
 }
 
 // ── Time helpers (unchanged) ────────────────────────────────────────────────
@@ -221,8 +267,14 @@ function fmtRange(s: number, e: number): string {
 
 // ── KEY CHANGE: calcForDate now accepts optional lat/lng ──────────────────
 export function calcForDate(dt: Date, userLat?: number, userLon?: number) {
-  const utc  = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate(), 0, 30));
-  const jd   = julianDay(utc);
+const localNoon = new Date(
+  dt.getFullYear(),
+  dt.getMonth(),
+  dt.getDate(),
+  12, 0, 0
+);
+
+const jd = julianDay(localNoon);
   const ayan = ayanamsa(jd);
   const sL   = mod360(sunLon(jd) - ayan);
   const mL   = mod360(moonLon(jd) - ayan);
@@ -468,9 +520,9 @@ async function downloadPoster(dt: Date, loc?: LocationProp) {
 
   ctx.textAlign = "left"; ctx.fillStyle = "#444444";
   ctx.font = "600 26px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText("శ్రీ గురుభ్యో నమః", 48, 68);
+  ctx.fillText("శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః", 48, 68);
   ctx.fillStyle = "#111111"; ctx.font = "900 88px sans-serif";
-  ctx.fillText("PANCHĀNGAM", 48, 148);
+  ctx.fillText("పంచాంగం ", 48, 148);
 
   ctx.textAlign = "right"; ctx.fillStyle = "#111111";
   ctx.font = "700 26px 'Noto Sans Telugu', sans-serif";
@@ -792,7 +844,7 @@ function MonthGrid({
                 </div>
                 {isUgadi && (
                   <div className="truncate font-bold" style={{ fontSize: "8px", color: "#92400e" }}>
-                    🌸 ఉగాది
+                    ఉగాది
                   </div>
                 )}
                 {isToday && (
@@ -961,7 +1013,7 @@ export default function PanchangaCalendar({
         style={{ background: "linear-gradient(135deg,#7c2d12,#c2410c,#d97706)" }}>
         <div className="px-5 pt-5 pb-3 flex items-start justify-between">
           <div>
-            <p className="text-amber-200 text-xs font-semibold">🙏 శ్రీ గురుభ్యో నమః</p>
+            <p className="text-amber-200 text-xs font-semibold"> శ్రీ యాజ్ఞవల్క్య  గురుభ్యో నమః</p>
             <h1 className="text-white font-black text-xl mt-0.5">పంచాంగం కేలండర్</h1>
             <p className="text-amber-200 text-xs mt-0.5">శ్రీ {samv} నామ సంవత్సరం</p>
             <p className="text-amber-100/60 text-xs">మార్చి 2026 — ఏప్రిల్ 2028</p>
