@@ -13,7 +13,7 @@ import ClientProviders from "@/components/ClientProviders";
 import InstallAppFab from "@/components/InstallAppFab";
 import NetworkStatus from "@/components/NetworkStatus";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
-
+import { YuktAIWrapper } from "@yuktishaalaa/yuktai";
 import SWRegister from "@/components/sw";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -104,7 +104,7 @@ export default function RootLayout({
 
           <NavBar />
           <GlobalFontController />
-
+          <YuktAIWrapper/>
           <main className="p-4 min-h-[70vh] telugu-content content-surface">
             {children}
           </main>
