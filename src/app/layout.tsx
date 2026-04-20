@@ -13,8 +13,8 @@ import ClientProviders from "@/components/ClientProviders";
 import InstallAppFab from "@/components/InstallAppFab";
 import NetworkStatus from "@/components/NetworkStatus";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
-import { YuktAIWrapper } from "@yuktishaalaa/yuktai";
 import SWRegister from "@/components/sw";
+import YuktaiClient from "@/components/YuktaiClient"; 
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -84,7 +84,6 @@ export const metadata: Metadata = {
   },
 };
 
-/* ✅ Next.js 16 way */
 export const viewport = {
   themeColor: "#4f46e5",
   width: "device-width",
@@ -101,13 +100,14 @@ export default function RootLayout({
       <body className={inter.className}>
         <ClientProviders>
           <SWRegister />
-
           <NavBar />
           <GlobalFontController />
-          <YuktAIWrapper/>
-          <main className="p-4 min-h-[70vh] telugu-content content-surface">
-            {children}
-          </main>
+
+          <YuktaiClient>
+            <main className="p-4 min-h-[70vh] telugu-content content-surface">
+              {children}
+            </main>
+          </YuktaiClient>
 
           <GoogleAnalytics />
           <Footer />

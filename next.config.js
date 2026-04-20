@@ -5,7 +5,7 @@ const nextConfig = {
 
   // 2. Package Transpilation
   // Required if yuktai-js is published as ESM or contains JSX/TS
-  transpilePackages: ["yuktai-js"],
+  transpilePackages: ["@yuktishaalaa/yuktai"],
 
   // 3. Image Optimization
   // Essential for your character-based imagery and Telugu preservation projects
