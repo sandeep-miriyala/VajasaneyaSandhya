@@ -97,7 +97,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="te" suppressHydrationWarning>
-      <body className={inter.className}>
+<body className={inter.className} suppressHydrationWarning>
         <ClientProviders>
           <SWRegister />
           <NavBar />
