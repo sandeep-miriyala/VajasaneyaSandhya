@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { YuktAIWrapper } from "@yuktishaalaa/yuktai";
+import { YuktAIWrapper } from "@yuktishaalaa/yuktai"
 
 export default function YuktaiClient({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
