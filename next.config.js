@@ -1,32 +1,19 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // 1. Core React Settings
+  // Core React Settings
   reactStrictMode: true,
 
-  // 2. Package Transpilation
-  // Required if yuktai-js is published as ESM or contains JSX/TS
+  // Package Transpilation — required for yuktai
   transpilePackages: ["@yuktishaalaa/yuktai"],
 
-  // 3. Image Optimization
-  // Essential for your character-based imagery and Telugu preservation projects
+  // Image Optimization
   images: {
     unoptimized: true,
   },
+
+  // Headers — WASM only, removed COEP/COOP which blocked yuktai
   async headers() {
     return [
-      {
-        source: "/(.*)",
-        headers: [
-          {
-            key: "Cross-Origin-Embedder-Policy",
-            value: "require-corp",
-          },
-          {
-            key: "Cross-Origin-Opener-Policy",
-            value: "same-origin",
-          },
-        ],
-      },
       {
         source: "/wasm/:path*",
         headers: [
@@ -39,13 +26,6 @@ const nextConfig = {
     ];
   },
 
-  // 5. Development & Experimental
-  experimental: {
-    // Allows mobile/dev network access for testing in Hyderabad local networks
-    allowedRevisions: ["*"], 
-  },
-  
-  // Next.js 16 uses Turbopack by default; keep it empty or remove unless customizing
   turbopack: {},
 };
 
