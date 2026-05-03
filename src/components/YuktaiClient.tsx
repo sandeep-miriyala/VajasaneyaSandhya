@@ -17,7 +17,7 @@ export default function YuktaiClient({ children }: { children: React.ReactNode }
   }
 
   return (
-    <YuktAIWrapper position="left">
+   <YuktAIWrapper position="left" showRag={true}>
       {children}
     </YuktAIWrapper>
   );
