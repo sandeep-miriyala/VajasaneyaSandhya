@@ -1,10 +1,13 @@
 declare module "@yuktishaalaa/yuktai" {
   import { ReactNode } from "react";
 
-  export interface YuktAIWrapperProps {
-    children: ReactNode;
+ interface YuktAIWrapperProps {
     position?: "left" | "right";
-  }
+    children: ReactNode;
+    config?: Partial<A11yConfig>;
+    showRag?: boolean;
+    showAgent?: boolean;
+}
 
   export function YuktAIWrapper(props: YuktAIWrapperProps): JSX.Element;
   export default YuktAIWrapper;
