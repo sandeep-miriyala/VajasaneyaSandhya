@@ -103,17 +103,17 @@ export default function RootLayout({
           <NavBar />
           <GlobalFontController />
 
-          <YuktaiClient>
+    
             <main className="p-4 min-h-[70vh] telugu-content content-surface">
               {children}
             </main>
-          </YuktaiClient>
+         
 
           <GoogleAnalytics />
           <Footer />
           <ScrollToTopButton />
           <InstallAppFab />
-          <Chatbot />
+    
           <InstallAppPopup />
           <NetworkStatus />
         </ClientProviders>
