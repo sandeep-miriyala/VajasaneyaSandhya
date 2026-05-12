@@ -22,9 +22,7 @@ import { MessageCircle } from "lucide-react";
 /* ================= CONFIG ================= */
 
 const MAIN_TABS = [
-  { key: "aarambham", label: "ఆరంభం", href: "/", icon: Sun },
-    
-  { key: "research", label: "dashboard", href: "/dashboard", icon: BookOpen }
+  { key: "aarambham", label: "ఆరంభం", href: "/", icon: Sun }
 ];
 
 const YOUR_TABS = [
