@@ -14,8 +14,6 @@ import InstallAppFab from "@/components/InstallAppFab";
 import NetworkStatus from "@/components/NetworkStatus";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import SWRegister from "@/components/sw";
-import YuktaiClient from "@/components/YuktaiClient"; 
-
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
