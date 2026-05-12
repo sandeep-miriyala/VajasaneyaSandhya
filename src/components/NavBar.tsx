@@ -12,39 +12,55 @@ import {
   Menu,
   User,
   ChevronDown,
+  MessageCircle,
 } from "lucide-react";
+
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 import { useThemeMode } from "@/components/ThemeModeContext";
-import { MessageCircle } from "lucide-react";
 
-
-/* ================= CONFIG ================= */
+/* ─────────────────────────────────────────
+   CONFIG
+───────────────────────────────────────── */
 
 const MAIN_TABS = [
-  { key: "aarambham", label: "ఆరంభం", href: "/", icon: Sun }
+  { key: "aarambham", label: "ఆరంభం", href: "/", icon: Sun },
 ];
 
 const YOUR_TABS = [
-  { key: "pravarform", label: "ప్రవర", href: "/pravarform", icon: BookOpen },
-  { key: "practicetracker", label: "అనుష్ఠానం", href: "/practicetracker", icon: Clock },
-  { key: "kshetrasankalpa", label: "క్షేత్ర సంకల్పం", href: "/kshetrasankalpa", icon: Clock },
-  { key: "QUIZ", label: "పరీక్ష", href: "/quiz", icon: Sun },
-  { key: "Test", label: "e2E", href: "/selftest", icon: Clock },
+  { key: "pravarform",       label: "ప్రవర",          href: "/pravarform",        icon: BookOpen },
+  { key: "practicetracker",  label: "అనుష్ఠానం",      href: "/practicetracker",   icon: Clock    },
+  { key: "kshetrasankalpa",  label: "క్షేత్ర సంకల్పం", href: "/kshetrasankalpa",   icon: Clock    },
+  { key: "QUIZ",             label: "పరీక్ష",          href: "/quiz",              icon: Sun      },
+  { key: "Test",             label: "e2E",             href: "/selftest",          icon: Clock    },
 ];
 
+const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
+
+/* ─────────────────────────────────────────
+   TYPES
+───────────────────────────────────────── */
+
+type DropdownKey  = "your" | "rituals" | "general";
+type MobileView   = "main" | "your" | "rituals" | "general";
+
+/* ─────────────────────────────────────────
+   COMPONENT
+───────────────────────────────────────── */
+
 export default function NavBar() {
-  const pathname = usePathname() || "/";
+  const pathname = usePathname() ?? "/";
   const { mode, setMode } = useThemeMode();
 
   const ritualKeys = Object.keys(ritualsMantras);
   const generalKeys = Object.keys(shuklaYajurveda);
 
+  // Mobile state
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileView, setMobileView] =
-    useState<"main" | "your" | "rituals" | "general">("main");
+  const [mobileView, setMobileView] = useState<MobileView>("main");
 
-  const [dropdowns, setDropdowns] = useState({
+  // Desktop dropdown state
+  const [dropdowns, setDropdowns] = useState<Record<DropdownKey, boolean>>({
     your: false,
     rituals: false,
     general: false,
@@ -52,48 +68,47 @@ export default function NavBar() {
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  /* ===== Outside click close ===== */
-  const handleClickOutside = useCallback((event: MouseEvent) => {
-    if (
-      containerRef.current &&
-      !containerRef.current.contains(event.target as Node)
-    ) {
+  /* ── Outside-click: close all dropdowns ── */
+  const handleClickOutside = useCallback((e: MouseEvent) => {
+    if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
       setDropdowns({ your: false, rituals: false, general: false });
     }
   }, []);
 
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
-    return () =>
-      document.removeEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [handleClickOutside]);
 
-  /* ===== Dropdown Toggle ===== */
+  /* ── Helpers ── */
   const toggleDropdown = useCallback(
-    (type: "your" | "rituals" | "general") => {
-      setDropdowns({
-        your: type === "your" ? !dropdowns.your : false,
-        rituals: type === "rituals" ? !dropdowns.rituals : false,
-        general: type === "general" ? !dropdowns.general : false,
-      });
-    },
-    [dropdowns]
+    (key: DropdownKey) =>
+      setDropdowns((prev) => ({
+        your:    key === "your"    ? !prev.your    : false,
+        rituals: key === "rituals" ? !prev.rituals : false,
+        general: key === "general" ? !prev.general : false,
+      })),
+    []
   );
+
+  const closeAllDropdowns = () =>
+    setDropdowns({ your: false, rituals: false, general: false });
 
   const closeMobileMenu = () => {
     setMobileOpen(false);
     setMobileView("main");
   };
 
+  /* ─────────────────────────────────────────
+     RENDER
+  ───────────────────────────────────────── */
   return (
     <nav className="navbar">
       <div className="navbar-container" ref={containerRef}>
-        {/* Logo */}
+
+        {/* ── Logo + Theme Toggle ── */}
         <div className="flex items-center gap-3">
-          <Link
-            href="/"
-            className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10"
-          >
+          <Link href="/" className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10">
             <Image
               src="/icons/LogoStand.png"
               alt="వాజసనేయీ సంధ్యావందనం"
@@ -110,198 +125,157 @@ export default function NavBar() {
           <button
             onClick={() => setMode(mode === "dark" ? "light" : "dark")}
             className="p-2 rounded-full border border-yellow-400/30"
+            aria-label="Toggle theme"
           >
-            {mode === "dark" ? (
-              <Sun className="w-5 h-5 text-yellow-400" />
-            ) : (
-              <Moon className="w-5 h-5 text-yellow-400" />
-            )}
+            {mode === "dark"
+              ? <Sun  className="w-5 h-5 text-yellow-400" />
+              : <Moon className="w-5 h-5 text-yellow-400" />
+            }
           </button>
         </div>
 
-        {/* ================= DESKTOP ================= */}
+        {/* ══════════════════════════════════
+            DESKTOP NAV
+        ══════════════════════════════════ */}
         <div className="hidden md:flex items-center gap-2">
+
+          {/* Main tabs */}
           {MAIN_TABS.map((tab) => (
             <Link
               key={tab.key}
               href={tab.href}
-              className={`nav-btn ${
-                pathname === tab.href ? "nav-btn-active" : ""
-              }`}
+              className={`nav-btn ${pathname === tab.href ? "nav-btn-active" : ""}`}
             >
               <tab.icon size={18} />
               <span>{tab.label}</span>
             </Link>
           ))}
 
-          {/* YOUR */}
-          <div className="relative">
-            <button
-              className="nav-btn flex items-center gap-1"
-              onClick={() => toggleDropdown("your")}
-            >
-              <User size={18} />
-              <span>మీవి</span>
-              <ChevronDown size={16} />
-            </button>
+          {/* మీవి (Your) dropdown */}
+          <DesktopDropdown
+            label="మీవి"
+            icon={<User size={18} />}
+            open={dropdowns.your}
+            onToggle={() => toggleDropdown("your")}
+          >
+            {YOUR_TABS.map((tab) => (
+              <Link
+                key={tab.key}
+                href={tab.href}
+                onClick={closeAllDropdowns}
+                className="dropdown-link p-3 flex items-center gap-2"
+              >
+                <tab.icon size={16} />
+                {tab.label}
+              </Link>
+            ))}
+          </DesktopDropdown>
 
-            {dropdowns.your && (
-              <div className="dropdown-menu">
-                {YOUR_TABS.map((tab) => (
-                  <Link
-                    key={tab.key}
-                    href={tab.href}
-                    onClick={() =>
-                      setDropdowns({ your: false, rituals: false, general: false })
-                    }
-                    className="dropdown-link p-3 flex items-center gap-2"
-                  >
-                    <tab.icon size={16} />
-                    {tab.label}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* సంధ్యావందనం dropdown */}
+          <DesktopDropdown
+            label="సంధ్యావందనం"
+            icon={<Menu size={18} />}
+            open={dropdowns.rituals}
+            onToggle={() => toggleDropdown("rituals")}
+            scrollable
+          >
+            {ritualKeys.map((k) => (
+              <Link
+                key={k}
+                href={`/ritualsMantras/${k}`}
+                onClick={closeAllDropdowns}
+                className="dropdown-link p-3 flex items-center gap-2"
+              >
+                <BookOpen size={16} />
+                {ritualsMantras[k].title}
+              </Link>
+            ))}
+          </DesktopDropdown>
 
+          {/* సాధారణ మంత్రాలు dropdown */}
+          <DesktopDropdown
+            label="సాధారణ మంత్రాలు"
+            icon={<BookOpen size={18} />}
+            open={dropdowns.general}
+            onToggle={() => toggleDropdown("general")}
+            scrollable
+          >
+            {generalKeys.map((k) => (
+              <Link
+                key={k}
+                href={`/generalmantras/${k}`}
+                onClick={closeAllDropdowns}
+                className="dropdown-link p-3 flex items-center gap-2"
+              >
+                <BookOpen size={16} />
+                {shuklaYajurveda[k].title}
+              </Link>
+            ))}
+          </DesktopDropdown>
 
-
-          {/* RITUALS */}
-          <div className="relative">
-            <button
-              className="nav-btn flex items-center gap-1"
-              onClick={() => toggleDropdown("rituals")}
-            >
-              <Menu size={18} />
-              <span>సంధ్యావందనం</span>
-              <ChevronDown size={16} />
-            </button>
-
-            {dropdowns.rituals && (
-              <div className="dropdown-menu max-h-80 overflow-y-auto">
-                {ritualKeys.map((k) => (
-                  <Link
-                    key={k}
-                    href={`/ritualsMantras/${k}`}
-                    onClick={() =>
-                      setDropdowns({ your: false, rituals: false, general: false })
-                    }
-                    className="dropdown-link p-3 flex items-center gap-2"
-                  >
-                    <BookOpen size={16} />
-                    {ritualsMantras[k].title}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* GENERAL MANTRAS */}
-          <div className="relative">
-            <button
-              className="nav-btn flex items-center gap-1"
-              onClick={() => toggleDropdown("general")}
-            >
-              <BookOpen size={18} />
-              <span>సాధారణ మంత్రాలు</span>
-              <ChevronDown size={16} />
-            </button>
-
-            {dropdowns.general && (
-              <div className="dropdown-menu max-h-80 overflow-y-auto">
-                {generalKeys.map((k) => (
-                  <Link
-                    key={k}
-                    href={`/generalmantras/${k}`}
-                    onClick={() =>
-                      setDropdowns({ your: false, rituals: false, general: false })
-                    }
-                    className="dropdown-link p-3 flex items-center gap-2"
-                  >
-                    <BookOpen size={16} />
-                    {shuklaYajurveda[k].title}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-          {/* FEEDBACK */}
-            <a
-              href="https://forms.gle/HmmAGobm4QVBED6X9"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="nav-btn flex items-center gap-2"
-            >
-              <MessageCircle size={18} />
-              <span>అభిప్రాయం</span>
-            </a>
+          {/* అభిప్రాయం (Feedback) */}
+          <a
+            href={FEEDBACK_HREF}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="nav-btn flex items-center gap-2"
+          >
+            <MessageCircle size={18} />
+            <span>అభిప్రాయం</span>
+          </a>
 
         </div>
 
-        {/* ================= MOBILE TOGGLE ================= */}
+        {/* ── Mobile Hamburger ── */}
         <button
           className="md:hidden p-2"
-          onClick={() => {
-            setMobileOpen(!mobileOpen);
-            setMobileView("main");
-          }}
+          onClick={() => { setMobileOpen(!mobileOpen); setMobileView("main"); }}
+          aria-label="Open menu"
         >
           <Menu className="w-6 h-6" />
         </button>
+
       </div>
 
-      {/* ================= MOBILE MENU ================= */}
+      {/* ══════════════════════════════════
+          MOBILE MENU
+      ══════════════════════════════════ */}
       {mobileOpen && (
         <div className="md:hidden mobile-menu">
+
+          {/* Main view */}
           {mobileView === "main" && (
             <div className="p-6 space-y-4">
               <Link href="/" onClick={closeMobileMenu} className="mobile-menu-item p-4">
                 ఆరంభం
               </Link>
-      
-              <button
-                className="mobile-menu-item p-4 w-full text-left"
-                onClick={() => setMobileView("your")}
-              >
-                మీవి →
-              </button>
 
-              <button
-                className="mobile-menu-item p-4 w-full text-left"
-                onClick={() => setMobileView("rituals")}
-              >
-                సంధ్యావందనం →
-              </button>
+              {(["your", "rituals", "general"] as const).map((view) => (
+                <button
+                  key={view}
+                  className="mobile-menu-item p-4 w-full text-left"
+                  onClick={() => setMobileView(view)}
+                >
+                  {{ your: "మీవి", rituals: "సంధ్యావందనం", general: "సాధారణ మంత్రాలు" }[view]} →
+                </button>
+              ))}
 
-              <button
-                className="mobile-menu-item p-4 w-full text-left"
-                onClick={() => setMobileView("general")}
+              <a
+                href={FEEDBACK_HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={closeMobileMenu}
+                className="mobile-menu-item p-4 flex items-center gap-2"
               >
-                సాధారణ మంత్రాలు →
-              </button>
-              
-            {/* ADD FEEDBACK HERE */}
-            <a
-              href="https://forms.gle/HmmAGobm4QVBED6X9"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={closeMobileMenu}
-              className="mobile-menu-item p-4 flex items-center gap-2"
-            >
-              <MessageCircle size={18} />
-              అభిప్రాయం
-            </a>
+                <MessageCircle size={18} />
+                అభిప్రాయం
+              </a>
             </div>
           )}
-          {mobileView === "your" && (
-            <div className="p-6 max-h-screen overflow-y-auto">
-              <button
-                className="mobile-menu-item p-4 mb-4"
-                onClick={() => setMobileView("main")}
-              >
-                ← వెనక్కి
-              </button>
 
+          {/* మీవి sub-view */}
+          {mobileView === "your" && (
+            <MobileSubView title="మీవి" onBack={() => setMobileView("main")}>
               {YOUR_TABS.map((tab) => (
                 <Link
                   key={tab.key}
@@ -313,17 +287,12 @@ export default function NavBar() {
                   {tab.label}
                 </Link>
               ))}
-            </div>
+            </MobileSubView>
           )}
-            {mobileView === "rituals" && (
-            <div className="p-6 max-h-screen overflow-y-auto">
-              <button
-                className="mobile-menu-item p-4 mb-4"
-                onClick={() => setMobileView("main")}
-              >
-                ← వెనక్కి
-              </button>
 
+          {/* సంధ్యావందనం sub-view */}
+          {mobileView === "rituals" && (
+            <MobileSubView title="సంధ్యావందనం" onBack={() => setMobileView("main")}>
               {ritualKeys.map((k) => (
                 <Link
                   key={k}
@@ -335,17 +304,12 @@ export default function NavBar() {
                   {ritualsMantras[k]?.title}
                 </Link>
               ))}
-            </div>
+            </MobileSubView>
           )}
-          {mobileView === "general" && (
-            <div className="p-6 max-h-screen overflow-y-auto">
-              <button
-                className="mobile-menu-item p-4 mb-4"
-                onClick={() => setMobileView("main")}
-              >
-                ← వెనక్కి
-              </button>
 
+          {/* సాధారణ మంత్రాలు sub-view */}
+          {mobileView === "general" && (
+            <MobileSubView title="సాధారణ మంత్రాలు" onBack={() => setMobileView("main")}>
               {generalKeys.map((k) => (
                 <Link
                   key={k}
@@ -356,12 +320,70 @@ export default function NavBar() {
                   {shuklaYajurveda[k].title}
                 </Link>
               ))}
-            </div>
+            </MobileSubView>
           )}
-      
 
         </div>
       )}
     </nav>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SUB-COMPONENTS
+───────────────────────────────────────── */
+
+/** Desktop dropdown wrapper */
+function DesktopDropdown({
+  label,
+  icon,
+  open,
+  onToggle,
+  scrollable = false,
+  children,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  scrollable?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="relative">
+      <button
+        className="nav-btn flex items-center gap-1"
+        onClick={onToggle}
+      >
+        {icon}
+        <span>{label}</span>
+        <ChevronDown size={16} />
+      </button>
+
+      {open && (
+        <div className={`dropdown-menu ${scrollable ? "max-h-80 overflow-y-auto" : ""}`}>
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Mobile sub-view with back button */
+function MobileSubView({
+  onBack,
+  children,
+}: {
+  title: string;
+  onBack: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="p-6 max-h-screen overflow-y-auto">
+      <button className="mobile-menu-item p-4 mb-4" onClick={onBack}>
+        ← వెనక్కి
+      </button>
+      {children}
+    </div>
   );
 }
