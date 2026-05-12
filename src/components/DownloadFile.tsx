@@ -53,10 +53,6 @@ export default function DownloadFile() {
           ))}
         </ul>
       )}
-
-      <div className="mt-6 text-center text-sm text-gray-600">
-        💡 అన్ని గ్రంథాలు `/books` ఫోల్డర్ నుంచి ఆటోమేటిక్‌గా లోడ్ అవుతాయి
-      </div>
     </section>
   );
 }
