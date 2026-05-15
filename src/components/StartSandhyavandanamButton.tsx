@@ -17,9 +17,9 @@ type Props = {
 /* ===== Sandhya Logic ===== */
 function getSandhyaLabel(date: Date) {
   const hour = date.getHours();
-  if (hour >= 4 && hour < 11) return '🌅 ప్రాతః';
-  if (hour >= 11 && hour < 16) return '☀️ మాధ్యాహ్నిక';
-  if (hour >= 16 && hour < 20) return '🌇 సాయంత్ర';
+  if (hour >= 4 && hour < 6) return '🌅 ప్రాతః';
+  if (hour >= 11 && hour < 12) return '☀️ మాధ్యాహ్నిక';
+  if (hour >= 16 && hour < 19) return '🌇 సాయంత్ర';
   return null;
 }
 
