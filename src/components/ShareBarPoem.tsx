@@ -222,54 +222,165 @@ export default function ShareBarPoem({
   };
 
   return (
-    <Stack
-      direction="row"
-      spacing={1}
+  <Stack
+    direction="row"
+    spacing={2}
+    justifyContent="center"
+    alignItems="center"
+    flexWrap="wrap"
+    sx={{
+      position: "fixed",
+      bottom: 16,
+      left: 16,
+      right: 16,
+      zIndex: 999,
+      padding: "12px 16px",
+      borderRadius: "24px",
+      backdropFilter: "blur(14px)",
+      background:
+        "rgba(255,255,255,0.88)",
+      boxShadow:
+        "0 8px 24px rgba(0,0,0,0.12)",
+      paddingBottom:
+        "env(safe-area-inset-bottom)",
+    }}
+  >
+
+    {/* WhatsApp */}
+    <IconButton
+      color="success"
+      onClick={share}
+      size="large"
+      sx={{
+        width: 72,
+        height: 72,
+        borderRadius: "20px",
+        background:
+          "rgba(37,211,102,0.08)",
+        display: "flex",
+        flexDirection: "column",
+        gap: 0.5,
+
+        "&:hover": {
+          background:
+            "rgba(37,211,102,0.15)",
+        },
+      }}
     >
+      <WhatsAppIcon fontSize="medium" />
 
-      {/* WhatsApp */}
-      <Tooltip title="వాట్సాప్ / షేర్">
-        <IconButton
-          color="success"
-          onClick={share}
-        >
-          <WhatsAppIcon />
-        </IconButton>
-      </Tooltip>
+      <span
+        style={{
+          fontSize: 11,
+          fontWeight: 600,
+        }}
+      >
+        Share
+      </span>
+    </IconButton>
 
-      {/* X */}
-      <Tooltip title="X (Twitter)">
-        <IconButton
-          onClick={shareOnX}
-        >
-          <XIcon />
-        </IconButton>
-      </Tooltip>
+    {/* X */}
+    <IconButton
+      onClick={shareOnX}
+      size="large"
+      sx={{
+        width: 72,
+        height: 72,
+        borderRadius: "20px",
+        background:
+          "rgba(0,0,0,0.05)",
+        display: "flex",
+        flexDirection: "column",
+        gap: 0.5,
 
-      {/* Download */}
-      <Tooltip title="సోషల్ డౌన్‌లోడ్">
-        <IconButton
-          color="secondary"
-          onClick={() =>
-            download("social")
-          }
-        >
-          <DownloadIcon />
-        </IconButton>
-      </Tooltip>
+        "&:hover": {
+          background:
+            "rgba(0,0,0,0.10)",
+        },
+      }}
+    >
+      <XIcon fontSize="medium" />
 
-      {/* A4 */}
-      <Tooltip title="A4 ప్రింట్">
-        <IconButton
-          color="primary"
-          onClick={() =>
-            download("a4")
-          }
-        >
-          <PrintIcon />
-        </IconButton>
-      </Tooltip>
+      <span
+        style={{
+          fontSize: 11,
+          fontWeight: 600,
+        }}
+      >
+        Post
+      </span>
+    </IconButton>
 
-    </Stack>
-  );
+    {/* Download */}
+    <IconButton
+      color="secondary"
+      onClick={() =>
+        download("social")
+      }
+      size="large"
+      sx={{
+        width: 72,
+        height: 72,
+        borderRadius: "20px",
+        background:
+          "rgba(156,39,176,0.08)",
+        display: "flex",
+        flexDirection: "column",
+        gap: 0.5,
+
+        "&:hover": {
+          background:
+            "rgba(156,39,176,0.15)",
+        },
+      }}
+    >
+      <DownloadIcon fontSize="medium" />
+
+      <span
+        style={{
+          fontSize: 11,
+          fontWeight: 600,
+        }}
+      >
+        Save
+      </span>
+    </IconButton>
+
+    {/* Print */}
+    <IconButton
+      color="primary"
+      onClick={() =>
+        download("a4")
+      }
+      size="large"
+      sx={{
+        width: 72,
+        height: 72,
+        borderRadius: "20px",
+        background:
+          "rgba(25,118,210,0.08)",
+        display: "flex",
+        flexDirection: "column",
+        gap: 0.5,
+
+        "&:hover": {
+          background:
+            "rgba(25,118,210,0.15)",
+        },
+      }}
+    >
+      <PrintIcon fontSize="medium" />
+
+      <span
+        style={{
+          fontSize: 11,
+          fontWeight: 600,
+        }}
+      >
+        Print
+      </span>
+    </IconButton>
+
+  </Stack>
+);
 }
