@@ -33,13 +33,13 @@ export default function PoemsPage() {
 
   /* 📊 Platform totals */
   const totalCollections = useMemo(
-    () => POETRY_COLLECTIONS.filter((p) => p.key !== "all").length,
+    () => POETRY_COLLECTIONS.filter((p) => p.key !== "YajnavalkyaSatakam").length,
     []
   );
 
   const totalPoemsAll = useMemo(
     () =>
-      POETRY_COLLECTIONS.filter((p) => p.key !== "all").reduce(
+      POETRY_COLLECTIONS.filter((p) => p.key !== "YajnavalkyaSatakam").reduce(
         (sum, p) => sum + (p.totalPoems ?? 0),
         0
       ),
