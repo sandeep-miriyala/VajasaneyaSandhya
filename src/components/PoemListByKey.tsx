@@ -58,7 +58,7 @@ const PoemListByKey: React.FC<Props> = ({
         // ✅ CASE 1: ALL poems
         if (apiKey === "all") {
           const collections = POETRY_COLLECTIONS.filter(
-            (p) => p.key !== "all"
+            (p) => p.key !== "YajnavalkyaSatakam"
           );
 
           const responses = await Promise.all(
