@@ -151,7 +151,7 @@ export default function ShareBarPoem({
   const share = async () => {
 
     const image =
-      await generateImage("vajasaneyasandhya");
+      await generateImage("social");
 
     if (!image) return;
 
