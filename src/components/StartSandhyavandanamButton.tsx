@@ -148,6 +148,16 @@ export default function StartSandhyavandanamButton({
         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
       </button>
 
+        <button
+        type="button"
+        onClick={() => router.push('/satakam')}
+        className="group flex items-center gap-2 px-6 py-3 rounded-full bg-[#00695c] hover:bg-[#004d40] text-white transition"
+      >
+        <User className="w-5 h-5 text-emerald-200" />
+        <span>శతక పద్యాలు</span>
+        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+      </button>
+
       <span className="text-sm text-[#5d4037] italic">
         సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
       </span>

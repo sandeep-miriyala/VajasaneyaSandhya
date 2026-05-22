@@ -1,0 +1,463 @@
+"use client";
+
+import React, { useRef, useState, useEffect } from "react";
+
+import {
+  Box,
+  Typography,
+  Card,
+  CardContent,
+  Divider,
+  Button,
+  Stack,
+  Collapse,
+  alpha,
+  useTheme,
+} from "@mui/material";
+
+import VolumeUpRoundedIcon from "@mui/icons-material/VolumeUpRounded";
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
+import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
+
+import ShareBarPoem from "@/components/ShareBarPoem";
+import TeluguVoice from "@/components/TeluguVoice";
+
+interface Poem {
+  title: string;
+  content: string;
+  slug?: string;
+}
+
+type Props = {
+  poem: Poem;
+  enableRead?: boolean;
+  authors?: string | string[];
+  poetryName?: string;
+};
+
+/* 🔊 Speaking Animation */
+function SpeakingBars() {
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "flex-end",
+        gap: 1.5,
+        height: 14,
+        width: 14,
+      }}
+    >
+      {[3, 6, 4, 7, 2].map((h, i) => (
+        <span
+          key={i}
+          style={{
+            width: 2,
+            height: h,
+            borderRadius: 1,
+            background: "currentColor",
+            display: "inline-block",
+            animation: `speakbar 0.9s ease-in-out ${
+              i * 0.12
+            }s infinite alternate`,
+          }}
+        />
+      ))}
+
+      <style>
+        {`
+          @keyframes speakbar {
+            0% { transform: scaleY(0.4); }
+            100% { transform: scaleY(1.4); }
+          }
+        `}
+      </style>
+    </span>
+  );
+}
+
+export default function PoemCardNew({
+  poem,
+  enableRead = true,
+  authors,
+  poetryName,
+}: Props) {
+
+  const theme = useTheme();
+
+  const poemRef = useRef<HTMLDivElement | null>(null);
+
+  const stopRef = useRef(false);
+
+  const [voiceOpen, setVoiceOpen] = useState(false);
+
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  const authorText = Array.isArray(authors)
+    ? authors.join(", ")
+    : authors;
+
+  const voiceText = `${poem.title}\n${poem.content}`.trim();
+
+  useEffect(() => {
+    return () => {
+      window.speechSynthesis.cancel();
+    };
+  }, []);
+
+  /* 🔊 Read poem */
+  const speak = async () => {
+
+    if (!("speechSynthesis" in window)) return;
+
+    window.speechSynthesis.cancel();
+
+    stopRef.current = false;
+
+    setIsSpeaking(true);
+
+    const lines = [
+      poem.title,
+      ...poem.content.split("\n"),
+    ]
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    for (const line of lines) {
+
+      if (stopRef.current) break;
+
+      await new Promise<void>((resolve) => {
+
+        const utterance =
+          new SpeechSynthesisUtterance(line);
+
+        utterance.lang = "te-IN";
+
+        utterance.rate = 0.85;
+
+        const teluguVoice =
+          window.speechSynthesis
+            .getVoices()
+            .find((voice) =>
+              voice.lang.startsWith("te")
+            );
+
+        if (teluguVoice) {
+          utterance.voice = teluguVoice;
+        }
+
+        utterance.onend = () => resolve();
+
+        utterance.onerror = () => {
+          setIsSpeaking(false);
+          resolve();
+        };
+
+        window.speechSynthesis.speak(utterance);
+      });
+    }
+
+    setIsSpeaking(false);
+  };
+
+  /* ⛔ Stop reading */
+  const stop = () => {
+
+    stopRef.current = true;
+
+    window.speechSynthesis.cancel();
+
+    setIsSpeaking(false);
+  };
+
+  const forestGreen = "#1a3d2b";
+
+  const forestMid = "#2d6a4f";
+
+  return (
+    <Card
+      elevation={0}
+      sx={{
+        mb: { xs: 2, sm: 3 },
+        borderRadius: { xs: "18px", sm: "16px" },
+        background: theme.palette.background.paper,
+        border: `1px solid ${alpha(
+          theme.palette.divider,
+          0.12
+        )}`,
+        boxShadow: `0 2px 16px ${alpha(
+          theme.palette.common.black,
+          0.05
+        )}`,
+        overflow: "visible",
+      }}
+    >
+      <CardContent
+        sx={{
+          p: { xs: "20px 16px", sm: "28px 28px 24px" },
+          "&:last-child": {
+            pb: { xs: "20px", sm: "24px" },
+          },
+        }}
+      >
+
+        {/* 📝 Poem */}
+        <Box
+          ref={poemRef}
+          data-poster-root
+          sx={{
+            textAlign: "center",
+          }}
+        >
+
+          <Box data-poster-body>
+
+            <Typography
+              sx={{
+                fontWeight: 800,
+                color: "primary.main",
+                mb: 1.5,
+                fontFamily: "'Noto Serif Telugu', serif",
+                lineHeight: 1.45,
+                fontSize: {
+                  xs: "1.1rem",
+                  sm: "1.3rem",
+                  md: "1.45rem",
+                },
+              }}
+            >
+              {poem.title}
+            </Typography>
+
+            <Box
+              sx={{
+                width: 32,
+                height: 3,
+                bgcolor: "secondary.light",
+                mx: "auto",
+                mb: { xs: 2, sm: 2.5 },
+                borderRadius: 2,
+              }}
+            />
+
+            <Typography
+              sx={{
+                whiteSpace: "pre-line",
+                fontSize: {
+                  xs: "1.05rem",
+                  sm: "1.18rem",
+                  md: "1.25rem",
+                },
+                lineHeight: {
+                  xs: 2.6,
+                  sm: 2.3,
+                },
+                color: "text.primary",
+                fontFamily: "'Noto Serif Telugu', serif",
+                px: { xs: 0, sm: 2 },
+              }}
+            >
+              {poem.content}
+            </Typography>
+
+            {(authorText || poetryName) && (
+              <Box
+                sx={{
+                  mt: { xs: 2.5, sm: 3.5 },
+                }}
+              >
+
+                {authorText && (
+                  <Typography
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: {
+                        xs: "0.82rem",
+                        sm: "0.88rem",
+                      },
+                      color: "text.secondary",
+                    }}
+                  >
+                    — {authorText}
+                  </Typography>
+                )}
+
+                {poetryName && (
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      display: "block",
+                      mt: 0.5,
+                      letterSpacing: 1,
+                      fontWeight: 700,
+                      color: alpha(
+                        theme.palette.text.secondary,
+                        0.45
+                      ),
+                    }}
+                  >
+                    {poetryName}
+                  </Typography>
+                )}
+              </Box>
+            )}
+
+          </Box>
+        </Box>
+
+        {/* Divider */}
+        <Divider
+          sx={{
+            my: { xs: 2, sm: 2.5 },
+            borderStyle: "dashed",
+            borderColor: alpha(
+              theme.palette.divider,
+              0.5
+            ),
+          }}
+        />
+
+        {/* Buttons */}
+        <Stack direction="column" spacing={1.25}>
+
+          <Stack direction="row" spacing={1}>
+
+            {enableRead && (
+              <Button
+                onClick={
+                  isSpeaking ? stop : speak
+                }
+                variant="contained"
+                disableElevation
+                startIcon={
+                  isSpeaking
+                    ? <SpeakingBars />
+                    : <VolumeUpRoundedIcon />
+                }
+                sx={{
+                  flex: 1,
+                  borderRadius: "10px",
+                  py: { xs: 1.4, sm: 1.2 },
+                  textTransform: "none",
+                  fontWeight: 700,
+                  background: isSpeaking
+                    ? alpha(
+                        theme.palette.error.main,
+                        0.1
+                      )
+                    : `linear-gradient(
+                        135deg,
+                        ${forestMid},
+                        ${forestGreen}
+                      )`,
+                  color: isSpeaking
+                    ? "error.main"
+                    : "white",
+                }}
+              >
+                {isSpeaking
+                  ? "ఆపండి"
+                  : "వినండి"}
+              </Button>
+            )}
+
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "stretch",
+              }}
+            >
+              <ShareBarPoem
+                targetRef={poemRef}
+              />
+            </Box>
+
+          </Stack>
+
+          {/* AI Tools */}
+          <Button
+            onClick={() =>
+              setVoiceOpen((v) => !v)
+            }
+            variant="outlined"
+            fullWidth
+            startIcon={
+              <AutoAwesomeRoundedIcon />
+            }
+            endIcon={
+              voiceOpen
+                ? <ExpandLessRoundedIcon />
+                : <ExpandMoreRoundedIcon />
+            }
+            sx={{
+              borderRadius: "10px",
+              py: { xs: 1.4, sm: 1.2 },
+              textTransform: "none",
+              fontWeight: 700,
+            }}
+          >
+            ✨ AI సాధనాలు — ధ్వని · కళ · వీడియో
+          </Button>
+
+        </Stack>
+
+        {/* AI Panel */}
+        <Collapse
+          in={voiceOpen}
+          timeout={320}
+          unmountOnExit
+        >
+          <Box
+            sx={{
+              mt: 2,
+              p: { xs: 1.5, sm: 2 },
+              borderRadius: "12px",
+              background: alpha(
+                theme.palette.background.default,
+                0.6
+              ),
+              border: `1px solid ${alpha(
+                theme.palette.secondary.main,
+                0.2
+              )}`,
+            }}
+          >
+
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                mb: 1.5,
+              }}
+            >
+              <AutoAwesomeRoundedIcon
+                sx={{
+                  fontSize: 15,
+                  color: "secondary.main",
+                }}
+              />
+
+              <Typography
+                sx={{
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: "secondary.main",
+                }}
+              >
+                ధ్వని · కళ · వీడియో
+              </Typography>
+            </Box>
+
+            <TeluguVoice
+              initialText={voiceText}
+            />
+
+          </Box>
+        </Collapse>
+
+      </CardContent>
+    </Card>
+  );
+}
