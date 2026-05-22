@@ -48,7 +48,7 @@ export default function PoemsPage() {
 
   /* ✅ Display poems count */
   const displayTotalPoems =
-    selected.key === "all"
+    selected.key === "YajnavalkyaSatakam"
       ? totalPoemsAll
       : selected.totalPoems;
 
