@@ -108,7 +108,7 @@ export default function PoemsPage() {
           color="success"
           variant="outlined"
         />
-        <Chip label="✨ సంప్రదాయం × సాంకేతికత" variant="outlined" />
+        
       </Stack>
 
       {/* 🎛 Controls */}

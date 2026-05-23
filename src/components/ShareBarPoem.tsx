@@ -2,12 +2,8 @@
 
 import React, { useCallback } from "react";
 import { IconButton, Stack, Tooltip } from "@mui/material";
-
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import XIcon from "@mui/icons-material/X";
 import DownloadIcon from "@mui/icons-material/Download";
-import PrintIcon from "@mui/icons-material/Print";
-
 import html2canvas from "html2canvas";
 
 type Props = {
@@ -98,7 +94,6 @@ export default function ShareButtons({ targetRef }: Props) {
     link.click();
   };
 
-  /* 📤 Share (WhatsApp / Telegram / System Share) */
   const share = async () => {
     const img = await generateImage("social");
     if (!img) return;
@@ -152,21 +147,10 @@ const shareOnX = async () => {
         </IconButton>
       </Tooltip>
 
-      <Tooltip title="X (Twitter)">
-        <IconButton onClick={shareOnX}>
-          <XIcon />
-        </IconButton>
-      </Tooltip>
 
       <Tooltip title="సోషల్ డౌన్‌లోడ్">
         <IconButton color="secondary" onClick={() => download("social")}>
           <DownloadIcon />
-        </IconButton>
-      </Tooltip>
-
-      <Tooltip title="A4 ప్రింట్">
-        <IconButton color="primary" onClick={() => download("a4")}>
-          <PrintIcon />
         </IconButton>
       </Tooltip>
     </Stack>
