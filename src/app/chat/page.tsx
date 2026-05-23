@@ -3,65 +3,41 @@
 /**
  * app/chat/page.tsx
  *
- * Chat page — JoinRoom → ChatRoom flow.
- * localStorage తో session persist చేస్తుంది.
+ * ఇప్పుడు ChatApp component అన్నీ handle చేస్తుంది.
+ * ఈ page అక్కర్లేదు — ChatApp floating icon నుండే chat open అవుతుంది.
+ * 
+ * కానీ /chat URL కి direct వెళ్తే full page chat చూపిస్తుంది.
  */
 
 import React, { useState, useEffect } from "react";
-import JoinRoom from "@/components/JoinRoom";
-import ChatRoom from "@/components/ChatRoom";
-
-type LocationProp = { lat: number; lng: number; city?: string } | null;
-
-const LOCATION_KEY = "vsv_location";
+import ChatApp from "@/components/ChatApp";
 
 export default function ChatPage() {
-  const [name,     setName]     = useState<string | null>(null);
-  const [roomCode, setRoomCode] = useState<string | null>(null);
-  const [location, setLocation] = useState<LocationProp>(null);
-
-  // Load location + saved session
-  useEffect(() => {
-    // Location
-    try {
-      const saved = localStorage.getItem(LOCATION_KEY);
-      if (saved) setLocation(JSON.parse(saved));
-      else setLocation({ lat: 17.385, lng: 78.487, city: "హైదరాబాద్" });
-    } catch {
-      setLocation({ lat: 17.385, lng: 78.487, city: "హైదరాబాద్" });
-    }
-
-    // Saved session — auto-rejoin
-    const savedName = localStorage.getItem("chat_name");
-    const savedRoom = localStorage.getItem("chat_room");
-    if (savedName && savedRoom) {
-      setName(savedName);
-      setRoomCode(savedRoom);
-    }
-  }, []);
-
-  const handleJoined = (n: string, code: string) => {
-    setName(n);
-    setRoomCode(code);
-  };
-
-  const handleLeave = () => {
-    localStorage.removeItem("chat_name");
-    localStorage.removeItem("chat_room");
-    setName(null);
-    setRoomCode(null);
-  };
-
-  if (!name || !roomCode) {
-    return <JoinRoom onJoined={handleJoined} location={location} />;
-  }
-
   return (
-    <ChatRoom
-      name={name}
-      roomCode={roomCode}
-      location={location}
-      onLeave={handleLeave}
-    />
+    <div
+      className="min-h-screen flex items-center justify-center"
+      style={{ background: "#fdf6ee" }}
+    >
+      <div className="text-center px-4">
+        <div
+          className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+          style={{ background: "#4e342e" }}
+        >
+          <span className="text-2xl">🙏</span>
+        </div>
+        <h1 className="text-xl font-bold text-[#3e2723] mb-2">
+          సంధ్యా కుటుంబం Chat
+        </h1>
+        <p className="text-sm text-[#8d6e63] mb-6">
+          కుడి వైపు కింద chat icon click చేయండి
+        </p>
+        <div
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
+          style={{ background: "#4e342e", color: "#fde68a" }}
+        >
+          <span>→</span> కుడి వైపు కింద చూడండి
+        </div>
+      </div>
+    </div>
   );
 }

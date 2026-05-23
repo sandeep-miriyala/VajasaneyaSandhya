@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { ref, push, onValue, off, get, set, serverTimestamp } from "firebase/database";
-import { db } from "@/lib/firebase";
-import { calcForDate } from "@/components/PanchangaCalendar";
+import { db } from "../lib/firebase";
+import { calcForDate } from "@/components/PanchangaCard";
 
 // ── MUI Icons only ────────────────────────────────────────────────────────────
 import ChatOutlinedIcon        from "@mui/icons-material/ChatOutlined";
@@ -67,7 +67,7 @@ function getPanchanga(location: LocationProp) {
 
 const QUICK = ["సంధ్య చేసాను ✓ 🙏","నమస్కారం 🙏","ధన్యవాదాలు","ఈరోజు పంచాంగం చూసాను"];
 
-export default function ChatApp() {
+export default function ChatRoom() {
   const [open,     setOpen]     = useState(false);
   const [view,     setView]     = useState<"join"|"chat">("join");
   const [joinMode, setJoinMode] = useState<"choose"|"create"|"enter">("choose");
