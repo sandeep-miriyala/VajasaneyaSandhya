@@ -5,15 +5,15 @@ import TabsSection from '@/components/TabsSection';
 import { Typography } from '@mui/material';
 import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import PanchangaCalendar from "@/components/PanchangaCard";
+import { Sparkles } from 'lucide-react';
 
-type LocationData = {
-  lat: number;
-  lng: number;
-  city?: string;
-};
+// ── Agent imports ─────────────────────────────────────────────────────────────
+import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
+import SandhyaBanner         from "@/components/SandhyaBanner";
 
+// ── Types & helpers — unchanged ───────────────────────────────────────────────
+type LocationData = { lat: number; lng: number; city?: string };
 const LOCATION_KEY = "vsv_location";
-
 const ls = {
   get: (k: string, fb: unknown = null) => {
     try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; }
@@ -24,10 +24,10 @@ const ls = {
 };
 
 export default function HomePage() {
-  const [location, setLocation] = useState<LocationData | null>(null);
+  const [location,   setLocation]   = useState<LocationData | null>(null);
   const [locLoading, setLocLoading] = useState(false);
+  const [tab, setTab] = useState<'traditional' | 'agent'>('agent');
 
-  // Hydrate from localStorage after mount (avoids SSR mismatch)
   useEffect(() => {
     const saved = ls.get(LOCATION_KEY) as LocationData | null;
     if (saved) setLocation(saved);
@@ -38,10 +38,7 @@ export default function HomePage() {
     setLocLoading(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        const loc: LocationData = {
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-        };
+        const loc: LocationData = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         try {
           const r = await fetch(
             `https://nominatim.openstreetmap.org/reverse?lat=${loc.lat}&lon=${loc.lng}&format=json`
@@ -57,15 +54,26 @@ export default function HomePage() {
     );
   }, []);
 
+  // Agent always running — used only when tab === 'agent'
+  const agent = usePanchangaAgent(location);
+
   return (
     <main
       role="main"
       aria-labelledby="page-title"
-      className="max-w-3xl mx-auto mt-10 px-4 pb-16"
+      className="max-w-3xl mx-auto px-4 pb-16"
       data-testid="home-aarambham-hero"
     >
-      {/* ── Header ── */}
-      <header className="text-center mb-8">
+
+      {/* SandhyaBanner — sticky top, agent tab only */}
+      {tab === 'agent' && (
+        <div className="sticky top-0 z-30 -mx-4">
+          <SandhyaBanner agent={agent} />
+        </div>
+      )}
+
+      {/* Header */}
+      <header className="text-center mb-8 mt-6">
         <Typography
           id="page-title"
           component="h1"
@@ -79,7 +87,6 @@ export default function HomePage() {
           సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
         </Typography>
 
-        {/* ── Location Button ── */}
         <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
           <button
             onClick={handleLocate}
@@ -90,30 +97,58 @@ export default function HomePage() {
           </button>
           {location && (
             <span className="text-sm text-gray-500">
-              📌 {location.city
-                ? location.city
-                : `${location.lat.toFixed(2)}°, ${location.lng.toFixed(2)}°`}
+              📌 {location.city ? location.city : `${location.lat.toFixed(2)}°, ${location.lng.toFixed(2)}°`}
             </span>
           )}
         </div>
       </header>
 
-      {/* ── Panchanga Calendar ── */}
-      <div className="mb-8">
-        <PanchangaCalendar location={location} />
+      {/* Two-tab toggle */}
+      <div className="flex gap-1 rounded-2xl p-1 mb-5 border border-amber-200 bg-amber-50">
+        <button
+          onClick={() => setTab('traditional')}
+          className={`flex-1 py-3 rounded-xl text-sm font-semibold transition ${
+            tab === 'traditional'
+              ? 'bg-[#4e342e] text-amber-200 shadow-sm'
+              : 'text-amber-800 hover:bg-amber-100'
+          }`}
+        >
+          సాంప్రదాయం
+        </button>
+        <button
+          onClick={() => setTab('agent')}
+          className={`flex-1 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
+            tab === 'agent'
+              ? 'bg-[#4e342e] text-amber-200 shadow-sm'
+              : 'text-amber-800 hover:bg-amber-100'
+          }`}
+        >
+          <Sparkles size={13} />
+          today పంచాంగం
+        </button>
       </div>
 
-      {/* ── Divider ── */}
+      {/* Panchanga Calendar */}
+      <div className="mb-8">
+        {tab === 'traditional' ? (
+          <PanchangaCalendar location={location} />
+        ) : (
+          <PanchangaCalendar location={location} agentMode />
+        )}
+      </div>
+
+      {/* Divider */}
       <div className="flex items-center gap-3 mb-8">
         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
         <span className="text-amber-500 text-lg">🌅</span>
         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
       </div>
 
-      {/* ── Sandhyavandanam Steps ── */}
+      {/* Sandhyavandanam Steps */}
       <section aria-label="Sandhyavandanam steps" role="region">
         <TabsSection />
       </section>
+
     </main>
   );
 }

@@ -18,11 +18,17 @@ import SimpleAudioPlayer from './SimpleAudioPlayer';
 import StartSandhyavandanamButton from './StartSandhyavandanamButton';
 import WallpapersSection from './WallpapersSection';
 import ImportantPersonsTab from "./ImportantPersonsTab";
+import type { AgentResult } from '@/lib/agents/usePanchangaAgent';
 
 /* ================= TYPES ================= */
 
 type TabName = 'home' | 'yagnavalkyaInfo' | 'calendar' | 'library'   | 'importantPersons';
 type LibraryTab = 'audio' | 'books' | 'wallpapers';
+type LocationProp = { lat: number; lng: number; city?: string } | null;
+type Props = {
+  agent?: AgentResult;
+  location?: LocationProp;
+};
 
 /* ================= TABS CONFIG ================= */
 
@@ -48,7 +54,7 @@ const CALENDAR_IMAGES = Array.from({ length: 12 }).map((_, i) => ({
 
 /* ================= COMPONENT ================= */
 
-const TabsSection: React.FC = () => {
+const TabsSection: React.FC<Props> = ({ agent, location }) => {
   const [activeTab, setActiveTab] = useState<TabName>('home');
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('audio');
   const [isMounted, setIsMounted] = useState(false);

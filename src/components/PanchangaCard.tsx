@@ -16,7 +16,7 @@
 // ✅ NEW: location prop wired through — real lat/lng for sr/ss
 // ⚠️  AI generated — verify with DrikPanchang
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 
 // ── Location prop type ────────────────────────
 type LocationProp = { lat: number; lng: number; city?: string } | null;
@@ -981,15 +981,16 @@ ${isU?`<div class="yo" style="color:#92400e;font-weight:700">🌸 ఉగాద�
 // ══════════════════════════════════════════════
 export default function PanchangaCalendar({
   location,
+  agentMode = false,   
 }: {
   location?: LocationProp;
-}) {
+  agentMode?: boolean; 
+}){
   const now = new Date();
   const [year,    setYear]  = useState(now.getFullYear());
   const [month,   setMonth] = useState(now.getMonth());
   const [selected, setSel]  = useState<Date | null>(null);
   const [pdfBusy,  setPDF]  = useState(false);
-
   const goMonth = useCallback((dir: number) => {
     let m = month + dir, y = year;
     if (m > 11) { m = 0; y++; }
