@@ -13,6 +13,7 @@ import {
   User,
   ChevronDown,
   MessageCircle,
+  CheckCircle,
 } from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
@@ -211,6 +212,16 @@ export default function NavBar() {
             ))}
           </DesktopDropdown>
 
+          {/* E2E Testing */}
+          <Link
+            href="/selftest"
+            className={`nav-btn flex items-center gap-2 ${pathname === "/selftest" ? "nav-btn-active" : ""}`}
+            data-testid="e2e-nav-link"
+          >
+            <CheckCircle size={18} />
+            <span>E2E పరీక్ష</span>
+          </Link>
+
           {/* అభిప్రాయం (Feedback) */}
           <a
             href={FEEDBACK_HREF}
@@ -257,7 +268,15 @@ export default function NavBar() {
                   {{ your: "మీవి", rituals: "సంధ్యావందనం", general: "సాధారణ మంత్రాలు" }[view]} →
                 </button>
               ))}
-
+              <Link
+                href="/selftest"
+                onClick={closeMobileMenu}
+                className="mobile-menu-item p-4 flex items-center gap-2"
+                data-testid="e2e-mobile-nav-link"
+              >
+                <CheckCircle size={18} />
+                E2E పరీక్ష
+              </Link>
               <a
                 href={FEEDBACK_HREF}
                 target="_blank"
