@@ -426,7 +426,7 @@ async function downloadWhatsApp(dt: Date, loc?: LocationProp) {
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#a7f3d0"; ctx.font = "500 38px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText("🙏  శ్రీ గురుభ్యో నమః  🙏", W / 2, cy + 70);
+  ctx.fillText(" శ్రీ  యాజ్ఞవల్క్య గురుభ్యో నమః  ", W / 2, cy + 70);
   ctx.fillStyle = "#ffffff"; ctx.font = "900 54px 'Noto Sans Telugu', sans-serif";
   ctx.fillText(`${p.vara}${isU ? " 🌸" : ""}`, W / 2, cy + 140);
   ctx.font = "700 38px 'Noto Sans Telugu', sans-serif"; ctx.fillStyle = "#d1fae5";
@@ -715,7 +715,7 @@ function PanchangaPopup({
           style={{ background: "linear-gradient(135deg,#7c2d12,#c2410c,#d97706)" }}>
           <div className="flex items-start justify-between">
             <div className="flex-1">
-              <p className="text-amber-200 text-xs font-semibold">🙏 శ్రీ గురుభ్యో నమః</p>
+              <p className="text-amber-200 text-xs font-semibold"> శ్రీ  యాజ్ఞవల్క్య గురుభ్యో నమః</p>
               <h2 className="text-white font-black text-lg mt-0.5">
                 {dt.toLocaleDateString("te-IN", { weekday:"long", day:"numeric", month:"long", year:"numeric" })}
               </h2>
@@ -1074,7 +1074,7 @@ export default function PanchangaCalendar({
           <div className="flex gap-2 flex-wrap">
             <button onClick={() => downloadWhatsApp(now, location ?? null)}
               className="text-xs text-green-700 font-semibold bg-green-50 border border-green-200 rounded-xl px-3 py-1.5 hover:bg-green-100 transition">
-              💬 WhatsApp
+               WhatsApp
             </button>
             <button onClick={() => downloadPoster(now, location ?? null)}
               className="text-xs text-gray-600 font-semibold bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 hover:bg-gray-100 transition">
