@@ -76,8 +76,8 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
 
   icons: {
-    icon: "/favicon.png",
-    shortcut: "/favicon.png",
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
     apple: "/apple-touch-icon.png",
   },
 };
@@ -105,8 +105,6 @@ export default function RootLayout({
             <main className="p-4 min-h-[70vh] telugu-content content-surface">
               {children}
             </main>
-         
-
           <GoogleAnalytics />
           <Footer />
           <ScrollToTopButton />
