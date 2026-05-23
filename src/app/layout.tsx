@@ -6,7 +6,8 @@ import { Inter } from "next/font/google";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
-import Chatbot from "@/components/Chatbot";
+import ChatApp from "@/components/ChatApp";
+
 import InstallAppPopup from "@/components/InstallAppPopup";
 import GlobalFontController from "@/components/GlobalFontController";
 import ClientProviders from "@/components/ClientProviders";
@@ -104,12 +105,13 @@ export default function RootLayout({
     
             <main className="p-4 min-h-[70vh] telugu-content content-surface">
               {children}
+               <ChatApp />
             </main>
           <GoogleAnalytics />
           <Footer />
           <ScrollToTopButton />
           <InstallAppFab />
-    
+         
           <InstallAppPopup />
           <NetworkStatus />
         </ClientProviders>
