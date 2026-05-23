@@ -143,6 +143,7 @@ export default function NavBar() {
             <Link
               key={tab.key}
               href={tab.href}
+              data-testid={tab.key === "aarambham" ? "nav-main-aarambham" : undefined}
               className={`nav-btn ${pathname === tab.href ? "nav-btn-active" : ""}`}
             >
               <tab.icon size={18} />
@@ -156,12 +157,14 @@ export default function NavBar() {
             icon={<User size={18} />}
             open={dropdowns.your}
             onToggle={() => toggleDropdown("your")}
+            buttonTestId="nav-your-menu-button"
           >
             {YOUR_TABS.map((tab) => (
               <Link
                 key={tab.key}
                 href={tab.href}
                 onClick={closeAllDropdowns}
+                data-testid={tab.key === "pravarform" ? "nav-your-pravarform" : undefined}
                 className="dropdown-link p-3 flex items-center gap-2"
               >
                 <tab.icon size={16} />
@@ -357,6 +360,7 @@ function DesktopDropdown({
   open,
   onToggle,
   scrollable = false,
+  buttonTestId,
   children,
 }: {
   label: string;
@@ -364,11 +368,13 @@ function DesktopDropdown({
   open: boolean;
   onToggle: () => void;
   scrollable?: boolean;
+  buttonTestId?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="relative">
       <button
+        data-testid={buttonTestId}
         className="nav-btn flex items-center gap-1"
         onClick={onToggle}
       >
