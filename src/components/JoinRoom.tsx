@@ -74,7 +74,7 @@ export default function JoinRoom({ onJoined, location }: Props) {
           >
             <span className="text-2xl text-amber-200">🙏</span>
           </div>
-          <h1 className="text-2xl font-bold text-[#3e2723]">సంధ్యా కుటుంబం</h1>
+          <h1 className="text-2xl font-bold text-[#3e2723]"> వాజసనేయీ సంధ్యావందనం</h1>
           <p className="text-sm text-[#8d6e63] mt-1">Private family chat room</p>
         </div>
 

@@ -105,7 +105,7 @@ export default function RootLayout({
     
             <main className="p-4 min-h-[70vh] telugu-content content-surface">
               {children}
-               <ChatApp />
+              
             </main>
           <GoogleAnalytics />
           <Footer />
@@ -113,6 +113,7 @@ export default function RootLayout({
           <InstallAppFab />
          
           <InstallAppPopup />
+          <ChatApp /> 
           <NetworkStatus />
         </ClientProviders>
       </body>
