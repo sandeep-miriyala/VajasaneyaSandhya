@@ -10,7 +10,9 @@
     "grep": {},
     "grepInvert": null,
     "maxFailures": 0,
-    "metadata": {},
+    "metadata": {
+      "actualWorkers": 1
+    },
     "preserveOutput": "always",
     "reporter": [
       [
@@ -30,7 +32,9 @@
         "outputDir": "C:/Users/vanis/Github/VajasaneyaSandhya/test-results",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {},
+        "metadata": {
+          "actualWorkers": 1
+        },
         "id": "",
         "name": "",
         "testDir": "C:/Users/vanis/Github/VajasaneyaSandhya/src/tests",
@@ -47,21 +51,86 @@
     "updateSourceMethod": "patch",
     "version": "1.57.0",
     "workers": 4,
-    "webServer": null
+    "webServer": {
+      "command": "npm run dev",
+      "url": "http://localhost:3000",
+      "reuseExistingServer": true,
+      "timeout": 120000
+    }
   },
-  "suites": [],
-  "errors": [
+  "suites": [
     {
-      "message": "Error: No tests found.\nMake sure that arguments are regular expressions matching test files.\nYou may need to escape symbols like \"$\" or \"*\" and quote the arguments.",
-      "stack": "Error: No tests found.\nMake sure that arguments are regular expressions matching test files.\nYou may need to escape symbols like \"$\" or \"*\" and quote the arguments."
+      "title": "scenarios.spec.ts",
+      "file": "scenarios.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "home-nav-desktop-main-your – డెస్క్‌టాప్ – MAIN + YOUR",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 30313,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\scenarios.spec.ts",
+                        "column": 43,
+                        "line": 29
+                      },
+                      "message": "Error: locator.click: Test timeout of 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('nav-main-aarambham')\u001b[22m\n\n\n\u001b[0m \u001b[90m 27 |\u001b[39m       \u001b[36mbreak\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 28 |\u001b[39m     \u001b[36mcase\u001b[39m \u001b[32m\"click\"\u001b[39m\u001b[33m:\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 29 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByTestId(step\u001b[33m.\u001b[39mtestId)\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 30 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForTimeout(\u001b[35m200\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 31 |\u001b[39m       \u001b[36mbreak\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 32 |\u001b[39m     \u001b[36mcase\u001b[39m \u001b[32m\"fill\"\u001b[39m\u001b[33m:\u001b[39m\u001b[0m\n\u001b[2m    at runStep (C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\scenarios.spec.ts:29:43)\u001b[22m\n\u001b[2m    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\scenarios.spec.ts:44:13\u001b[22m"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-05-23T16:18:29.521Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\test-results\\scenarios-home-nav-desktop-5b92a-r-–-డెస్క్‌టాప్-–-MAIN-YOUR\\error-context.md"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "228c869e2a0e583b8177-46fa1f5fffb7021fbd26",
+          "file": "scenarios.spec.ts",
+          "line": 42,
+          "column": 7
+        }
+      ]
     }
   ],
+  "errors": [],
   "stats": {
-    "startTime": "2026-05-23T14:29:47.625Z",
-    "duration": 19.83000000000004,
+    "startTime": "2026-05-23T16:18:24.512Z",
+    "duration": 36292.665,
     "expected": 0,
     "skipped": 0,
-    "unexpected": 0,
+    "unexpected": 1,
     "flaky": 0
   }
 }

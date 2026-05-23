@@ -1,0 +1,209 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]:
+        - link "వాజసనేయీ సంధ్యావందనం వాజసనేయీ సంధ్యావందనం" [active] [ref=e5] [cursor=pointer]:
+          - /url: /
+          - img "వాజసనేయీ సంధ్యావందనం" [ref=e6]
+          - generic [ref=e7]: వాజసనేయీ సంధ్యావందనం
+        - button "Toggle theme" [ref=e8] [cursor=pointer]:
+          - img [ref=e9]
+      - generic [ref=e11]:
+        - link "ఆరంభం" [ref=e12] [cursor=pointer]:
+          - /url: /
+          - img [ref=e13]
+          - generic [ref=e19]: ఆరంభం
+        - button "మీవి" [ref=e21] [cursor=pointer]:
+          - img [ref=e22]
+          - generic [ref=e25]: మీవి
+          - img [ref=e26]
+        - button "సంధ్యావందనం" [ref=e29] [cursor=pointer]:
+          - img [ref=e30]
+          - generic [ref=e31]: సంధ్యావందనం
+          - img [ref=e32]
+        - button "సాధారణ మంత్రాలు" [ref=e35] [cursor=pointer]:
+          - img [ref=e36]
+          - generic [ref=e38]: సాధారణ మంత్రాలు
+          - img [ref=e39]
+        - link "E2E పరీక్ష" [ref=e41] [cursor=pointer]:
+          - /url: /selftest
+          - img [ref=e42]
+          - generic [ref=e45]: E2E పరీక్ష
+        - link "అభిప్రాయం" [ref=e46] [cursor=pointer]:
+          - /url: https://forms.gle/HmmAGobm4QVBED6X9
+          - img [ref=e47]
+          - generic [ref=e49]: అభిప్రాయం
+  - generic [ref=e50]:
+    - paragraph [ref=e51]: ఓం పూర్ణమదః పూర్ణమిదం ।పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ ।పూర్ణమే వావశిష్యతే ॥
+    - text: సౌకర్యవంతమైన తెలుగు పఠనం కోసం ఫాంట్ మరియు అక్షర పరిమాణాన్ని మీకు నచ్చినట్లు మార్చుకోండి.
+    - button "ఫాంట్ సెట్టింగ్స్" [ref=e54] [cursor=pointer]
+  - main [ref=e55]:
+    - main "వాజసనేయీ సంధ్యావందనం" [ref=e56]:
+      - generic [ref=e57]:
+        - heading "వాజసనేయీ సంధ్యావందనం" [level=1] [ref=e58]:
+          - img [ref=e59]
+          - text: వాజసనేయీ సంధ్యావందనం
+        - paragraph [ref=e61]: సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
+        - button "📍 నా స్థానం" [ref=e63] [cursor=pointer]
+      - generic [ref=e64]:
+        - button "పంచాంగం" [ref=e65] [cursor=pointer]
+        - button "ఈరోజు పంచాంగం" [ref=e66] [cursor=pointer]:
+          - img [ref=e67]
+          - text: ఈరోజు పంచాంగం
+      - generic [ref=e71]:
+        - generic [ref=e72]:
+          - generic [ref=e73]:
+            - generic [ref=e74]: శు అష్టమి · శనివారం · మఖ
+            - generic [ref=e75]: ప్రాతః సంధ్య — రేపు 04:57 కి
+          - generic [ref=e76]: ↑ 05:42 ↓ 18:44
+        - generic [ref=e77]:
+          - paragraph [ref=e78]: శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః
+          - generic [ref=e79]:
+            - generic [ref=e80]:
+              - heading "23 మే, 2026" [level=2] [ref=e81]
+              - paragraph [ref=e82]: శనివారం — గ్రీష్మ ఋతువు
+            - generic [ref=e83]:
+              - paragraph [ref=e84]: 23 May 2026
+              - paragraph [ref=e85]: ఉత్తరాయణం
+              - paragraph [ref=e86]: శ్రీ పరాభవ
+        - paragraph [ref=e88]: పంచాంగం అంగాలు
+        - generic [ref=e89]:
+          - generic [ref=e90]:
+            - generic [ref=e91]: తిధి
+            - generic [ref=e92]:
+              - text: శు అష్టమి
+              - paragraph [ref=e93]: "తదుపరి: నవమి"
+          - generic [ref=e94]:
+            - generic [ref=e95]: నక్షత్రం
+            - generic [ref=e96]:
+              - text: మఖ
+              - paragraph [ref=e97]: "తదుపరి: పూర్వ ఫల్గుణి"
+          - generic [ref=e98]:
+            - generic [ref=e99]: యోగం
+            - generic [ref=e100]:
+              - text: వ్యాఘాత
+              - paragraph [ref=e101]: "తదుపరి: హర్షణ"
+          - generic [ref=e102]:
+            - generic [ref=e103]: కరణం
+            - generic [ref=e104]: గర → వణిజ
+          - generic [ref=e105]:
+            - generic [ref=e106]: మాసం
+            - generic [ref=e107]: జ్యేష్ఠ మాసము
+          - generic [ref=e108]:
+            - generic [ref=e109]: పక్షం
+            - generic [ref=e110]: శుక్ల పక్షం
+        - paragraph [ref=e112]: రాశులు & సూర్యోదయం
+        - generic [ref=e113]:
+          - generic [ref=e114]:
+            - generic [ref=e115]:
+              - paragraph [ref=e116]: సూర్యరాశి
+              - paragraph [ref=e117]: వృషభం
+            - generic [ref=e118]:
+              - paragraph [ref=e119]: చంద్రరాశి
+              - paragraph [ref=e120]: సింహం
+          - generic [ref=e121]:
+            - generic [ref=e122]:
+              - paragraph [ref=e123]: సూర్యోదయం
+              - paragraph [ref=e124]: 05:42
+            - generic [ref=e125]:
+              - paragraph [ref=e126]: సూర్యాస్తమయం
+              - paragraph [ref=e127]: 18:44
+          - paragraph [ref=e128]: శుభ ముహూర్తాలు
+          - generic [ref=e129]:
+            - generic [ref=e130]: వర్జ్యము
+            - generic [ref=e131]: సా 12:57 - సా 02:45 వరకు
+          - generic [ref=e132]:
+            - generic [ref=e133]: అమృతకాలం
+            - generic [ref=e134]: సా 01:27 - సా 03:03 వరకు
+          - generic [ref=e135]:
+            - generic [ref=e136]: దుర్ముహూర్తం
+            - generic [ref=e137]: ఉ 09:42 - ఉ 10:30 వరకు
+        - paragraph [ref=e139]: అశుభ కాలాలు
+        - generic [ref=e140]:
+          - generic [ref=e141]:
+            - generic [ref=e142]: రాహుకాలము
+            - generic [ref=e143]: ఉ 08:57 - ఉ 10:35
+          - generic [ref=e144]:
+            - generic [ref=e145]: యమగండము
+            - generic [ref=e146]: సా 01:51 - సా 03:28
+          - generic [ref=e147]:
+            - generic [ref=e148]: గుళికకాలము
+            - generic [ref=e149]: ఉ 05:42 - ఉ 07:20
+        - paragraph [ref=e151]: కాలమానం
+        - generic [ref=e152]:
+          - generic [ref=e153]:
+            - generic [ref=e154]: సంవత్సరం
+            - generic [ref=e155]: శ్రీ పరాభవ
+          - generic [ref=e156]:
+            - generic [ref=e157]: మాసం
+            - generic [ref=e158]: జ్యేష్ఠ మాసము
+          - generic [ref=e159]:
+            - generic [ref=e160]: పక్షం
+            - generic [ref=e161]: శుక్ల పక్షం
+          - generic [ref=e162]:
+            - generic [ref=e163]: ఋతువు
+            - generic [ref=e164]: గ్రీష్మ ఋతువు
+          - generic [ref=e165]:
+            - generic [ref=e166]: అయనం
+            - generic [ref=e167]: ఉత్తరాయణం
+          - generic [ref=e168]:
+            - generic [ref=e169]: వారం
+            - generic [ref=e170]: శనివారం
+        - paragraph [ref=e171]: "* AI generated — DrikPanchang తో verify చేయండి."
+      - generic [ref=e174]: 🌅
+      - region "Sandhyavandanam steps" [ref=e176]:
+        - generic [ref=e177]:
+          - generic [ref=e178]:
+            - button "ఆరంభం" [ref=e179] [cursor=pointer]:
+              - img [ref=e180]
+              - text: ఆరంభం
+            - button "యాజ్ఞవల్క్య" [ref=e183] [cursor=pointer]:
+              - img [ref=e184]
+              - text: యాజ్ఞవల్క్య
+            - button "గ్రంథాలయం" [ref=e186] [cursor=pointer]:
+              - img [ref=e187]
+              - text: గ్రంథాలయం
+            - button "క్యాలెండర్" [ref=e190] [cursor=pointer]:
+              - img [ref=e191]
+              - text: క్యాలెండర్
+            - button "మహానుభావులు" [ref=e194] [cursor=pointer]:
+              - img [ref=e195]
+              - text: మహానుభావులు
+          - generic [ref=e197]:
+            - img [ref=e198]
+            - button "సంధ్యావందనం ప్రారంభించండి" [ref=e200] [cursor=pointer]:
+              - img [ref=e201]
+              - img [ref=e207]
+              - generic [ref=e209]: సంధ్యావందనం ప్రారంభించండి
+              - img [ref=e210]
+            - button "సాధారణ మంత్రాలు" [ref=e212] [cursor=pointer]:
+              - img [ref=e213]
+              - img [ref=e215]
+              - generic [ref=e217]: సాధారణ మంత్రాలు
+              - img [ref=e218]
+            - button "మహర్షి పై క్విజ్" [ref=e220] [cursor=pointer]:
+              - img [ref=e221]
+              - generic [ref=e231]: మహర్షి పై క్విజ్
+              - img [ref=e232]
+            - button "మీ ప్రవర తెలుసుకోండి" [ref=e234] [cursor=pointer]:
+              - img [ref=e235]
+              - generic [ref=e238]: మీ ప్రవర తెలుసుకోండి
+              - img [ref=e239]
+            - button "శతక పద్యాలు" [ref=e241] [cursor=pointer]:
+              - img [ref=e242]
+              - generic [ref=e245]: శతక పద్యాలు
+              - img [ref=e246]
+            - generic [ref=e248]: సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
+  - alert [ref=e249]
+  - contentinfo [ref=e250]:
+    - generic [ref=e251]:
+      - generic [ref=e252]: 🌙 రాత్రి సంధ్య
+      - generic [ref=e253]: ·
+      - generic "పేజీ లోడ్ సమయం" [ref=e254]:
+        - img [ref=e255]
+        - generic [ref=e257]: 624ms
+      - generic [ref=e258]: © 2026 వాజసనేయీ
+```
