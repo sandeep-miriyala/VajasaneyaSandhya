@@ -6,12 +6,9 @@ import { Typography } from '@mui/material';
 import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import PanchangaCalendar from "@/components/PanchangaCard";
 import { Sparkles } from 'lucide-react';
-
-// ── Agent imports ─────────────────────────────────────────────────────────────
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
-import SandhyaBanner         from "@/components/SandhyaBanner";
+import SandhyaBanner from "@/components/SandhyaBanner";
 
-// ── Types & helpers — unchanged ───────────────────────────────────────────────
 type LocationData = { lat: number; lng: number; city?: string };
 const LOCATION_KEY = "vsv_location";
 const ls = {
@@ -54,26 +51,17 @@ export default function HomePage() {
     );
   }, []);
 
-  // Agent always running — used only when tab === 'agent'
   const agent = usePanchangaAgent(location);
 
   return (
     <main
       role="main"
       aria-labelledby="page-title"
-      className="max-w-3xl mx-auto px-4 pb-16"
+      className="max-w-3xl mx-auto mt-10 px-4 pb-16"
       data-testid="home-aarambham-hero"
     >
-
-      {/* SandhyaBanner — sticky top, agent tab only */}
-      {tab === 'agent' && (
-        <div className="sticky top-0 z-30 -mx-4">
-          <SandhyaBanner agent={agent} />
-        </div>
-      )}
-
-      {/* Header */}
-      <header className="text-center mb-8 mt-6">
+      {/* ── Header ── */}
+      <header className="text-center mb-8">
         <Typography
           id="page-title"
           component="h1"
@@ -97,13 +85,15 @@ export default function HomePage() {
           </button>
           {location && (
             <span className="text-sm text-gray-500">
-              📌 {location.city ? location.city : `${location.lat.toFixed(2)}°, ${location.lng.toFixed(2)}°`}
+              📌 {location.city
+                ? location.city
+                : `${location.lat.toFixed(2)}°, ${location.lng.toFixed(2)}°`}
             </span>
           )}
         </div>
       </header>
 
-      {/* Two-tab toggle */}
+      {/* ── Tab toggle ── */}
       <div className="flex gap-1 rounded-2xl p-1 mb-5 border border-amber-200 bg-amber-50">
         <button
           onClick={() => setTab('traditional')}
@@ -113,7 +103,7 @@ export default function HomePage() {
               : 'text-amber-800 hover:bg-amber-100'
           }`}
         >
-          సాంప్రదాయం
+          పంచాంగం 
         </button>
         <button
           onClick={() => setTab('agent')}
@@ -124,27 +114,45 @@ export default function HomePage() {
           }`}
         >
           <Sparkles size={13} />
-          today పంచాంగం
+          ఈరోజు పంచాంగం
         </button>
       </div>
 
-      {/* Panchanga Calendar */}
+      {/* ── ONE div — content switches by tab ── */}
       <div className="mb-8">
-        {tab === 'traditional' ? (
+
+        {/* 
+          పంచాంగం  tab → full year PanchangaCalendar, exactly as before 
+        */}
+        {tab === 'traditional' && (
           <PanchangaCalendar location={location} />
-        ) : (
-          <PanchangaCalendar location={location} agentMode />
         )}
+
+        {/*
+          ఈరోజు పంచాంగం tab → SandhyaBanner ONLY
+          Full year calendar is HIDDEN — agent shows today's info directly
+          SandhyaBanner handles all display modes:
+            • sandhya_active  → brown banner + countdown
+            • waiting/countdown → tithi · vara · nakshatra
+            • isRahuKaal      → red warning
+            • specialDay      → coloured bar
+        */}
+        {tab === 'agent' && (
+          <div className="rounded-2xl overflow-hidden">
+            <SandhyaBanner agent={agent} />
+          </div>
+        )}
+
       </div>
 
-      {/* Divider */}
+      {/* ── Divider ── */}
       <div className="flex items-center gap-3 mb-8">
         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
         <span className="text-amber-500 text-lg">🌅</span>
         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
       </div>
 
-      {/* Sandhyavandanam Steps */}
+      {/* ── Sandhyavandanam Steps ── */}
       <section aria-label="Sandhyavandanam steps" role="region">
         <TabsSection />
       </section>
