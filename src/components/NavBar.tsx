@@ -107,7 +107,7 @@ export default function NavBar() {
 
         {/* ── Logo + Theme Toggle ── */}
         <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10">
+          <Link href="/" data-testid="nav-logo-link" className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10">
             <Image
               src="/icons/LogoStand.png"
               alt="వాజసనేయీ సంధ్యావందనం"
