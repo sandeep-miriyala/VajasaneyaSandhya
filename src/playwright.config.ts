@@ -11,6 +11,10 @@ const baseURL =
 
 export default defineConfig({
   testDir: "./src/tests",
+  // Run all spec files by default
+  testMatch: ["**/*.spec.ts"],
+  // Ensure reporter writes to public/e2e for the UI
+  reporter: [["json", { outputFile: "public/e2e/playwright-report.json" }]],
 
   use: {
     baseURL,

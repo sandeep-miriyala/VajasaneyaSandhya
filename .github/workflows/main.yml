@@ -10,7 +10,7 @@ on:
       testType:
         description: "Which E2E tests to run (all | ritual)"
         required: false
-        default: "ritual"
+        default: "all"
 
 permissions:
   contents: read

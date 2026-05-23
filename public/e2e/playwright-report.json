@@ -1,7 +1,7 @@
 {
   "config": {
-    "configFile": "/home/runner/work/VajasaneyaSandhya/VajasaneyaSandhya/playwright.config.ts",
-    "rootDir": "/home/runner/work/VajasaneyaSandhya/VajasaneyaSandhya/src/tests",
+    "configFile": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\playwright.config.ts",
+    "rootDir": "C:/Users/vanis/Github/VajasaneyaSandhya/src/tests",
     "forbidOnly": false,
     "fullyParallel": false,
     "globalSetup": null,
@@ -11,28 +11,6 @@
     "grepInvert": null,
     "maxFailures": 0,
     "metadata": {
-      "ci": {
-        "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/f0ed2ec3a5d2bbd90ec9997f03f35b6abda21942",
-        "commitHash": "f0ed2ec3a5d2bbd90ec9997f03f35b6abda21942",
-        "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20555359806"
-      },
-      "gitCommit": {
-        "shortHash": "f0ed2ec",
-        "hash": "f0ed2ec3a5d2bbd90ec9997f03f35b6abda21942",
-        "subject": "Update Playwright E2E report (ritual)",
-        "body": "Update Playwright E2E report (ritual)\n",
-        "author": {
-          "name": "github-actions",
-          "email": "github-actions@github.com",
-          "time": 1766933299000
-        },
-        "committer": {
-          "name": "github-actions",
-          "email": "github-actions@github.com",
-          "time": 1766933299000
-        },
-        "branch": "main"
-      },
       "actualWorkers": 1
     },
     "preserveOutput": "always",
@@ -51,37 +29,15 @@
     "quiet": false,
     "projects": [
       {
-        "outputDir": "/home/runner/work/VajasaneyaSandhya/VajasaneyaSandhya/test-results",
+        "outputDir": "C:/Users/vanis/Github/VajasaneyaSandhya/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "ci": {
-            "commitHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/commit/f0ed2ec3a5d2bbd90ec9997f03f35b6abda21942",
-            "commitHash": "f0ed2ec3a5d2bbd90ec9997f03f35b6abda21942",
-            "buildHref": "https://github.com/sandeepmiriyala03/VajasaneyaSandhya/actions/runs/20555359806"
-          },
-          "gitCommit": {
-            "shortHash": "f0ed2ec",
-            "hash": "f0ed2ec3a5d2bbd90ec9997f03f35b6abda21942",
-            "subject": "Update Playwright E2E report (ritual)",
-            "body": "Update Playwright E2E report (ritual)\n",
-            "author": {
-              "name": "github-actions",
-              "email": "github-actions@github.com",
-              "time": 1766933299000
-            },
-            "committer": {
-              "name": "github-actions",
-              "email": "github-actions@github.com",
-              "time": 1766933299000
-            },
-            "branch": "main"
-          },
           "actualWorkers": 1
         },
         "id": "",
         "name": "",
-        "testDir": "/home/runner/work/VajasaneyaSandhya/VajasaneyaSandhya/src/tests",
+        "testDir": "C:/Users/vanis/Github/VajasaneyaSandhya/src/tests",
         "testIgnore": [],
         "testMatch": [
           "**/ritual.e2e.spec.ts"
@@ -94,7 +50,7 @@
     "updateSnapshots": "missing",
     "updateSourceMethod": "patch",
     "version": "1.57.0",
-    "workers": 1,
+    "workers": 4,
     "webServer": null
   },
   "suites": [
@@ -113,7 +69,7 @@
           "specs": [
             {
               "title": "Top NEXT button navigates to next ritual",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -126,18 +82,26 @@
                     {
                       "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 904,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 2,
+                      "error": {
+                        "message": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\vanis\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1200\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝",
+                        "stack": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\vanis\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1200\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\vanis\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1200\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-12-28T14:50:54.204Z",
+                      "startTime": "2026-05-23T14:16:52.531Z",
                       "annotations": [],
                       "attachments": []
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "e379de88aab5a717016a-b06509479b62c0167d21",
@@ -147,7 +111,7 @@
             },
             {
               "title": "Top PREVIOUS button navigates back",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -158,20 +122,28 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 0,
+                      "workerIndex": 1,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 636,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 2,
+                      "error": {
+                        "message": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\vanis\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1200\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝",
+                        "stack": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\vanis\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1200\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\vanis\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1200\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-12-28T14:50:56.359Z",
+                      "startTime": "2026-05-23T14:16:53.159Z",
                       "annotations": [],
                       "attachments": []
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "e379de88aab5a717016a-cd39dbf60e9fbfd9cf71",
@@ -181,7 +153,7 @@
             },
             {
               "title": "Bottom NEXT button navigates to next ritual",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -192,20 +164,28 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 0,
+                      "workerIndex": 2,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 499,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 2,
+                      "error": {
+                        "message": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\vanis\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1200\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝",
+                        "stack": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\vanis\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1200\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\vanis\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1200\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-12-28T14:50:57.026Z",
+                      "startTime": "2026-05-23T14:16:53.788Z",
                       "annotations": [],
                       "attachments": []
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "e379de88aab5a717016a-a519e7db71ea280994c1",
@@ -215,7 +195,7 @@
             },
             {
               "title": "Bottom PREVIOUS button navigates back",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -226,20 +206,28 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 0,
+                      "workerIndex": 3,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 557,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 2,
+                      "error": {
+                        "message": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\vanis\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1200\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝",
+                        "stack": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\vanis\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1200\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\vanis\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1200\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-12-28T14:50:57.546Z",
+                      "startTime": "2026-05-23T14:16:54.420Z",
                       "annotations": [],
                       "attachments": []
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "e379de88aab5a717016a-f7e0c8b7a050aeae0c15",
@@ -254,13 +242,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2025-12-28T14:50:53.441Z",
-    "duration": 4745.179,
-    "expected": 4,
+    "startTime": "2026-05-23T14:16:51.830Z",
+    "duration": 2644.723,
+    "expected": 0,
     "skipped": 0,
-    "unexpected": 0,
+    "unexpected": 4,
     "flaky": 0
-  },
-  "generatedAt": "2025-12-28T14:50:58.258Z",
-  "triggeredBy": "UI click"
+  }
 }
