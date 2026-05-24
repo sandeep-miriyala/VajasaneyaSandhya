@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { ref, push, onValue, off, get, set, serverTimestamp } from "firebase/database";
 import { db } from "@/lib/firebase";
-import { calcForDate } from "@/components/PanchangaCard";
+import { calcForDate } from "@/components/PanchangaCalendar";
 
 // ── MUI Icons only ────────────────────────────────────────────────────────────
 import ChatOutlinedIcon        from "@mui/icons-material/ChatOutlined";
@@ -124,24 +124,25 @@ export default function ChatApp() {
     const r = localStorage.getItem("chat_room");
     if (n && r) {
       setMyName(n); setRoomCode(r); setView("chat");
-      // Load expiry time
-      try {
-        const snap = await get(ref(db, `rooms/${r}`));
-        if (snap.exists() && snap.val().expiresAt) {
-          setExpiresAt(snap.val().expiresAt);
-          // Auto delete when expired
-          const msLeft = snap.val().expiresAt - Date.now();
-          if (msLeft > 0) {
-            setTimeout(async () => {
-              await set(ref(db, `rooms/${r}`), null);
-              localStorage.removeItem("chat_name");
-              localStorage.removeItem("chat_room");
-              setMyName(null); setRoomCode(null); setView("join");
-              setMessages([]); setJoinMode("choose");
-            }, msLeft);
+      // Load expiry time — async IIFE inside useEffect
+      (async () => {
+        try {
+          const snap = await get(ref(db, `rooms/${r}`));
+          if (snap.exists() && snap.val().expiresAt) {
+            setExpiresAt(snap.val().expiresAt);
+            const msLeft = snap.val().expiresAt - Date.now();
+            if (msLeft > 0) {
+              setTimeout(async () => {
+                await set(ref(db, `rooms/${r}`), null);
+                localStorage.removeItem("chat_name");
+                localStorage.removeItem("chat_room");
+                setMyName(null); setRoomCode(null); setView("join");
+                setMessages([]); setJoinMode("choose");
+              }, msLeft);
+            }
           }
-        }
-      } catch {}
+        } catch {}
+      })();
     }
   }, []);
 
