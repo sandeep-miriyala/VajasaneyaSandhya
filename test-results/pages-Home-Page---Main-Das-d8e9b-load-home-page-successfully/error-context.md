@@ -1,0 +1,60 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]:
+        - link "వాజసనేయీ సంధ్యావందనం వాజసనేయీ సంధ్యావందనం" [ref=e5] [cursor=pointer]:
+          - /url: /
+          - img "వాజసనేయీ సంధ్యావందనం" [ref=e6]
+          - generic [ref=e7]: వాజసనేయీ సంధ్యావందనం
+        - button "Toggle theme" [ref=e8] [cursor=pointer]:
+          - img [ref=e9]
+      - generic [ref=e11]:
+        - link "ఆరంభం" [ref=e12] [cursor=pointer]:
+          - /url: /
+          - img [ref=e13]
+          - generic [ref=e19]: ఆరంభం
+        - button "మీవి" [ref=e21] [cursor=pointer]:
+          - img [ref=e22]
+          - generic [ref=e25]: మీవి
+          - img [ref=e26]
+        - button "సంధ్యావందనం" [ref=e29] [cursor=pointer]:
+          - img [ref=e30]
+          - generic [ref=e31]: సంధ్యావందనం
+          - img [ref=e32]
+        - button "సాధారణ మంత్రాలు" [ref=e35] [cursor=pointer]:
+          - img [ref=e36]
+          - generic [ref=e38]: సాధారణ మంత్రాలు
+          - img [ref=e39]
+        - link "E2E పరీక్ష" [ref=e41] [cursor=pointer]:
+          - /url: /selftest
+          - img [ref=e42]
+          - generic [ref=e45]: E2E పరీక్ష
+        - link "అభిప్రాయం" [ref=e46] [cursor=pointer]:
+          - /url: https://forms.gle/HmmAGobm4QVBED6X9
+          - img [ref=e47]
+          - generic [ref=e49]: అభిప్రాయం
+  - generic [ref=e50]:
+    - paragraph [ref=e51]: ఓం పూర్ణమదః పూర్ణమిదం ।పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ ।పూర్ణమే వావశిష్యతే ॥
+    - text: సౌకర్యవంతమైన తెలుగు పఠనం కోసం ఫాంట్ మరియు అక్షర పరిమాణాన్ని మీకు నచ్చినట్లు మార్చుకోండి.
+    - button "ఫాంట్ సెట్టింగ్స్" [ref=e54] [cursor=pointer]
+  - main [ref=e55]:
+    - main "వాజసనేయీ సంధ్యావందనం" [ref=e56]:
+      - generic [ref=e57]:
+        - heading "వాజసనేయీ సంధ్యావందనం" [level=1] [ref=e58]:
+          - img [ref=e59]
+          - text: వాజసనేయీ సంధ్యావందనం
+        - paragraph [ref=e61]: సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
+        - button "📍 నా స్థానం" [ref=e63] [cursor=pointer]
+      - generic [ref=e64]:
+        - button "పంచాంగం" [ref=e65] [cursor=pointer]
+        - button "ఈరోజు పంచాంగం" [ref=e66] [cursor=pointer]:
+          - img [ref=e67]
+          - text: ఈరోజు పంచాంగం
+      - generic [ref=e76]: 🌅
+      - region "Sandhyavandanam steps"
+  - button "కుటుంబ chat తెరవండి" [ref=e78] [cursor=pointer]:
+    - img [ref=e79]
+```

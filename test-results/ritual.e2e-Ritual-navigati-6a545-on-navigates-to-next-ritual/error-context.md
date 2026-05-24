@@ -1,0 +1,100 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]:
+        - link "వాజసనేయీ సంధ్యావందనం వాజసనేయీ సంధ్యావందనం" [ref=e5] [cursor=pointer]:
+          - /url: /
+          - img "వాజసనేయీ సంధ్యావందనం" [ref=e6]
+          - generic [ref=e7]: వాజసనేయీ సంధ్యావందనం
+        - button "Toggle theme" [ref=e8] [cursor=pointer]:
+          - img [ref=e9]
+      - generic [ref=e11]:
+        - link "ఆరంభం" [ref=e12] [cursor=pointer]:
+          - /url: /
+          - img [ref=e13]
+          - generic [ref=e19]: ఆరంభం
+        - button "మీవి" [ref=e21] [cursor=pointer]:
+          - img [ref=e22]
+          - generic [ref=e25]: మీవి
+          - img [ref=e26]
+        - button "సంధ్యావందనం" [ref=e29] [cursor=pointer]:
+          - img [ref=e30]
+          - generic [ref=e31]: సంధ్యావందనం
+          - img [ref=e32]
+        - button "సాధారణ మంత్రాలు" [ref=e35] [cursor=pointer]:
+          - img [ref=e36]
+          - generic [ref=e38]: సాధారణ మంత్రాలు
+          - img [ref=e39]
+        - link "E2E పరీక్ష" [ref=e41] [cursor=pointer]:
+          - /url: /selftest
+          - img [ref=e42]
+          - generic [ref=e45]: E2E పరీక్ష
+        - link "అభిప్రాయం" [ref=e46] [cursor=pointer]:
+          - /url: https://forms.gle/HmmAGobm4QVBED6X9
+          - img [ref=e47]
+          - generic [ref=e49]: అభిప్రాయం
+  - generic [ref=e50]:
+    - paragraph [ref=e51]: ఓం పూర్ణమదః పూర్ణమిదం ।పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ ।పూర్ణమే వావశిష్యతే ॥
+    - text: సౌకర్యవంతమైన తెలుగు పఠనం కోసం ఫాంట్ మరియు అక్షర పరిమాణాన్ని మీకు నచ్చినట్లు మార్చుకోండి.
+    - button "ఫాంట్ సెట్టింగ్స్" [ref=e54] [cursor=pointer]
+  - main [ref=e55]:
+    - generic [ref=e56]:
+      - generic [ref=e57]:
+        - generic [ref=e58]:
+          - generic [ref=e59]: 4% పూర్తైంది
+          - generic [ref=e60]: మంత్రం 1 / 27
+        - link [ref=e61] [cursor=pointer]:
+          - /url: /ritualsMantras/ApavitrahPavitra
+          - img [ref=e62]
+      - button "🖼️ చిత్రం చూపించు" [ref=e66] [cursor=pointer]
+      - generic [ref=e67]:
+        - img [ref=e68]
+        - heading "యాజ్ఞవల్క్య ప్రార్థన" [level=1] [ref=e70]
+        - img [ref=e71]
+      - paragraph [ref=e73]: యాజ్ఞవల్క్య
+      - generic [ref=e78]:
+        - button "శోధన" [ref=e81] [cursor=pointer]
+        - button "🔊 ఆడియో వినండి" [ref=e84] [cursor=pointer]
+        - button "🎥 వీడియో చూపించు" [ref=e87] [cursor=pointer]
+        - generic [ref=e88]:
+          - generic [ref=e90]:
+            - generic [ref=e91]: యాజ్ఞవల్క్య ప్రార్థన
+            - generic [ref=e92]:
+              - generic [ref=e94]: ఓం వందేహం మంగళాత్మానం భాస్వంతం వేద విగ్రహమ్ |
+              - generic [ref=e96]: యజ్ఞవల్క్యం మునిశ్రేష్ఠం జిష్ణుం హరిహర ప్రభుమ్ ||
+          - generic [ref=e99]:
+            - generic [ref=e101]: జితేంద్రియం జితక్రోధం సదాధ్యాన పరాయణం |
+            - generic [ref=e103]: ఆనందనిలయం వందే యోగానంద మునీశ్వరమ్ ||
+          - generic [ref=e106]:
+            - generic [ref=e108]: ఏవం ద్వాదశ నామాని త్రిసంధ్యా యః పఠేన్నరః |
+            - generic [ref=e110]: యోగీశ్వర ప్రసాదేన విద్యావాన్ ధనవాన్ భవేత్ ||
+          - generic [ref=e113]:
+            - generic [ref=e115]: ఓం శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః |
+            - generic [ref=e117]: కణ్వ కాత్యాయనాది మహర్షిభ్యో నమః||
+        - generic [ref=e118]:
+          - button [ref=e119] [cursor=pointer]:
+            - img [ref=e120]
+          - button [ref=e122] [cursor=pointer]:
+            - img [ref=e123]
+          - button [ref=e125] [cursor=pointer]:
+            - img [ref=e126]
+      - link [active] [ref=e129] [cursor=pointer]:
+        - /url: /ritualsMantras/ApavitrahPavitra
+        - img [ref=e130]
+  - contentinfo [ref=e132]:
+    - generic [ref=e133]:
+      - generic [ref=e134]: 🌙 రాత్రి సంధ్య
+      - generic [ref=e135]: ·
+      - generic "పేజీ లోడ్ సమయం" [ref=e136]:
+        - img [ref=e137]
+        - generic [ref=e139]: 152ms
+      - generic [ref=e140]: © 2026 వాజసనేయీ
+  - button "కుటుంబ chat తెరవండి" [ref=e141] [cursor=pointer]:
+    - img [ref=e142]
+  - button "Open Next.js Dev Tools" [ref=e150] [cursor=pointer]:
+    - img [ref=e151]
+  - alert [ref=e154]
+```

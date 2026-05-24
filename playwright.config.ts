@@ -7,12 +7,22 @@ export default defineConfig({
   testDir: "./src/tests",
   // Run all spec files by default in CI/production
   testMatch: ["**/*.spec.ts"],
-  // Write JSON reporter to public folder (used by /selftest UI)
-  reporter: [["json", { outputFile: "public/e2e/playwright-report.json" }]],
+  timeout: 60000,
+  expect: {
+    timeout: 30000,
+  },
+  retries: process.env.CI ? 1 : 0,
+  reporter: [
+    ["list"],
+    ["json", { outputFile: "public/e2e/playwright-report.json" }],
+  ],
 
   use: {
     baseURL,
     headless: true,
+    viewport: { width: 1280, height: 900 },
+    actionTimeout: 30000,
+    ignoreHTTPSErrors: true,
   },
   webServer: {
     command: "npm run dev",

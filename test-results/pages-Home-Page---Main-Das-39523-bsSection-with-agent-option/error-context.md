@@ -1,11 +1,11 @@
 # Page snapshot
 
 ```yaml
-- generic [ref=e1]:
+- generic [active] [ref=e1]:
   - navigation [ref=e2]:
     - generic [ref=e3]:
       - generic [ref=e4]:
-        - link "వాజసనేయీ సంధ్యావందనం వాజసనేయీ సంధ్యావందనం" [active] [ref=e5] [cursor=pointer]:
+        - link "వాజసనేయీ సంధ్యావందనం వాజసనేయీ సంధ్యావందనం" [ref=e5] [cursor=pointer]:
           - /url: /
           - img "వాజసనేయీ సంధ్యావందనం" [ref=e6]
           - generic [ref=e7]: వాజసనేయీ సంధ్యావందనం
@@ -56,17 +56,17 @@
       - generic [ref=e71]:
         - generic [ref=e72]:
           - generic [ref=e73]:
-            - generic [ref=e74]: శు అష్టమి · శనివారం · మఖ
+            - generic [ref=e74]: శు నవమి · ఆదివారం · పూర్వ ఫల్గుణి
             - generic [ref=e75]: ప్రాతః సంధ్య — రేపు 04:57 కి
           - generic [ref=e76]: ↑ 05:42 ↓ 18:44
         - generic [ref=e77]:
           - paragraph [ref=e78]: శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః
           - generic [ref=e79]:
             - generic [ref=e80]:
-              - heading "23 మే, 2026" [level=2] [ref=e81]
-              - paragraph [ref=e82]: శనివారం — గ్రీష్మ ఋతువు
+              - heading "24 మే, 2026" [level=2] [ref=e81]
+              - paragraph [ref=e82]: ఆదివారం — గ్రీష్మ ఋతువు
             - generic [ref=e83]:
-              - paragraph [ref=e84]: 23 May 2026
+              - paragraph [ref=e84]: 24 May 2026
               - paragraph [ref=e85]: ఉత్తరాయణం
               - paragraph [ref=e86]: శ్రీ పరాభవ
         - paragraph [ref=e88]: పంచాంగం అంగాలు
@@ -74,21 +74,21 @@
           - generic [ref=e90]:
             - generic [ref=e91]: తిధి
             - generic [ref=e92]:
-              - text: శు అష్టమి
-              - paragraph [ref=e93]: "తదుపరి: నవమి"
+              - text: శు నవమి
+              - paragraph [ref=e93]: "తదుపరి: దశమి"
           - generic [ref=e94]:
             - generic [ref=e95]: నక్షత్రం
             - generic [ref=e96]:
-              - text: మఖ
-              - paragraph [ref=e97]: "తదుపరి: పూర్వ ఫల్గుణి"
+              - text: పూర్వ ఫల్గుణి
+              - paragraph [ref=e97]: "తదుపరి: ఉత్తర ఫల్గుణి"
           - generic [ref=e98]:
             - generic [ref=e99]: యోగం
             - generic [ref=e100]:
-              - text: వ్యాఘాత
-              - paragraph [ref=e101]: "తదుపరి: హర్షణ"
+              - text: హర్షణ
+              - paragraph [ref=e101]: "తదుపరి: వజ్ర"
           - generic [ref=e102]:
             - generic [ref=e103]: కరణం
-            - generic [ref=e104]: గర → వణిజ
+            - generic [ref=e104]: విష్టి → శకుని
           - generic [ref=e105]:
             - generic [ref=e106]: మాసం
             - generic [ref=e107]: జ్యేష్ఠ మాసము
@@ -114,24 +114,24 @@
           - paragraph [ref=e128]: శుభ ముహూర్తాలు
           - generic [ref=e129]:
             - generic [ref=e130]: వర్జ్యము
-            - generic [ref=e131]: సా 12:57 - సా 02:45 వరకు
+            - generic [ref=e131]: సా 01:42 - సా 03:30 వరకు
           - generic [ref=e132]:
             - generic [ref=e133]: అమృతకాలం
-            - generic [ref=e134]: సా 01:27 - సా 03:03 వరకు
+            - generic [ref=e134]: సా 02:12 - సా 03:48 వరకు
           - generic [ref=e135]:
             - generic [ref=e136]: దుర్ముహూర్తం
-            - generic [ref=e137]: ఉ 09:42 - ఉ 10:30 వరకు
+            - generic [ref=e137]: ఉ 09:12 - ఉ 09:00 వరకు
         - paragraph [ref=e139]: అశుభ కాలాలు
         - generic [ref=e140]:
           - generic [ref=e141]:
             - generic [ref=e142]: రాహుకాలము
-            - generic [ref=e143]: ఉ 08:57 - ఉ 10:35
+            - generic [ref=e143]: సా 05:06 - సా 06:44
           - generic [ref=e144]:
             - generic [ref=e145]: యమగండము
-            - generic [ref=e146]: సా 01:51 - సా 03:28
+            - generic [ref=e146]: సా 12:13 - సా 01:51
           - generic [ref=e147]:
             - generic [ref=e148]: గుళికకాలము
-            - generic [ref=e149]: ఉ 05:42 - ఉ 07:20
+            - generic [ref=e149]: సా 03:28 - సా 05:06
         - paragraph [ref=e151]: కాలమానం
         - generic [ref=e152]:
           - generic [ref=e153]:
@@ -151,7 +151,7 @@
             - generic [ref=e167]: ఉత్తరాయణం
           - generic [ref=e168]:
             - generic [ref=e169]: వారం
-            - generic [ref=e170]: శనివారం
+            - generic [ref=e170]: ఆదివారం
         - paragraph [ref=e171]: "* AI generated — DrikPanchang తో verify చేయండి."
       - generic [ref=e174]: 🌅
       - region "Sandhyavandanam steps" [ref=e176]:
@@ -197,13 +197,17 @@
               - generic [ref=e245]: శతక పద్యాలు
               - img [ref=e246]
             - generic [ref=e248]: సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
-  - alert [ref=e249]
-  - contentinfo [ref=e250]:
-    - generic [ref=e251]:
-      - generic [ref=e252]: 🌙 రాత్రి సంధ్య
-      - generic [ref=e253]: ·
-      - generic "పేజీ లోడ్ సమయం" [ref=e254]:
-        - img [ref=e255]
-        - generic [ref=e257]: 624ms
-      - generic [ref=e258]: © 2026 వాజసనేయీ
+  - contentinfo [ref=e249]:
+    - generic [ref=e250]:
+      - generic [ref=e251]: 🌙 రాత్రి సంధ్య
+      - generic [ref=e252]: ·
+      - generic "పేజీ లోడ్ సమయం" [ref=e253]:
+        - img [ref=e254]
+        - generic [ref=e256]: 327ms
+      - generic [ref=e257]: © 2026 వాజసనేయీ
+  - button "కుటుంబ chat తెరవండి" [ref=e258] [cursor=pointer]:
+    - img [ref=e259]
+  - button "Open Next.js Dev Tools" [ref=e267] [cursor=pointer]:
+    - img [ref=e268]
+  - alert [ref=e271]
 ```

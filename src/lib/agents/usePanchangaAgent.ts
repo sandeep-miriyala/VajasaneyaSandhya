@@ -74,13 +74,13 @@ export interface AgentResult {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function fmtHHMM(h: number): string {
+export function fmtHHMM(h: number): string {
   const hh = ((Math.floor(h) % 24) + 24) % 24;
   const mm = Math.round((h - Math.floor(h)) * 60) % 60;
   return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
 }
 
-function isCurrentlyInSlot(slotStr: string, now: Date): boolean {
+export function isCurrentlyInSlot(slotStr: string, now: Date): boolean {
   try {
     const nums = slotStr.match(/(\d{2}):(\d{2})/g);
     if (!nums || nums.length < 2) return false;
@@ -96,7 +96,7 @@ function isCurrentlyInSlot(slotStr: string, now: Date): boolean {
   } catch { return false; }
 }
 
-function getSandhyaWindow(now: Date, srH: number, ssH: number) {
+export function getSandhyaWindow(now: Date, srH: number, ssH: number) {
   const h   = now.getHours();
   const min = now.getMinutes();
   const nowH = h + min / 60;
@@ -124,7 +124,7 @@ function getSandhyaWindow(now: Date, srH: number, ssH: number) {
   return { type: null, label: "", start: 0, end: 0, minutesLeft: 0, nextWindow };
 }
 
-function getSpecialDay(tithi: string, isUgadi: boolean): SpecialDay {
+export function getSpecialDay(tithi: string, isUgadi: boolean): SpecialDay {
   if (isUgadi)                   return "ugadi";
   if (tithi.includes("ఏకాదశి"))  return "ekadasi";
   if (tithi.includes("పౌర్ణమి")) return "pournami";
@@ -132,10 +132,10 @@ function getSpecialDay(tithi: string, isUgadi: boolean): SpecialDay {
   return null;
 }
 
-function isUgadiToday(now: Date): boolean {
+export function isUgadiToday(now: Date): boolean {
   const m = now.getMonth();
   const d = now.getDate();
-  return (m === 2 || m === 3) && d >= 20 && d <= 15;
+  return (m === 2 && d >= 20) || (m === 3 && d <= 15);
 }
 
 // ─── Default empty result ─────────────────────────────────────────────────────
