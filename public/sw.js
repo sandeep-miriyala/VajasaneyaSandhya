@@ -3,7 +3,7 @@
    Next.js 16 + Full Offline (App Shell Model)
    ===================================================== */
 
-const CACHE_NAME = "vajasaneya-runtime-final-v2";
+const CACHE_NAME = "vajasaneya";
 const OFFLINE_URL = "/offline.html";
 
 /* 🔥 App Shell (minimal required) */
@@ -105,8 +105,8 @@ async function handleNavigation(req) {
     return network;
   } catch {
     return (
-      (await cache.match(req)) ||     // visited page
-      (await cache.match("/")) ||     // 🔥 app shell
+      (await cache.match(req)) ||     
+      (await cache.match("/")) ||    
       (await caches.match(OFFLINE_URL))
     );
   }
