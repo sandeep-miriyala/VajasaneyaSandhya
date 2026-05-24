@@ -26,7 +26,7 @@ export default function ChatPage() {
           <span className="text-2xl">🙏</span>
         </div>
         <h1 className="text-xl font-bold text-[#3e2723] mb-2">
-          సంధ్యా కుటుంబం Chat
+          వాజసనేయీ సంధ్యావందనం Chat
         </h1>
         <p className="text-sm text-[#8d6e63] mb-6">
           కుడి వైపు కింద chat icon click చేయండి
