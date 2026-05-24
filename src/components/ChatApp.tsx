@@ -86,10 +86,39 @@ export default function ChatApp() {
   const inputRef  = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    // Step 1: saved location (from main page / pravarform)
     try {
       const s = localStorage.getItem(LOCATION_KEY);
-      setLocation(s ? JSON.parse(s) : { lat:17.385, lng:78.487, city:"హైదరాబాద్" });
-    } catch { setLocation({ lat:17.385, lng:78.487, city:"హైదరాబాద్" }); }
+      if (s) {
+        setLocation(JSON.parse(s));
+      } else if (navigator.geolocation) {
+        // Step 2: browser geolocation — user actual location
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            const loc: LocationProp = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            try {
+              const r = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?lat=${loc.lat}&lon=${loc.lng}&format=json`
+              );
+              const d = await r.json();
+              loc.city = d.address?.city || d.address?.town || d.address?.village || "";
+            } catch {}
+            setLocation(loc);
+            localStorage.setItem(LOCATION_KEY, JSON.stringify(loc));
+          },
+          () => {
+            // Step 3: permission denied → Hyderabad last fallback only
+            setLocation({ lat: 17.385, lng: 78.487, city: "హైదరాబాద్" });
+          }
+        );
+      } else {
+        setLocation({ lat: 17.385, lng: 78.487, city: "హైదరాబాద్" });
+      }
+    } catch {
+      setLocation({ lat: 17.385, lng: 78.487, city: "హైదరాబాద్" });
+    }
+
+    // Load saved chat session
     const n = localStorage.getItem("chat_name");
     const r = localStorage.getItem("chat_room");
     if (n && r) { setMyName(n); setRoomCode(r); setView("chat"); }
@@ -197,7 +226,7 @@ export default function ChatApp() {
               <div style={{ background:"#3e2723", padding:"16px 16px 14px", flexShrink:0, display:"flex", alignItems:"center", gap:10 }}>
                 <GroupsOutlinedIcon sx={{ color:"#fde68a", fontSize:24 }} />
                 <div>
-                  <p style={{ color:"#fde68a", fontSize:"15px", fontWeight:500, margin:0 }}>వాజసనేయీ సంధ్యావందనం</p>
+                  <p style={{ color:"#fde68a", fontSize:"15px", fontWeight:500, margin:0 }}>సంధ్యా కుటుంబం</p>
                   <p style={{ color:"rgba(253,230,138,.6)", fontSize:"11px", margin:"2px 0 0" }}>Private family chat</p>
                 </div>
               </div>
@@ -289,7 +318,7 @@ export default function ChatApp() {
                   <GroupsOutlinedIcon sx={{ color:"#4e342e", fontSize:20 }} />
                 </div>
                 <div style={{ flex:1, minWidth:0 }}>
-                  <p style={{ color:"#fde68a", fontSize:"13px", fontWeight:500, margin:0 }}>వాజసనేయీ సంధ్యావందనం</p>
+                  <p style={{ color:"#fde68a", fontSize:"13px", fontWeight:500, margin:0 }}>సంధ్యా కుటుంబం</p>
                   <p style={{ color:"rgba(253,230,138,.55)", fontSize:"10px", margin:"1px 0 0", fontFamily:"monospace" }}>
                     {roomCode} · {online} online
                   </p>
