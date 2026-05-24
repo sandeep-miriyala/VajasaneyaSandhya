@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { ref, push, onValue, off, get, set, serverTimestamp } from "firebase/database";
 import { db } from "@/lib/firebase";
-import { calcForDate } from "@/components/PanchangaCalendar";
+import { calcForDate } from "@/components/PanchangaCard";
 
 // ── MUI Icons only ────────────────────────────────────────────────────────────
 import ChatOutlinedIcon        from "@mui/icons-material/ChatOutlined";
