@@ -1,17 +1,14 @@
-/**
- * lib/firebase.ts — Simple version, no SSR tricks
- */
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getDatabase } from "firebase/database";
 
 const firebaseConfig = {
-  apiKey:            process.env.NEXT_PUBLIC_FIREBASE_API_KEY!,
-  authDomain:        process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN!,
-  databaseURL:       process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL!,
-  projectId:         process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID!,
-  storageBucket:     process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET!,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID!,
-  appId:             process.env.NEXT_PUBLIC_FIREBASE_APP_ID!,
+  apiKey:            "AIzaSyDQaLf_edTJUDZ2Ho0OhfkVW0fvE5bRT4E",
+  authDomain:        "vajasaneyasandhya.firebaseapp.com",
+  databaseURL:       "https://vajasaneyasandhya-default-rtdb.firebaseio.com",
+  projectId:         "vajasaneyasandhya",
+  storageBucket:     "vajasaneyasandhya.firebasestorage.app",
+  messagingSenderId: "538462364579",
+  appId:             "1:538462364579:web:3490ac70171c77aea0f016",
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
