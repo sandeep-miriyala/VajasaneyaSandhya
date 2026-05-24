@@ -138,7 +138,7 @@ function buildCombinedAdvice(
   }
   if (isActive) {
     return {
-      advice: `${sandhyaLabel} సమయం — వాతావరణం బాగుంది, ఇప్పుడే చేయండి 🙏`,
+      advice: `${sandhyaLabel} సమయం — వాతావరణం బాగుంది, ఇప్పుడే చేయండి `,
       alertLevel: "normal",
     };
   }
