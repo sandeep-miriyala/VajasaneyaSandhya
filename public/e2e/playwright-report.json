@@ -92,12 +92,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1275,
+                      "duration": 2542,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:36:48.718Z",
+                      "startTime": "2026-05-24T15:49:50.982Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -126,12 +126,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3265,
+                      "duration": 1897,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:36:50.362Z",
+                      "startTime": "2026-05-24T15:49:53.670Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -146,7 +146,7 @@
             },
             {
               "title": "should load /panchangamu",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -159,48 +159,18 @@
                     {
                       "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 21512,
-                      "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('h1, h2, h3, [role=\\'heading\\']').first()\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('h1, h2, h3, [role=\\'heading\\']').first()\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('h1, h2, h3, [role=\\'heading\\']').first()\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('h1, h2, h3, [role=\\'heading\\']').first()\u001b[22m\n\n    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts:29:29",
-                        "location": {
-                          "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts",
-                          "column": 29,
-                          "line": 29
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 27 |\u001b[39m\n \u001b[90m 28 |\u001b[39m       \u001b[36mconst\u001b[39m heading \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"h1, h2, h3, [role='heading']\"\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 29 |\u001b[39m       \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m20000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 30 |\u001b[39m       \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[32m\"\"\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 31 |\u001b[39m     })\u001b[33m;\u001b[39m\n \u001b[90m 32 |\u001b[39m   }\u001b[0m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts",
-                            "column": 29,
-                            "line": 29
-                          },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('h1, h2, h3, [role=\\'heading\\']').first()\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('h1, h2, h3, [role=\\'heading\\']').first()\u001b[22m\n\n\n\u001b[0m \u001b[90m 27 |\u001b[39m\n \u001b[90m 28 |\u001b[39m       \u001b[36mconst\u001b[39m heading \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"h1, h2, h3, [role='heading']\"\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 29 |\u001b[39m       \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m20000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 30 |\u001b[39m       \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[32m\"\"\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 31 |\u001b[39m     })\u001b[33m;\u001b[39m\n \u001b[90m 32 |\u001b[39m   }\u001b[0m\n\u001b[2m    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts:29:29\u001b[22m"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 1832,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:36:53.642Z",
+                      "startTime": "2026-05-24T15:49:55.578Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\test-results\\all-modules-Full-module-ro-58e83-age-should-load-panchangamu\\error-context.md"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts",
-                        "column": 29,
-                        "line": 29
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "51290be374324717b45f-d08c638641ee360945ea",
@@ -221,15 +191,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 7,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1363,
+                      "duration": 1815,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:15.901Z",
+                      "startTime": "2026-05-24T15:49:57.420Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -255,15 +225,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 7,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 721,
+                      "duration": 1583,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:17.384Z",
+                      "startTime": "2026-05-24T15:49:59.246Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -278,7 +248,7 @@
             },
             {
               "title": "should load /practicetracker",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -289,50 +259,20 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 7,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 21402,
-                      "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('h1, h2, h3, [role=\\'heading\\']').first()\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('h1, h2, h3, [role=\\'heading\\']').first()\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('h1, h2, h3, [role=\\'heading\\']').first()\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('h1, h2, h3, [role=\\'heading\\']').first()\u001b[22m\n\n    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts:29:29",
-                        "location": {
-                          "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts",
-                          "column": 29,
-                          "line": 29
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 27 |\u001b[39m\n \u001b[90m 28 |\u001b[39m       \u001b[36mconst\u001b[39m heading \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"h1, h2, h3, [role='heading']\"\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 29 |\u001b[39m       \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m20000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 30 |\u001b[39m       \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[32m\"\"\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 31 |\u001b[39m     })\u001b[33m;\u001b[39m\n \u001b[90m 32 |\u001b[39m   }\u001b[0m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts",
-                            "column": 29,
-                            "line": 29
-                          },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('h1, h2, h3, [role=\\'heading\\']').first()\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('h1, h2, h3, [role=\\'heading\\']').first()\u001b[22m\n\n\n\u001b[0m \u001b[90m 27 |\u001b[39m\n \u001b[90m 28 |\u001b[39m       \u001b[36mconst\u001b[39m heading \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"h1, h2, h3, [role='heading']\"\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 29 |\u001b[39m       \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m20000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 30 |\u001b[39m       \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[32m\"\"\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 31 |\u001b[39m     })\u001b[33m;\u001b[39m\n \u001b[90m 32 |\u001b[39m   }\u001b[0m\n\u001b[2m    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts:29:29\u001b[22m"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 1686,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:18.116Z",
+                      "startTime": "2026-05-24T15:50:00.839Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\test-results\\all-modules-Full-module-ro-26a76-should-load-practicetracker\\error-context.md"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts",
-                        "column": 29,
-                        "line": 29
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "51290be374324717b45f-403fe4da0bb79c71fbb8",
@@ -342,7 +282,7 @@
             },
             {
               "title": "should load /quiz",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -353,50 +293,20 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 9,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 20791,
-                      "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('h1, h2, h3, [role=\\'heading\\']').first()\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('h1, h2, h3, [role=\\'heading\\']').first()\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('h1, h2, h3, [role=\\'heading\\']').first()\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('h1, h2, h3, [role=\\'heading\\']').first()\u001b[22m\n\n    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts:29:29",
-                        "location": {
-                          "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts",
-                          "column": 29,
-                          "line": 29
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 27 |\u001b[39m\n \u001b[90m 28 |\u001b[39m       \u001b[36mconst\u001b[39m heading \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"h1, h2, h3, [role='heading']\"\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 29 |\u001b[39m       \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m20000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 30 |\u001b[39m       \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[32m\"\"\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 31 |\u001b[39m     })\u001b[33m;\u001b[39m\n \u001b[90m 32 |\u001b[39m   }\u001b[0m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts",
-                            "column": 29,
-                            "line": 29
-                          },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('h1, h2, h3, [role=\\'heading\\']').first()\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('h1, h2, h3, [role=\\'heading\\']').first()\u001b[22m\n\n\n\u001b[0m \u001b[90m 27 |\u001b[39m\n \u001b[90m 28 |\u001b[39m       \u001b[36mconst\u001b[39m heading \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"h1, h2, h3, [role='heading']\"\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 29 |\u001b[39m       \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m20000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 30 |\u001b[39m       \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[32m\"\"\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 31 |\u001b[39m     })\u001b[33m;\u001b[39m\n \u001b[90m 32 |\u001b[39m   }\u001b[0m\n\u001b[2m    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts:29:29\u001b[22m"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 1590,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:40.155Z",
+                      "startTime": "2026-05-24T15:50:02.535Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\test-results\\all-modules-Full-module-route-coverage-should-load-quiz\\error-context.md"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\all-modules.spec.ts",
-                        "column": 29,
-                        "line": 29
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "51290be374324717b45f-462b0a589fae9820ff61",
@@ -417,15 +327,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 11,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1204,
+                      "duration": 1551,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:38:01.674Z",
+                      "startTime": "2026-05-24T15:50:04.135Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -451,15 +361,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 11,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 855,
+                      "duration": 2075,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:38:02.994Z",
+                      "startTime": "2026-05-24T15:50:05.697Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -485,15 +395,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 11,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1091,
+                      "duration": 1634,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:38:03.859Z",
+                      "startTime": "2026-05-24T15:50:07.784Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -519,15 +429,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 11,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1000,
+                      "duration": 1562,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:38:04.961Z",
+                      "startTime": "2026-05-24T15:50:09.430Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -553,15 +463,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 11,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1031,
+                      "duration": 1650,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:38:05.972Z",
+                      "startTime": "2026-05-24T15:50:11.003Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -587,15 +497,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 11,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1008,
+                      "duration": 1635,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:38:07.012Z",
+                      "startTime": "2026-05-24T15:50:12.668Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -621,15 +531,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 11,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 642,
+                      "duration": 1673,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:38:08.032Z",
+                      "startTime": "2026-05-24T15:50:14.314Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -655,15 +565,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 11,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1022,
+                      "duration": 2126,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:38:08.684Z",
+                      "startTime": "2026-05-24T15:50:15.998Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -689,15 +599,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 11,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 691,
+                      "duration": 1730,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:38:09.717Z",
+                      "startTime": "2026-05-24T15:50:18.137Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -729,7 +639,7 @@
           "specs": [
             {
               "title": "should load home page successfully",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -742,48 +652,18 @@
                     {
                       "workerIndex": 1,
                       "parallelIndex": 1,
-                      "status": "failed",
-                      "duration": 1347,
-                      "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('text=వాజసనేయీ సంధ్యావందనం')\nExpected: visible\nError: strict mode violation: locator('text=వాజసనేయీ సంధ్యావందనం') resolved to 2 elements:\n    1) <span class=\"font-black text-xl bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent\">వాజసనేయీ సంధ్యావందనం</span> aka getByTestId('nav-logo-link')\n    2) <h1 id=\"page-title\" class=\"MuiTypography-root MuiTypography-h4 flex items-center justify-center gap-2 mui-f84ov1-MuiTypography-root\">…</h1> aka getByRole('heading', { name: 'వాజసనేయీ సంధ్యావందనం' })\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 30000ms\u001b[22m\n\u001b[2m  - waiting for locator('text=వాజసనేయీ సంధ్యావందనం')\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('text=వాజసనేయీ సంధ్యావందనం')\nExpected: visible\nError: strict mode violation: locator('text=వాజసనేయీ సంధ్యావందనం') resolved to 2 elements:\n    1) <span class=\"font-black text-xl bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent\">వాజసనేయీ సంధ్యావందనం</span> aka getByTestId('nav-logo-link')\n    2) <h1 id=\"page-title\" class=\"MuiTypography-root MuiTypography-h4 flex items-center justify-center gap-2 mui-f84ov1-MuiTypography-root\">…</h1> aka getByRole('heading', { name: 'వాజసనేయీ సంధ్యావందనం' })\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 30000ms\u001b[22m\n\u001b[2m  - waiting for locator('text=వాజసనేయీ సంధ్యావందనం')\u001b[22m\n\n    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts:17:27",
-                        "location": {
-                          "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts",
-                          "column": 27,
-                          "line": 17
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 15 |\u001b[39m     \u001b[90m// Check for main heading\u001b[39m\n \u001b[90m 16 |\u001b[39m     \u001b[36mconst\u001b[39m heading \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"text=వాజసనేయీ సంధ్యావందనం\"\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 17 |\u001b[39m     \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 18 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 19 |\u001b[39m\n \u001b[90m 20 |\u001b[39m   test(\u001b[32m\"should display PanchangaCalendar component\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts",
-                            "column": 27,
-                            "line": 17
-                          },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('text=వాజసనేయీ సంధ్యావందనం')\nExpected: visible\nError: strict mode violation: locator('text=వాజసనేయీ సంధ్యావందనం') resolved to 2 elements:\n    1) <span class=\"font-black text-xl bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent\">వాజసనేయీ సంధ్యావందనం</span> aka getByTestId('nav-logo-link')\n    2) <h1 id=\"page-title\" class=\"MuiTypography-root MuiTypography-h4 flex items-center justify-center gap-2 mui-f84ov1-MuiTypography-root\">…</h1> aka getByRole('heading', { name: 'వాజసనేయీ సంధ్యావందనం' })\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 30000ms\u001b[22m\n\u001b[2m  - waiting for locator('text=వాజసనేయీ సంధ్యావందనం')\u001b[22m\n\n\n\u001b[0m \u001b[90m 15 |\u001b[39m     \u001b[90m// Check for main heading\u001b[39m\n \u001b[90m 16 |\u001b[39m     \u001b[36mconst\u001b[39m heading \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"text=వాజసనేయీ సంధ్యావందనం\"\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 17 |\u001b[39m     \u001b[36mawait\u001b[39m expect(heading)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 18 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 19 |\u001b[39m\n \u001b[90m 20 |\u001b[39m   test(\u001b[32m\"should display PanchangaCalendar component\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m\n\u001b[2m    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts:17:27\u001b[22m"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 1199,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:36:48.725Z",
+                      "startTime": "2026-05-24T15:49:50.950Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\test-results\\pages-Home-Page---Main-Das-d8e9b-load-home-page-successfully\\error-context.md"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts",
-                        "column": 27,
-                        "line": 17
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "9bb6bb2ed574bebb3c58-ff1a34a9a520d0894d42",
@@ -804,34 +684,34 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 4,
+                      "workerIndex": 1,
                       "parallelIndex": 1,
                       "status": "failed",
-                      "duration": 1047,
+                      "duration": 12165,
                       "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('text=పంచాంగం').or(locator('[class*=\\'calendar\\']'))\nExpected: visible\nError: strict mode violation: locator('text=పంచాంగం').or(locator('[class*=\\'calendar\\']')) resolved to 2 elements:\n    1) <button class=\"flex-1 py-3 rounded-xl text-sm font-semibold transition text-amber-800 hover:bg-amber-100\">పంచాంగం</button> aka getByRole('button', { name: 'పంచాంగం', exact: true })\n    2) <button class=\"flex-1 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-[#4e342e] text-amber-200 shadow-sm\">…</button> aka getByRole('button', { name: 'ఈరోజు పంచాంగం' })\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('text=పంచాంగం').or(locator('[class*=\\'calendar\\']'))\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('text=పంచాంగం').or(locator('[class*=\\'calendar\\']'))\nExpected: visible\nError: strict mode violation: locator('text=పంచాంగం').or(locator('[class*=\\'calendar\\']')) resolved to 2 elements:\n    1) <button class=\"flex-1 py-3 rounded-xl text-sm font-semibold transition text-amber-800 hover:bg-amber-100\">పంచాంగం</button> aka getByRole('button', { name: 'పంచాంగం', exact: true })\n    2) <button class=\"flex-1 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-[#4e342e] text-amber-200 shadow-sm\">…</button> aka getByRole('button', { name: 'ఈరోజు పంచాంగం' })\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('text=పంచాంగం').or(locator('[class*=\\'calendar\\']'))\u001b[22m\n\n    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts:25:28",
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('img[alt*=\\'నెల\\']').or(locator('text=చైత్రం')).first()\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('img[alt*=\\'నెల\\']').or(locator('text=చైత్రం')).first()\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('img[alt*=\\'నెల\\']').or(locator('text=చైత్రం')).first()\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('img[alt*=\\'నెల\\']').or(locator('text=చైత్రం')).first()\u001b[22m\n\n    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts:24:43",
                         "location": {
                           "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts",
-                          "column": 28,
-                          "line": 25
+                          "column": 43,
+                          "line": 24
                         },
-                        "snippet": "\u001b[0m \u001b[90m 23 |\u001b[39m     \u001b[90m// Calendar should be visible\u001b[39m\n \u001b[90m 24 |\u001b[39m     \u001b[36mconst\u001b[39m calendar \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"text=పంచాంగం\"\u001b[39m)\u001b[33m.\u001b[39mor(page\u001b[33m.\u001b[39mlocator(\u001b[32m\"[class*='calendar']\"\u001b[39m))\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 25 |\u001b[39m     \u001b[36mawait\u001b[39m expect(calendar)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 26 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 27 |\u001b[39m\n \u001b[90m 28 |\u001b[39m   test(\u001b[32m\"should display TabsSection with agent option\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m"
+                        "snippet": "\u001b[0m \u001b[90m 22 |\u001b[39m\n \u001b[90m 23 |\u001b[39m     \u001b[36mconst\u001b[39m calendarContent \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"img[alt*='నెల']\"\u001b[39m)\u001b[33m.\u001b[39mor(page\u001b[33m.\u001b[39mlocator(\u001b[32m\"text=చైత్రం\"\u001b[39m))\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 24 |\u001b[39m     \u001b[36mawait\u001b[39m expect(calendarContent\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m10000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 25 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 26 |\u001b[39m\n \u001b[90m 27 |\u001b[39m   test(\u001b[32m\"should display TabsSection with agent option\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m"
                       },
                       "errors": [
                         {
                           "location": {
                             "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts",
-                            "column": 28,
-                            "line": 25
+                            "column": 43,
+                            "line": 24
                           },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('text=పంచాంగం').or(locator('[class*=\\'calendar\\']'))\nExpected: visible\nError: strict mode violation: locator('text=పంచాంగం').or(locator('[class*=\\'calendar\\']')) resolved to 2 elements:\n    1) <button class=\"flex-1 py-3 rounded-xl text-sm font-semibold transition text-amber-800 hover:bg-amber-100\">పంచాంగం</button> aka getByRole('button', { name: 'పంచాంగం', exact: true })\n    2) <button class=\"flex-1 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-[#4e342e] text-amber-200 shadow-sm\">…</button> aka getByRole('button', { name: 'ఈరోజు పంచాంగం' })\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('text=పంచాంగం').or(locator('[class*=\\'calendar\\']'))\u001b[22m\n\n\n\u001b[0m \u001b[90m 23 |\u001b[39m     \u001b[90m// Calendar should be visible\u001b[39m\n \u001b[90m 24 |\u001b[39m     \u001b[36mconst\u001b[39m calendar \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"text=పంచాంగం\"\u001b[39m)\u001b[33m.\u001b[39mor(page\u001b[33m.\u001b[39mlocator(\u001b[32m\"[class*='calendar']\"\u001b[39m))\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 25 |\u001b[39m     \u001b[36mawait\u001b[39m expect(calendar)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 26 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 27 |\u001b[39m\n \u001b[90m 28 |\u001b[39m   test(\u001b[32m\"should display TabsSection with agent option\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m\n\u001b[2m    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts:25:28\u001b[22m"
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('img[alt*=\\'నెల\\']').or(locator('text=చైత్రం')).first()\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('img[alt*=\\'నెల\\']').or(locator('text=చైత్రం')).first()\u001b[22m\n\n\n\u001b[0m \u001b[90m 22 |\u001b[39m\n \u001b[90m 23 |\u001b[39m     \u001b[36mconst\u001b[39m calendarContent \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"img[alt*='నెల']\"\u001b[39m)\u001b[33m.\u001b[39mor(page\u001b[33m.\u001b[39mlocator(\u001b[32m\"text=చైత్రం\"\u001b[39m))\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 24 |\u001b[39m     \u001b[36mawait\u001b[39m expect(calendarContent\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m10000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 25 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 26 |\u001b[39m\n \u001b[90m 27 |\u001b[39m   test(\u001b[32m\"should display TabsSection with agent option\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m\n\u001b[2m    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts:24:43\u001b[22m"
                         }
                       ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:36:52.906Z",
+                      "startTime": "2026-05-24T15:49:52.311Z",
                       "annotations": [],
                       "attachments": [
                         {
@@ -842,8 +722,8 @@
                       ],
                       "errorLocation": {
                         "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts",
-                        "column": 28,
-                        "line": 25
+                        "column": 43,
+                        "line": 24
                       }
                     }
                   ],
@@ -852,12 +732,12 @@
               ],
               "id": "9bb6bb2ed574bebb3c58-2841257e8b730ddb766a",
               "file": "pages.spec.ts",
-              "line": 20,
+              "line": 15,
               "column": 7
             },
             {
               "title": "should display TabsSection with agent option",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -868,55 +748,25 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
-                      "status": "failed",
-                      "duration": 5773,
-                      "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('button').filter({ hasText: /agent|traditional/ }).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('button').filter({ hasText: /agent|traditional/ }).first()\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('button').filter({ hasText: /agent|traditional/ }).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('button').filter({ hasText: /agent|traditional/ }).first()\u001b[22m\n\n    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts:33:32",
-                        "location": {
-                          "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts",
-                          "column": 32,
-                          "line": 33
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 31 |\u001b[39m     \u001b[90m// Wait for tabs to appear\u001b[39m\n \u001b[90m 32 |\u001b[39m     \u001b[36mconst\u001b[39m tabs \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"button\"\u001b[39m)\u001b[33m.\u001b[39mfilter({ hasText\u001b[33m:\u001b[39m \u001b[35m/agent|traditional/\u001b[39m })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m expect(tabs\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 34 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 35 |\u001b[39m\n \u001b[90m 36 |\u001b[39m   test(\u001b[32m\"should support theme toggle\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts",
-                            "column": 32,
-                            "line": 33
-                          },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('button').filter({ hasText: /agent|traditional/ }).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('button').filter({ hasText: /agent|traditional/ }).first()\u001b[22m\n\n\n\u001b[0m \u001b[90m 31 |\u001b[39m     \u001b[90m// Wait for tabs to appear\u001b[39m\n \u001b[90m 32 |\u001b[39m     \u001b[36mconst\u001b[39m tabs \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"button\"\u001b[39m)\u001b[33m.\u001b[39mfilter({ hasText\u001b[33m:\u001b[39m \u001b[35m/agent|traditional/\u001b[39m })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m expect(tabs\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 34 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 35 |\u001b[39m\n \u001b[90m 36 |\u001b[39m   test(\u001b[32m\"should support theme toggle\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m\n\u001b[2m    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts:33:32\u001b[22m"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 594,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:36:55.081Z",
+                      "startTime": "2026-05-24T15:50:05.147Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\test-results\\pages-Home-Page---Main-Das-39523-bsSection-with-agent-option\\error-context.md"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\pages.spec.ts",
-                        "column": 32,
-                        "line": 33
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "9bb6bb2ed574bebb3c58-002db3d7c544492ac0a3",
               "file": "pages.spec.ts",
-              "line": 28,
+              "line": 27,
               "column": 7
             },
             {
@@ -932,15 +782,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 1809,
+                      "duration": 1420,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:01.738Z",
+                      "startTime": "2026-05-24T15:50:05.849Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -966,15 +816,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 755,
+                      "duration": 584,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:03.689Z",
+                      "startTime": "2026-05-24T15:50:07.281Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1008,15 +858,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 737,
+                      "duration": 638,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:04.455Z",
+                      "startTime": "2026-05-24T15:50:07.876Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1042,15 +892,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 726,
+                      "duration": 595,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:05.202Z",
+                      "startTime": "2026-05-24T15:50:08.525Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1076,15 +926,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 745,
+                      "duration": 581,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:05.939Z",
+                      "startTime": "2026-05-24T15:50:09.131Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1110,15 +960,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 802,
+                      "duration": 577,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:06.697Z",
+                      "startTime": "2026-05-24T15:50:09.721Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1144,15 +994,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 746,
+                      "duration": 544,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:07.512Z",
+                      "startTime": "2026-05-24T15:50:10.309Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1178,15 +1028,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 1835,
+                      "duration": 1331,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:08.269Z",
+                      "startTime": "2026-05-24T15:50:10.864Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1220,15 +1070,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 736,
+                      "duration": 513,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:10.115Z",
+                      "startTime": "2026-05-24T15:50:12.207Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1254,15 +1104,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 671,
+                      "duration": 567,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:10.861Z",
+                      "startTime": "2026-05-24T15:50:12.731Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1288,15 +1138,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 635,
+                      "duration": 518,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:11.542Z",
+                      "startTime": "2026-05-24T15:50:13.309Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1322,15 +1172,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 651,
+                      "duration": 527,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:12.188Z",
+                      "startTime": "2026-05-24T15:50:13.837Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1364,15 +1214,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 1408,
+                      "duration": 1313,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:12.851Z",
+                      "startTime": "2026-05-24T15:50:14.375Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1398,15 +1248,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 1055,
+                      "duration": 1021,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:14.269Z",
+                      "startTime": "2026-05-24T15:50:15.698Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1432,15 +1282,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 700,
+                      "duration": 571,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:15.335Z",
+                      "startTime": "2026-05-24T15:50:16.729Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1474,15 +1324,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 1080,
+                      "duration": 1529,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:16.046Z",
+                      "startTime": "2026-05-24T15:50:17.311Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1508,15 +1358,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 689,
+                      "duration": 489,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:17.137Z",
+                      "startTime": "2026-05-24T15:50:18.851Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1550,15 +1400,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 1720,
+                      "duration": 1547,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:17.837Z",
+                      "startTime": "2026-05-24T15:50:19.350Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1584,15 +1434,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 591,
+                      "duration": 451,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:19.567Z",
+                      "startTime": "2026-05-24T15:50:20.909Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1626,15 +1476,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 711,
+                      "duration": 570,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:20.167Z",
+                      "startTime": "2026-05-24T15:50:21.372Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1660,15 +1510,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 1437,
+                      "duration": 1149,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:20.890Z",
+                      "startTime": "2026-05-24T15:50:21.953Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1702,15 +1552,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 752,
+                      "duration": 522,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:22.338Z",
+                      "startTime": "2026-05-24T15:50:23.114Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1736,15 +1586,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 783,
+                      "duration": 543,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:23.100Z",
+                      "startTime": "2026-05-24T15:50:23.645Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1770,15 +1620,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 772,
+                      "duration": 546,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:23.894Z",
+                      "startTime": "2026-05-24T15:50:24.198Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1810,7 +1660,7 @@
           "specs": [
             {
               "title": "Top NEXT button navigates to next ritual",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -1823,58 +1673,28 @@
                     {
                       "workerIndex": 2,
                       "parallelIndex": 2,
-                      "status": "failed",
-                      "duration": 32646,
-                      "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).not.\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected pattern: not \u001b[32m/YajnavalkyaPrarthana/\u001b[39m\nReceived string: \u001b[31m\"http://localhost:3000/ritualsMantras/\u001b[7mYajnavalkyaPrarthana\u001b[27m\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveURL\" with timeout 30000ms\u001b[22m\n\u001b[2m    33 × unexpected value \"http://localhost:3000/ritualsMantras/YajnavalkyaPrarthana\"\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).not.\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected pattern: not \u001b[32m/YajnavalkyaPrarthana/\u001b[39m\nReceived string: \u001b[31m\"http://localhost:3000/ritualsMantras/\u001b[7mYajnavalkyaPrarthana\u001b[27m\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveURL\" with timeout 30000ms\u001b[22m\n\u001b[2m    33 × unexpected value \"http://localhost:3000/ritualsMantras/YajnavalkyaPrarthana\"\u001b[22m\n\n    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts:12:28",
-                        "location": {
-                          "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts",
-                          "column": 28,
-                          "line": 12
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 10 |\u001b[39m\n \u001b[90m 11 |\u001b[39m     \u001b[90m// URL should change\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 12 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/YajnavalkyaPrarthana/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 13 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 14 |\u001b[39m\n \u001b[90m 15 |\u001b[39m   test(\u001b[32m'Top PREVIOUS button navigates back'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts",
-                            "column": 28,
-                            "line": 12
-                          },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).not.\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected pattern: not \u001b[32m/YajnavalkyaPrarthana/\u001b[39m\nReceived string: \u001b[31m\"http://localhost:3000/ritualsMantras/\u001b[7mYajnavalkyaPrarthana\u001b[27m\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveURL\" with timeout 30000ms\u001b[22m\n\u001b[2m    33 × unexpected value \"http://localhost:3000/ritualsMantras/YajnavalkyaPrarthana\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 10 |\u001b[39m\n \u001b[90m 11 |\u001b[39m     \u001b[90m// URL should change\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 12 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/YajnavalkyaPrarthana/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 13 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 14 |\u001b[39m\n \u001b[90m 15 |\u001b[39m   test(\u001b[32m'Top PREVIOUS button navigates back'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m\n\u001b[2m    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts:12:28\u001b[22m"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 3365,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:36:48.699Z",
+                      "startTime": "2026-05-24T15:49:50.941Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\test-results\\ritual.e2e-Ritual-navigati-510a3-on-navigates-to-next-ritual\\error-context.md"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts",
-                        "column": 28,
-                        "line": 12
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "e379de88aab5a717016a-b06509479b62c0167d21",
               "file": "ritual.e2e.spec.ts",
-              "line": 5,
+              "line": 4,
               "column": 7
             },
             {
               "title": "Top PREVIOUS button navigates back",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -1885,60 +1705,30 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 8,
+                      "workerIndex": 2,
                       "parallelIndex": 2,
-                      "status": "failed",
-                      "duration": 31719,
-                      "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).not.\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected pattern: not \u001b[32m/ApavitrahPavitra/\u001b[39m\nReceived string: \u001b[31m\"http://localhost:3000/ritualsMantras/\u001b[7mApavitrahPavitra\u001b[27m\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveURL\" with timeout 30000ms\u001b[22m\n\u001b[2m    33 × unexpected value \"http://localhost:3000/ritualsMantras/ApavitrahPavitra\"\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).not.\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected pattern: not \u001b[32m/ApavitrahPavitra/\u001b[39m\nReceived string: \u001b[31m\"http://localhost:3000/ritualsMantras/\u001b[7mApavitrahPavitra\u001b[27m\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveURL\" with timeout 30000ms\u001b[22m\n\u001b[2m    33 × unexpected value \"http://localhost:3000/ritualsMantras/ApavitrahPavitra\"\u001b[22m\n\n    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts:21:28",
-                        "location": {
-                          "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts",
-                          "column": 28,
-                          "line": 21
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 19 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'a[href^=\"/ritualsMantras/\"]'\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 20 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 21 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/ApavitrahPavitra/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 22 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 23 |\u001b[39m\n \u001b[90m 24 |\u001b[39m   test(\u001b[32m'Bottom NEXT button navigates to next ritual'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts",
-                            "column": 28,
-                            "line": 21
-                          },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).not.\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected pattern: not \u001b[32m/ApavitrahPavitra/\u001b[39m\nReceived string: \u001b[31m\"http://localhost:3000/ritualsMantras/\u001b[7mApavitrahPavitra\u001b[27m\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveURL\" with timeout 30000ms\u001b[22m\n\u001b[2m    33 × unexpected value \"http://localhost:3000/ritualsMantras/ApavitrahPavitra\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 19 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'a[href^=\"/ritualsMantras/\"]'\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 20 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 21 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/ApavitrahPavitra/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 22 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 23 |\u001b[39m\n \u001b[90m 24 |\u001b[39m   test(\u001b[32m'Bottom NEXT button navigates to next ritual'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m\n\u001b[2m    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts:21:28\u001b[22m"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 2226,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:22.432Z",
+                      "startTime": "2026-05-24T15:49:54.443Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\test-results\\ritual.e2e-Ritual-navigati-7685c-VIOUS-button-navigates-back\\error-context.md"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts",
-                        "column": 28,
-                        "line": 21
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "e379de88aab5a717016a-cd39dbf60e9fbfd9cf71",
               "file": "ritual.e2e.spec.ts",
-              "line": 15,
+              "line": 14,
               "column": 7
             },
             {
               "title": "Bottom NEXT button navigates to next ritual",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -1949,50 +1739,20 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 10,
-                      "parallelIndex": 1,
-                      "status": "failed",
-                      "duration": 31529,
-                      "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).not.\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected pattern: not \u001b[32m/YajnavalkyaPrarthana/\u001b[39m\nReceived string: \u001b[31m\"http://localhost:3000/ritualsMantras/\u001b[7mYajnavalkyaPrarthana\u001b[27m\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveURL\" with timeout 30000ms\u001b[22m\n\u001b[2m    33 × unexpected value \"http://localhost:3000/ritualsMantras/YajnavalkyaPrarthana\"\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).not.\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected pattern: not \u001b[32m/YajnavalkyaPrarthana/\u001b[39m\nReceived string: \u001b[31m\"http://localhost:3000/ritualsMantras/\u001b[7mYajnavalkyaPrarthana\u001b[27m\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveURL\" with timeout 30000ms\u001b[22m\n\u001b[2m    33 × unexpected value \"http://localhost:3000/ritualsMantras/YajnavalkyaPrarthana\"\u001b[22m\n\n    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts:30:28",
-                        "location": {
-                          "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts",
-                          "column": 28,
-                          "line": 30
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 28 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'a[href^=\"/ritualsMantras/\"]'\u001b[39m)\u001b[33m.\u001b[39mlast()\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 29 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 30 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/YajnavalkyaPrarthana/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 31 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 32 |\u001b[39m\n \u001b[90m 33 |\u001b[39m   test(\u001b[32m'Bottom PREVIOUS button navigates back'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts",
-                            "column": 28,
-                            "line": 30
-                          },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).not.\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected pattern: not \u001b[32m/YajnavalkyaPrarthana/\u001b[39m\nReceived string: \u001b[31m\"http://localhost:3000/ritualsMantras/\u001b[7mYajnavalkyaPrarthana\u001b[27m\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveURL\" with timeout 30000ms\u001b[22m\n\u001b[2m    33 × unexpected value \"http://localhost:3000/ritualsMantras/YajnavalkyaPrarthana\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 28 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'a[href^=\"/ritualsMantras/\"]'\u001b[39m)\u001b[33m.\u001b[39mlast()\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 29 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 30 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/YajnavalkyaPrarthana/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 31 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 32 |\u001b[39m\n \u001b[90m 33 |\u001b[39m   test(\u001b[32m'Bottom PREVIOUS button navigates back'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\u001b[0m\n\u001b[2m    at C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts:30:28\u001b[22m"
-                        }
-                      ],
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1931,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:37:54.938Z",
+                      "startTime": "2026-05-24T15:49:56.682Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\test-results\\ritual.e2e-Ritual-navigati-6a545-on-navigates-to-next-ritual\\error-context.md"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\src\\tests\\ritual.e2e.spec.ts",
-                        "column": 28,
-                        "line": 30
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "e379de88aab5a717016a-a519e7db71ea280994c1",
@@ -2013,15 +1773,15 @@
                   "projectName": "",
                   "results": [
                     {
-                      "workerIndex": 12,
-                      "parallelIndex": 0,
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 1280,
+                      "duration": 1825,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:38:27.198Z",
+                      "startTime": "2026-05-24T15:49:58.624Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2031,7 +1791,7 @@
               ],
               "id": "e379de88aab5a717016a-f7e0c8b7a050aeae0c15",
               "file": "ritual.e2e.spec.ts",
-              "line": 33,
+              "line": 34,
               "column": 7
             }
           ]
@@ -2060,12 +1820,12 @@
                   "workerIndex": 3,
                   "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 9056,
+                  "duration": 3809,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-05-24T15:36:48.698Z",
+                  "startTime": "2026-05-24T15:49:50.950Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2083,11 +1843,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-05-24T15:36:43.578Z",
-    "duration": 105260.966,
-    "expected": 39,
+    "startTime": "2026-05-24T15:49:47.211Z",
+    "duration": 37791.044,
+    "expected": 47,
     "skipped": 0,
-    "unexpected": 9,
+    "unexpected": 1,
     "flaky": 0
   }
 }

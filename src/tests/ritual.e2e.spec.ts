@@ -1,42 +1,43 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Ritual navigation buttons', () => {
-
   test('Top NEXT button navigates to next ritual', async ({ page }) => {
     await page.goto('/ritualsMantras/YajnavalkyaPrarthana');
+    await page.waitForLoadState('networkidle');
 
-    // Click top next button (first ArrowRight)
-    await page.locator('a[href^="/ritualsMantras/"]').nth(1).click();
-
-    // URL should change
-    await expect(page).not.toHaveURL(/YajnavalkyaPrarthana/);
+    const nextLink = page.locator('div.mb-6 a[href="/ritualsMantras/ApavitrahPavitra"]').first();
+    await expect(nextLink).toBeVisible({ timeout: 10000 });
+    await nextLink.click();
+    await expect(page).toHaveURL(/.*\/ritualsMantras\/ApavitrahPavitra/);
   });
 
   test('Top PREVIOUS button navigates back', async ({ page }) => {
     await page.goto('/ritualsMantras/ApavitrahPavitra');
+    await page.waitForLoadState('networkidle');
 
-    // Click top previous button (first ArrowLeft)
-    await page.locator('a[href^="/ritualsMantras/"]').first().click();
-
-    await expect(page).not.toHaveURL(/ApavitrahPavitra/);
+    const prevLink = page.locator('div.mb-6 a[href="/ritualsMantras/YajnavalkyaPrarthana"]').first();
+    await expect(prevLink).toBeVisible({ timeout: 10000 });
+    await prevLink.click();
+    await expect(page).toHaveURL(/.*\/ritualsMantras\/YajnavalkyaPrarthana/);
   });
 
   test('Bottom NEXT button navigates to next ritual', async ({ page }) => {
     await page.goto('/ritualsMantras/YajnavalkyaPrarthana');
+    await page.waitForLoadState('networkidle');
 
-    // Bottom next → last ArrowRight
-    await page.locator('a[href^="/ritualsMantras/"]').last().click();
-
-    await expect(page).not.toHaveURL(/YajnavalkyaPrarthana/);
+    const nextLink = page.locator('div.mt-12 a[href="/ritualsMantras/ApavitrahPavitra"]');
+    await expect(nextLink).toBeVisible({ timeout: 10000 });
+    await nextLink.click();
+    await expect(page).toHaveURL(/.*\/ritualsMantras\/ApavitrahPavitra/);
   });
 
   test('Bottom PREVIOUS button navigates back', async ({ page }) => {
     await page.goto('/ritualsMantras/ApavitrahPavitra');
+    await page.waitForLoadState('networkidle');
 
-    // Bottom previous → second last ArrowLeft
-    await page.locator('a[href^="/ritualsMantras/"]').nth(-2).click();
-
-    await expect(page).not.toHaveURL(/ApavitrahPavitra/);
+    const prevLink = page.locator('div.mt-12 a[href="/ritualsMantras/YajnavalkyaPrarthana"]');
+    await expect(prevLink).toBeVisible({ timeout: 10000 });
+    await prevLink.click();
+    await expect(page).toHaveURL(/.*\/ritualsMantras\/YajnavalkyaPrarthana/);
   });
-
 });

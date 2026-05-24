@@ -8,29 +8,29 @@ import { test, expect } from "@playwright/test";
 test.describe("Home Page (/) - Main Dashboard", () => {
   test("should load home page successfully", async ({ page }) => {
     await page.goto("/");
-    
-    // Page should load without errors
     await expect(page).toHaveURL(/^.*\/$/);
-    
-    // Check for main heading
-    const heading = page.locator("text=వాజసనేయీ సంధ్యావందనం");
-    await expect(heading).toBeVisible();
+    await expect(page.locator("#page-title")).toBeVisible();
   });
 
   test("should display PanchangaCalendar component", async ({ page }) => {
     await page.goto("/");
-    
-    // Calendar should be visible
-    const calendar = page.locator("text=పంచాంగం").or(page.locator("[class*='calendar']"));
-    await expect(calendar).toBeVisible({ timeout: 5000 });
+    await page.waitForLoadState("networkidle");
+
+    const traditionalTab = page.locator("button", { hasText: "పంచాంగం" }).first();
+    await expect(traditionalTab).toBeVisible({ timeout: 5000 });
+    await traditionalTab.click();
+
+    const calendarContent = page.locator("img[alt*='నెల']").or(page.locator("text=చైత్రం"));
+    await expect(calendarContent.first()).toBeVisible({ timeout: 10000 });
   });
 
   test("should display TabsSection with agent option", async ({ page }) => {
     await page.goto("/");
-    
-    // Wait for tabs to appear
-    const tabs = page.locator("button").filter({ hasText: /agent|traditional/ });
-    await expect(tabs.first()).toBeVisible({ timeout: 5000 });
+
+    const traditionalButton = page.locator("button", { hasText: "పంచాంగం" }).first();
+    const agentButton = page.locator("button", { hasText: "ఈరోజు పంచాంగం" });
+    await expect(traditionalButton).toBeVisible({ timeout: 5000 });
+    await expect(agentButton).toBeVisible({ timeout: 5000 });
   });
 
   test("should support theme toggle", async ({ page }) => {

@@ -1,7 +1,7 @@
 # Page snapshot
 
 ```yaml
-- generic [active] [ref=e1]:
+- generic [ref=e1]:
   - navigation [ref=e2]:
     - generic [ref=e3]:
       - generic [ref=e4]:
@@ -49,14 +49,245 @@
         - paragraph [ref=e61]: సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
         - button "📍 నా స్థానం" [ref=e63] [cursor=pointer]
       - generic [ref=e64]:
-        - button "పంచాంగం" [ref=e65] [cursor=pointer]
+        - button "పంచాంగం" [active] [ref=e65] [cursor=pointer]
         - button "ఈరోజు పంచాంగం" [ref=e66] [cursor=pointer]:
           - img [ref=e67]
           - text: ఈరోజు పంచాంగం
-      - generic [ref=e76]: 🌅
-      - region "Sandhyavandanam steps"
-  - button "కుటుంబ chat తెరవండి" [ref=e78] [cursor=pointer]:
-    - img [ref=e79]
-  - button "Open Next.js Dev Tools" [ref=e87] [cursor=pointer]:
-    - img [ref=e88]
+      - generic [ref=e70]:
+        - generic [ref=e71]:
+          - generic [ref=e72]:
+            - generic [ref=e73]:
+              - paragraph [ref=e74]: శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః
+              - heading "పంచాంగం కేలండర్" [level=1] [ref=e75]
+              - paragraph [ref=e76]: శ్రీ పరాభవ నామ సంవత్సరం
+              - paragraph [ref=e77]: మార్చి 2026 — ఏప్రిల్ 2028
+            - button "⬇️ PDF" [ref=e78] [cursor=pointer]
+          - generic [ref=e79]:
+            - button "◀" [ref=e80] [cursor=pointer]
+            - paragraph [ref=e81]: మే 2026
+            - button "▶" [ref=e82] [cursor=pointer]
+        - generic [ref=e83]:
+          - generic [ref=e86]: ఉగాది
+          - generic [ref=e89]: పౌర్ణమి
+          - generic [ref=e92]: అమావాస్య
+          - generic [ref=e95]: ఏకాదశి
+          - generic [ref=e98]: ఈరోజు
+        - generic [ref=e100]:
+          - generic [ref=e101]:
+            - generic [ref=e102]: ఆది
+            - generic [ref=e103]: సోమ
+            - generic [ref=e104]: మంగళ
+            - generic [ref=e105]: బుధ
+            - generic [ref=e106]: గురు
+            - generic [ref=e107]: శుక్ర
+            - generic [ref=e108]: శని
+          - generic [ref=e109]:
+            - button "1 శు పౌర్ణమి స్వాతి" [ref=e115] [cursor=pointer]:
+              - generic [ref=e117]: "1"
+              - generic [ref=e118]: శు పౌర్ణమి
+              - generic [ref=e119]: స్వాతి
+            - button "2 కృ పాడ్యమి విశాఖ" [ref=e120] [cursor=pointer]:
+              - generic [ref=e121]: "2"
+              - generic [ref=e122]: కృ పాడ్యమి
+              - generic [ref=e123]: విశాఖ
+          - generic [ref=e124]:
+            - button "3 కృ విదియ అనూరాధ" [ref=e125] [cursor=pointer]:
+              - generic [ref=e126]: "3"
+              - generic [ref=e127]: కృ విదియ
+              - generic [ref=e128]: అనూరాధ
+            - button "4 కృ తదియ జ్యేష్ఠ" [ref=e129] [cursor=pointer]:
+              - generic [ref=e130]: "4"
+              - generic [ref=e131]: కృ తదియ
+              - generic [ref=e132]: జ్యేష్ఠ
+            - button "5 కృ చవితి మూల" [ref=e133] [cursor=pointer]:
+              - generic [ref=e134]: "5"
+              - generic [ref=e135]: కృ చవితి
+              - generic [ref=e136]: మూల
+            - button "6 కృ పంచమి పూర్వాషాఢ" [ref=e137] [cursor=pointer]:
+              - generic [ref=e138]: "6"
+              - generic [ref=e139]: కృ పంచమి
+              - generic [ref=e140]: పూర్వాషాఢ
+            - button "7 కృ షష్ఠి పూర్వాషాఢ" [ref=e141] [cursor=pointer]:
+              - generic [ref=e142]: "7"
+              - generic [ref=e143]: కృ షష్ఠి
+              - generic [ref=e144]: పూర్వాషాఢ
+            - button "8 కృ సప్తమి ఉత్తరాషాఢ" [ref=e145] [cursor=pointer]:
+              - generic [ref=e146]: "8"
+              - generic [ref=e147]: కృ సప్తమి
+              - generic [ref=e148]: ఉత్తరాషాఢ
+            - button "9 కృ అష్టమి శ్రవణ" [ref=e149] [cursor=pointer]:
+              - generic [ref=e150]: "9"
+              - generic [ref=e151]: కృ అష్టమి
+              - generic [ref=e152]: శ్రవణ
+          - generic [ref=e153]:
+            - button "10 కృ నవమి ధనిష్ఠ" [ref=e154] [cursor=pointer]:
+              - generic [ref=e155]: "10"
+              - generic [ref=e156]: కృ నవమి
+              - generic [ref=e157]: ధనిష్ఠ
+            - button "11 కృ దశమి శతభిష" [ref=e158] [cursor=pointer]:
+              - generic [ref=e159]: "11"
+              - generic [ref=e160]: కృ దశమి
+              - generic [ref=e161]: శతభిష
+            - button "12 కృ ఏకాదశి పూర్వాభాద్ర" [ref=e162] [cursor=pointer]:
+              - generic [ref=e164]: "12"
+              - generic [ref=e165]: కృ ఏకాదశి
+              - generic [ref=e166]: పూర్వాభాద్ర
+            - button "13 కృ ద్వాదశి ఉత్తరాభాద్ర" [ref=e167] [cursor=pointer]:
+              - generic [ref=e168]: "13"
+              - generic [ref=e169]: కృ ద్వాదశి
+              - generic [ref=e170]: ఉత్తరాభాద్ర
+            - button "14 కృ త్రయోదశి రేవతి" [ref=e171] [cursor=pointer]:
+              - generic [ref=e172]: "14"
+              - generic [ref=e173]: కృ త్రయోదశి
+              - generic [ref=e174]: రేవతి
+            - button "15 కృ చతుర్దశి అశ్వని" [ref=e175] [cursor=pointer]:
+              - generic [ref=e176]: "15"
+              - generic [ref=e177]: కృ చతుర్దశి
+              - generic [ref=e178]: అశ్వని
+            - button "16 కృ అమావాస్య కృత్తిక" [ref=e179] [cursor=pointer]:
+              - generic [ref=e181]: "16"
+              - generic [ref=e182]: కృ అమావాస్య
+              - generic [ref=e183]: కృత్తిక
+          - generic [ref=e184]:
+            - button "17 శు పాడ్యమి రోహిణి" [ref=e185] [cursor=pointer]:
+              - generic [ref=e186]: "17"
+              - generic [ref=e187]: శు పాడ్యమి
+              - generic [ref=e188]: రోహిణి
+            - button "18 శు విదియ మృగశిర" [ref=e189] [cursor=pointer]:
+              - generic [ref=e190]: "18"
+              - generic [ref=e191]: శు విదియ
+              - generic [ref=e192]: మృగశిర
+            - button "19 శు చవితి ఆర్ద్ర" [ref=e193] [cursor=pointer]:
+              - generic [ref=e194]: "19"
+              - generic [ref=e195]: శు చవితి
+              - generic [ref=e196]: ఆర్ద్ర
+            - button "20 శు పంచమి పునర్వసు" [ref=e197] [cursor=pointer]:
+              - generic [ref=e198]: "20"
+              - generic [ref=e199]: శు పంచమి
+              - generic [ref=e200]: పునర్వసు
+            - button "21 శు షష్ఠి పుష్యమి" [ref=e201] [cursor=pointer]:
+              - generic [ref=e202]: "21"
+              - generic [ref=e203]: శు షష్ఠి
+              - generic [ref=e204]: పుష్యమి
+            - button "22 శు సప్తమి ఆశ్లేష" [ref=e205] [cursor=pointer]:
+              - generic [ref=e206]: "22"
+              - generic [ref=e207]: శు సప్తమి
+              - generic [ref=e208]: ఆశ్లేష
+            - button "23 శు అష్టమి మఖ" [ref=e209] [cursor=pointer]:
+              - generic [ref=e210]: "23"
+              - generic [ref=e211]: శు అష్టమి
+              - generic [ref=e212]: మఖ
+          - generic [ref=e213]:
+            - button "24 శు నవమి పూర్వ ఫల్గుణి" [ref=e214] [cursor=pointer]:
+              - generic [ref=e215]: "24"
+              - generic [ref=e216]: శు నవమి
+              - generic [ref=e217]: పూర్వ ఫల్గుణి
+            - button "25 శు దశమి ఉత్తర ఫల్గుణి" [ref=e219] [cursor=pointer]:
+              - generic [ref=e220]: "25"
+              - generic [ref=e221]: శు దశమి
+              - generic [ref=e222]: ఉత్తర ఫల్గుణి
+            - button "26 శు ఏకాదశి హస్త" [ref=e223] [cursor=pointer]:
+              - generic [ref=e225]: "26"
+              - generic [ref=e226]: శు ఏకాదశి
+              - generic [ref=e227]: హస్త
+            - button "27 శు ద్వాదశి చిత్త" [ref=e228] [cursor=pointer]:
+              - generic [ref=e229]: "27"
+              - generic [ref=e230]: శు ద్వాదశి
+              - generic [ref=e231]: చిత్త
+            - button "28 శు త్రయోదశి స్వాతి" [ref=e232] [cursor=pointer]:
+              - generic [ref=e233]: "28"
+              - generic [ref=e234]: శు త్రయోదశి
+              - generic [ref=e235]: స్వాతి
+            - button "29 శు చతుర్దశి విశాఖ" [ref=e236] [cursor=pointer]:
+              - generic [ref=e237]: "29"
+              - generic [ref=e238]: శు చతుర్దశి
+              - generic [ref=e239]: విశాఖ
+            - button "30 శు పౌర్ణమి అనూరాధ" [ref=e240] [cursor=pointer]:
+              - generic [ref=e242]: "30"
+              - generic [ref=e243]: శు పౌర్ణమి
+              - generic [ref=e244]: అనూరాధ
+          - button "31 కృ పాడ్యమి జ్యేష్ఠ" [ref=e246] [cursor=pointer]:
+            - generic [ref=e247]: "31"
+            - generic [ref=e248]: కృ పాడ్యమి
+            - generic [ref=e249]: జ్యేష్ఠ
+        - generic [ref=e256]:
+          - generic [ref=e257]:
+            - generic [ref=e258]:
+              - heading "ఈరోజు సంక్షిప్తం" [level=3] [ref=e259]
+              - paragraph [ref=e260]: 24 మే, ఆదివారం
+            - generic [ref=e261]:
+              - button "WhatsApp" [ref=e262] [cursor=pointer]
+              - button "🖼️ పోస్టర్" [ref=e263] [cursor=pointer]
+              - button "పూర్తి వివరాలు →" [ref=e264] [cursor=pointer]
+          - generic [ref=e265]:
+            - generic [ref=e266]:
+              - generic [ref=e267]: సంవత్సరం
+              - generic [ref=e268]: శ్రీ పరాభవ
+            - generic [ref=e269]:
+              - generic [ref=e270]: తిధి
+              - generic [ref=e271]: శు నవమి
+            - generic [ref=e272]:
+              - generic [ref=e273]: నక్షత్రం
+              - generic [ref=e274]: పూర్వ ఫల్గుణి
+            - generic [ref=e275]:
+              - generic [ref=e276]: రాహుకాలం
+              - generic [ref=e277]: సా 05:06 - సా 06:44
+        - paragraph [ref=e278]: తేదీ click చేయండి → పూర్తి పంచాంగం | * AI generated — DrikPanchang తో verify చేయండి
+      - generic [ref=e281]: 🌅
+      - region "Sandhyavandanam steps" [ref=e283]:
+        - generic [ref=e284]:
+          - generic [ref=e285]:
+            - button "ఆరంభం" [ref=e286] [cursor=pointer]:
+              - img [ref=e287]
+              - text: ఆరంభం
+            - button "యాజ్ఞవల్క్య" [ref=e290] [cursor=pointer]:
+              - img [ref=e291]
+              - text: యాజ్ఞవల్క్య
+            - button "గ్రంథాలయం" [ref=e293] [cursor=pointer]:
+              - img [ref=e294]
+              - text: గ్రంథాలయం
+            - button "క్యాలెండర్" [ref=e297] [cursor=pointer]:
+              - img [ref=e298]
+              - text: క్యాలెండర్
+            - button "మహానుభావులు" [ref=e301] [cursor=pointer]:
+              - img [ref=e302]
+              - text: మహానుభావులు
+          - generic [ref=e304]:
+            - img [ref=e305]
+            - button "సంధ్యావందనం ప్రారంభించండి" [ref=e307] [cursor=pointer]:
+              - img [ref=e308]
+              - img [ref=e314]
+              - generic [ref=e316]: సంధ్యావందనం ప్రారంభించండి
+              - img [ref=e317]
+            - button "సాధారణ మంత్రాలు" [ref=e319] [cursor=pointer]:
+              - img [ref=e320]
+              - img [ref=e322]
+              - generic [ref=e324]: సాధారణ మంత్రాలు
+              - img [ref=e325]
+            - button "మహర్షి పై క్విజ్" [ref=e327] [cursor=pointer]:
+              - img [ref=e328]
+              - generic [ref=e338]: మహర్షి పై క్విజ్
+              - img [ref=e339]
+            - button "మీ ప్రవర తెలుసుకోండి" [ref=e341] [cursor=pointer]:
+              - img [ref=e342]
+              - generic [ref=e345]: మీ ప్రవర తెలుసుకోండి
+              - img [ref=e346]
+            - button "శతక పద్యాలు" [ref=e348] [cursor=pointer]:
+              - img [ref=e349]
+              - generic [ref=e352]: శతక పద్యాలు
+              - img [ref=e353]
+            - generic [ref=e355]: సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
+  - contentinfo [ref=e356]:
+    - generic [ref=e357]:
+      - generic [ref=e358]: 🌙 రాత్రి సంధ్య
+      - generic [ref=e359]: ·
+      - generic "పేజీ లోడ్ సమయం" [ref=e360]:
+        - img [ref=e361]
+        - generic [ref=e363]: 296ms
+      - generic [ref=e364]: © 2026 వాజసనేయీ
+  - button "కుటుంబ chat తెరవండి" [ref=e365] [cursor=pointer]:
+    - img [ref=e366]
+  - button "Open Next.js Dev Tools" [ref=e374] [cursor=pointer]:
+    - img [ref=e375]
+  - alert [ref=e378]
 ```
