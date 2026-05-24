@@ -32,11 +32,11 @@ function getSandhyaInfo(location: LocationProp): {
     const noon = (p.srH + p.ssH) / 2;
 
     if (nowH >= p.srH - 0.75 && nowH < p.srH + 0.25)
-      return { label: "ప్రాతః సంధ్య", minutesLeft: Math.round((p.srH + 0.25 - nowH) * 60), active: true };
+      return { label: "ప్రాతః సంధ్యావందనం", minutesLeft: Math.round((p.srH + 0.25 - nowH) * 60), active: true };
     if (nowH >= noon - 0.75 && nowH < noon + 0.75)
-      return { label: "మాధ్యాహ్నిక సంధ్య", minutesLeft: Math.round((noon + 0.75 - nowH) * 60), active: true };
+      return { label: "మాధ్యాహ్నిక సంధ్యావందనం", minutesLeft: Math.round((noon + 0.75 - nowH) * 60), active: true };
     if (nowH >= p.ssH - 0.75 && nowH < p.ssH + 0.25)
-      return { label: "సాయం సంధ్య", minutesLeft: Math.round((p.ssH + 0.25 - nowH) * 60), active: true };
+      return { label: "సాయం సంధ్యావందనం", minutesLeft: Math.round((p.ssH + 0.25 - nowH) * 60), active: true };
 
     return { label: "", minutesLeft: 0, active: false };
   } catch {
@@ -55,10 +55,10 @@ export async function sendPanchangaToRoom(
     const win = getSandhyaInfo(location);
 
     const panchangaMsg = {
-      sender:    "సంధ్యా Agent",
+      sender:    "సంధ్యావందనం Agent",
       senderKey: "agent",
       type:      "panchanga",
-      text:      "ఈరోజు పంచాంగం",
+      text:      "ఈ రోజు పంచాంగం",
       panchanga: {
         tithi:      `${p.pakshaS} ${p.tithi}`,
         nakshatra:  p.nak,
@@ -86,10 +86,10 @@ export async function sendWelcomeMessage(
 ): Promise<void> {
   try {
     await push(ref(db, `rooms/${roomCode}/messages`), {
-      sender:    "సంధ్యా Agent",
+      sender:    " సంధ్యావందనం ",
       senderKey: "agent",
       type:      "system",
-      text:      `${userName} గారు room లో చేరారు 🙏`,
+      text:      `${userName} గారు room లో చేరారు . స్వాగతం!`,
       timestamp: serverTimestamp(),
     });
   } catch (e) {
