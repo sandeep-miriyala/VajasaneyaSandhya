@@ -20,8 +20,8 @@ test.describe("Home Page (/) - Main Dashboard", () => {
     await expect(traditionalTab).toBeVisible({ timeout: 5000 });
     await traditionalTab.click();
 
-    const calendarContent = page.locator("img[alt*='నెల']").or(page.locator("text=చైత్రం"));
-    await expect(calendarContent.first()).toBeVisible({ timeout: 10000 });
+    const calendarHeading = page.locator("text=పంచాంగం కేలండర్");
+    await expect(calendarHeading.first()).toBeVisible({ timeout: 10000 });
   });
 
   test("should display TabsSection with agent option", async ({ page }) => {
