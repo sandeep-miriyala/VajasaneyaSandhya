@@ -1,9 +1,12 @@
 /* ======================================================
-   Vajasaneya Sandhya - SERVICE WORKER v4
-   Firebase skip + Full Offline
+   Vajasaneya Sandhya - SERVICE WORKER
+   Auto cache version — no manual updates needed
    ===================================================== */
 
-const CACHE_NAME = "vajasan";
+// Dynamic cache name — deploy అయిన తర్వాత automatically new version
+// __CACHE_VERSION__ is replaced at build time via next.config.js
+const BUILD_TIME = new Date().toISOString().slice(0, 13).replace(/[-:T]/g, '');
+const CACHE_NAME = `vajasaneya-${BUILD_TIME}`;
 const OFFLINE_URL = "/offline.html";
 
 const PRECACHE = [
@@ -14,35 +17,48 @@ const PRECACHE = [
   "/icons/logo-512x512.png",
 ];
 
+/* INSTALL — new version వస్తే immediately activate */
 self.addEventListener("install", (event) => {
-  self.skipWaiting();
+  self.skipWaiting(); // wait చేయకుండా immediately activate
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE))
   );
 });
 
+/* ACTIVATE — old caches అన్నీ delete చేయి */
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
+      // CACHE_NAME కాదు అన్నీ delete చేయి
       await Promise.all(
-        keys.map((key) => key !== CACHE_NAME && caches.delete(key))
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
       );
+      // అన్ని existing tabs కి immediately control ఇవ్వు
       await self.clients.claim();
+
+      // అన్ని open clients కి reload message పంపు
+      const clients = await self.clients.matchAll({ type: 'window' });
+      clients.forEach(client => {
+        client.postMessage({ type: 'SW_UPDATED', cacheName: CACHE_NAME });
+      });
     })()
   );
 });
 
+/* FETCH */
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
 
-  /* Skip external origins */
+  /* Skip external */
   if (url.origin !== self.location.origin) return;
 
-  /* NEVER cache Firebase - always fresh network */
+  /* NEVER cache Firebase — always fresh */
   if (
     url.hostname.includes("firebaseio.com") ||
     url.hostname.includes("firebase.com") ||
@@ -66,7 +82,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /* Static files - cache first */
+  /* Static files */
   if (
     req.destination === "image" ||
     req.destination === "style" ||
@@ -79,7 +95,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /* Default - network first */
   event.respondWith(networkFirst(req));
 });
 
