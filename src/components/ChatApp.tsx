@@ -82,6 +82,7 @@ export default function ChatApp() {
   const [err,      setErr]      = useState("");
   const [location, setLocation] = useState<LocationProp>(null);
   const [unread,   setUnread]   = useState(false);
+  const [expiresAt, setExpiresAt] = useState<number|null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef  = useRef<HTMLInputElement>(null);
 
@@ -121,7 +122,27 @@ export default function ChatApp() {
     // Load saved chat session
     const n = localStorage.getItem("chat_name");
     const r = localStorage.getItem("chat_room");
-    if (n && r) { setMyName(n); setRoomCode(r); setView("chat"); }
+    if (n && r) {
+      setMyName(n); setRoomCode(r); setView("chat");
+      // Load expiry time
+      try {
+        const snap = await get(ref(db, `rooms/${r}`));
+        if (snap.exists() && snap.val().expiresAt) {
+          setExpiresAt(snap.val().expiresAt);
+          // Auto delete when expired
+          const msLeft = snap.val().expiresAt - Date.now();
+          if (msLeft > 0) {
+            setTimeout(async () => {
+              await set(ref(db, `rooms/${r}`), null);
+              localStorage.removeItem("chat_name");
+              localStorage.removeItem("chat_room");
+              setMyName(null); setRoomCode(null); setView("join");
+              setMessages([]); setJoinMode("choose");
+            }, msLeft);
+          }
+        }
+      } catch {}
+    }
   }, []);
 
   useEffect(() => {
@@ -151,7 +172,8 @@ export default function ChatApp() {
     try {
       const c = genCode();
       const pan = getPanchanga(location);
-      await set(ref(db, `rooms/${c}`), { code:c, createdBy:name.trim(), createdAt:serverTimestamp(), members:{[name.trim()]:true} });
+      const expiresAt = Date.now() + 45 * 60 * 1000; // 45 minutes
+      await set(ref(db, `rooms/${c}`), { code:c, createdBy:name.trim(), createdAt:serverTimestamp(), expiresAt, members:{[name.trim()]:true} });
       if (pan) await push(ref(db, `rooms/${c}/messages`), { sender:"సంధ్యా Agent", senderKey:"agent", type:"panchanga", text:"ఈరోజు పంచాంగం", panchanga:pan, timestamp:serverTimestamp() });
       await push(ref(db, `rooms/${c}/messages`), { sender:"సంధ్యా Agent", senderKey:"agent", type:"system", text:`${name.trim()} గారు room లో చేరారు 🙏`, timestamp:serverTimestamp() });
       localStorage.setItem("chat_name", name.trim());
@@ -168,6 +190,15 @@ export default function ChatApp() {
     try {
       const snap = await get(ref(db, `rooms/${code.toUpperCase()}`));
       if (!snap.exists()) { setErr("Room కనపడలేదు"); setLoading(false); return; }
+      // Check if room expired (45 minutes)
+      const roomData = snap.val();
+      if (roomData.expiresAt && Date.now() > roomData.expiresAt) {
+        // Auto delete expired room
+        await set(ref(db, `rooms/${code.toUpperCase()}`), null);
+        setErr("Room expire అయింది (45 నిమిషాలు గడిచాయి)");
+        setLoading(false);
+        return;
+      }
       await set(ref(db, `rooms/${code.toUpperCase()}/members/${name.trim()}`), true);
       await push(ref(db, `rooms/${code.toUpperCase()}/messages`), { sender:"సంధ్యా Agent", senderKey:"agent", type:"system", text:`${name.trim()} గారు room లో చేరారు 🙏`, timestamp:serverTimestamp() });
       localStorage.setItem("chat_name", name.trim());
@@ -321,6 +352,7 @@ export default function ChatApp() {
                   <p style={{ color:"#fde68a", fontSize:"13px", fontWeight:500, margin:0 }}>సంధ్యా కుటుంబం</p>
                   <p style={{ color:"rgba(253,230,138,.55)", fontSize:"10px", margin:"1px 0 0", fontFamily:"monospace" }}>
                     {roomCode} · {online} online
+                    {expiresAt && ` · ${Math.max(0, Math.round((expiresAt - Date.now()) / 60000))}మి మిగిలింది`}
                   </p>
                 </div>
                 <button onClick={leave}
