@@ -24,7 +24,7 @@ export async function GET(): Promise<Response> {
     if (!token) {
       return NextResponse.json(
         { error: "GH_E2E_TOKEN missing" },
-        { status: 500 }
+        { status: 401 }
       );
     }
 
@@ -37,7 +37,8 @@ export async function GET(): Promise<Response> {
     );
 
     if (!runsRes.ok) {
-      return NextResponse.json({ data: null });
+      const text = await runsRes.text().catch(() => "");
+      return NextResponse.json({ error: `Failed to fetch workflow runs: ${runsRes.status} ${text}` }, { status: runsRes.status });
     }
 
     const runsJson = await runsRes.json();
@@ -51,6 +52,10 @@ export async function GET(): Promise<Response> {
       `https://api.github.com/repos/${OWNER}/${REPO}/actions/runs/${run.id}/artifacts`,
       { headers }
     );
+    if (!artifactsRes.ok) {
+      const text = await artifactsRes.text().catch(() => "");
+      return NextResponse.json({ error: `Failed to list artifacts: ${artifactsRes.status} ${text}` }, { status: artifactsRes.status });
+    }
     const artifactsJson = await artifactsRes.json();
 
     const artifact = artifactsJson.artifacts?.find(
@@ -69,14 +74,17 @@ export async function GET(): Promise<Response> {
     /* 3️⃣ Download artifact */
     const zipBuffer = await fetch(
       artifact.archive_download_url,
-      { headers }
-    ).then((r) => r.arrayBuffer());
+      { headers, redirect: 'follow' }
+    ).then((r) => {
+      if (!r.ok) throw new Error(`Artifact download failed: ${r.status}`);
+      return r.arrayBuffer();
+    });
 
     const zip = await JSZip.loadAsync(zipBuffer);
     const file = zip.file("playwright-report.json");
 
     if (!file) {
-      return NextResponse.json({ data: null });
+      return NextResponse.json({ error: 'playwright-report.json not found in artifact' }, { status: 404 });
     }
 
     const playwrightJson = JSON.parse(await file.async("string"));
@@ -93,6 +101,7 @@ export async function GET(): Promise<Response> {
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (err) {
+    console.error("/api/run-e2e GET error:", err);
     return NextResponse.json(
       { error: String(err) },
       { status: 500 }
@@ -110,25 +119,27 @@ export async function POST(): Promise<Response> {
     if (!token) {
       return NextResponse.json(
         { error: "GH_E2E_TOKEN missing" },
-        { status: 500 }
+        { status: 401 }
       );
     }
 
     const headers = githubHeaders(token);
 
+    const dispatchHeaders = { ...headers, "Content-Type": "application/json" };
     const res = await fetch(
       `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`,
       {
         method: "POST",
-        headers,
+        headers: dispatchHeaders,
         body: JSON.stringify({ ref: "main" }),
       }
     );
 
     if (!res.ok) {
+      const text = await res.text().catch(() => "");
       return NextResponse.json(
-        { error: "Failed to trigger workflow" },
-        { status: 500 }
+        { error: `Failed to trigger workflow: ${res.status} ${text}` },
+        { status: res.status }
       );
     }
 
@@ -140,6 +151,7 @@ export async function POST(): Promise<Response> {
         "E2E tests triggered in GitHub Actions. Results will be available shortly.",
     });
   } catch (err) {
+    console.error("/api/run-e2e POST error:", err);
     return NextResponse.json(
       { error: String(err) },
       { status: 500 }
