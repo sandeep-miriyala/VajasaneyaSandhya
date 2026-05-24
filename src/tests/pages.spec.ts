@@ -109,16 +109,13 @@ test.describe("NavBar Navigation", () => {
 
   test("should navigate to E2E Test page", async ({ page }) => {
     await page.goto("/");
-    
-    // Click E2E link
-    const e2eLink = page.locator("a").filter({ hasText: /E2E|परीक्षा/ });
-    if (await e2eLink.first().isVisible()) {
-      await e2eLink.first().click();
-      await page.waitForLoadState("networkidle");
-      
-      // Should be on selftest page
-      await expect(page).toHaveURL(/.*\/selftest/);
-    }
+
+    const e2eLink = page.locator('a[data-testid="e2e-nav-link"]');
+    await expect(e2eLink).toBeVisible({ timeout: 10000 });
+    await e2eLink.click();
+
+    await page.waitForURL(/.*\/selftest/, { timeout: 30000 });
+    await expect(page).toHaveURL(/.*\/selftest/);
   });
 });
 
