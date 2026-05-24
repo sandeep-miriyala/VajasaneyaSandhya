@@ -7,6 +7,7 @@ import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import PanchangaCalendar from "@/components/PanchangaCard";
 import { Sparkles } from 'lucide-react';
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
+import { useWeatherAgent } from "@/lib/agents/useWeatherAgent";
 import SandhyaBanner from "@/components/SandhyaBanner";
 
 type LocationData = { lat: number; lng: number; city?: string };
@@ -51,7 +52,8 @@ export default function HomePage() {
     );
   }, []);
 
-  const agent = usePanchangaAgent(location);
+  const agent   = usePanchangaAgent(location);
+  const weather = useWeatherAgent(location);
 
   return (
     <main
@@ -75,14 +77,20 @@ export default function HomePage() {
           సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
         </Typography>
 
+        {/* Location + Weather pill */}
         <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
+
+          {/* Location button */}
           <button
             onClick={handleLocate}
             disabled={locLoading}
+            aria-label="నా స్థానం తెలుసుకో"
             className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-300 px-4 py-1.5 text-sm font-semibold text-amber-800 hover:bg-amber-100 transition disabled:opacity-50"
           >
             {locLoading ? "⏳ వస్తున్నాం..." : "📍 నా స్థానం"}
           </button>
+
+          {/* City name */}
           {location && (
             <span className="text-sm text-gray-500">
               📌 {location.city
@@ -90,6 +98,25 @@ export default function HomePage() {
                 : `${location.lat.toFixed(2)}°, ${location.lng.toFixed(2)}°`}
             </span>
           )}
+
+          {/* Weather pill — loading */}
+          {location && weather.status === "loading" && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-100 px-3 py-1.5 text-xs text-sky-400">
+              ⏳ వాతావరణం...
+            </span>
+          )}
+
+          {/* Weather pill — success */}
+          {location && weather.status === "success" && (
+            <span
+              aria-label={`వాతావరణం ${weather.label}, ${weather.temp} డిగ్రీలు`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200 px-3 py-1.5 text-sm font-semibold text-sky-800"
+            >
+              <span aria-hidden="true">{weather.icon}</span>
+              {weather.temp}° · {weather.label}
+            </span>
+          )}
+
         </div>
       </header>
 
@@ -103,7 +130,7 @@ export default function HomePage() {
               : 'text-amber-800 hover:bg-amber-100'
           }`}
         >
-          పంచాంగం 
+          పంచాంగం
         </button>
         <button
           onClick={() => setTab('agent')}
@@ -118,31 +145,16 @@ export default function HomePage() {
         </button>
       </div>
 
-      {/* ── ONE div — content switches by tab ── */}
+      {/* ── Tab content ── */}
       <div className="mb-8">
-
-        {/* 
-          పంచాంగం  tab → full year PanchangaCalendar, exactly as before 
-        */}
         {tab === 'traditional' && (
           <PanchangaCalendar location={location} />
         )}
-
-        {/*
-          ఈరోజు పంచాంగం tab → SandhyaBanner ONLY
-          Full year calendar is HIDDEN — agent shows today's info directly
-          SandhyaBanner handles all display modes:
-            • sandhya_active  → brown banner + countdown
-            • waiting/countdown → tithi · vara · nakshatra
-            • isRahuKaal      → red warning
-            • specialDay      → coloured bar
-        */}
         {tab === 'agent' && (
           <div className="rounded-2xl overflow-hidden">
             <SandhyaBanner agent={agent} />
           </div>
         )}
-
       </div>
 
       {/* ── Divider ── */}
