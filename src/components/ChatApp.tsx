@@ -258,8 +258,8 @@ export default function ChatApp() {
               <div style={{ background:"#3e2723", padding:"16px 16px 14px", flexShrink:0, display:"flex", alignItems:"center", gap:10 }}>
                 <GroupsOutlinedIcon sx={{ color:"#fde68a", fontSize:24 }} />
                 <div>
-                  <p style={{ color:"#fde68a", fontSize:"15px", fontWeight:500, margin:0 }}>సంధ్యా కుటుంబం</p>
-                  <p style={{ color:"rgba(253,230,138,.6)", fontSize:"11px", margin:"2px 0 0" }}>Private family chat</p>
+                  <p style={{ color:"#fde68a", fontSize:"15px", fontWeight:500, margin:0 }}>వాజసనేయీ సంధ్యావందనం</p>
+                  <p style={{ color:"rgba(253,230,138,.6)", fontSize:"11px", margin:"2px 0 0" }}>సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.</p>
                 </div>
               </div>
 
@@ -271,13 +271,13 @@ export default function ChatApp() {
                     <button onClick={() => setJoinMode("create")}
                       style={{ padding:"14px 16px", borderRadius:"14px", background:"#4e342e", color:"#fde68a", border:"none", cursor:"pointer", fontSize:"14px", fontWeight:500, display:"flex", alignItems:"center", gap:10 }}>
                       <AddCircleOutlineIcon sx={{ fontSize:20 }} />
-                      కొత్త Room create చేయి
+                      కొత్త సమూహం సృష్టించండి
                     </button>
 
                     <button onClick={() => setJoinMode("enter")}
                       style={{ padding:"14px 16px", borderRadius:"14px", background:"#fff", color:"#4e342e", border:"0.5px solid #d7b89a", cursor:"pointer", fontSize:"14px", fontWeight:500, display:"flex", alignItems:"center", gap:10 }}>
                       <LoginOutlinedIcon sx={{ fontSize:20, color:"#4e342e" }} />
-                      Room code తో join అవ్వు
+                      సమూహం code తో join అవ్వు
                     </button>
                   </div>
                 )}
@@ -291,7 +291,7 @@ export default function ChatApp() {
                     </button>
 
                     <p style={{ fontSize:"14px", fontWeight:500, color:"#4e342e", margin:0 }}>
-                      {joinMode === "create" ? "కొత్త Room create చేయి" : "Room join అవ్వు"}
+                      {joinMode === "create" ? "కొత్త సమూహం సృష్టించండి" : "సమూహం join అవ్వు"}
                     </p>
 
                     {/* Name input */}
@@ -350,7 +350,7 @@ export default function ChatApp() {
                   <GroupsOutlinedIcon sx={{ color:"#4e342e", fontSize:20 }} />
                 </div>
                 <div style={{ flex:1, minWidth:0 }}>
-                  <p style={{ color:"#fde68a", fontSize:"13px", fontWeight:500, margin:0 }}>సంధ్యా కుటుంబం</p>
+                  <p style={{ color:"#fde68a", fontSize:"13px", fontWeight:500, margin:0 }}>వాజసనేయీ సంధ్యావందనం</p>
                   <p style={{ color:"rgba(253,230,138,.55)", fontSize:"10px", margin:"1px 0 0", fontFamily:"monospace" }}>
                     {roomCode} · {online} online
                     {expiresAt && ` · ${Math.max(0, Math.round((expiresAt - Date.now()) / 60000))}మి మిగిలింది`}
