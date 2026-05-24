@@ -7,7 +7,7 @@ import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import PanchangaCalendar from "@/components/PanchangaCard";
 import { Sparkles } from 'lucide-react';
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
-import { useWeatherAgent } from "@/lib/agents/useWeatherAgent";
+import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
 import SandhyaBanner from "@/components/SandhyaBanner";
 
 type LocationData = { lat: number; lng: number; city?: string };
@@ -53,7 +53,6 @@ export default function HomePage() {
   }, []);
 
   const agent   = usePanchangaAgent(location);
-  const weather = useWeatherAgent(location);
 
   return (
     <main
@@ -99,23 +98,8 @@ export default function HomePage() {
             </span>
           )}
 
-          {/* Weather pill — loading */}
-          {location && weather.status === "loading" && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-100 px-3 py-1.5 text-xs text-sky-400">
-              ⏳ వాతావరణం...
-            </span>
-          )}
-
-          {/* Weather pill — success */}
-          {location && weather.status === "success" && (
-            <span
-              aria-label={`వాతావరణం ${weather.label}, ${weather.temp} డిగ్రీలు`}
-              className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200 px-3 py-1.5 text-sm font-semibold text-sky-800"
-            >
-              <span aria-hidden="true">{weather.icon}</span>
-              {weather.temp}° · {weather.label}
-            </span>
-          )}
+          {/* A2A combined — SandhyaAgent + WeatherAgent */}
+          <SandhyaWeatherPill location={location} />
 
         </div>
       </header>
