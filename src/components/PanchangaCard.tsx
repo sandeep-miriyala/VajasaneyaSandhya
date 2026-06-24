@@ -1,34 +1,23 @@
 "use client";
 
 // src/components/PanchangaCalendar.tsx
-// ✅ Pure Hindu Panchanga Calendar
+// ✅ Rural-friendly UI — large text, clear colors, simple 2-tab layout
 // ✅ Full Jean Meeus Chapter 47 Moon formula (50 terms)
 // ✅ Automatic Ugadi & Samvatsara — zero hardcoding
+// ✅ Adhika / Nija masa detection via new-moon solar longitude
 // ✅ March 2026 → April 2028
-// ✅ Click any date → full panchanga popup + poster download
-// ✅ FIX: julianDay uses real UTC H/M (no NaN on edge dates)
-// ✅ FIX: UTC anchor = 00:30 (06:00 IST sunrise)
-// ✅ FIX: AYANA_TE correct per Telugu masa (not solar month)
-// ✅ FIX: Lunisolar Telugu masa counted from Ugadi boundary
-// ✅ FIX: Sunrise/sunset computed from user location (fallback: Hyderabad)
-// ✅ NEW: Varjyam, Amritakalam, Durmuhurtam
-// ✅ NEW: Poster download (1080×1080 PNG, WCAG black/white)
-// ✅ NEW: location prop wired through — real lat/lng for sr/ss
+// ✅ Sunrise/sunset from user location (fallback: Hyderabad)
 // ⚠️  AI generated — verify with DrikPanchang
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 
-// ── Location prop type ────────────────────────
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 
-// ══════════════════════════════════════════════
-// TELUGU DATA
-// ══════════════════════════════════════════════
-const VARA_SHORT  = ["ఆది","సోమ","మంగళ","బుధ","గురు","శుక్ర","శని"];
-const VARA_FULL   = ["ఆదివారం","సోమవారం","మంగళవారం","బుధవారం","గురువారం","శుక్రవారం","శనివారం"];
-const VARA_TE_LONG= ["భాను వాసరే","సోమ వాసరే","మంగళ వాసరే","బుధ వాసరే","గురు వాసరే","శుక్ర వాసరే","శని వాసరే"];
-const VARA_CLR    = ["#f59e0b","#3b82f6","#ef4444","#10b981","#8b5cf6","#ec4899","#6b7280"];
-const TITHI_TE    = [
+const VARA_SHORT   = ["ఆది","సోమ","మంగళ","బుధ","గురు","శుక్ర","శని"];
+const VARA_FULL    = ["ఆదివారం","సోమవారం","మంగళవారం","బుధవారం","గురువారం","శుక్రవారం","శనివారం"];
+const VARA_TE_LONG = ["భాను వాసరే","సోమ వాసరే","మంగళ వాసరే","బుధ వాసరే","గురు వాసరే","శుక్ర వాసరే","శని వాసరే"];
+const VARA_CLR     = ["#f59e0b","#3b82f6","#ef4444","#10b981","#8b5cf6","#ec4899","#6b7280"];
+const TITHI_TE     = [
   "పాడ్యమి","విదియ","తదియ","చవితి","పంచమి","షష్ఠి","సప్తమి","అష్టమి","నవమి","దశమి",
   "ఏకాదశి","ద్వాదశి","త్రయోదశి","చతుర్దశి","పౌర్ణమి",
   "పాడ్యమి","విదియ","తదియ","చవితి","పంచమి","షష్ఠి","సప్తమి","అష్టమి","నవమి","దశమి",
@@ -39,22 +28,22 @@ const NAK_TE = [
   "పూర్వ ఫల్గుణి","ఉత్తర ఫల్గుణి","హస్త","చిత్త","స్వాతి","విశాఖ","అనూరాధ","జ్యేష్ఠ",
   "మూల","పూర్వాషాఢ","ఉత్తరాషాఢ","శ్రవణ","ధనిష్ఠ","శతభిష","పూర్వాభాద్ర","ఉత్తరాభాద్ర","రేవతి",
 ];
-const YOGA_TE = [
+const YOGA_TE  = [
   "విష్కంభ","ప్రీతి","ఆయుష్మాన్","సౌభాగ్య","శోభన","అతిగండ","సుకర్మ","ధృతి","శూల","గండ",
   "వృద్ధి","ధ్రువ","వ్యాఘాత","హర్షణ","వజ్ర","సిద్ధి","వ్యతీపాత","వరీయాన్","పరిఘ","శివ",
   "సిద్ధ","సాధ్య","శుభ","శుక్ల","బ్రహ్మ","ఇంద్ర","వైధృతి",
 ];
-const KARANA_TE   = ["బవ","బాలవ","కౌలవ","తైతిల","గర","వణిజ","విష్టి","శకుని","చతుష్పాద","నాగ","కింస్తుఘ్న"];
-const MASA_TE     = ["చైత్ర","వైశాఖ","జ్యేష్ఠ","ఆషాఢ","శ్రావణ","భాద్రపద","ఆశ్వయుజ","కార్తీక","మార్గశిర","పుష్య","మాఘ","ఫాల్గుణ"];
-const RASHI_TE    = ["మేషం","వృషభం","మిధునం","కర్కాటకం","సింహం","కన్య","తుల","వృశ్చికం","ధనుస్సు","మకరం","కుంభం","మీనం"];
-const RITU_TE     = ["వసంత","వసంత","గ్రీష్మ","గ్రీష్మ","వర్ష","వర్ష","శరద్","శరద్","హేమంత","హేమంత","శిశిర","శిశిర"];
-const AYANA_TE    = [
+const KARANA_TE = ["బవ","బాలవ","కౌలవ","తైతిల","గర","వణిజ","విష్టి","శకుని","చతుష్పాద","నాగ","కింస్తుఘ్న"];
+const MASA_TE   = ["చైత్ర","వైశాఖ","జ్యేష్ఠ","ఆషాఢ","శ్రావణ","భాద్రపద","ఆశ్వయుజ","కార్తీక","మార్గశిర","పుష్య","మాఘ","ఫాల్గుణ"];
+const RASHI_TE  = ["మేషం","వృషభం","మిధునం","కర్కాటకం","సింహం","కన్య","తుల","వృశ్చికం","ధనుస్సు","మకరం","కుంభం","మీనం"];
+const RITU_TE   = ["వసంత","వసంత","గ్రీష్మ","గ్రీష్మ","వర్ష","వర్ష","శరద్","శరద్","హేమంత","హేమంత","శిశిర","శిశిర"];
+const AYANA_TE  = [
   "ఉత్తరాయణం","ఉత్తరాయణం","ఉత్తరాయణం",
   "దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం","దక్షిణాయనం",
   "ఉత్తరాయణం","ఉత్తరాయణం","ఉత్తరాయణం",
 ];
-const MONTH_TE    = ["జనవరి","ఫిబ్రవరి","మార్చి","ఏప్రిల్","మే","జూన్","జులై","ఆగస్టు","సెప్టెంబర్","అక్టోబర్","నవంబర్","డిసెంబర్"];
-const SAMVATSARA  = ["ప్రభవ","విభవ","శుక్ల","ప్రమోదూత","ప్రజోత్పత్తి","అంగీరస","శ్రీముఖ","భావ","యువ","ధాత","ఈశ్వర","బహుధాన్య","ప్రమాది","విక్రమ","వృష","చిత్రభాను","స్వభాను","తారణ","పార్థివ","వ్యయ","సర్వజిత్","సర్వధారి","విరోధి","వికృతి","ఖర","నందన","విజయ","జయ","మన్మధ","దుర్ముఖి","హేవిళంబి","విళంబి","వికారి","శార్వరి","ప్లవ","శుభకృత్","శోభకృత్","క్రోధి","విశ్వావసు","పరాభవ","ప్లవంగ","కీలక","సౌమ్య","సాధారణ","విరోధకృత్","పరీధావి","ప్రమాదీచ","ఆనంద","రాక్షస","నల","పింగళ","కాళయుక్తి","సిద్ధార్థి","రౌద్రి","దుర్మతి","దుందుభి","రుధిరోద్గారి","రక్తాక్షి","క్రోధన","అక్షయ"];
+const MONTH_TE  = ["జనవరి","ఫిబ్రవరి","మార్చి","ఏప్రిల్","మే","జూన్","జులై","ఆగస్టు","సెప్టెంబర్","అక్టోబర్","నవంబర్","డిసెంబర్"];
+const SAMVATSARA = ["ప్రభవ","విభవ","శుక్ల","ప్రమోదూత","ప్రజోత్పత్తి","అంగీరస","శ్రీముఖ","భావ","యువ","ధాత","ఈశ్వర","బహుధాన్య","ప్రమాది","విక్రమ","వృష","చిత్రభాను","స్వభాను","తారణ","పార్థివ","వ్యయ","సర్వజిత్","సర్వధారి","విరోధి","వికృతి","ఖర","నందన","విజయ","జయ","మన్మధ","దుర్ముఖి","హేవిళంబి","విళంబి","వికారి","శార్వరి","ప్లవ","శుభకృత్","శోభకృత్","క్రోధి","విశ్వావసు","పరాభవ","ప్లవంగ","కీలక","సౌమ్య","సాధారణ","విరోధకృత్","పరీధావి","ప్రమాదీచ","ఆనంద","రాక్షస","నల","పింగళ","కాళయుక్తి","సిద్ధార్థి","రౌద్రి","దుర్మతి","దుందుభి","రుధిరోద్గారి","రక్తాక్షి","క్రోధన","అక్షయ"];
 const RAHU_SLOT   = [8,2,7,5,6,4,3];
 const YAMA_SLOT   = [5,4,3,2,1,7,6];
 const GULIKA_SLOT = [7,6,5,4,3,2,1];
@@ -62,51 +51,31 @@ const VARJYA_OFF  = [6.50,7.25,8.00,5.75,6.50,7.25,8.00,5.75,6.50,7.25,8.00,5.75
 const AMRITA_OFF  = [1.00,1.75,2.50,3.25,4.00,4.75,5.50,6.25,7.00,7.75,8.50,9.25,10.0,10.75,11.5,0.25,1.00,1.75,2.50,3.25,4.00,4.75,5.50,6.25,7.00,7.75,8.50];
 const DURMUHU_OFF = [3.50,6.00,7.00,5.00,4.50,5.50,4.00];
 
-// ══════════════════════════════════════════════
-// ASTRONOMY
-// ══════════════════════════════════════════════
 const toRad  = (d: number) => d * Math.PI / 180;
 const mod360 = (x: number) => ((x % 360) + 360) % 360;
 
 function julianDay(dt: Date): number {
-  const Y = dt.getFullYear();
-  const M = dt.getMonth() + 1;
-
-  const D =
-    dt.getDate() +
-    dt.getHours() / 24 +
-    dt.getMinutes() / 1440 +
-    dt.getSeconds() / 86400;
-
-  const A = Math.floor(Y / 100);
-  const B = 2 - A + Math.floor(A / 4);
-
-  return (
-    Math.floor(365.25 * (Y + 4716)) +
-    Math.floor(30.6001 * (M + 1)) +
-    D +
-    B -
-    1524.5
-  );
+  const Y=dt.getFullYear(), M=dt.getMonth()+1;
+  const D=dt.getDate()+dt.getHours()/24+dt.getMinutes()/1440+dt.getSeconds()/86400;
+  const A=Math.floor(Y/100), B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+D+B-1524.5;
 }
 function sunLon(jd: number): number {
-  const T = (jd - 2451545) / 36525;
-  const L0 = mod360(280.46646 + 36000.76983 * T);
-  const M  = mod360(357.52911 + 35999.05029 * T), Mr = toRad(M);
-  return mod360(L0 + (1.914602 - 0.004817 * T) * Math.sin(Mr)
-    + 0.019993 * Math.sin(2 * Mr) + 0.000289 * Math.sin(3 * Mr));
+  const T=(jd-2451545)/36525;
+  const L0=mod360(280.46646+36000.76983*T);
+  const M=mod360(357.52911+35999.05029*T), Mr=toRad(M);
+  return mod360(L0+(1.914602-0.004817*T)*Math.sin(Mr)+0.019993*Math.sin(2*Mr)+0.000289*Math.sin(3*Mr));
 }
-
 function moonLon(jd: number): number {
-  const T = (jd - 2451545) / 36525, T2 = T*T, T3 = T2*T, T4 = T3*T;
-  const Lp = mod360(218.3164477 + 481267.88123421*T - 0.0015786*T2 + T3/538841 - T4/65194000);
-  const D  = mod360(297.8501921 + 445267.1114034*T  - 0.0018819*T2 + T3/545868  - T4/113065000);
-  const M  = mod360(357.5291092 + 35999.0502909*T   - 0.0001536*T2 + T3/24490000);
-  const Mp = mod360(134.9633964 + 477198.8675055*T  + 0.0087414*T2 + T3/69699   - T4/14712000);
-  const F  = mod360(93.2720950  + 483202.0175233*T  - 0.0036539*T2 - T3/3526000 + T4/863310000);
-  const A1 = mod360(119.75 + 131.849*T), A2 = mod360(53.09 + 479264.290*T);
-  const E  = 1 - 0.002516*T - 0.0000074*T2, E2 = E*E, r = toRad;
-  const terms: number[][] = [
+  const T=(jd-2451545)/36525,T2=T*T,T3=T2*T,T4=T3*T;
+  const Lp=mod360(218.3164477+481267.88123421*T-0.0015786*T2+T3/538841-T4/65194000);
+  const D=mod360(297.8501921+445267.1114034*T-0.0018819*T2+T3/545868-T4/113065000);
+  const M=mod360(357.5291092+35999.0502909*T-0.0001536*T2+T3/24490000);
+  const Mp=mod360(134.9633964+477198.8675055*T+0.0087414*T2+T3/69699-T4/14712000);
+  const F=mod360(93.2720950+483202.0175233*T-0.0036539*T2-T3/3526000+T4/863310000);
+  const A1=mod360(119.75+131.849*T),A2=mod360(53.09+479264.290*T);
+  const E=1-0.002516*T-0.0000074*T2,E2=E*E,r=toRad;
+  const terms:number[][]=[
     [0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],
     [0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],
     [2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],
@@ -121,999 +90,528 @@ function moonLon(jd: number): number {
     [2,1,-2,0,691],[2,-1,0,-2,-596],[4,0,1,0,549],[0,0,4,0,537],
     [4,-1,0,0,520],[1,0,-2,0,-487],
   ];
-  let SL = 0;
-  for (const [dD, dM, dMp, dF, c] of terms) {
-    let cc = c;
-    if (Math.abs(dM) === 1) cc *= E;
-    else if (Math.abs(dM) === 2) cc *= E2;
-    SL += cc * Math.sin(r(dD*D + dM*M + dMp*Mp + dF*F));
+  let SL=0;
+  for(const[dD,dM,dMp,dF,c] of terms){
+    let cc=c;
+    if(Math.abs(dM)===1)cc*=E; else if(Math.abs(dM)===2)cc*=E2;
+    SL+=cc*Math.sin(r(dD*D+dM*M+dMp*Mp+dF*F));
   }
-  SL += 3958*Math.sin(r(A1)) + 1962*Math.sin(r(Lp - F)) + 318*Math.sin(r(A2));
-  return mod360(Lp + SL / 1000000);
+  SL+=3958*Math.sin(r(A1))+1962*Math.sin(r(Lp-F))+318*Math.sin(r(A2));
+  return mod360(Lp+SL/1000000);
 }
+function ayanamsa(jd: number): number { return 23.85022+0.013643*((jd-2451545)/36525); }
 
-function ayanamsa(jd: number): number {
-  return 23.85022 + 0.013643 * ((jd - 2451545) / 36525);
-}
-
-const _ugadiCache: Record<number, Date> = {};
+const _ugadiCache: Record<number, Date>={};
 function findUgadi(year: number): Date {
-  if (_ugadiCache[year]) return _ugadiCache[year];
-  let d = new Date(Date.UTC(year, 1, 10));
-  for (let i = 0; i < 70; i++) {
-    const jd   = julianDay(d);
-    const ayan = ayanamsa(jd);
-    const sL   = mod360(sunLon(jd) - ayan);
-    const mL   = mod360(moonLon(jd) - ayan);
-    const diff = mod360(mL - sL);
-    if ((sL >= 330 || sL < 30) && diff >= 0 && diff < 13) {
-      _ugadiCache[year] = new Date(d);
-      return _ugadiCache[year];
-    }
-    d = new Date(d.getTime() + 86400000);
+  if(_ugadiCache[year])return _ugadiCache[year];
+  let d=new Date(Date.UTC(year,1,10));
+  for(let i=0;i<70;i++){
+    const jd=julianDay(d),ayan=ayanamsa(jd);
+    const sL=mod360(sunLon(jd)-ayan),mL=mod360(moonLon(jd)-ayan),diff=mod360(mL-sL);
+    if((sL>=330||sL<30)&&diff>=0&&diff<13){_ugadiCache[year]=new Date(d);return _ugadiCache[year];}
+    d=new Date(d.getTime()+86400000);
   }
-  _ugadiCache[year] = new Date(Date.UTC(year, 2, 25));
-  return _ugadiCache[year];
+  _ugadiCache[year]=new Date(Date.UTC(year,2,25));return _ugadiCache[year];
 }
-
 function getSamvatsara(dt: Date): string {
-  const ugadi = findUgadi(dt.getFullYear());
-  const shaka = dt >= ugadi ? dt.getFullYear() - 78 : dt.getFullYear() - 79;
-  return SAMVATSARA[((shaka - 1909) % 60 + 60) % 60];
+  const ugadi=findUgadi(dt.getFullYear());
+  const shaka=dt>=ugadi?dt.getFullYear()-78:dt.getFullYear()-79;
+  return SAMVATSARA[((shaka-1909)%60+60)%60];
 }
-
 function getTeluguMasaIdx(dt: Date): number {
-  const ugadi     = findUgadi(dt.getFullYear());
-  const ugadiBase = dt >= ugadi ? ugadi : findUgadi(dt.getFullYear() - 1);
-  let masa = 0, cursor = new Date(ugadiBase);
-  for (let m = 0; m < 13; m++) {
-    const next = new Date(cursor.getTime() + 29.5 * 86400000);
-    if (next > dt) break;
-    masa = m + 1;
-    cursor = next;
-  }
-  return masa % 12;
+  const noon=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12,0,0);
+  const jd=julianDay(noon),ayan=ayanamsa(jd),sL=mod360(sunLon(jd)-ayan);
+  return Math.floor(sL/30)%12;
 }
+function getMasaLabel(dt: Date, mIdx: number): string {
+  const noon=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12,0,0);
+  const jd=julianDay(noon),ayan=ayanamsa(jd);
+  const mL=mod360(moonLon(jd)-ayan),sL=mod360(sunLon(jd)-ayan),diff=mod360(mL-sL);
+  const prevNMjd=jd-(diff/360)*29.53,nextNMjd=prevNMjd+29.53;
+  const prevNMsL=mod360(sunLon(prevNMjd)-ayanamsa(prevNMjd)),prevNMmas=Math.floor(prevNMsL/30)%12;
+  const nextNMsL=mod360(sunLon(nextNMjd)-ayanamsa(nextNMjd)),nextNMmas=Math.floor(nextNMsL/30)%12;
+  if(prevNMmas===nextNMmas) return `అధిక ${MASA_TE[prevNMmas]}`;
+  const prevPrevNMjd=prevNMjd-29.53;
+  const prevPrevNMsL=mod360(sunLon(prevPrevNMjd)-ayanamsa(prevPrevNMjd)),prevPrevNMmas=Math.floor(prevPrevNMsL/30)%12;
+  if(prevPrevNMmas===prevNMmas) return `నిజ ${MASA_TE[nextNMmas]}`;
+  return MASA_TE[mIdx];
+}
+function getSunriseSunset(dt: Date, userLat=17.385, userLon=78.486):{sr:number;ss:number}{
+  const tz=-dt.getTimezoneOffset()/60;
+  const noon=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12,0,0);
+  const jd=julianDay(noon),n=jd-2451545.0;
+  const L=mod360(280.46+0.9856474*n),g=mod360(357.528+0.9856003*n);
+  const lam=mod360(L+1.915*Math.sin(toRad(g))+0.020*Math.sin(toRad(2*g)));
+  const eps=23.439-0.0000004*n;
+  const RA=Math.atan2(Math.cos(toRad(eps))*Math.sin(toRad(lam)),Math.cos(toRad(lam)))*180/Math.PI;
+  const dec=Math.asin(Math.sin(toRad(eps))*Math.sin(toRad(lam)))*180/Math.PI;
+  const eot=(L-RA)*4;
+  const ha=Math.acos((Math.sin(toRad(-0.833))-Math.sin(toRad(userLat))*Math.sin(toRad(dec)))/(Math.cos(toRad(userLat))*Math.cos(toRad(dec))))*180/Math.PI;
+  const noon2=12-eot/60-(userLon-tz*15)/15;
+  return{sr:noon2-ha/15,ss:noon2+ha/15};
+}
+function slotTime(sr:number,ss:number,slot:number):string{
+  const h=(ss-sr)/8,s=sr+(slot-1)*h,e=s+h;
+  const fmt=(v:number)=>{const hh=Math.floor(v)%12||12,mm=Math.round((v%1)*60);return`${Math.floor(v)>=12?"సా":"ఉ"} ${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;};
+  return`${fmt(s)} - ${fmt(e)}`;
+}
+function endTimeStr(hrs:number):string{
+  const d=new Date(Date.now()+hrs*3600000),h=d.getHours(),m=d.getMinutes();
+  return`${h>=18?"రా":h>=12?"సా":"ఉ"} ${String(h%12||12).padStart(2,"0")}:${String(m).padStart(2,"0")} వరకు`;
+}
+function fmtHHMM(h:number):string{
+  const hh=((Math.floor(h)%24)+24)%24,mm=Math.round((h-Math.floor(h))*60)%60;
+  return`${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
+}
+function fmtT(h:number):string{
+  const hh24=((Math.floor(h)%24)+24)%24,mm=Math.round((h-Math.floor(h))*60)%60;
+  const suf=hh24>=18?"రా":hh24>=12?"సా":hh24>=6?"ఉ":"రా";
+  return`${suf} ${String(hh24%12||12).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
+}
+function fmtRange(s:number,e:number):string{return`${fmtT(s)} - ${fmtT(e)} వరకు`;}
 
-function getSunriseSunset(
-  dt: Date,
-  userLat = 17.385,
-  userLon = 78.486
-): { sr: number; ss: number } {
-
-  const lat = userLat;
-  const lon = userLon;
-
-  // ✅ correct timezone (works worldwide)
-  const tz = -dt.getTimezoneOffset() / 60;
-
-  // ✅ FIX: use LOCAL NOON instead of fixed UTC 6
-  const localNoon = new Date(
-    dt.getFullYear(),
-    dt.getMonth(),
-    dt.getDate(),
-    12, 0, 0
-  );
-
-  const jd  = julianDay(localNoon);
-  const n   = jd - 2451545.0;
-
-  const L   = mod360(280.46 + 0.9856474 * n);
-  const g   = mod360(357.528 + 0.9856003 * n);
-
-  const lam = mod360(
-    L +
-    1.915 * Math.sin(toRad(g)) +
-    0.020 * Math.sin(toRad(2 * g))
-  );
-
-  const eps = 23.439 - 0.0000004 * n;
-
-  const RA  = Math.atan2(
-    Math.cos(toRad(eps)) * Math.sin(toRad(lam)),
-    Math.cos(toRad(lam))
-  ) * 180 / Math.PI;
-
-  const dec = Math.asin(
-    Math.sin(toRad(eps)) * Math.sin(toRad(lam))
-  ) * 180 / Math.PI;
-
-  const eot = (L - RA) * 4;
-
-  const ha  = Math.acos(
-    (Math.sin(toRad(-0.833)) -
-     Math.sin(toRad(lat)) * Math.sin(toRad(dec))) /
-    (Math.cos(toRad(lat)) * Math.cos(toRad(dec)))
-  ) * 180 / Math.PI;
-
-  const noon = 12 - eot / 60 - (lon - tz * 15) / 15;
-
-  return {
-    sr: noon - ha / 15,
-    ss: noon + ha / 15
+export function calcForDate(dt:Date,userLat?:number,userLon?:number){
+  const noon=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12,0,0);
+  const jd=julianDay(noon),ayan=ayanamsa(jd);
+  const sL=mod360(sunLon(jd)-ayan),mL=mod360(moonLon(jd)-ayan),diff=mod360(mL-sL);
+  const tIdx=Math.floor(diff/12)%30,nIdx=Math.floor(mL/(360/27))%27;
+  const yIdx=Math.floor(mod360(sL+mL)/(360/27))%27,kIdx=Math.floor(diff/6)%11;
+  const solarMIdx=Math.floor(sL/30)%12,mIdx=getTeluguMasaIdx(dt),vIdx=dt.getDay();
+  const{sr,ss}=getSunriseSunset(dt,userLat,userLon);
+  const varjyaS=sr+VARJYA_OFF[nIdx],amritaS=sr+AMRITA_OFF[nIdx],durmuhuS=sr+DURMUHU_OFF[vIdx];
+  return{
+    vara:VARA_FULL[vIdx],varaShort:VARA_SHORT[vIdx],varaLong:VARA_TE_LONG[vIdx],vIdx,
+    tithi:TITHI_TE[tIdx],tithiNext:TITHI_TE[(tIdx+1)%30],
+    tithiEnd:endTimeStr(((12-(diff%12))/12)*23.6),
+    paksha:tIdx<15?"శుక్ల పక్షం":"కృష్ణ పక్షం",pakshaS:tIdx<15?"శు":"కృ",
+    nak:NAK_TE[nIdx],nakNext:NAK_TE[(nIdx+1)%27],nakEnd:endTimeStr((1-(mL%(360/27))/(360/27))*0.93*24),
+    yoga:YOGA_TE[yIdx],yogaNext:YOGA_TE[(yIdx+1)%27],
+    karana:KARANA_TE[kIdx],karana2:KARANA_TE[(kIdx+1)%11],
+    masa:getMasaLabel(dt,mIdx),ritu:RITU_TE[mIdx],ayana:AYANA_TE[mIdx],
+    sunRashi:RASHI_TE[solarMIdx],moonRashi:RASHI_TE[Math.floor(mL/30)%12],
+    samvatsara:getSamvatsara(dt),sunrise:fmtHHMM(sr),sunset:fmtHHMM(ss),srH:sr,ssH:ss,
+    rahuKaal:slotTime(sr,ss,RAHU_SLOT[vIdx]),yamaGanda:slotTime(sr,ss,YAMA_SLOT[vIdx]),guliKaal:slotTime(sr,ss,GULIKA_SLOT[vIdx]),
+    varjyam:fmtRange(varjyaS,varjyaS+1.8),amritakalam:fmtRange(amritaS,amritaS+1.6),durmuhurtam:fmtRange(durmuhuS,durmuhuS+0.8),
   };
 }
 
-// ── Time helpers (unchanged) ────────────────────────────────────────────────
-function slotTime(sr: number, ss: number, slot: number): string {
-  const h = (ss - sr) / 8, s = sr + (slot - 1) * h, e = s + h;
-  const fmt = (v: number) => {
-    const hh = Math.floor(v) % 12 || 12, mm = Math.round((v % 1) * 60);
-    return `${Math.floor(v) >= 12 ? "సా" : "ఉ"} ${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
-  };
-  return `${fmt(s)} - ${fmt(e)}`;
-}
-function endTimeStr(hrs: number): string {
-  const d = new Date(Date.now() + hrs * 3600000);
-  const h = d.getHours(), m = d.getMinutes();
-  const suf = h >= 18 ? "రా" : h >= 12 ? "సా" : "ఉ";
-  return `${suf} ${String(h % 12 || 12).padStart(2,"0")}:${String(m).padStart(2,"0")} వరకు`;
-}
-function fmtHHMM(h: number): string {
-  const hh = ((Math.floor(h) % 24) + 24) % 24;
-  const mm = Math.round((h - Math.floor(h)) * 60) % 60;
-  return `${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
-}
-function fmtT(h: number): string {
-  const hh24 = ((Math.floor(h) % 24) + 24) % 24;
-  const mm   = Math.round((h - Math.floor(h)) * 60) % 60;
-  const suf  = hh24 >= 18 ? "రా" : hh24 >= 12 ? "సా" : hh24 >= 6 ? "ఉ" : "రా";
-  const hh12 = hh24 % 12 || 12;
-  return `${suf} ${String(hh12).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
-}
-function fmtRange(s: number, e: number): string {
-  return `${fmtT(s)} - ${fmtT(e)} వరకు`;
-}
-
-// ── KEY CHANGE: calcForDate now accepts optional lat/lng ──────────────────
-export function calcForDate(dt: Date, userLat?: number, userLon?: number) {
-const localNoon = new Date(
-  dt.getFullYear(),
-  dt.getMonth(),
-  dt.getDate(),
-  12, 0, 0
-);
-
-const jd = julianDay(localNoon);
-  const ayan = ayanamsa(jd);
-  const sL   = mod360(sunLon(jd) - ayan);
-  const mL   = mod360(moonLon(jd) - ayan);
-  const diff = mod360(mL - sL);
-  const tIdx = Math.floor(diff / 12) % 30;
-  const nIdx = Math.floor(mL / (360 / 27)) % 27;
-  const yIdx = Math.floor(mod360(sL + mL) / (360 / 27)) % 27;
-  const kIdx = Math.floor(diff / 6) % 11;
-  const solarMIdx = Math.floor(sL / 30) % 12;
-  const mIdx = getTeluguMasaIdx(dt);
-  const vIdx = dt.getDay();
-
-  // ✅ Pass user location into sunrise/sunset — falls back to Hyderabad
-  const { sr, ss } = getSunriseSunset(dt, userLat, userLon);
-  const varjyaS    = sr + VARJYA_OFF[nIdx];
-  const amritaS    = sr + AMRITA_OFF[nIdx];
-  const durmuhuS   = sr + DURMUHU_OFF[vIdx];
-
-  return {
-    vara:        VARA_FULL[vIdx],
-    varaShort:   VARA_SHORT[vIdx],
-    varaLong:    VARA_TE_LONG[vIdx],
-    vIdx,
-    tithi:       TITHI_TE[tIdx],
-    tithiNext:   TITHI_TE[(tIdx + 1) % 30],
-    tithiEnd:    endTimeStr(((12 - (diff % 12)) / 12) * 23.6),
-    paksha:      tIdx < 15 ? "శుక్ల పక్షం" : "కృష్ణ పక్షం",
-    pakshaS:     tIdx < 15 ? "శు" : "కృ",
-    nak:         NAK_TE[nIdx],
-    nakNext:     NAK_TE[(nIdx + 1) % 27],
-    nakEnd:      endTimeStr((1 - (mL % (360 / 27)) / (360 / 27)) * 0.93 * 24),
-    yoga:        YOGA_TE[yIdx],
-    yogaNext:    YOGA_TE[(yIdx + 1) % 27],
-    karana:      KARANA_TE[kIdx],
-    karana2:     KARANA_TE[(kIdx + 1) % 11],
-    masa:        MASA_TE[mIdx],
-    ritu:        RITU_TE[mIdx],
-    ayana:       AYANA_TE[mIdx],
-    sunRashi:    RASHI_TE[solarMIdx],
-    moonRashi:   RASHI_TE[Math.floor(mL / 30) % 12],
-    samvatsara:  getSamvatsara(dt),
-    sunrise:     fmtHHMM(sr),
-    sunset:      fmtHHMM(ss),
-    srH:         sr,
-    ssH:         ss,
-    rahuKaal:    slotTime(sr, ss, RAHU_SLOT[vIdx]),
-    yamaGanda:   slotTime(sr, ss, YAMA_SLOT[vIdx]),
-    guliKaal:    slotTime(sr, ss, GULIKA_SLOT[vIdx]),
-    varjyam:     fmtRange(varjyaS, varjyaS + 1.8),
-    amritakalam: fmtRange(amritaS, amritaS + 1.6),
-    durmuhurtam: fmtRange(durmuhuS, durmuhuS + 0.8),
-  };
-}
-
-// ══════════════════════════════════════════════
-// HELPERS
-// ══════════════════════════════════════════════
-const daysInMonth = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
-
-const CAL_START = { year: 2026, month: 2 };
-const CAL_END   = { year: 2028, month: 3 };
-
-function allMonths() {
-  const arr: { year: number; month: number }[] = [];
-  let { year: y, month: m } = CAL_START;
-  while (y < CAL_END.year || (y === CAL_END.year && m <= CAL_END.month)) {
-    arr.push({ year: y, month: m });
-    m++; if (m > 11) { m = 0; y++; }
-  }
+const daysInMonth=(y:number,m:number)=>new Date(y,m+1,0).getDate();
+const CAL_START={year:2026,month:2},CAL_END={year:2028,month:3};
+function allMonths(){
+  const arr:{year:number;month:number}[]=[];
+  let{year:y,month:m}=CAL_START;
+  while(y<CAL_END.year||(y===CAL_END.year&&m<=CAL_END.month)){arr.push({year:y,month:m});m++;if(m>11){m=0;y++;}}
   return arr;
 }
 
-// ══════════════════════════════════════════════
-// CANVAS / DOWNLOAD UTILITIES (unchanged)
-// ══════════════════════════════════════════════
-async function loadTeluguFont(): Promise<void> {
-  if (document.fonts.check("700 16px 'Noto Sans Telugu'")) return;
-  try {
-    const face = new FontFace("Noto Sans Telugu",
-      "url(https://fonts.gstatic.com/s/notosanstelugu/v27/0nksC9PgP_wGh21A2oeqDeFW6zy2mhiNd_wT29OSyx1HK_ANhgIWxA.woff2)",
-      { weight: "400 900" });
-    await face.load();
-    document.fonts.add(face);
-    await document.fonts.ready;
-  } catch {}
+async function loadTeluguFont():Promise<void>{
+  if(document.fonts.check("700 16px 'Noto Sans Telugu'"))return;
+  try{const face=new FontFace("Noto Sans Telugu","url(https://fonts.gstatic.com/s/notosanstelugu/v27/0nksC9PgP_wGh21A2oeqDeFW6zy2mhiNd_wT29OSyx1HK_ANhgIWxA.woff2)",{weight:"400 900"});await face.load();document.fonts.add(face);await document.fonts.ready;}catch{}
+}
+function triggerImageDownload(canvas:HTMLCanvasElement,filename:string){
+  canvas.toBlob((blob)=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);},"image/png");
+}
+function roundRect(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
 }
 
-function triggerImageDownload(canvas: HTMLCanvasElement, filename: string) {
-  canvas.toBlob((blob) => {
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const a   = document.createElement("a");
-    a.href = url; a.download = filename; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 3000);
-  }, "image/png");
-}
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-}
-
-// ── KEY CHANGE: download functions accept optional location ───────────────
-async function downloadWhatsApp(dt: Date, loc?: LocationProp) {
+async function downloadWhatsApp(dt:Date,loc?:LocationProp){
   await loadTeluguFont();
-  const p      = calcForDate(dt, loc?.lat, loc?.lng);
-  const ugadi  = findUgadi(dt.getFullYear());
-  const isU    = dt.toDateString() === ugadi.toDateString();
-  const dd     = String(dt.getDate()).padStart(2, "0");
-  const mm     = String(dt.getMonth() + 1).padStart(2, "0");
-  const yyyy   = dt.getFullYear();
-  const dateDisp = `${dd}-${mm}-${yyyy}`;
-
-  const W = 1080, H = 1920;
-  const canvas = document.createElement("canvas");
-  canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext("2d")!;
-
-  ctx.fillStyle = "#f0f4f0";
-  ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = "rgba(18,140,126,0.05)";
-  ctx.lineWidth = 1;
-  for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-  for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-
-  const cx = 60, cy = 60, cw = W - 120, ch = H - 120, cr = 32;
-  ctx.shadowColor = "rgba(0,0,0,0.18)"; ctx.shadowBlur = 40; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 8;
-  ctx.fillStyle = "#ffffff"; roundRect(ctx, cx, cy, cw, ch, cr); ctx.fill();
-  ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
-
-  const hdrH = 280;
-  ctx.save(); roundRect(ctx, cx, cy, cw, hdrH, cr); ctx.clip();
-  const g1 = ctx.createLinearGradient(cx, cy, cx + cw, cy + hdrH);
-  g1.addColorStop(0, "#0a7a6e"); g1.addColorStop(0.5, "#128c7e"); g1.addColorStop(1, "#075e54");
-  ctx.fillStyle = g1; ctx.fillRect(cx, cy, cw, hdrH);
-  ctx.beginPath(); ctx.arc(cx + cw - 60, cy + 60, 160, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255,255,255,0.04)"; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx + 80, cy + hdrH - 40, 100, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255,255,255,0.04)"; ctx.fill(); ctx.restore();
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#a7f3d0"; ctx.font = "500 38px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText(" శ్రీ  యాజ్ఞవల్క్య గురుభ్యో నమః  ", W / 2, cy + 70);
-  ctx.fillStyle = "#ffffff"; ctx.font = "900 54px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText(`${p.vara}${isU ? " 🌸" : ""}`, W / 2, cy + 140);
-  ctx.font = "700 38px 'Noto Sans Telugu', sans-serif"; ctx.fillStyle = "#d1fae5";
-  ctx.fillText(`(${p.varaLong})`, W / 2, cy + 190);
-  ctx.font = "600 32px 'Noto Sans Telugu', sans-serif"; ctx.fillStyle = "#a7f3d0";
-  ctx.fillText(`శ్రీ ${p.samvatsara} నామ సంవత్సరం`, W / 2, cy + 242);
-
-  // location line in header if available
-  if (loc?.city) {
-    ctx.font = "400 26px 'Noto Sans Telugu', sans-serif"; ctx.fillStyle = "#6ee7b7";
-    ctx.fillText(`📍 ${loc.city}`, W / 2, cy + 274);
+  const p=calcForDate(dt,loc?.lat,loc?.lng);
+  const ugadi=findUgadi(dt.getFullYear()),isU=dt.toDateString()===ugadi.toDateString();
+  const dd=String(dt.getDate()).padStart(2,"0"),mm=String(dt.getMonth()+1).padStart(2,"0"),yyyy=dt.getFullYear(),dateDisp=`${dd}-${mm}-${yyyy}`;
+  const W=1080,H=1920,canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext("2d")!;
+  ctx.fillStyle="#f0f4f0";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(18,140,126,0.05)";ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  const cx=60,cy=60,cw=W-120,ch=H-120,cr=32;
+  ctx.shadowColor="rgba(0,0,0,0.18)";ctx.shadowBlur=40;ctx.shadowOffsetX=0;ctx.shadowOffsetY=8;
+  ctx.fillStyle="#ffffff";roundRect(ctx,cx,cy,cw,ch,cr);ctx.fill();ctx.shadowColor="transparent";ctx.shadowBlur=0;
+  const hdrH=300;ctx.save();roundRect(ctx,cx,cy,cw,hdrH,cr);ctx.clip();
+  const g1=ctx.createLinearGradient(cx,cy,cx+cw,cy+hdrH);g1.addColorStop(0,"#0a7a6e");g1.addColorStop(0.5,"#128c7e");g1.addColorStop(1,"#075e54");
+  ctx.fillStyle=g1;ctx.fillRect(cx,cy,cw,hdrH);ctx.restore();
+  ctx.textAlign="center";
+  ctx.fillStyle="#a7f3d0";ctx.font="500 36px 'Noto Sans Telugu',sans-serif";ctx.fillText("శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః",W/2,cy+60);
+  ctx.fillStyle="#ffffff";ctx.font="900 58px 'Noto Sans Telugu',sans-serif";ctx.fillText(`${p.vara}${isU?" 🌸":""}`,W/2,cy+138);
+  ctx.font="700 36px 'Noto Sans Telugu',sans-serif";ctx.fillStyle="#d1fae5";ctx.fillText(`(${p.varaLong})`,W/2,cy+190);
+  ctx.font="600 30px 'Noto Sans Telugu',sans-serif";ctx.fillStyle="#a7f3d0";ctx.fillText(`శ్రీ ${p.samvatsara} నామ సంవత్సరం`,W/2,cy+240);
+  if(loc?.city){ctx.font="400 26px 'Noto Sans Telugu',sans-serif";ctx.fillStyle="#6ee7b7";ctx.fillText(`📍 ${loc.city}`,W/2,cy+278);}
+  ctx.textAlign="left";const bx=cx+48,rx=cx+cw-48;let ry=cy+hdrH+40;const lh=72;
+  function drawRow(lbl:string,val:string,next="",divider=false){
+    if(divider){ctx.strokeStyle="#e2e8f0";ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(bx,ry-10);ctx.lineTo(rx,ry-10);ctx.stroke();ctx.setLineDash([]);ry+=10;}
+    ctx.fillStyle="#6b7280";ctx.font="700 30px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,bx,ry);
+    ctx.fillStyle="#111827";ctx.font="700 30px 'Noto Sans Telugu',sans-serif";ctx.textAlign="right";ctx.fillText(val,rx,ry);ctx.textAlign="left";
+    if(next){ry+=32;ctx.fillStyle="#9ca3af";ctx.font="400 24px 'Noto Sans Telugu',sans-serif";ctx.textAlign="right";ctx.fillText(`తదుపరి: ${next}`,rx,ry);ctx.textAlign="left";ry+=lh-32;}else{ry+=lh;}
+    ctx.strokeStyle="#f3f4f6";ctx.lineWidth=1.5;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(bx,ry-14);ctx.lineTo(rx,ry-14);ctx.stroke();
   }
-
-  ctx.textAlign = "left";
-  const bx = cx + 48, rx = cx + cw - 48;
-  let ry = cy + hdrH + 36;
-  const lh = 68;
-
-  function drawRow(lbl: string, val: string, next = "", divider = false) {
-    if (divider) {
-      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
-      ctx.beginPath(); ctx.moveTo(bx, ry - 10); ctx.lineTo(rx, ry - 10); ctx.stroke();
-      ctx.setLineDash([]); ry += 10;
-    }
-    ctx.fillStyle = "#6b7280"; ctx.font = "700 30px 'Noto Sans Telugu', sans-serif";
-    ctx.fillText(lbl, bx, ry);
-    ctx.fillStyle = "#111827"; ctx.font = "700 30px 'Noto Sans Telugu', sans-serif";
-    ctx.textAlign = "right"; ctx.fillText(val, rx, ry); ctx.textAlign = "left";
-    if (next) {
-      ry += 30;
-      ctx.fillStyle = "#9ca3af"; ctx.font = "400 24px 'Noto Sans Telugu', sans-serif";
-      ctx.textAlign = "right"; ctx.fillText(`తదుపరి: ${next}`, rx, ry); ctx.textAlign = "left";
-      ry += lh - 30;
-    } else { ry += lh; }
-    ctx.strokeStyle = "#f3f4f6"; ctx.lineWidth = 1.5; ctx.setLineDash([]);
-    ctx.beginPath(); ctx.moveTo(bx, ry - 14); ctx.lineTo(rx, ry - 14); ctx.stroke();
-  }
-
-  drawRow("అయనం / ఋతువు",  `${p.ayana}, ${p.ritu} ఋతువు`);
-  drawRow("మాసం / పక్షం",   `${p.masa} మాసము, ${p.paksha}`);
-  drawRow("తిధి",            `${p.pakshaS} ${p.tithi} — ${p.tithiEnd}`, p.tithiNext, true);
-  drawRow("నక్షత్రం",        `${p.nak} — ${p.nakEnd}`, p.nakNext);
-  drawRow("యోగం",           p.yoga, p.yogaNext);
-  drawRow("కరణం",           p.karana, p.karana2);
-  drawRow("వర్జ్యము",        p.varjyam, "", true);
-  drawRow("అమృతకాలం",       p.amritakalam);
-  drawRow("దుర్ముహూర్తం",   p.durmuhurtam);
-  drawRow("సూర్యరాశి",       p.sunRashi, "", true);
-  drawRow("చంద్రరాశి",       p.moonRashi);
-  drawRow("రాహుకాలము",       p.rahuKaal, "", true);
-  drawRow("యమగండము",        p.yamaGanda);
-  drawRow("గుళికకాలము",      p.guliKaal);
-  drawRow("సూర్యోదయం",       p.sunrise, "", true);
-  drawRow("సూర్యాస్తమయం",   p.sunset);
-
-  const footY = cy + ch - 120;
-  ctx.save(); roundRect(ctx, cx, footY, cw, 120, cr); ctx.clip();
-  const g2 = ctx.createLinearGradient(cx, footY, cx + cw, footY + 120);
-  g2.addColorStop(0, "#075e54"); g2.addColorStop(1, "#128c7e");
-  ctx.fillStyle = g2; ctx.fillRect(cx, footY, cw, 120); ctx.restore();
-
-  ctx.textAlign = "center"; ctx.fillStyle = "#ffffff";
-  ctx.font = "900 44px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText(`${dateDisp}  శుభమస్తు 🙏`, W / 2, footY + 54);
-  ctx.fillStyle = "#a7f3d0"; ctx.font = "400 26px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText("* AI generated — DrikPanchang తో verify చేయండి", W / 2, footY + 98);
-
-  triggerImageDownload(canvas, `panchanga_whatsapp_${dateDisp}.png`);
+  drawRow("అయనం / ఋతువు",`${p.ayana}, ${p.ritu} ఋతువు`);drawRow("మాసం / పక్షం",`${p.masa} మాసము, ${p.paksha}`);
+  drawRow("తిధి",`${p.pakshaS} ${p.tithi} — ${p.tithiEnd}`,p.tithiNext,true);drawRow("నక్షత్రం",`${p.nak} — ${p.nakEnd}`,p.nakNext);
+  drawRow("యోగం",p.yoga,p.yogaNext);drawRow("కరణం",p.karana,p.karana2);
+  drawRow("వర్జ్యము",p.varjyam,"",true);drawRow("అమృతకాలం",p.amritakalam);drawRow("దుర్ముహూర్తం",p.durmuhurtam);
+  drawRow("సూర్యరాశి",p.sunRashi,"",true);drawRow("చంద్రరాశి",p.moonRashi);
+  drawRow("రాహుకాలము",p.rahuKaal,"",true);drawRow("యమగండము",p.yamaGanda);drawRow("గుళికకాలము",p.guliKaal);
+  drawRow("సూర్యోదయం",p.sunrise,"",true);drawRow("సూర్యాస్తమయం",p.sunset);
+  const footY=cy+ch-120;ctx.save();roundRect(ctx,cx,footY,cw,120,cr);ctx.clip();
+  const g2=ctx.createLinearGradient(cx,footY,cx+cw,footY+120);g2.addColorStop(0,"#075e54");g2.addColorStop(1,"#128c7e");ctx.fillStyle=g2;ctx.fillRect(cx,footY,cw,120);ctx.restore();
+  ctx.textAlign="center";ctx.fillStyle="#ffffff";ctx.font="900 44px 'Noto Sans Telugu',sans-serif";ctx.fillText(`${dateDisp}  శుభమస్తు 🙏`,W/2,footY+54);
+  ctx.fillStyle="#a7f3d0";ctx.font="400 26px 'Noto Sans Telugu',sans-serif";ctx.fillText("* AI generated — DrikPanchang తో verify చేయండి",W/2,footY+98);
+  triggerImageDownload(canvas,`panchanga_whatsapp_${dateDisp}.png`);
 }
 
-async function downloadPoster(dt: Date, loc?: LocationProp) {
+async function downloadPoster(dt:Date,loc?:LocationProp){
   await loadTeluguFont();
-  const p       = calcForDate(dt, loc?.lat, loc?.lng);
-  const ugadi   = findUgadi(dt.getFullYear());
-  const isUgadi = dt.toDateString() === ugadi.toDateString();
-  const dd      = String(dt.getDate()).padStart(2, "0");
-  const mmn     = String(dt.getMonth() + 1).padStart(2, "0");
-  const yyyy    = dt.getFullYear();
-  const dateStr = `${dt.getDate()} ${MONTH_TE[dt.getMonth()]} ${yyyy}${isUgadi ? " — ఉగాది" : ""}`;
-  const enDate  = dt.toLocaleDateString("en-IN", { day:"2-digit", month:"short", year:"numeric" });
-  const dateDisp = `${dd}-${mmn}-${yyyy}`;
+  const p=calcForDate(dt,loc?.lat,loc?.lng);
+  const ugadi=findUgadi(dt.getFullYear()),isUgadi=dt.toDateString()===ugadi.toDateString();
+  const dd=String(dt.getDate()).padStart(2,"0"),mmn=String(dt.getMonth()+1).padStart(2,"0"),yyyy=dt.getFullYear();
+  const dateStr=`${dt.getDate()} ${MONTH_TE[dt.getMonth()]} ${yyyy}${isUgadi?" — ఉగాది":""}`;
+  const enDate=dt.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+  const dateDisp=`${dd}-${mmn}-${yyyy}`;
+  const W=1080,H=1080,canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext("2d")!;
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#111111";ctx.lineWidth=12;ctx.strokeRect(6,6,W-12,H-12);
+  ctx.strokeStyle="#111111";ctx.lineWidth=2;ctx.strokeRect(22,22,W-44,H-44);
+  ctx.textAlign="left";ctx.fillStyle="#444444";ctx.font="600 26px 'Noto Sans Telugu',sans-serif";ctx.fillText("శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః",48,68);
+  ctx.fillStyle="#111111";ctx.font="900 88px sans-serif";ctx.fillText("పంచాంగం",48,148);
+  ctx.textAlign="right";ctx.fillStyle="#111111";ctx.font="700 26px 'Noto Sans Telugu',sans-serif";ctx.fillText(`శ్రీ ${p.samvatsara} నామ సంవత్సరం`,W-48,112);
+  ctx.fillStyle="#555555";ctx.font="400 22px 'Noto Sans Telugu',sans-serif";ctx.fillText("వాజసనేయీ సంధ్యావందనం",W-48,148);
+  ctx.strokeStyle="#111111";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(36,168);ctx.lineTo(W-36,168);ctx.stroke();
+  ctx.fillStyle="#111111";ctx.fillRect(36,176,W-72,96);
+  ctx.textAlign="left";ctx.fillStyle="#ffffff";ctx.font="900 42px 'Noto Sans Telugu',sans-serif";ctx.fillText(dateStr,60,228);
+  ctx.textAlign="right";ctx.font="700 28px 'Noto Sans Telugu',sans-serif";ctx.fillStyle="#cccccc";ctx.fillText(`${enDate}  |  ${p.ayana}`,W-60,228);
+  ctx.textAlign="left";ctx.fillStyle="#aaaaaa";ctx.font="400 24px 'Noto Sans Telugu',sans-serif";
+  const locLabel=loc?.city?`📍 ${loc.city}`:"";ctx.fillText(`${p.vara} (${p.varaLong})  —  ${p.ritu} ఋతువు  ${locLabel}`,60,258);
+  const gx=36,gy=280,gw=W-72,gh=H-280-64,hw=gw/2,hh=gh/2;
+  ctx.strokeStyle="#dddddd";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx+hw,gy);ctx.lineTo(gx+hw,gy+gh);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(gx,gy+hh);ctx.lineTo(gx+gw,gy+hh);ctx.stroke();
+  ctx.strokeStyle="#111111";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();
+  function quadTitle(title:string,qx:number,qy:number){ctx.fillStyle="#111111";ctx.font="700 18px 'Noto Sans Telugu',sans-serif";ctx.textAlign="left";ctx.fillText(title.toUpperCase(),qx+16,qy+26);ctx.strokeStyle="#111111";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(qx+16,qy+34);ctx.lineTo(qx+hw-16,qy+34);ctx.stroke();}
+  function quadRow(lbl:string,val:string,qx:number,y:number,sub=""){ctx.textAlign="left";ctx.fillStyle="#666666";ctx.font="600 20px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,qx+16,y);ctx.textAlign="right";ctx.fillStyle="#111111";ctx.font="700 20px 'Noto Sans Telugu',sans-serif";ctx.fillText(val,qx+hw-16,y);if(sub){ctx.fillStyle="#999999";ctx.font="400 16px 'Noto Sans Telugu',sans-serif";ctx.fillText(sub,qx+hw-16,y+18);}ctx.strokeStyle="#f0f0f0";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(qx+16,y+(sub?26:8));ctx.lineTo(qx+hw-16,y+(sub?26:8));ctx.stroke();}
+  const q1x=gx,q1y=gy;quadTitle("పంచాంగం అంగాలు",q1x,q1y);
+  let qy1=q1y+56;const rs=42;
+  quadRow("తిధి",`${p.pakshaS} ${p.tithi}`,q1x,qy1,`తదుపరి: ${p.tithiNext}`);qy1+=rs+10;
+  quadRow("నక్షత్రం",p.nak,q1x,qy1,`తదుపరి: ${p.nakNext}`);qy1+=rs+10;
+  quadRow("యోగం",p.yoga,q1x,qy1,`తదుపరి: ${p.yogaNext}`);qy1+=rs+10;
+  quadRow("కరణం",p.karana,q1x,qy1,`తదుపరి: ${p.karana2}`);qy1+=rs+10;
+  quadRow("మాసం",`${p.masa} మాసము`,q1x,qy1);qy1+=rs;quadRow("పక్షం",p.paksha,q1x,qy1);
+  const q2x=gx+hw,q2y=gy;quadTitle("రాశులు & సూర్యోదయం",q2x,q2y);
+  let qy2=q2y+56;const bw2=(hw-48)/2;
+  ctx.fillStyle="#f9fafb";ctx.strokeStyle="#dddddd";ctx.lineWidth=1;
+  ctx.fillRect(q2x+16,qy2,bw2,64);ctx.strokeRect(q2x+16,qy2,bw2,64);ctx.fillRect(q2x+16+bw2+16,qy2,bw2,64);ctx.strokeRect(q2x+16+bw2+16,qy2,bw2,64);
+  ctx.textAlign="center";ctx.fillStyle="#666";ctx.font="600 18px 'Noto Sans Telugu',sans-serif";ctx.fillText("సూర్యరాశి",q2x+16+bw2/2,qy2+22);ctx.fillStyle="#111";ctx.font="700 22px 'Noto Sans Telugu',sans-serif";ctx.fillText(p.sunRashi,q2x+16+bw2/2,qy2+52);
+  ctx.fillStyle="#666";ctx.font="600 18px 'Noto Sans Telugu',sans-serif";ctx.fillText("చంద్రరాశి",q2x+16+bw2+16+bw2/2,qy2+22);ctx.fillStyle="#111";ctx.font="700 22px 'Noto Sans Telugu',sans-serif";ctx.fillText(p.moonRashi,q2x+16+bw2+16+bw2/2,qy2+52);
+  qy2+=80;ctx.fillStyle="#111111";ctx.fillRect(q2x+16,qy2,bw2,60);ctx.fillRect(q2x+16+bw2+16,qy2,bw2,60);
+  ctx.fillStyle="#aaaaaa";ctx.font="600 17px 'Noto Sans Telugu',sans-serif";ctx.fillText("సూర్యోదయం",q2x+16+bw2/2,qy2+20);ctx.fillText("సూర్యాస్తమయం",q2x+16+bw2+16+bw2/2,qy2+20);
+  ctx.fillStyle="#ffffff";ctx.font="900 28px sans-serif";ctx.fillText(p.sunrise,q2x+16+bw2/2,qy2+50);ctx.fillText(p.sunset,q2x+16+bw2+16+bw2/2,qy2+50);
+  qy2+=76;ctx.textAlign="left";ctx.fillStyle="#555";ctx.font="700 18px 'Noto Sans Telugu',sans-serif";ctx.fillText("శుభ ముహూర్తాలు",q2x+16,qy2);qy2+=28;
+  ctx.strokeStyle="#ccc";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q2x+16,qy2-6);ctx.lineTo(q2x+hw-16,qy2-6);ctx.stroke();
+  function muhRow(lbl:string,val:string,y:number){ctx.textAlign="left";ctx.fillStyle="#666";ctx.font="600 19px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,q2x+16,y);ctx.textAlign="right";ctx.fillStyle="#111";ctx.font="700 19px 'Noto Sans Telugu',sans-serif";ctx.fillText(val,q2x+hw-16,y);}
+  muhRow("వర్జ్యము",p.varjyam,qy2+22);muhRow("అమృతకాలం",p.amritakalam,qy2+50);muhRow("దుర్ముహూర్తం",p.durmuhurtam,qy2+78);
+  const q3x=gx,q3y=gy+hh;quadTitle("అశుభ కాలాలు",q3x,q3y);
+  function kalaRow(lbl:string,val:string,y:number,accent:string){ctx.fillStyle=accent;ctx.fillRect(q3x+16,y-22,6,32);ctx.textAlign="left";ctx.fillStyle="#111";ctx.font="700 22px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,q3x+30,y);ctx.textAlign="right";ctx.fillStyle="#333";ctx.font="600 20px 'Noto Sans Telugu',sans-serif";ctx.fillText(val,q3x+hw-16,y);ctx.strokeStyle="#eeeeee";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q3x+16,y+10);ctx.lineTo(q3x+hw-16,y+10);ctx.stroke();}
+  kalaRow("రాహుకాలము",p.rahuKaal,q3y+68,"#111111");kalaRow("యమగండము",p.yamaGanda,q3y+118,"#555555");kalaRow("గుళికకాలము",p.guliKaal,q3y+168,"#999999");
+  const q4x=gx+hw,q4y=gy+hh;quadTitle("కాలమానం",q4x,q4y);let qy4=q4y+56;const rs4=38;
+  function q4Row(lbl:string,val:string){ctx.textAlign="left";ctx.fillStyle="#666";ctx.font="600 20px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,q4x+16,qy4);ctx.textAlign="right";ctx.fillStyle="#111";ctx.font="700 20px 'Noto Sans Telugu',sans-serif";ctx.fillText(val,q4x+hw-16,qy4);ctx.strokeStyle="#f0f0f0";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q4x+16,qy4+8);ctx.lineTo(q4x+hw-16,qy4+8);ctx.stroke();qy4+=rs4;}
+  q4Row("సంవత్సరం",`శ్రీ ${p.samvatsara}`);q4Row("మాసం",`${p.masa} మాసము`);q4Row("పక్షం",p.paksha);q4Row("ఋతువు",`${p.ritu} ఋతువు`);q4Row("అయనం",p.ayana);q4Row("వారం",p.vara);
+  const fy=H-58;ctx.strokeStyle="#111111";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(36,fy-10);ctx.lineTo(W-36,fy-10);ctx.stroke();
+  ctx.textAlign="left";ctx.fillStyle="#555555";ctx.font="400 22px 'Noto Sans Telugu',sans-serif";ctx.fillText("* AI generated — DrikPanchang తో verify చేయండి",48,fy+22);
+  ctx.textAlign="right";ctx.fillStyle="#111111";ctx.font="700 22px 'Noto Sans Telugu',sans-serif";ctx.fillText("vajasaneyasandhya.vercel.app",W-48,fy+22);
+  triggerImageDownload(canvas,`panchanga_poster_${dateDisp}.png`);
+}
 
-  const W = 1080, H = 1080;
-  const canvas = document.createElement("canvas");
-  canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext("2d")!;
-
-  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = "#111111"; ctx.lineWidth = 12; ctx.strokeRect(6, 6, W - 12, H - 12);
-  ctx.strokeStyle = "#111111"; ctx.lineWidth = 2;  ctx.strokeRect(22, 22, W - 44, H - 44);
-
-  ctx.textAlign = "left"; ctx.fillStyle = "#444444";
-  ctx.font = "600 26px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText("శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః", 48, 68);
-  ctx.fillStyle = "#111111"; ctx.font = "900 88px sans-serif";
-  ctx.fillText("పంచాంగం ", 48, 148);
-
-  ctx.textAlign = "right"; ctx.fillStyle = "#111111";
-  ctx.font = "700 26px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText(`శ్రీ ${p.samvatsara} నామ సంవత్సరం`, W - 48, 112);
-  ctx.fillStyle = "#555555"; ctx.font = "400 22px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText("వాజసనేయీ సంధ్యావందనం", W - 48, 148);
-
-  ctx.strokeStyle = "#111111"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(36, 168); ctx.lineTo(W - 36, 168); ctx.stroke();
-
-  ctx.fillStyle = "#111111"; ctx.fillRect(36, 176, W - 72, 96);
-  ctx.textAlign = "left"; ctx.fillStyle = "#ffffff";
-  ctx.font = "900 42px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText(dateStr, 60, 228);
-  ctx.textAlign = "right"; ctx.font = "700 28px 'Noto Sans Telugu', sans-serif";
-  ctx.fillStyle = "#cccccc";
-  ctx.fillText(`${enDate}  |  ${p.ayana}`, W - 60, 228);
-  ctx.textAlign = "left"; ctx.fillStyle = "#aaaaaa";
-  ctx.font = "400 24px 'Noto Sans Telugu', sans-serif";
-  const locLabel = loc?.city ? `📍 ${loc.city}` : "";
-  ctx.fillText(`${p.vara} (${p.varaLong})  —  ${p.ritu} ఋతువు  ${locLabel}`, 60, 258);
-
-  const gx = 36, gy = 280, gw = W - 72, gh = H - 280 - 64;
-  const hw = gw / 2, hh = gh / 2;
-
-  ctx.strokeStyle = "#dddddd"; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(gx + hw, gy); ctx.lineTo(gx + hw, gy + gh); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(gx, gy + hh); ctx.lineTo(gx + gw, gy + hh); ctx.stroke();
-  ctx.strokeStyle = "#111111"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.stroke();
-
-  function quadTitle(title: string, qx: number, qy: number) {
-    ctx.fillStyle = "#111111"; ctx.font = "700 18px 'Noto Sans Telugu', sans-serif";
-    ctx.textAlign = "left"; ctx.fillText(title.toUpperCase(), qx + 16, qy + 26);
-    ctx.strokeStyle = "#111111"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(qx + 16, qy + 34); ctx.lineTo(qx + hw - 16, qy + 34); ctx.stroke();
+function triggerPDF(loc?:LocationProp){
+  const months=allMonths(),today=new Date();
+  const VC=["#f59e0b","#3b82f6","#ef4444","#10b981","#8b5cf6","#ec4899","#6b7280"];
+  const locLabel=loc?.city?`📍 ${loc.city}`:"";
+  let html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;700&display=swap');*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans Telugu',sans-serif}.page{width:297mm;min-height:210mm;page-break-after:always;padding:6mm;background:#fff9f0}.cover{background:linear-gradient(135deg,#7c2d12,#c2410c,#d97706);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:210mm}.hdr{background:linear-gradient(135deg,#7c2d12,#c2410c,#d97706);color:white;padding:8px 14px;border-radius:10px;margin-bottom:6px}.hdr h2{font-size:15pt;font-weight:900}.hdr p{font-size:8pt;color:#fde68a}.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:3px}.wkh{text-align:center;padding:3px;font-weight:700;font-size:9pt;border-radius:5px}.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.cell{border:0.5px solid #e5e7eb;border-radius:7px;padding:3px;min-height:27mm;background:white;position:relative}.cell.sun{background:#fff1f2}.cell.sat{background:#f5f3ff}.cell.tod{background:#fef9c3;border:2px solid #f97316}.cell.ugd{border:2px solid #f59e0b;background:#fef3c7}.cell.purn{border-left:3px solid #3b82f6}.cell.amav{border-left:3px solid #6b7280}.cell.ek{border-left:3px solid #22c55e}.cell.emp{border:none;background:transparent}.dn{font-size:12pt;font-weight:900;line-height:1;margin-bottom:1px}.ti{font-size:7.5pt;font-weight:700;line-height:1.3}.nk{font-size:6.5pt;color:#6b7280;line-height:1.3}.yo{font-size:6pt;color:#9ca3af;line-height:1.2}.rh{font-size:6pt;color:#dc2626;position:absolute;bottom:2px;left:3px}.dot{position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%}.foot{background:#7c2d12;color:#fde68a;font-size:7pt;text-align:center;padding:3px;border-radius:5px;margin-top:4px}@media print{.page{page-break-after:always}}</style></head><body>`;
+  html+=`<div class="cover"><div style="text-align:center"><div style="font-size:28pt;font-weight:900;color:#fde68a">వాజసనేయీ సంధ్యావందనం</div><div style="font-size:18pt;color:white;margin-top:10px">పంచాంగం కేలండర్ 2026 – 2028</div><div style="font-size:13pt;color:#fed7aa;margin-top:10px">మార్చి 2026 నుండి ఏప్రిల్ 2028 వరకు</div>${locLabel?`<div style="font-size:12pt;color:#fde68a;margin-top:6px">${locLabel}</div>`:""}<div style="font-size:11pt;color:#fde68a;margin-top:10px">సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి</div><div style="margin-top:20px;font-size:10pt;color:#fed7aa"><span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:8px;margin:4px">🔵 పౌర్ణమి</span><span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:8px;margin:4px">⚫ అమావాస్య</span><span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:8px;margin:4px">🟢 ఏకాదశి</span><span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:8px;margin:4px">🟡 ఉగాది</span></div><div style="font-size:9pt;color:#fcd34d;margin-top:24px">vajasaneyasandhya.vercel.app  |  సందీప్ మిరియాల</div><div style="font-size:8pt;color:#fed7aa;margin-top:8px">* AI generated — DrikPanchang తో verify చేయండి</div></div></div>`;
+  for(const{year,month}of months){
+    const ugadi=findUgadi(year),fDow=new Date(year,month,1).getDay(),tot=daysInMonth(year,month);
+    const samv=getSamvatsara(new Date(year,month,15));
+    const cells:(number|null)[]=[...Array(fDow).fill(null)];for(let d=1;d<=tot;d++)cells.push(d);while(cells.length%7!==0)cells.push(null);
+    html+=`<div class="page"><div class="hdr"><h2>🗓️ ${MONTH_TE[month]} ${year}${locLabel?`  ${locLabel}`:""}</h2><p>శ్రీ ${samv} నామ సంవత్సరం  |  వాజసనేయీ సంధ్యావందనం పంచాంగం</p></div><div class="wk">`;
+    VARA_SHORT.forEach((v,i)=>{html+=`<div class="wkh" style="color:${VC[i]}">${v}</div>`;});
+    html+=`</div><div class="grid">`;
+    cells.forEach((day,idx)=>{
+      const di=idx%7;if(!day){html+=`<div class="cell emp"></div>`;return;}
+      const dt=new Date(year,month,day),p=calcForDate(dt,loc?.lat,loc?.lng);
+      const isT=dt.toDateString()===today.toDateString(),isU=dt.toDateString()===ugadi.toDateString();
+      const isEk=p.tithi==="ఏకాదశి",isPu=p.tithi==="పౌర్ణమి",isAm=p.tithi==="అమావాస్య";
+      const cls=["cell",di===0?"sun":"",di===6?"sat":"",isT?"tod":"",isU?"ugd":"",!isU&&isPu?"purn":"",!isU&&isAm?"amav":"",!isU&&!isPu&&!isAm&&isEk?"ek":""].filter(Boolean).join(" ");
+      const dot=isU?`<div class="dot" style="background:#f59e0b"></div>`:isPu?`<div class="dot" style="background:#3b82f6"></div>`:isAm?`<div class="dot" style="background:#6b7280"></div>`:isEk?`<div class="dot" style="background:#22c55e"></div>`:"";
+      html+=`<div class="${cls}">${dot}<div class="dn" style="color:${VC[di]}">${day}</div><div class="ti" style="color:${p.pakshaS==="శు"?"#1e40af":"#6b21a8"}">${p.pakshaS} ${p.tithi}</div><div class="nk">న: ${p.nak}</div><div class="yo">యో: ${p.yoga}</div>${isU?`<div class="yo" style="color:#92400e;font-weight:700">🌸 ఉగాది</div>`:""}<div class="rh">రా: ${p.rahuKaal.split("-")[0]}</div></div>`;
+    });
+    html+=`</div><div class="foot">శు=శుక్ల పక్షం | కృ=కృష్ణ పక్షం | న=నక్షత్రం | యో=యోగం | రా=రాహుకాలం ◆ * AI generated — verify చేయండి</div></div>`;
   }
-
-  function quadRow(lbl: string, val: string, qx: number, y: number, sub = "") {
-    ctx.textAlign = "left"; ctx.fillStyle = "#666666";
-    ctx.font = "600 20px 'Noto Sans Telugu', sans-serif"; ctx.fillText(lbl, qx + 16, y);
-    ctx.textAlign = "right"; ctx.fillStyle = "#111111";
-    ctx.font = "700 20px 'Noto Sans Telugu', sans-serif"; ctx.fillText(val, qx + hw - 16, y);
-    if (sub) {
-      ctx.fillStyle = "#999999"; ctx.font = "400 16px 'Noto Sans Telugu', sans-serif";
-      ctx.fillText(sub, qx + hw - 16, y + 18);
-    }
-    ctx.strokeStyle = "#f0f0f0"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(qx + 16, y + (sub ? 26 : 8)); ctx.lineTo(qx + hw - 16, y + (sub ? 26 : 8)); ctx.stroke();
-  }
-
-  const q1x = gx, q1y = gy;
-  quadTitle("పంచాంగం అంగాలు", q1x, q1y);
-  let qy1 = q1y + 56; const rs = 42;
-  quadRow("తిధి",    `${p.pakshaS} ${p.tithi}`, q1x, qy1, `తదుపరి: ${p.tithiNext}`); qy1 += rs + 10;
-  quadRow("నక్షత్రం", p.nak,                      q1x, qy1, `తదుపరి: ${p.nakNext}`);  qy1 += rs + 10;
-  quadRow("యోగం",   p.yoga,                      q1x, qy1, `తదుపరి: ${p.yogaNext}`); qy1 += rs + 10;
-  quadRow("కరణం",   p.karana,                    q1x, qy1, `తదుపరి: ${p.karana2}`);  qy1 += rs + 10;
-  quadRow("మాసం",   `${p.masa} మాసము`,            q1x, qy1); qy1 += rs;
-  quadRow("పక్షం",   p.paksha,                    q1x, qy1);
-
-  const q2x = gx + hw, q2y = gy;
-  quadTitle("రాశులు & సూర్యోదయం", q2x, q2y);
-  let qy2 = q2y + 56;
-  const bw2 = (hw - 48) / 2;
-  ctx.fillStyle = "#f9fafb"; ctx.strokeStyle = "#dddddd"; ctx.lineWidth = 1;
-  ctx.fillRect(q2x + 16, qy2, bw2, 64); ctx.strokeRect(q2x + 16, qy2, bw2, 64);
-  ctx.fillRect(q2x + 16 + bw2 + 16, qy2, bw2, 64); ctx.strokeRect(q2x + 16 + bw2 + 16, qy2, bw2, 64);
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#666"; ctx.font = "600 18px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText("సూర్యరాశి", q2x + 16 + bw2 / 2, qy2 + 22);
-  ctx.fillStyle = "#111"; ctx.font = "700 22px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText(p.sunRashi, q2x + 16 + bw2 / 2, qy2 + 52);
-  ctx.fillStyle = "#666"; ctx.font = "600 18px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText("చంద్రరాశి", q2x + 16 + bw2 + 16 + bw2 / 2, qy2 + 22);
-  ctx.fillStyle = "#111"; ctx.font = "700 22px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText(p.moonRashi, q2x + 16 + bw2 + 16 + bw2 / 2, qy2 + 52);
-  qy2 += 80;
-
-  ctx.fillStyle = "#111111";
-  ctx.fillRect(q2x + 16, qy2, bw2, 60); ctx.fillRect(q2x + 16 + bw2 + 16, qy2, bw2, 60);
-  ctx.fillStyle = "#aaaaaa"; ctx.font = "600 17px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText("సూర్యోదయం", q2x + 16 + bw2 / 2, qy2 + 20);
-  ctx.fillText("సూర్యాస్తమయం", q2x + 16 + bw2 + 16 + bw2 / 2, qy2 + 20);
-  ctx.fillStyle = "#ffffff"; ctx.font = "900 28px sans-serif";
-  ctx.fillText(p.sunrise, q2x + 16 + bw2 / 2, qy2 + 50);
-  ctx.fillText(p.sunset,  q2x + 16 + bw2 + 16 + bw2 / 2, qy2 + 50);
-  qy2 += 76;
-
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#555"; ctx.font = "700 18px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText("శుభ ముహూర్తాలు", q2x + 16, qy2); qy2 += 28;
-  ctx.strokeStyle = "#ccc"; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(q2x + 16, qy2 - 6); ctx.lineTo(q2x + hw - 16, qy2 - 6); ctx.stroke();
-
-  function muhRow(lbl: string, val: string, y: number) {
-    ctx.textAlign = "left";  ctx.fillStyle = "#666"; ctx.font = "600 19px 'Noto Sans Telugu', sans-serif"; ctx.fillText(lbl, q2x + 16, y);
-    ctx.textAlign = "right"; ctx.fillStyle = "#111"; ctx.font = "700 19px 'Noto Sans Telugu', sans-serif"; ctx.fillText(val, q2x + hw - 16, y);
-  }
-  muhRow("వర్జ్యము",      p.varjyam,     qy2 + 22);
-  muhRow("అమృతకాలం",     p.amritakalam, qy2 + 50);
-  muhRow("దుర్ముహూర్తం", p.durmuhurtam, qy2 + 78);
-
-  const q3x = gx, q3y = gy + hh;
-  quadTitle("అశుభ కాలాలు", q3x, q3y);
-  function kalaRow(lbl: string, val: string, y: number, accent: string) {
-    ctx.fillStyle = accent; ctx.fillRect(q3x + 16, y - 22, 6, 32);
-    ctx.textAlign = "left";  ctx.fillStyle = "#111"; ctx.font = "700 22px 'Noto Sans Telugu', sans-serif"; ctx.fillText(lbl, q3x + 30, y);
-    ctx.textAlign = "right"; ctx.fillStyle = "#333"; ctx.font = "600 20px 'Noto Sans Telugu', sans-serif"; ctx.fillText(val, q3x + hw - 16, y);
-    ctx.strokeStyle = "#eeeeee"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(q3x + 16, y + 10); ctx.lineTo(q3x + hw - 16, y + 10); ctx.stroke();
-  }
-  kalaRow("రాహుకాలము",  p.rahuKaal,  q3y + 68,  "#111111");
-  kalaRow("యమగండము",    p.yamaGanda, q3y + 118, "#555555");
-  kalaRow("గుళికకాలము", p.guliKaal,  q3y + 168, "#999999");
-
-  const q4x = gx + hw, q4y = gy + hh;
-  quadTitle("కాలమానం", q4x, q4y);
-  let qy4 = q4y + 56; const rs4 = 38;
-  function q4Row(lbl: string, val: string) {
-    ctx.textAlign = "left";  ctx.fillStyle = "#666"; ctx.font = "600 20px 'Noto Sans Telugu', sans-serif"; ctx.fillText(lbl, q4x + 16, qy4);
-    ctx.textAlign = "right"; ctx.fillStyle = "#111"; ctx.font = "700 20px 'Noto Sans Telugu', sans-serif"; ctx.fillText(val, q4x + hw - 16, qy4);
-    ctx.strokeStyle = "#f0f0f0"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(q4x + 16, qy4 + 8); ctx.lineTo(q4x + hw - 16, qy4 + 8); ctx.stroke();
-    qy4 += rs4;
-  }
-  q4Row("సంవత్సరం", `శ్రీ ${p.samvatsara}`);
-  q4Row("మాసం",     `${p.masa} మాసము`);
-  q4Row("పక్షం",     p.paksha);
-  q4Row("ఋతువు",    `${p.ritu} ఋతువు`);
-  q4Row("అయనం",     p.ayana);
-  q4Row("వారం",      p.vara);
-
-  const fy = H - 58;
-  ctx.strokeStyle = "#111111"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(36, fy - 10); ctx.lineTo(W - 36, fy - 10); ctx.stroke();
-  ctx.textAlign = "left"; ctx.fillStyle = "#555555";
-  ctx.font = "400 22px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText("* AI generated — DrikPanchang తో verify చేయండి", 48, fy + 22);
-  ctx.textAlign = "right"; ctx.fillStyle = "#111111";
-  ctx.font = "700 22px 'Noto Sans Telugu', sans-serif";
-  ctx.fillText("vajasaneyasandhya.vercel.app", W - 48, fy + 22);
-
-  triggerImageDownload(canvas, `panchanga_poster_${dateDisp}.png`);
+  html+=`</body></html>`;
+  const win=window.open("","_blank","width=1400,height=900");if(!win){alert("Popup blocked — allow popups");return;}
+  win.document.write(html);win.document.close();win.onload=()=>{win.focus();win.print();};
 }
 
 // ══════════════════════════════════════════════
-// PANCHANGA POPUP
-// ── KEY CHANGE: accepts location prop ─────────
+// POPUP
 // ══════════════════════════════════════════════
-function PanchangaPopup({
-  dt, onClose, location,
-}: {
-  dt: Date; onClose: () => void; location: LocationProp;
-}) {
-  const p      = calcForDate(dt, location?.lat, location?.lng);
-  const ugadi  = findUgadi(dt.getFullYear());
-  const isUgadi = dt.toDateString() === ugadi.toDateString();
-
-  const rows = [
-    { label: "వారం",          value: p.vara },
-    { label: "సంవత్సరం",     value: `శ్రీ ${p.samvatsara} నామ సంవత్సరం` },
-    { label: "అయనం / ఋతువు",  value: `${p.ayana}, ${p.ritu} ఋతువు` },
-    { label: "మాసం / పక్షం",   value: `${p.masa} మాసము, ${p.paksha}` },
-    { label: "తిధి",           value: `${p.tithi} — ${p.tithiEnd}`,  next: `తదుపరి: ${p.tithiNext}` },
-    { label: "నక్షత్రం",       value: `${p.nak} — ${p.nakEnd}`,      next: `తదుపరి: ${p.nakNext}` },
-    { label: "యోగం",          value: p.yoga,                          next: `తదుపరి: ${p.yogaNext}` },
-    { label: "కరణం",          value: `${p.karana} → ${p.karana2}` },
-    { label: "సూర్యరాశి",     value: p.sunRashi },
-    { label: "చంద్రరాశి",     value: p.moonRashi },
-    { label: "సూర్యోదయం",     value: p.sunrise },
-    { label: "సూర్యాస్తమయం", value: p.sunset },
-    { label: "వర్జ్యము",       value: p.varjyam },
-    { label: "అమృతకాలం",      value: p.amritakalam },
-    { label: "దుర్ముహూర్తం",  value: p.durmuhurtam },
+function PanchangaPopup({dt,onClose,location}:{dt:Date;onClose:()=>void;location:LocationProp}){
+  const p=calcForDate(dt,location?.lat,location?.lng);
+  const ugadi=findUgadi(dt.getFullYear()),isUgadi=dt.toDateString()===ugadi.toDateString();
+  const rows=[
+    {label:"వారం",value:p.vara},{label:"సంవత్సరం",value:`శ్రీ ${p.samvatsara} నామ సంవత్సరం`},
+    {label:"అయనం / ఋతువు",value:`${p.ayana}, ${p.ritu} ఋతువు`},{label:"మాసం / పక్షం",value:`${p.masa} మాసము, ${p.paksha}`},
+    {label:"తిధి",value:`${p.tithi} — ${p.tithiEnd}`,next:`తదుపరి: ${p.tithiNext}`},
+    {label:"నక్షత్రం",value:`${p.nak} — ${p.nakEnd}`,next:`తదుపరి: ${p.nakNext}`},
+    {label:"యోగం",value:p.yoga,next:`తదుపరి: ${p.yogaNext}`},{label:"కరణం",value:`${p.karana} → ${p.karana2}`},
+    {label:"సూర్యరాశి",value:p.sunRashi},{label:"చంద్రరాశి",value:p.moonRashi},
+    {label:"సూర్యోదయం",value:p.sunrise},{label:"సూర్యాస్తమయం",value:p.sunset},
+    {label:"వర్జ్యము",value:p.varjyam},{label:"అమృతకాలం",value:p.amritakalam},{label:"దుర్ముహూర్తం",value:p.durmuhurtam},
   ];
-  const kaalas = [
-    { label: "రాహుకాలము",  value: p.rahuKaal,  cls: "bg-red-50 border-red-200 text-red-700" },
-    { label: "యమగండము",    value: p.yamaGanda, cls: "bg-orange-50 border-orange-200 text-orange-700" },
-    { label: "గుళికకాలము", value: p.guliKaal,  cls: "bg-yellow-50 border-yellow-200 text-yellow-700" },
+  const kaalas=[
+    {label:"రాహుకాలము",value:p.rahuKaal,bg:"bg-red-50 border-red-200",tc:"text-red-800"},
+    {label:"యమగండము",value:p.yamaGanda,bg:"bg-orange-50 border-orange-200",tc:"text-orange-800"},
+    {label:"గుళికకాలము",value:p.guliKaal,bg:"bg-yellow-50 border-yellow-200",tc:"text-yellow-800"},
   ];
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
-      style={{ background: "rgba(0,0,0,0.55)" }} onClick={onClose}>
-      <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] overflow-y-auto"
-        onClick={e => e.stopPropagation()}>
-
-        <div className="sticky top-0 z-10 px-5 pt-5 pb-4"
-          style={{ background: "linear-gradient(135deg,#7c2d12,#c2410c,#d97706)" }}>
+  return(
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" style={{background:"rgba(0,0,0,0.6)"}} onClick={onClose}>
+      <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[95vh] overflow-y-auto" onClick={e=>e.stopPropagation()}>
+        <div className="sticky top-0 z-10 px-5 pt-5 pb-4" style={{background:"linear-gradient(135deg,#7c2d12,#c2410c,#d97706)"}}>
           <div className="flex items-start justify-between">
             <div className="flex-1">
-              <p className="text-amber-200 text-xs font-semibold"> శ్రీ  యాజ్ఞవల్క్య గురుభ్యో నమః</p>
-              <h2 className="text-white font-black text-lg mt-0.5">
-                {dt.toLocaleDateString("te-IN", { weekday:"long", day:"numeric", month:"long", year:"numeric" })}
-              </h2>
-              {/* ✅ Show city in popup header if available */}
-              {location?.city && (
-                <p className="text-amber-200 text-xs mt-0.5">📍 {location.city}</p>
-              )}
-              {isUgadi && (
-                <div className="mt-1 inline-flex items-center gap-1 bg-yellow-400 rounded-full px-3 py-0.5">
-                  <span className="text-xs font-black text-yellow-900">🌸 ఉగాది!</span>
-                </div>
-              )}
+              <p className="text-amber-200 text-xs font-semibold">శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః</p>
+              <h2 className="text-white font-black text-lg mt-1 leading-tight">{dt.toLocaleDateString("te-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</h2>
+              {location?.city&&<p className="text-amber-200 text-xs mt-1">📍 {location.city}</p>}
+              {isUgadi&&<div className="mt-2 inline-flex items-center gap-1 bg-yellow-400 rounded-full px-3 py-1"><span className="text-xs font-black text-yellow-900">🌸 ఉగాది!</span></div>}
             </div>
             <div className="flex gap-2 ml-2">
-              <button onClick={() => downloadWhatsApp(dt, location)}
-                className="bg-white/20 hover:bg-white/35 rounded-full w-9 h-9 flex items-center justify-center text-white text-sm font-bold"
-                title="WhatsApp Flyer">💬</button>
-              <button onClick={() => downloadPoster(dt, location)}
-                className="bg-white/20 hover:bg-white/35 rounded-full w-9 h-9 flex items-center justify-center text-white text-sm font-bold"
-                title="పోస్టర్ డౌన్లోడ్">🖼️</button>
-              <button onClick={onClose}
-                className="bg-white/20 hover:bg-white/35 rounded-full w-9 h-9 flex items-center justify-center text-white font-bold">✕</button>
+              <button onClick={()=>downloadWhatsApp(dt,location)} className="bg-white/20 hover:bg-white/30 rounded-full w-10 h-10 flex items-center justify-center text-white font-bold">💬</button>
+              <button onClick={()=>downloadPoster(dt,location)} className="bg-white/20 hover:bg-white/30 rounded-full w-10 h-10 flex items-center justify-center text-white font-bold">🖼️</button>
+              <button onClick={onClose} className="bg-white/20 hover:bg-white/30 rounded-full w-10 h-10 flex items-center justify-center text-white font-bold text-lg">✕</button>
             </div>
           </div>
         </div>
-
-        <div className="px-5 py-1 divide-y divide-gray-50">
-          {rows.map((r, i) => (
-            <div key={i} className="flex items-start justify-between py-2.5">
-              <div className="text-xs text-gray-400 font-medium w-28 flex-shrink-0 pt-0.5">{r.label}</div>
+        <div className="px-5 py-2 divide-y divide-gray-100">
+          {rows.map((r,i)=>(
+            <div key={i} className="flex items-start justify-between py-3">
+              <div className="text-sm text-gray-500 font-medium w-32 flex-shrink-0 pt-0.5">{r.label}</div>
               <div className="flex-1 text-right">
-                <div className="text-sm font-semibold text-gray-800">{r.value}</div>
-                {r.next && <div className="text-xs text-amber-600 mt-0.5">{r.next}</div>}
+                <div className="text-base font-bold text-gray-900">{r.value}</div>
+                {(r as any).next&&<div className="text-xs text-amber-600 mt-0.5">{(r as any).next}</div>}
               </div>
             </div>
           ))}
         </div>
-
-        <div className="px-5 pb-4 pt-2">
-          <p className="text-xs font-bold text-gray-500 mb-2">అశుభ కాలాలు</p>
-          <div className="space-y-1.5">
-            {kaalas.map((k, i) => (
-              <div key={i} className={`flex items-center justify-between rounded-xl px-3 py-2 border text-xs ${k.cls}`}>
-                <span className="font-semibold">{k.label}</span>
-                <span className="font-mono">{k.value}</span>
+        <div className="px-5 pb-2 pt-1">
+          <p className="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">అశుభ కాలాలు</p>
+          <div className="space-y-2">
+            {kaalas.map((k,i)=>(
+              <div key={i} className={`flex items-center justify-between rounded-2xl px-4 py-3 border ${k.bg} ${k.tc}`}>
+                <span className="font-bold text-sm">{k.label}</span>
+                <span className="font-semibold text-sm">{k.value}</span>
               </div>
             ))}
           </div>
         </div>
-
-        <p className="text-center text-xs text-gray-300 pb-3">
-          * AI generated — DrikPanchang తో verify చేయండి
-        </p>
+        <p className="text-center text-xs text-gray-400 pb-4 pt-2">* AI generated — DrikPanchang తో verify చేయండి</p>
       </div>
     </div>
   );
 }
 
 // ══════════════════════════════════════════════
-// MONTH GRID
-// ── KEY CHANGE: accepts location prop ─────────
+// TODAY TAB
 // ══════════════════════════════════════════════
-function MonthGrid({
-  year, month, onSelect, selected, location,
-}: {
-  year: number; month: number;
-  onSelect: (d: Date) => void;
-  selected: Date | null;
-  location: LocationProp;
-}) {
-  const today    = new Date();
-  const firstDow = new Date(year, month, 1).getDay();
-  const total    = daysInMonth(year, month);
-  const ugadi    = findUgadi(year);
-
-  const cells: (number|null)[] = [...Array(firstDow).fill(null)];
-  for (let d = 1; d <= total; d++) cells.push(d);
-  while (cells.length % 7 !== 0) cells.push(null);
-  const weeks: (number|null)[][] = [];
-  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i+7));
-
-  return (
-    <div>
-      <div className="grid grid-cols-7 gap-0.5 mb-1">
-        {VARA_SHORT.map((v, i) => (
-          <div key={v} className="text-center py-1.5 text-xs font-black rounded-lg"
-            style={{ color: VARA_CLR[i] }}>{v}</div>
-        ))}
+function TodayView({location,onSelectDate}:{location:LocationProp;onSelectDate:(d:Date)=>void}){
+  const now=new Date(),p=calcForDate(now,location?.lat,location?.lng);
+  const pancha=[
+    {label:"తిథి",value:p.tithi,sub:p.tithiEnd,bg:"bg-amber-50 border-amber-200",lc:"text-amber-800",vc:"text-amber-900"},
+    {label:"నక్షత్రం",value:p.nak,sub:p.nakEnd,bg:"bg-blue-50 border-blue-200",lc:"text-blue-800",vc:"text-blue-900"},
+    {label:"యోగం",value:p.yoga,sub:p.yogaNext,bg:"bg-green-50 border-green-200",lc:"text-green-800",vc:"text-green-900"},
+    {label:"కరణం",value:p.karana,sub:p.karana2,bg:"bg-purple-50 border-purple-200",lc:"text-purple-800",vc:"text-purple-900"},
+  ];
+  const muhu=[
+    {label:"అమృతకాలం ✨",value:p.amritakalam,good:true},
+    {label:"వర్జ్యము ⚠️",value:p.varjyam,good:false},
+    {label:"దుర్ముహూర్తం ❌",value:p.durmuhurtam,good:false},
+  ];
+  const ashubha=[
+    {label:"రాహుకాలం",value:p.rahuKaal},
+    {label:"యమగండం",value:p.yamaGanda},
+    {label:"గుళికకాలం",value:p.guliKaal},
+  ];
+  return(
+    <div className="pb-6">
+      <div className="px-4 pt-4 pb-3" style={{background:"#92400e"}}>
+        <div className="text-yellow-300 text-2xl font-black leading-tight">{now.toLocaleDateString("te-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div>
+        <div className="text-orange-200 text-sm mt-1">{p.varaLong}</div>
+        <div className="text-red-200 text-xs mt-0.5">శ్రీ {p.samvatsara} నామ సంవత్సరం</div>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <span className="bg-yellow-100 text-yellow-900 text-sm font-black px-3 py-1 rounded-full">{p.masa} మాసం</span>
+          <span className="bg-orange-100 text-orange-900 text-sm font-bold px-3 py-1 rounded-full">{p.paksha}</span>
+          <span className="bg-red-100 text-red-900 text-xs font-bold px-3 py-1 rounded-full">{p.ayana} • {p.ritu} ఋతువు</span>
+        </div>
+        {location?.city&&<div className="text-yellow-200 text-xs mt-2">📍 {location.city}</div>}
       </div>
-      {weeks.map((week, wi) => (
-        <div key={wi} className="grid grid-cols-7 gap-0.5 mb-0.5">
-          {week.map((day, di) => {
-            if (!day) return <div key={di} style={{ minHeight: "60px" }} />;
-            const dt      = new Date(year, month, day);
-            const isToday = dt.toDateString() === today.toDateString();
-            const isSel   = selected && dt.toDateString() === selected.toDateString();
-            const isUgadi = dt.toDateString() === ugadi.toDateString();
-            // ✅ Pass location into calcForDate for each cell
-            const p       = calcForDate(dt, location?.lat, location?.lng);
-            const isEk    = p.tithi === "ఏకాదశి";
-            const isPurn  = p.tithi === "పౌర్ణమి";
-            const isAma   = p.tithi === "అమావాస్య";
-
-            return (
-              <button key={di} onClick={() => onSelect(dt)}
-                className={`relative rounded-xl p-1 text-left transition-all hover:scale-[1.05] hover:shadow-md active:scale-95
-                  ${isSel    ? "ring-2 ring-orange-500 shadow-lg bg-orange-50 scale-[1.03]" : ""}
-                  ${isToday && !isSel ? "bg-amber-50 border-2 border-amber-400" : ""}
-                  ${di === 0 && !isSel && !isToday ? "bg-red-50" : ""}
-                  ${di === 6 && !isSel && !isToday ? "bg-violet-50" : ""}
-                  ${!isSel && !isToday && di !== 0 && di !== 6 ? "bg-white border border-gray-100 hover:border-amber-200" : ""}
-                `}
-                style={{ minHeight: "60px" }}>
-                {(isUgadi || isPurn || isAma || isEk) && (
-                  <div className={`absolute top-1 right-1 w-2 h-2 rounded-full
-                    ${isUgadi ? "bg-yellow-400" : isPurn ? "bg-blue-400" : isAma ? "bg-gray-500" : "bg-green-400"}`} />
-                )}
-                <div className="text-sm font-black leading-none mb-0.5"
-                  style={{ color: VARA_CLR[di] }}>{day}</div>
-                <div className="font-semibold leading-tight truncate"
-                  style={{ fontSize: "9px", color: p.pakshaS === "శు" ? "#1e40af" : "#6b21a8" }}>
-                  {p.pakshaS} {p.tithi}
-                </div>
-                <div className="text-gray-400 truncate" style={{ fontSize: "8px" }}>
-                  {p.nak}
-                </div>
-                {isUgadi && (
-                  <div className="truncate font-bold" style={{ fontSize: "8px", color: "#92400e" }}>
-                    ఉగాది
-                  </div>
-                )}
-                {isToday && (
-                  <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-orange-500" />
-                )}
-              </button>
-            );
-          })}
+      <div className="flex gap-3 px-4 mt-4">
+        <div className="flex-1 bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
+          <div className="text-2xl">🌅</div>
+          <div className="text-amber-800 text-xs font-bold mt-1">సూర్యోదయం</div>
+          <div className="text-amber-900 text-xl font-black mt-0.5">{p.sunrise}</div>
         </div>
-      ))}
-    </div>
-  );
-}
-
-// ══════════════════════════════════════════════
-// PDF — location-aware label in footer
-// ══════════════════════════════════════════════
-function triggerPDF(loc?: LocationProp) {
-  const months = allMonths();
-  const today  = new Date();
-  const VC     = ["#f59e0b","#3b82f6","#ef4444","#10b981","#8b5cf6","#ec4899","#6b7280"];
-  const locLabel = loc?.city ? `📍 ${loc.city}` : "";
-
-  let html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;700&display=swap');
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Noto Sans Telugu',sans-serif}
-.page{width:297mm;min-height:210mm;page-break-after:always;padding:6mm;background:#fff9f0}
-.cover{background:linear-gradient(135deg,#7c2d12,#c2410c,#d97706);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:210mm}
-.hdr{background:linear-gradient(135deg,#7c2d12,#c2410c,#d97706);color:white;padding:8px 14px;border-radius:10px;margin-bottom:6px}
-.hdr h2{font-size:15pt;font-weight:900}.hdr p{font-size:8pt;color:#fde68a}
-.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:3px}
-.wkh{text-align:center;padding:3px;font-weight:700;font-size:9pt;border-radius:5px}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.cell{border:0.5px solid #e5e7eb;border-radius:7px;padding:3px;min-height:27mm;background:white;position:relative}
-.cell.sun{background:#fff1f2}.cell.sat{background:#f5f3ff}
-.cell.tod{background:#fef9c3;border:2px solid #f97316}
-.cell.ugd{border:2px solid #f59e0b;background:#fef3c7}
-.cell.purn{border-left:3px solid #3b82f6}
-.cell.amav{border-left:3px solid #6b7280}
-.cell.ek{border-left:3px solid #22c55e}
-.cell.emp{border:none;background:transparent}
-.dn{font-size:12pt;font-weight:900;line-height:1;margin-bottom:1px}
-.ti{font-size:7.5pt;font-weight:700;line-height:1.3}
-.nk{font-size:6.5pt;color:#6b7280;line-height:1.3}
-.yo{font-size:6pt;color:#9ca3af;line-height:1.2}
-.rh{font-size:6pt;color:#dc2626;position:absolute;bottom:2px;left:3px}
-.dot{position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%}
-.foot{background:#7c2d12;color:#fde68a;font-size:7pt;text-align:center;padding:3px;border-radius:5px;margin-top:4px}
-@media print{.page{page-break-after:always}}
-</style></head><body>`;
-
-  html += `<div class="cover"><div style="text-align:center">
-<div style="font-size:28pt;font-weight:900;color:#fde68a">వాజసనేయీ సంధ్యావందనం</div>
-<div style="font-size:18pt;color:white;margin-top:10px">పంచాంగం కేలండర్ 2026 – 2028</div>
-<div style="font-size:13pt;color:#fed7aa;margin-top:10px">మార్చి 2026 నుండి ఏప్రిల్ 2028 వరకు</div>
-${locLabel ? `<div style="font-size:12pt;color:#fde68a;margin-top:6px">${locLabel}</div>` : ""}
-<div style="font-size:11pt;color:#fde68a;margin-top:10px">సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి</div>
-<div style="margin-top:20px;font-size:10pt;color:#fed7aa">
-  <span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:8px;margin:4px">🔵 పౌర్ణమి</span>
-  <span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:8px;margin:4px">⚫ అమావాస్య</span>
-  <span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:8px;margin:4px">🟢 ఏకాదశి</span>
-  <span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:8px;margin:4px">🟡 ఉగాది</span>
-</div>
-<div style="font-size:9pt;color:#fcd34d;margin-top:24px">vajasaneyasandhya.vercel.app  |  సందీప్ మిరియాల</div>
-<div style="font-size:8pt;color:#fed7aa;margin-top:8px">* AI generated — DrikPanchang తో verify చేయండి</div>
-</div></div>`;
-
-  for (const { year, month } of months) {
-    const ugadi  = findUgadi(year);
-    const fDow   = new Date(year, month, 1).getDay();
-    const tot    = daysInMonth(year, month);
-    const samv   = getSamvatsara(new Date(year, month, 15));
-    const cells: (number|null)[] = [...Array(fDow).fill(null)];
-    for (let d = 1; d <= tot; d++) cells.push(d);
-    while (cells.length % 7 !== 0) cells.push(null);
-
-    html += `<div class="page">
-<div class="hdr"><h2>🗓️ ${MONTH_TE[month]} ${year}${locLabel ? `  ${locLabel}` : ""}</h2>
-<p>శ్రీ ${samv} నామ సంవత్సరం  |  వాజసనేయీ సంధ్యావందనం పంచాంగం</p></div>
-<div class="wk">`;
-    VARA_SHORT.forEach((v, i) => {
-      html += `<div class="wkh" style="color:${VC[i]}">${v}</div>`;
-    });
-    html += `</div><div class="grid">`;
-
-    cells.forEach((day, idx) => {
-      const di = idx % 7;
-      if (!day) { html += `<div class="cell emp"></div>`; return; }
-      const dt   = new Date(year, month, day);
-      // ✅ Pass location into calcForDate for PDF cells too
-      const p    = calcForDate(dt, loc?.lat, loc?.lng);
-      const isT  = dt.toDateString() === today.toDateString();
-      const isU  = dt.toDateString() === ugadi.toDateString();
-      const isEk = p.tithi === "ఏకాదశి";
-      const isPu = p.tithi === "పౌర్ణమి";
-      const isAm = p.tithi === "అమావాస్య";
-      const cls  = ["cell",
-        di===0?"sun":"", di===6?"sat":"",
-        isT?"tod":"", isU?"ugd":"",
-        !isU&&isPu?"purn":"", !isU&&isAm?"amav":"", !isU&&!isPu&&!isAm&&isEk?"ek":""
-      ].filter(Boolean).join(" ");
-      const dot  = isU  ? `<div class="dot" style="background:#f59e0b"></div>` :
-                   isPu ? `<div class="dot" style="background:#3b82f6"></div>` :
-                   isAm ? `<div class="dot" style="background:#6b7280"></div>` :
-                   isEk ? `<div class="dot" style="background:#22c55e"></div>` : "";
-      html += `<div class="${cls}">${dot}
-<div class="dn" style="color:${VC[di]}">${day}</div>
-<div class="ti" style="color:${p.pakshaS==="శు"?"#1e40af":"#6b21a8"}">${p.pakshaS} ${p.tithi}</div>
-<div class="nk">న: ${p.nak}</div>
-<div class="yo">యో: ${p.yoga}</div>
-${isU?`<div class="yo" style="color:#92400e;font-weight:700">🌸 ఉగాది</div>`:""}
-<div class="rh">రా: ${p.rahuKaal.split("-")[0]}</div>
-</div>`;
-    });
-
-    html += `</div>
-<div class="foot">శు=శుక్ల పక్షం | కృ=కృష్ణ పక్షం | న=నక్షత్రం | యో=యోగం | రా=రాహుకాలం ◆ * AI generated — verify చేయండి</div>
-</div>`;
-  }
-  html += `</body></html>`;
-
-  const win = window.open("", "_blank", "width=1400,height=900");
-  if (!win) { alert("Popup blocked — allow popups"); return; }
-  win.document.write(html);
-  win.document.close();
-  win.onload = () => { win.focus(); win.print(); };
-}
-
-// ══════════════════════════════════════════════
-// MAIN COMPONENT
-// ── KEY CHANGE: accepts location prop ─────────
-// ══════════════════════════════════════════════
-export default function PanchangaCalendar({
-  location,
-  agentMode = false,   
-}: {
-  location?: LocationProp;
-  agentMode?: boolean; 
-}){
-  const now = new Date();
-  const [year,    setYear]  = useState(now.getFullYear());
-  const [month,   setMonth] = useState(now.getMonth());
-  const [selected, setSel]  = useState<Date | null>(null);
-  const [pdfBusy,  setPDF]  = useState(false);
-  const goMonth = useCallback((dir: number) => {
-    let m = month + dir, y = year;
-    if (m > 11) { m = 0; y++; }
-    if (m < 0)  { m = 11; y--; }
-    if (y < CAL_START.year || (y === CAL_START.year && m < CAL_START.month)) return;
-    if (y > CAL_END.year   || (y === CAL_END.year   && m > CAL_END.month))   return;
-    setYear(y); setMonth(m);
-  }, [year, month]);
-
-  // ✅ Always use location in today's calculation
-  const todayP  = calcForDate(now, location?.lat, location?.lng);
-  const samv    = getSamvatsara(new Date(year, month, 15));
-  const isStart = year === CAL_START.year && month === CAL_START.month;
-  const isEnd   = year === CAL_END.year   && month === CAL_END.month;
-
-  return (
-    <div className="max-w-2xl mx-auto px-2 py-4 space-y-4">
-
-      {/* Header */}
-      <div className="rounded-3xl overflow-hidden shadow-xl"
-        style={{ background: "linear-gradient(135deg,#7c2d12,#c2410c,#d97706)" }}>
-        <div className="px-5 pt-5 pb-3 flex items-start justify-between">
-          <div>
-            <p className="text-amber-200 text-xs font-semibold"> శ్రీ యాజ్ఞవల్క్య  గురుభ్యో నమః</p>
-            <h1 className="text-white font-black text-xl mt-0.5">పంచాంగం కేలండర్</h1>
-            <p className="text-amber-200 text-xs mt-0.5">శ్రీ {samv} నామ సంవత్సరం</p>
-            <p className="text-amber-100/60 text-xs">మార్చి 2026 — ఏప్రిల్ 2028</p>
-            {/* ✅ Show active location in calendar header */}
-            {location && (
-              <p className="text-amber-300 text-xs mt-1">
-                📍 {location.city || `${location.lat.toFixed(2)}°, ${location.lng.toFixed(2)}°`}
-              </p>
-            )}
-          </div>
-          <button
-            onClick={() => { setPDF(true); setTimeout(() => { triggerPDF(location ?? undefined); setPDF(false); }, 100); }}
-            disabled={pdfBusy}
-            className="flex items-center gap-2 bg-white/20 hover:bg-white/30 text-white rounded-2xl px-4 py-2.5 text-sm font-bold transition hover:scale-105 disabled:opacity-50">
-            {pdfBusy ? "⏳" : "⬇️"} PDF
-          </button>
-        </div>
-        <div className="px-5 pb-4 flex items-center justify-between">
-          <button onClick={() => goMonth(-1)} disabled={isStart}
-            className="bg-white/20 hover:bg-white/30 disabled:opacity-30 text-white rounded-xl px-4 py-2 text-sm font-bold transition">◀</button>
-          <p className="text-white font-black text-xl">{MONTH_TE[month]} {year}</p>
-          <button onClick={() => goMonth(1)} disabled={isEnd}
-            className="bg-white/20 hover:bg-white/30 disabled:opacity-30 text-white rounded-xl px-4 py-2 text-sm font-bold transition">▶</button>
+        <div className="flex-1 bg-orange-50 border border-orange-200 rounded-2xl p-3 text-center">
+          <div className="text-2xl">🌇</div>
+          <div className="text-orange-800 text-xs font-bold mt-1">సూర్యాస్తమయం</div>
+          <div className="text-orange-900 text-xl font-black mt-0.5">{p.sunset}</div>
         </div>
       </div>
-
-      {/* Legend */}
-      <div className="flex flex-wrap gap-2 px-1">
-        {[
-          { dot:"bg-yellow-400", label:"ఉగాది" },
-          { dot:"bg-blue-400",   label:"పౌర్ణమి" },
-          { dot:"bg-gray-500",   label:"అమావాస్య" },
-          { dot:"bg-green-400",  label:"ఏకాదశి" },
-          { dot:"bg-orange-500", label:"ఈరోజు" },
-        ].map(l => (
-          <div key={l.label} className="flex items-center gap-1.5 bg-white rounded-full px-3 py-1 shadow-sm border border-gray-100">
-            <div className={`w-2.5 h-2.5 rounded-full ${l.dot}`} />
-            <span className="text-xs text-gray-600 font-medium">{l.label}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Calendar Grid */}
-      <div className="bg-white rounded-3xl shadow-lg p-3 border border-gray-100">
-        {/* ✅ Pass location into MonthGrid */}
-        <MonthGrid year={year} month={month} onSelect={setSel} selected={selected} location={location ?? null} />
-      </div>
-
-      {/* Today Quick View */}
-      <div className="bg-white rounded-3xl shadow-lg p-4 border border-gray-100">
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <h3 className="font-bold text-gray-800 text-sm">ఈరోజు సంక్షిప్తం</h3>
-            <p className="text-xs text-gray-400">
-              {now.toLocaleDateString("te-IN", { weekday:"long", day:"numeric", month:"long" })}
-            </p>
-          </div>
-          <div className="flex gap-2 flex-wrap">
-            <button onClick={() => downloadWhatsApp(now, location ?? null)}
-              className="text-xs text-green-700 font-semibold bg-green-50 border border-green-200 rounded-xl px-3 py-1.5 hover:bg-green-100 transition">
-               WhatsApp
-            </button>
-            <button onClick={() => downloadPoster(now, location ?? null)}
-              className="text-xs text-gray-600 font-semibold bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 hover:bg-gray-100 transition">
-              🖼️ పోస్టర్
-            </button>
-            <button onClick={() => setSel(now)}
-              className="text-xs text-amber-600 font-semibold bg-amber-50 rounded-xl px-3 py-1.5 hover:bg-amber-100 transition">
-              పూర్తి వివరాలు →
-            </button>
-          </div>
+      <div className="flex gap-3 px-4 mt-3">
+        <div className="flex-1 bg-purple-50 border border-purple-200 rounded-2xl p-3 text-center">
+          <div className="text-purple-700 text-xs font-bold">సూర్యరాశి</div>
+          <div className="text-purple-900 text-lg font-black mt-0.5">{p.sunRashi}</div>
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          {[
-            { label:"సంవత్సరం", value:`శ్రీ ${todayP.samvatsara}`,        bg:"bg-amber-50 text-amber-800"  },
-            { label:"తిధి",     value:`${todayP.pakshaS} ${todayP.tithi}`, bg:"bg-blue-50 text-blue-800"   },
-            { label:"నక్షత్రం", value:todayP.nak,                          bg:"bg-yellow-50 text-yellow-800"},
-            { label:"రాహుకాలం",value:todayP.rahuKaal,                      bg:"bg-red-50 text-red-800"     },
-          ].map(r => (
-            <div key={r.label} className={`rounded-2xl p-3 ${r.bg}`}>
-              <div className="text-xs opacity-60 font-medium">{r.label}</div>
-              <div className="text-sm font-bold mt-0.5 leading-snug">{r.value}</div>
+        <div className="flex-1 bg-purple-50 border border-purple-200 rounded-2xl p-3 text-center">
+          <div className="text-purple-700 text-xs font-bold">చంద్రరాశి</div>
+          <div className="text-purple-900 text-lg font-black mt-0.5">{p.moonRashi}</div>
+        </div>
+      </div>
+      <div className="px-4 mt-4">
+        <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">పంచాంగం అంగాలు</p>
+        <div className="grid grid-cols-2 gap-3">
+          {pancha.map((item,i)=>(
+            <div key={i} className={`rounded-2xl border p-3 ${item.bg}`}>
+              <div className={`text-xs font-bold ${item.lc}`}>{item.label}</div>
+              <div className={`text-lg font-black mt-0.5 ${item.vc}`}>{item.value}</div>
+              <div className={`text-xs mt-0.5 ${item.lc}`}>{item.sub}</div>
             </div>
           ))}
         </div>
       </div>
+      <div className="px-4 mt-4">
+        <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">ముహూర్తాలు</p>
+        <div className="space-y-2">
+          {muhu.map((m,i)=>(
+            <div key={i} className={`flex items-center justify-between rounded-2xl px-4 py-3 border ${m.good?"bg-green-50 border-green-200":"bg-red-50 border-red-200"}`}>
+              <span className={`font-bold text-sm ${m.good?"text-green-800":"text-red-800"}`}>{m.label}</span>
+              <span className={`font-semibold text-sm ${m.good?"text-green-900":"text-red-900"}`}>{m.value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="px-4 mt-4">
+        <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">అశుభ కాలాలు</p>
+        <div className="space-y-2">
+          {ashubha.map((a,i)=>(
+            <div key={i} className="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3">
+              <span className="font-bold text-sm text-gray-700">{a.label}</span>
+              <span className="font-semibold text-sm text-gray-900">{a.value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex gap-3 px-4 mt-5">
+        <button onClick={()=>downloadWhatsApp(now,location)} className="flex-1 bg-green-600 text-white font-black py-4 rounded-2xl text-base active:scale-95 transition-transform">💬 WhatsApp పంపండి</button>
+        <button onClick={()=>downloadPoster(now,location)} className="flex-1 bg-gray-800 text-white font-black py-4 rounded-2xl text-base active:scale-95 transition-transform">🖼️ పోస్టర్</button>
+      </div>
+      <div className="px-4 mt-3">
+        <button onClick={()=>onSelectDate(now)} className="w-full border-2 border-amber-400 text-amber-700 font-black py-3 rounded-2xl text-base active:scale-95 transition-transform">పూర్తి వివరాలు చూడండి →</button>
+      </div>
+    </div>
+  );
+}
 
-      {/* Popup — ✅ pass location */}
-      {selected && (
-        <PanchangaPopup
-          dt={selected}
-          onClose={() => setSel(null)}
-          location={location ?? null}
-        />
-      )}
+// ══════════════════════════════════════════════
+// CALENDAR TAB
+// ══════════════════════════════════════════════
+function CalendarView({year,month,onSelect,selected,location,onMonthChange}:{year:number;month:number;onSelect:(d:Date)=>void;selected:Date|null;location:LocationProp;onMonthChange:(dir:number)=>void;}){
+  const today=new Date(),ugadi=findUgadi(year);
+  const firstDow=new Date(year,month,1).getDay(),total=daysInMonth(year,month);
+  const cells:(number|null)[]=[...Array(firstDow).fill(null)];
+  for(let d=1;d<=total;d++)cells.push(d);while(cells.length%7!==0)cells.push(null);
+  const isStart=year===CAL_START.year&&month===CAL_START.month;
+  const isEnd=year===CAL_END.year&&month===CAL_END.month;
+  return(
+    <div className="pb-6">
+      <div className="flex items-center justify-between px-4 py-3 bg-white border-b border-gray-100">
+        <button onClick={()=>onMonthChange(-1)} disabled={isStart} className="w-10 h-10 rounded-xl border border-gray-200 flex items-center justify-center text-lg font-bold text-gray-700 disabled:opacity-30 active:scale-95">◀</button>
+        <span className="text-lg font-black text-gray-900">{MONTH_TE[month]} {year}</span>
+        <button onClick={()=>onMonthChange(1)} disabled={isEnd} className="w-10 h-10 rounded-xl border border-gray-200 flex items-center justify-center text-lg font-bold text-gray-700 disabled:opacity-30 active:scale-95">▶</button>
+      </div>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-2">
+        {[{c:"bg-blue-400",l:"పౌర్ణమి"},{c:"bg-gray-500",l:"అమావాస్య"},{c:"bg-green-500",l:"ఏకాదశి"},{c:"bg-yellow-400",l:"ఉగాది"},{c:"bg-orange-500",l:"ఈరోజు"}].map(item=>(
+          <div key={item.l} className="flex items-center gap-1.5">
+            <div className={`w-2.5 h-2.5 rounded-full ${item.c}`}/>
+            <span className="text-xs text-gray-600">{item.l}</span>
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 px-2">
+        {VARA_SHORT.map((v,i)=>(<div key={v} className="text-center py-1 text-xs font-black" style={{color:VARA_CLR[i]}}>{v}</div>))}
+      </div>
+      <div className="grid grid-cols-7 gap-0.5 px-2">
+        {cells.map((day,idx)=>{
+          const di=idx%7;if(!day)return<div key={idx} style={{minHeight:58}}/>;
+          const dt=new Date(year,month,day);
+          const isToday=dt.toDateString()===today.toDateString();
+          const isSel=selected&&dt.toDateString()===selected.toDateString();
+          const isUgadi=dt.toDateString()===ugadi.toDateString();
+          const p=calcForDate(dt,location?.lat,location?.lng);
+          const isPurn=p.tithi==="పౌర్ణమి",isAma=p.tithi==="అమావాస్య",isEk=p.tithi==="ఏకాదశి";
+          const dotColor=isUgadi?"#f59e0b":isPurn?"#3b82f6":isAma?"#6b7280":isEk?"#22c55e":"transparent";
+          let cellCls="relative rounded-xl p-1 text-left transition-all active:scale-95 ";
+          if(isSel)cellCls+="ring-2 ring-orange-500 bg-orange-50";
+          else if(isToday)cellCls+="bg-amber-50 border-2 border-amber-400";
+          else if(di===0)cellCls+="bg-red-50";else if(di===6)cellCls+="bg-violet-50";
+          else cellCls+="bg-white border border-gray-100";
+          return(
+            <button key={idx} onClick={()=>onSelect(dt)} className={cellCls} style={{minHeight:58}}>
+              {dotColor!=="transparent"&&<div className="absolute top-1 right-1 w-2 h-2 rounded-full" style={{background:dotColor}}/>}
+              <div className="text-sm font-black leading-none" style={{color:VARA_CLR[di]}}>{day}</div>
+              <div className="font-bold leading-tight truncate mt-0.5" style={{fontSize:"8px",color:p.pakshaS==="శు"?"#1e40af":"#6b21a8"}}>{p.pakshaS} {p.tithi}</div>
+              <div className="text-gray-400 truncate" style={{fontSize:"7px"}}>{p.nak}</div>
+              {isToday&&<div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-orange-500"/>}
+            </button>
+          );
+        })}
+      </div>
+      <div className="px-4 mt-4">
+        <button onClick={()=>triggerPDF(location??undefined)} className="w-full bg-amber-700 text-white font-black py-4 rounded-2xl text-base active:scale-95 transition-transform">⬇️ పూర్తి కేలండర్ PDF డౌన్లోడ్</button>
+      </div>
+    </div>
+  );
+}
 
-      <p className="text-center text-xs text-gray-300 pb-2">
-        తేదీ click చేయండి → పూర్తి పంచాంగం | * AI generated — DrikPanchang తో verify చేయండి
-      </p>
+// ══════════════════════════════════════════════
+// MAIN COMPONENT
+// ══════════════════════════════════════════════
+export default function PanchangaCalendar({location,agentMode=false}:{location?:LocationProp;agentMode?:boolean}){
+  const now=new Date();
+  const [tab,setTab]=useState<"today"|"cal">("today");
+  const [year,setYear]=useState(now.getFullYear());
+  const [month,setMonth]=useState(now.getMonth());
+  const [selected,setSel]=useState<Date|null>(null);
+  const goMonth=useCallback((dir:number)=>{
+    let m=month+dir,y=year;if(m>11){m=0;y++;}if(m<0){m=11;y--;}
+    if(y<CAL_START.year||(y===CAL_START.year&&m<CAL_START.month))return;
+    if(y>CAL_END.year||(y===CAL_END.year&&m>CAL_END.month))return;
+    setYear(y);setMonth(m);
+  },[year,month]);
+  const samv=getSamvatsara(new Date(year,month,15));
+  return(
+    <div className="max-w-md mx-auto bg-white min-h-screen">
+      <div className="px-4 pt-4 pb-3 flex items-center justify-between" style={{background:"#7c2d12"}}>
+        <div>
+          <div className="text-yellow-300 text-base font-black">పంచాంగం కేలండర్</div>
+          <div className="text-red-200 text-xs mt-0.5">వాజసనేయీ సంధ్యావందనం • శ్రీ {samv}</div>
+        </div>
+        {location?.city&&<div className="text-yellow-200 text-xs">📍 {location.city}</div>}
+      </div>
+      <div className="flex border-b border-gray-200 bg-white">
+        <button onClick={()=>setTab("today")} className={`flex-1 py-3 text-base font-black transition-colors ${tab==="today"?"text-amber-700 border-b-2 border-amber-600":"text-gray-500"}`}>☀️ ఈరోజు</button>
+        <button onClick={()=>setTab("cal")} className={`flex-1 py-3 text-base font-black transition-colors ${tab==="cal"?"text-amber-700 border-b-2 border-amber-600":"text-gray-500"}`}>📅 క్యాలెండర్</button>
+      </div>
+      {tab==="today"&&<TodayView location={location??null} onSelectDate={(d)=>setSel(d)}/>}
+      {tab==="cal"&&<CalendarView year={year} month={month} onSelect={(d)=>setSel(d)} selected={selected} location={location??null} onMonthChange={goMonth}/>}
+      <div className="text-center text-xs text-gray-400 py-3 border-t border-gray-100">శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః  &nbsp;|&nbsp; * AI generated — DrikPanchang తో verify చేయండి</div>
+      {selected&&<PanchangaPopup dt={selected} onClose={()=>setSel(null)} location={location??null}/>}
     </div>
   );
 }
