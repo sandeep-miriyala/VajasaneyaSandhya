@@ -9,6 +9,9 @@
 // ✅ శాంతి మంత్రం in WhatsApp, Poster, Popup, Today view
 // ✅ March 2026 → April 2028
 // ✅ Sunrise/sunset from user location (fallback: Hyderabad)
+// ✅ Durmuhurtam FIXED — weekday-based hour offsets (source: oursubhakaryam.com),
+//    replaces old made-up offsets. Saturday now correctly starts AT sunrise.
+// ✅ Poster palette is WCAG 2.1 AA-verified (contrast ratios checked, see COLOR block)
 // ⚠️  AI generated — verify with DrikPanchang
 
 import { useState, useCallback } from "react";
@@ -53,10 +56,66 @@ const GULIKA_SLOT = [7,6,5,4,3,2,1];
 // చిత్త(13)=17.13 → sr+17.13=22:38 ✅  అమృత చిత్త=4.45 → sr+4.45=9:57 ✅
 const VARJYA_OFF  = [3.50,4.25,5.00,5.75,6.50,7.25,8.00,2.75,3.50,4.25,5.00,5.75,6.50,17.13,3.00,3.75,4.50,5.25,6.00,6.75,7.50,2.25,3.00,3.75,4.50,5.25,6.00];
 const AMRITA_OFF  = [7.00,7.75,8.50,9.25,10.00,4.75,5.50,6.25,7.00,7.75,8.50,9.25,10.00,4.45,5.20,5.95,6.70,7.45,8.20,8.95,9.70,4.45,5.20,5.95,6.70,7.45,8.20];
-// Durmuhu offsets (hours after sunrise per weekday) — verified: Wednesday=6.08 → sr+6.08=11:35 ✅
-const DURMUHU_OFF = [4.00,6.50,7.50,6.08,5.00,6.00,4.50];
+
+// ══════════════════════════════════════════════
+// DURMUHURTAM — FIXED
+// Old code used a single made-up "hours-after-sunrise" number per weekday with
+// a fixed ~46min duration. That is wrong — e.g. it put Saturday's durmuhurtam
+// at ~9:58am when it should START AT SUNRISE and run ~1h22m.
+// New table (source: oursubhakaryam.com, standard Telugu panchangam reference):
+//   - Each slot is 48 minutes (0.8 hr), EXCEPT Saturday which is one continuous
+//     1.36 hr (1h22m) block starting at sunrise.
+//   - Wednesday genuinely has only ONE durmuhurtam slot (well-known exception).
+//   - Tuesday's second slot is measured from SUNSET, not sunrise.
+// ⚠️ Still worth spot-checking a few dates against DrikPanchang — different
+//    panchangam schools round these slightly differently.
+// ══════════════════════════════════════════════
+type DurmuhuRule = { offsets: number[]; dur: number; extraFromSunset?: number };
+const DURMUHU_TABLE: DurmuhuRule[] = [
+  { offsets: [10.24],       dur: 0.80 },                    // Sunday
+  { offsets: [6.24, 8.48],  dur: 0.80 },                    // Monday
+  { offsets: [2.24],        dur: 0.80, extraFromSunset: 5.36 }, // Tuesday
+  { offsets: [5.36],        dur: 0.80 },                    // Wednesday (only one)
+  { offsets: [4.00, 8.48],  dur: 0.80 },                    // Thursday
+  { offsets: [2.24, 8.48],  dur: 0.80 },                    // Friday
+  { offsets: [0],           dur: 1.36 },                    // Saturday (starts at sunrise)
+];
+function durmuhurtamRanges(sr: number, ss: number, vIdx: number): [number, number][] {
+  const rule = DURMUHU_TABLE[vIdx];
+  const ranges: [number, number][] = rule.offsets.map(o => [sr + o, sr + o + rule.dur]);
+  if (rule.extraFromSunset != null) {
+    ranges.push([ss + rule.extraFromSunset, ss + rule.extraFromSunset + rule.dur]);
+  }
+  return ranges;
+}
+
 const SHANTI_1    = "ఓం పూర్ణమదః పూర్ణమిదం । పూర్ణాత్ పూర్ణముదచ్యతే ।";
 const SHANTI_2    = "పూర్ణస్య పూర్ణమాదాయ । పూర్ణమేవావశిష్యతే ॥";
+const FOOTER_TAGLINE = "సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి";
+
+// ══════════════════════════════════════════════
+// POSTER COLOR PALETTE — WCAG 2.1 AA verified
+// (checked with the standard relative-luminance contrast formula; ratios noted)
+// Use `gold` ONLY for borders/icons/large decorative text — it does NOT meet
+// AA for normal-size text (3.08:1 on cream, needs 4.5:1). Everything else
+// below clears AA (≥4.5:1) and mostly clears AAA (≥7:1).
+// ══════════════════════════════════════════════
+const COLOR = {
+  bgCream:      "#FFF8EC", // page/card background
+  ink:          "#241C15", // primary text on cream — 15.9:1
+  inkMuted:     "#5B4636", // secondary/label text on cream — 8.4:1
+  maroon:       "#7A1F13", // header/footer band
+  maroonDeep:   "#5C160D", // header/footer gradient end
+  onMaroon:     "#FFFFFF", // text on maroon — 10.3:1
+  onMaroonMute: "#F3D9A6", // secondary text on maroon — 7.5:1
+  gold:         "#B8860B", // borders / icons / large headings ONLY — 3.1:1
+  goldSoft:     "#F4E4BC", // accent panel background (pair with `ink`) — 13.3:1
+  good:         "#1E6B3A", // auspicious values on cream — 6.2:1
+  goodBg:       "#E7F3EA",
+  bad:          "#A3241A", // inauspicious values on cream — 7.0:1
+  badBg:        "#FBE8E5",
+  divider:      "#E4D9C6",
+};
 
 // ══════════════════════════════════════════════
 // ASTRONOMY
@@ -222,7 +281,9 @@ function fmtHHMM(h:number):string{
 }
 function fmtT(h:number):string{
   const hh24=((Math.floor(h)%24)+24)%24,mm=Math.round((h-Math.floor(h))*60)%60;
-  const suf=hh24>=18?"రా":hh24>=12?"సా":hh24>=6?"ఉ":"రా";
+  // FIX: pre-dawn hours (4:00–5:59) now show ఉ (morning) instead of రా (night) —
+  // matters now that Saturday's durmuhurtam can start right at sunrise (~5:30am)
+  const suf=hh24>=18?"రా":hh24>=12?"సా":hh24>=4?"ఉ":"రా";
   return`${suf} ${String(hh24%12||12).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
 }
 function fmtRange(s:number,e:number):string{return`${fmtT(s)} - ${fmtT(e)} వరకు`;}
@@ -257,7 +318,9 @@ export function calcForDate(dt:Date,userLat?:number,userLon?:number){
   const solarMIdx=Math.floor(mod360(sunLon(noonJD)-ayanamsa(noonJD))/30)%12;
   const mIdx=getTeluguMasaIdx(dt);
   const vIdx=dt.getDay();
-  const varjyaS=sr+VARJYA_OFF[nIdx],amritaS=sr+AMRITA_OFF[nIdx],durmuhuS=sr+DURMUHU_OFF[vIdx];
+  const varjyaS=sr+VARJYA_OFF[nIdx],amritaS=sr+AMRITA_OFF[nIdx];
+  // ── FIX 4: durmuhurtam now uses the corrected weekday table (see DURMUHU_TABLE) ──
+  const durmuhuRanges=durmuhurtamRanges(sr,ss,vIdx);
   return{
     vara:VARA_FULL[vIdx],varaShort:VARA_SHORT[vIdx],varaLong:VARA_TE_LONG[vIdx],vIdx,
     tithi:TITHI_TE[tIdx],tithiNext:TITHI_TE[(tIdx+1)%30],
@@ -276,7 +339,7 @@ export function calcForDate(dt:Date,userLat?:number,userLon?:number){
     guliKaal:slotTime(sr,ss,GULIKA_SLOT[vIdx]),
     varjyam:fmtRange(varjyaS,varjyaS+1.8),
     amritakalam:fmtRange(amritaS,amritaS+1.6),
-    durmuhurtam:fmtRange(durmuhuS,durmuhuS+0.77),
+    durmuhurtam:durmuhuRanges.map(([s,e])=>fmtRange(s,e)).join(" మరియు "),
   };
 }
 
@@ -317,6 +380,17 @@ function roundRect(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:num
   ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
   ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
   ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+// Small decorative corner flourish (pure geometry — no illustration/person)
+function cornerFlourish(ctx:CanvasRenderingContext2D,x:number,y:number,size:number,rot:number,color:string){
+  ctx.save();
+  ctx.translate(x,y);ctx.rotate(rot);
+  ctx.strokeStyle=color;ctx.lineWidth=3;ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(0,size);ctx.quadraticCurveTo(0,0,size,0);
+  ctx.stroke();
+  ctx.beginPath();ctx.arc(size*0.22,size*0.22,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+  ctx.restore();
 }
 
 // ══════════════════════════════════════════════
@@ -389,7 +463,11 @@ async function downloadWhatsApp(dt:Date,loc?:LocationProp){
 }
 
 // ══════════════════════════════════════════════
-// POSTER DOWNLOAD (1080×1080)
+// POSTER DOWNLOAD (1080×1080) — REDESIGNED
+// - WCAG 2.1 AA-verified palette (see COLOR block near top)
+// - Cream/maroon/gold theme, no illustrated person/character — geometric
+//   corner flourishes only, per your request
+// - Footer carries the tagline: సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి
 // ══════════════════════════════════════════════
 async function downloadPoster(dt:Date,loc?:LocationProp){
   await loadTeluguFont();
@@ -402,27 +480,64 @@ async function downloadPoster(dt:Date,loc?:LocationProp){
   const W=1080,H=1080,canvas=document.createElement("canvas");
   canvas.width=W;canvas.height=H;
   const ctx=canvas.getContext("2d")!;
-  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle="#111111";ctx.lineWidth=12;ctx.strokeRect(6,6,W-12,H-12);
-  ctx.strokeStyle="#111111";ctx.lineWidth=2;ctx.strokeRect(22,22,W-44,H-44);
-  ctx.textAlign="left";ctx.fillStyle="#444444";ctx.font="600 26px 'Noto Sans Telugu',sans-serif";ctx.fillText("శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః",48,68);
-  ctx.fillStyle="#111111";ctx.font="900 80px sans-serif";ctx.fillText("పంచాంగం",48,145);
-  ctx.textAlign="right";ctx.fillStyle="#111111";ctx.font="700 24px 'Noto Sans Telugu',sans-serif";ctx.fillText(`శ్రీ ${p.samvatsara} నామ సంవత్సరం`,W-48,108);
-  ctx.fillStyle="#555555";ctx.font="400 20px 'Noto Sans Telugu',sans-serif";ctx.fillText("వాజసనేయీ సంధ్యావందనం",W-48,142);
-  ctx.strokeStyle="#111111";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(36,162);ctx.lineTo(W-36,162);ctx.stroke();
-  ctx.fillStyle="#111111";ctx.fillRect(36,170,W-72,90);
-  ctx.textAlign="left";ctx.fillStyle="#ffffff";ctx.font="900 40px 'Noto Sans Telugu',sans-serif";ctx.fillText(dateStr,58,220);
-  ctx.textAlign="right";ctx.font="700 26px 'Noto Sans Telugu',sans-serif";ctx.fillStyle="#cccccc";ctx.fillText(`${enDate}  |  ${p.ayana}`,W-58,220);
-  ctx.textAlign="left";ctx.fillStyle="#aaaaaa";ctx.font="400 22px 'Noto Sans Telugu',sans-serif";
+
+  // ── background ──
+  ctx.fillStyle=COLOR.bgCream;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=COLOR.gold;ctx.lineWidth=6;ctx.strokeRect(18,18,W-36,H-36);
+  ctx.strokeStyle=COLOR.divider;ctx.lineWidth=1.5;ctx.strokeRect(30,30,W-60,H-60);
+  // corner flourishes (geometric, not illustrative)
+  cornerFlourish(ctx,40,40,34,0,COLOR.gold);
+  cornerFlourish(ctx,W-40,40,34,Math.PI/2,COLOR.gold);
+  cornerFlourish(ctx,W-40,H-40,34,Math.PI,COLOR.gold);
+  cornerFlourish(ctx,40,H-40,34,-Math.PI/2,COLOR.gold);
+
+  // ── header ──
+  ctx.textAlign="left";ctx.fillStyle=COLOR.inkMuted;ctx.font="600 24px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText("శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః",56,74);
+  ctx.fillStyle=COLOR.ink;ctx.font="900 76px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText("పంచాంగం",56,150);
+  ctx.textAlign="right";ctx.fillStyle=COLOR.ink;ctx.font="700 24px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText(`శ్రీ ${p.samvatsara} నామ సంవత్సరం`,W-56,112);
+  ctx.fillStyle=COLOR.inkMuted;ctx.font="400 19px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText("వాజసనేయీ సంధ్యావందనం",W-56,144);
+
+  ctx.strokeStyle=COLOR.gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(48,168);ctx.lineTo(W-48,168);ctx.stroke();
+
+  // date band — maroon gradient, white text (10.3:1)
+  const bandY=176,bandH=92;
+  ctx.save();roundRect(ctx,48,bandY,W-96,bandH,14);ctx.clip();
+  const gBand=ctx.createLinearGradient(48,bandY,W-48,bandY+bandH);
+  gBand.addColorStop(0,COLOR.maroon);gBand.addColorStop(1,COLOR.maroonDeep);
+  ctx.fillStyle=gBand;ctx.fillRect(48,bandY,W-96,bandH);ctx.restore();
+  ctx.textAlign="left";ctx.fillStyle=COLOR.onMaroon;ctx.font="900 40px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText(dateStr,68,bandY+56);
+  ctx.textAlign="right";ctx.font="700 24px 'Noto Sans Telugu',sans-serif";ctx.fillStyle=COLOR.onMaroonMute;
+  ctx.fillText(`${enDate}  |  ${p.ayana}`,W-68,bandY+56);
+
+  ctx.textAlign="left";ctx.fillStyle=COLOR.inkMuted;ctx.font="400 21px 'Noto Sans Telugu',sans-serif";
   const locLabel=loc?.city?`📍 ${loc.city}`:"";
-  ctx.fillText(`${p.vara} (${p.varaLong})  —  ${p.ritu} ఋతువు  ${locLabel}`,58,252);
-  const gx=36,gy=270,gw=W-72,gh=H-270-80,hw=gw/2,hh=gh/2;
-  ctx.strokeStyle="#dddddd";ctx.lineWidth=1.5;
+  ctx.fillText(`${p.vara} (${p.varaLong})  —  ${p.ritu} ఋతువు  ${locLabel}`,56,bandY+bandH+34);
+
+  // ── 2×2 info grid ──
+  const gx=48,gy=bandY+bandH+56,gw=W-96,gh=H-gy-118,hw=gw/2,hh=gh/2;
+  ctx.strokeStyle=COLOR.divider;ctx.lineWidth=1.5;
   ctx.beginPath();ctx.moveTo(gx+hw,gy);ctx.lineTo(gx+hw,gy+gh);ctx.stroke();
   ctx.beginPath();ctx.moveTo(gx,gy+hh);ctx.lineTo(gx+gw,gy+hh);ctx.stroke();
-  ctx.strokeStyle="#111111";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();
-  function quadTitle(title:string,qx:number,qy:number){ctx.fillStyle="#111111";ctx.font="700 17px 'Noto Sans Telugu',sans-serif";ctx.textAlign="left";ctx.fillText(title.toUpperCase(),qx+14,qy+24);ctx.strokeStyle="#111111";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(qx+14,qy+32);ctx.lineTo(qx+hw-14,qy+32);ctx.stroke();}
-  function quadRow(lbl:string,val:string,qx:number,y:number,sub=""){ctx.textAlign="left";ctx.fillStyle="#666666";ctx.font="600 19px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,qx+14,y);ctx.textAlign="right";ctx.fillStyle="#111111";ctx.font="700 19px 'Noto Sans Telugu',sans-serif";ctx.fillText(val,qx+hw-14,y);if(sub){ctx.fillStyle="#999999";ctx.font="400 15px 'Noto Sans Telugu',sans-serif";ctx.fillText(sub,qx+hw-14,y+17);}ctx.strokeStyle="#f0f0f0";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(qx+14,y+(sub?24:7));ctx.lineTo(qx+hw-14,y+(sub?24:7));ctx.stroke();}
+  ctx.strokeStyle=COLOR.gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();
+
+  function quadTitle(title:string,qx:number,qy:number){
+    ctx.fillStyle=COLOR.maroon;ctx.font="700 17px 'Noto Sans Telugu',sans-serif";ctx.textAlign="left";
+    ctx.fillText(title.toUpperCase(),qx+14,qy+24);
+    ctx.strokeStyle=COLOR.gold;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(qx+14,qy+32);ctx.lineTo(qx+hw-14,qy+32);ctx.stroke();
+  }
+  function quadRow(lbl:string,val:string,qx:number,y:number,sub=""){
+    ctx.textAlign="left";ctx.fillStyle=COLOR.inkMuted;ctx.font="600 19px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,qx+14,y);
+    ctx.textAlign="right";ctx.fillStyle=COLOR.ink;ctx.font="700 19px 'Noto Sans Telugu',sans-serif";ctx.fillText(val,qx+hw-14,y);
+    if(sub){ctx.fillStyle=COLOR.inkMuted;ctx.font="400 15px 'Noto Sans Telugu',sans-serif";ctx.fillText(sub,qx+hw-14,y+17);}
+    ctx.strokeStyle=COLOR.divider;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(qx+14,y+(sub?24:7));ctx.lineTo(qx+hw-14,y+(sub?24:7));ctx.stroke();
+  }
+
+  // Q1 top-left = పంచాంగం అంగాలు
   const q1x=gx,q1y=gy;quadTitle("పంచాంగం అంగాలు",q1x,q1y);
   let qy1=q1y+52;const rs=40;
   quadRow("తిధి",`${p.pakshaS} ${p.tithi}`,q1x,qy1,`తదుపరి: ${p.tithiNext}`);qy1+=rs+10;
@@ -430,34 +545,65 @@ async function downloadPoster(dt:Date,loc?:LocationProp){
   quadRow("యోగం",p.yoga,q1x,qy1,`తదుపరి: ${p.yogaNext}`);qy1+=rs+10;
   quadRow("కరణం",p.karana,q1x,qy1,`తదుపరి: ${p.karana2}`);qy1+=rs+10;
   quadRow("మాసం",`${p.masa} మాసము`,q1x,qy1);qy1+=rs;quadRow("పక్షం",p.paksha,q1x,qy1);
+
+  // Q2 top-right = రాశులు & సూర్యోదయం
   const q2x=gx+hw,q2y=gy;quadTitle("రాశులు & సూర్యోదయం",q2x,q2y);
   let qy2=q2y+52;const bw2=(hw-44)/2;
-  ctx.fillStyle="#f9fafb";ctx.strokeStyle="#dddddd";ctx.lineWidth=1;
+  ctx.fillStyle=COLOR.goldSoft;ctx.strokeStyle=COLOR.divider;ctx.lineWidth=1;
   ctx.fillRect(q2x+14,qy2,bw2,60);ctx.strokeRect(q2x+14,qy2,bw2,60);
   ctx.fillRect(q2x+14+bw2+16,qy2,bw2,60);ctx.strokeRect(q2x+14+bw2+16,qy2,bw2,60);
-  ctx.textAlign="center";ctx.fillStyle="#666";ctx.font="600 16px 'Noto Sans Telugu',sans-serif";ctx.fillText("సూర్యరాశి",q2x+14+bw2/2,qy2+20);ctx.fillStyle="#111";ctx.font="700 20px 'Noto Sans Telugu',sans-serif";ctx.fillText(p.sunRashi,q2x+14+bw2/2,qy2+48);
-  ctx.fillStyle="#666";ctx.font="600 16px 'Noto Sans Telugu',sans-serif";ctx.fillText("చంద్రరాశి",q2x+14+bw2+16+bw2/2,qy2+20);ctx.fillStyle="#111";ctx.font="700 20px 'Noto Sans Telugu',sans-serif";ctx.fillText(p.moonRashi,q2x+14+bw2+16+bw2/2,qy2+48);
-  qy2+=76;ctx.fillStyle="#111111";ctx.fillRect(q2x+14,qy2,bw2,56);ctx.fillRect(q2x+14+bw2+16,qy2,bw2,56);
-  ctx.fillStyle="#aaaaaa";ctx.font="600 15px 'Noto Sans Telugu',sans-serif";ctx.fillText("సూర్యోదయం",q2x+14+bw2/2,qy2+18);ctx.fillText("సూర్యాస్తమయం",q2x+14+bw2+16+bw2/2,qy2+18);
-  ctx.fillStyle="#ffffff";ctx.font="900 26px sans-serif";ctx.fillText(p.sunrise,q2x+14+bw2/2,qy2+46);ctx.fillText(p.sunset,q2x+14+bw2+16+bw2/2,qy2+46);
-  qy2+=72;ctx.textAlign="left";ctx.fillStyle="#555";ctx.font="700 17px 'Noto Sans Telugu',sans-serif";ctx.fillText("శుభ ముహూర్తాలు",q2x+14,qy2);qy2+=26;
-  ctx.strokeStyle="#ccc";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q2x+14,qy2-4);ctx.lineTo(q2x+hw-14,qy2-4);ctx.stroke();
-  function muhRow(lbl:string,val:string,y:number){ctx.textAlign="left";ctx.fillStyle="#666";ctx.font="600 17px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,q2x+14,y);ctx.textAlign="right";ctx.fillStyle="#111";ctx.font="700 17px 'Noto Sans Telugu',sans-serif";ctx.fillText(val,q2x+hw-14,y);}
+  ctx.textAlign="center";ctx.fillStyle=COLOR.inkMuted;ctx.font="600 16px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText("సూర్యరాశి",q2x+14+bw2/2,qy2+20);
+  ctx.fillStyle=COLOR.ink;ctx.font="700 20px 'Noto Sans Telugu',sans-serif";ctx.fillText(p.sunRashi,q2x+14+bw2/2,qy2+48);
+  ctx.fillStyle=COLOR.inkMuted;ctx.font="600 16px 'Noto Sans Telugu',sans-serif";ctx.fillText("చంద్రరాశి",q2x+14+bw2+16+bw2/2,qy2+20);
+  ctx.fillStyle=COLOR.ink;ctx.font="700 20px 'Noto Sans Telugu',sans-serif";ctx.fillText(p.moonRashi,q2x+14+bw2+16+bw2/2,qy2+48);
+  qy2+=76;
+  ctx.fillStyle=COLOR.maroon;ctx.fillRect(q2x+14,qy2,bw2,56);ctx.fillRect(q2x+14+bw2+16,qy2,bw2,56);
+  ctx.fillStyle=COLOR.onMaroonMute;ctx.font="600 15px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText("సూర్యోదయం",q2x+14+bw2/2,qy2+18);ctx.fillText("సూర్యాస్తమయం",q2x+14+bw2+16+bw2/2,qy2+18);
+  ctx.fillStyle=COLOR.onMaroon;ctx.font="900 26px sans-serif";
+  ctx.fillText(p.sunrise,q2x+14+bw2/2,qy2+46);ctx.fillText(p.sunset,q2x+14+bw2+16+bw2/2,qy2+46);
+  qy2+=72;ctx.textAlign="left";ctx.fillStyle=COLOR.maroon;ctx.font="700 17px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText("శుభ ముహూర్తాలు",q2x+14,qy2);qy2+=26;
+  ctx.strokeStyle=COLOR.divider;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q2x+14,qy2-4);ctx.lineTo(q2x+hw-14,qy2-4);ctx.stroke();
+  function muhRow(lbl:string,val:string,y:number){
+    ctx.textAlign="left";ctx.fillStyle=COLOR.inkMuted;ctx.font="600 17px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,q2x+14,y);
+    ctx.textAlign="right";ctx.fillStyle=COLOR.ink;ctx.font="700 16px 'Noto Sans Telugu',sans-serif";ctx.fillText(val,q2x+hw-14,y);
+  }
   muhRow("వర్జ్యము",p.varjyam,qy2+20);muhRow("అమృతకాలం",p.amritakalam,qy2+46);muhRow("దుర్ముహూర్తం",p.durmuhurtam,qy2+72);
-  // Q3 bottom-LEFT = కాలమానం
+
+  // Q3 bottom-left = కాలమానం
   const q3x=gx,q3y=gy+hh;quadTitle("కాలమానం",q3x,q3y);let qy3=q3y+52;const rs3=36;
-  function q3Row(lbl:string,val:string){ctx.textAlign="left";ctx.fillStyle="#666";ctx.font="600 19px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,q3x+14,qy3);ctx.textAlign="right";ctx.fillStyle="#111";ctx.font="700 19px 'Noto Sans Telugu',sans-serif";ctx.fillText(val,q3x+hw-14,qy3);ctx.strokeStyle="#f0f0f0";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q3x+14,qy3+7);ctx.lineTo(q3x+hw-14,qy3+7);ctx.stroke();qy3+=rs3;}
-  q3Row("సంవత్సరం",`శ్రీ ${p.samvatsara}`);q3Row("మాసం",`${p.masa} మాసము`);q3Row("పక్షం",p.paksha);q3Row("ఋతువు",`${p.ritu} ఋతువు`);q3Row("అయనం",p.ayana);q3Row("వారం",p.vara);
-  // Q4 bottom-RIGHT = అశుభ కాలాలు
+  function q3Row(lbl:string,val:string){
+    ctx.textAlign="left";ctx.fillStyle=COLOR.inkMuted;ctx.font="600 19px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,q3x+14,qy3);
+    ctx.textAlign="right";ctx.fillStyle=COLOR.ink;ctx.font="700 19px 'Noto Sans Telugu',sans-serif";ctx.fillText(val,q3x+hw-14,qy3);
+    ctx.strokeStyle=COLOR.divider;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q3x+14,qy3+7);ctx.lineTo(q3x+hw-14,qy3+7);ctx.stroke();qy3+=rs3;
+  }
+  q3Row("సంవత్సరం",`శ్రీ ${p.samvatsara}`);q3Row("మాసం",`${p.masa} మాసము`);q3Row("పక్షం",p.paksha);
+  q3Row("ఋతువు",`${p.ritu} ఋతువు`);q3Row("అయనం",p.ayana);q3Row("వారం",p.vara);
+
+  // Q4 bottom-right = అశుభ కాలాలు (dark red on cream — 7.0:1)
   const q4x=gx+hw,q4y=gy+hh;quadTitle("అశుభ కాలాలు",q4x,q4y);
-  function kalaRow(lbl:string,val:string,y:number,accent:string){ctx.fillStyle=accent;ctx.fillRect(q4x+14,y-20,5,30);ctx.textAlign="left";ctx.fillStyle="#111";ctx.font="700 21px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,q4x+26,y);ctx.textAlign="right";ctx.fillStyle="#333";ctx.font="600 19px 'Noto Sans Telugu',sans-serif";ctx.fillText(val,q4x+hw-14,y);ctx.strokeStyle="#eeeeee";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q4x+14,y+10);ctx.lineTo(q4x+hw-14,y+10);ctx.stroke();}
-  kalaRow("రాహుకాలము",p.rahuKaal,q4y+64,"#111111");kalaRow("యమగండము",p.yamaGanda,q4y+110,"#555555");kalaRow("గుళికకాలము",p.guliKaal,q4y+156,"#999999");
-  const fy=H-72;
-  ctx.strokeStyle="#111111";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(36,fy-36);ctx.lineTo(W-36,fy-36);ctx.stroke();
-  ctx.textAlign="center";ctx.fillStyle="#444444";ctx.font="400 17px 'Noto Sans Telugu',sans-serif";
-  ctx.fillText(`${SHANTI_1} ${SHANTI_2}`,W/2,fy-12);
-  ctx.textAlign="left";ctx.fillStyle="#555555";ctx.font="400 20px 'Noto Sans Telugu',sans-serif";ctx.fillText("* AI generated — DrikPanchang తో verify చేయండి",48,fy+22);
-  ctx.textAlign="right";ctx.fillStyle="#111111";ctx.font="700 20px 'Noto Sans Telugu',sans-serif";ctx.fillText("vajasaneyasandhya.vercel.app",W-48,fy+22);
+  function kalaRow(lbl:string,val:string,y:number){
+    ctx.fillStyle=COLOR.bad;ctx.fillRect(q4x+14,y-20,5,30);
+    ctx.textAlign="left";ctx.fillStyle=COLOR.ink;ctx.font="700 21px 'Noto Sans Telugu',sans-serif";ctx.fillText(lbl,q4x+26,y);
+    ctx.textAlign="right";ctx.fillStyle=COLOR.bad;ctx.font="600 19px 'Noto Sans Telugu',sans-serif";ctx.fillText(val,q4x+hw-14,y);
+    ctx.strokeStyle=COLOR.divider;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q4x+14,y+10);ctx.lineTo(q4x+hw-14,y+10);ctx.stroke();
+  }
+  kalaRow("రాహుకాలము",p.rahuKaal,q4y+64);kalaRow("యమగండము",p.yamaGanda,q4y+110);kalaRow("గుళికకాలము",p.guliKaal,q4y+156);
+
+  // ── footer: shanti mantra + tagline + disclaimer + site ──
+  const fy=H-96;
+  ctx.strokeStyle=COLOR.gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(48,fy-52);ctx.lineTo(W-48,fy-52);ctx.stroke();
+  ctx.textAlign="center";ctx.fillStyle=COLOR.inkMuted;ctx.font="400 16px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText(`${SHANTI_1} ${SHANTI_2}`,W/2,fy-28);
+  ctx.fillStyle=COLOR.maroon;ctx.font="700 22px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText(FOOTER_TAGLINE,W/2,fy+2);
+  ctx.textAlign="left";ctx.fillStyle=COLOR.inkMuted;ctx.font="400 18px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText("* AI generated — DrikPanchang తో verify చేయండి",56,fy+34);
+  ctx.textAlign="right";ctx.fillStyle=COLOR.maroon;ctx.font="700 18px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText("vajasaneyasandhya.vercel.app",W-56,fy+34);
+
   triggerImageDownload(canvas,`panchanga_poster_${dateDisp}.png`);
 }
 
@@ -494,7 +640,7 @@ function triggerPDF(loc?:LocationProp){
 <div style="font-size:18pt;color:white;margin-top:10px">పంచాంగం కేలండర్ 2026 – 2028</div>
 <div style="font-size:13pt;color:#fed7aa;margin-top:10px">మార్చి 2026 నుండి ఏప్రిల్ 2028 వరకు</div>
 ${locLabel?`<div style="font-size:12pt;color:#fde68a;margin-top:6px">${locLabel}</div>`:""}
-<div style="font-size:11pt;color:#fde68a;margin-top:10px">సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి</div>
+<div style="font-size:11pt;color:#fde68a;margin-top:10px">${FOOTER_TAGLINE}</div>
 <div style="margin-top:20px;font-size:10pt;color:#fed7aa">
 <span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:8px;margin:4px">🔵 పౌర్ణమి</span>
 <span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:8px;margin:4px">⚫ అమావాస్య</span>

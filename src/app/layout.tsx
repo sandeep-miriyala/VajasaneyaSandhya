@@ -17,16 +17,19 @@ import GoogleAnalytics from "@/components/GoogleAnalytics";
 import SWRegister from "@/components/sw";
 const inter = Inter({ subsets: ["latin"] });
 
+const APP_NAME = "వాజసనేయీ సంధ్యావందనం";
+const APP_TAGLINE = "శుక్ల యజుర్వేద వాజసనేయీ సంధ్యావందనం";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://vajasaneyasandhya.vercel.app"),
+  applicationName: APP_NAME,
 
   title: {
-    default: "వాజసనేయీ సంధ్యావందనం | Vājasaneyī Sandhyāvandanam",
-    template: "%s | వాజసనేయీ సంధ్యావందనం",
+    default: `${APP_NAME} | Vājasaneyī Sandhyāvandanam`,
+    template: `%s | ${APP_NAME}`,
   },
 
-  description:
-    "శుక్ల యజుర్వేద వాజసనేయీ సంధ్యావందనం – పూర్తిగా ఆఫ్‌లైన్‌లో పనిచేసే PWA అప్లికేషన్.",
+  description: `${APP_TAGLINE} – పూర్తిగా ఆఫ్‌లైన్‌లో పనిచేసే PWA అప్లికేషన్.`,
 
   keywords: [
     "వాజసనేయీ సంధ్యావందనం",
@@ -49,11 +52,10 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "వాజసనేయీ సంధ్యావందనం",
-    description:
-      "శుక్ల యజుర్వేద వాజసనేయీ సంధ్యావందనం – పూర్తిగా ఆఫ్‌లైన్‌లో పనిచేసే అప్లికేషన్.",
+    title: APP_NAME,
+    description: `${APP_TAGLINE} – పూర్తిగా ఆఫ్‌లైన్‌లో పనిచేసే అప్లికేషన్.`,
     url: "https://vajasaneyasandhya.vercel.app",
-    siteName: "వాజసనేయీ సంధ్యావందనం",
+    siteName: APP_NAME,
     locale: "te_IN",
     type: "website",
     images: [
@@ -68,13 +70,18 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "వాజసనేయీ సంధ్యావందనం",
-    description:
-      "శుక్ల యజుర్వేద సంధ్యావందనం – పూర్తిగా ఆఫ్‌లైన్‌లో పనిచేసే అప్లికేషన్.",
+    title: APP_NAME,
+    description: `${APP_TAGLINE} – పూర్తిగా ఆఫ్‌లైన్‌లో పనిచేసే అప్లికేషన్.`,
     images: ["/og-image.png"],
   },
 
   manifest: "/manifest.json",
+
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: APP_NAME,
+  },
 
   icons: {
     icon: "/favicon.ico",
