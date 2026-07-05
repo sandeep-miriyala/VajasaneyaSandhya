@@ -367,6 +367,25 @@ async function loadTeluguFont():Promise<void>{
     await face.load();document.fonts.add(face);await document.fonts.ready;
   }catch{}
 }
+// Loads an <img> from /public (or any same-origin/CORS-ok URL). Resolves null
+// on failure instead of throwing, so a missing banner never breaks the poster.
+function loadImage(src:string):Promise<HTMLImageElement|null>{
+  return new Promise((resolve)=>{
+    const img=new Image();
+    img.crossOrigin="anonymous";
+    img.onload=()=>resolve(img);
+    img.onerror=()=>resolve(null);
+    img.src=src;
+  });
+}
+// Draws `img` scaled to fit inside maxW×maxH (aspect preserved), centered
+// horizontally at x..x+maxW, top-aligned at y. Returns the drawn height.
+function drawImageFit(ctx:CanvasRenderingContext2D,img:HTMLImageElement,x:number,y:number,maxW:number,maxH:number):number{
+  const scale=Math.min(maxW/img.width,maxH/img.height);
+  const w=img.width*scale,h=img.height*scale;
+  ctx.drawImage(img,x+(maxW-w)/2,y,w,h);
+  return h;
+}
 function triggerImageDownload(canvas:HTMLCanvasElement,filename:string){
   canvas.toBlob((blob)=>{
     if(!blob)return;
@@ -469,6 +488,20 @@ async function downloadWhatsApp(dt:Date,loc?:LocationProp){
 //   corner flourishes only, per your request
 // - Footer carries the tagline: సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి
 // ══════════════════════════════════════════════
+// Yajnavalkya prayer — shown in its own panel on the poster, split at the
+// "|" pada markers already in the text so each half-verse gets its own line.
+const PRAYER_TITLE = "శ్రీ యాజ్ఞవల్క్య షోడశ నామ స్తోత్రమ్";
+const PRAYER_LINES = [
+  "ఓం వందేహం మంగళాత్మానం భాస్వంతం వేద విగ్రహమ్ |",
+  "యాజ్ఞవల్క్యం మునిశ్రేష్ఠం జిష్ణుం హరిహర ప్రభుమ్ ||",
+  "జితేంద్రియం జితక్రోధం సదాధ్యాన పరాయణం |",
+  "ఆనందనిలయం వందే యోగానంద మునీశ్వరమ్ ||",
+  "ఏవం ద్వాదశ నామాని త్రిసంధ్యా యః పఠేన్నరః |",
+  "యోగీశ్వర ప్రసాదేన విద్యావాన్ ధనవాన్ భవేత్ ||",
+  "ఓం శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః |",
+  "కణ్వ కాత్యాయనాది మహర్షిభ్యో నమః ||",
+];
+
 async function downloadPoster(dt:Date,loc?:LocationProp){
   await loadTeluguFont();
   const p=calcForDate(dt,loc?.lat,loc?.lng);
@@ -477,7 +510,34 @@ async function downloadPoster(dt:Date,loc?:LocationProp){
   const dateStr=`${dt.getDate()} ${MONTH_TE[dt.getMonth()]} ${yyyy}${isUgadi?" — ఉగాది":""}`;
   const enDate=dt.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
   const dateDisp=`${dd}-${mmn}-${yyyy}`;
-  const W=1080,H=1080,canvas=document.createElement("canvas");
+  const W=1080;
+
+  // ── assets: logo (top-right of header) + banner (bottom) ──
+  // Put your files in /public and adjust these two paths if named differently.
+  // Both fail gracefully (poster still renders fine if either is missing).
+  const logo=await loadImage("/logo.png");
+  const bannerMaxW=W-96;
+  const banner=await loadImage("/sandhya-vandanam-banner.png");
+  const bannerH=banner?Math.round(banner.height*(bannerMaxW/banner.width)):0;
+
+  // ── top-down layout math (compute all heights BEFORE creating the canvas) ──
+  const bandY=176,bandH=92;
+  const gx=48,gy=bandY+bandH+56,gw=W-96;
+  const gh=560; // fixed grid height — independent of banner/prayer/logo presence
+  const hw=gw/2,hh=gh/2;
+  const gridBottom=gy+gh;
+
+  const prayerY=gridBottom+28;
+  const prayerLineH=32,prayerPadTop=48,prayerPadBottom=22;
+  const prayerH=prayerPadTop+PRAYER_LINES.length*prayerLineH+prayerPadBottom;
+  const prayerBottom=prayerY+prayerH;
+
+  const bannerY=prayerBottom+28;
+  const contentBottom=banner?(bannerY+bannerH):prayerBottom;
+  const footerTextY=contentBottom+52; // baseline for disclaimer + site line
+  const H=footerTextY+40; // bottom margin
+
+  const canvas=document.createElement("canvas");
   canvas.width=W;canvas.height=H;
   const ctx=canvas.getContext("2d")!;
 
@@ -496,15 +556,26 @@ async function downloadPoster(dt:Date,loc?:LocationProp){
   ctx.fillText("శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః",56,74);
   ctx.fillStyle=COLOR.ink;ctx.font="900 76px 'Noto Sans Telugu',sans-serif";
   ctx.fillText("పంచాంగం",56,150);
+
+  // logo (top-right) — falls back to plain text-only header if not found
+  const logoSize=64;
+  const textRightEdge=logo?(W-56-logoSize-16):(W-56);
+  if(logo){
+    ctx.save();
+    roundRect(ctx,W-56-logoSize,24,logoSize,logoSize,12);ctx.clip();
+    ctx.drawImage(logo,W-56-logoSize,24,logoSize,logoSize);
+    ctx.restore();
+    ctx.strokeStyle=COLOR.gold;ctx.lineWidth=2;
+    roundRect(ctx,W-56-logoSize,24,logoSize,logoSize,12);ctx.stroke();
+  }
   ctx.textAlign="right";ctx.fillStyle=COLOR.ink;ctx.font="700 24px 'Noto Sans Telugu',sans-serif";
-  ctx.fillText(`శ్రీ ${p.samvatsara} నామ సంవత్సరం`,W-56,112);
+  ctx.fillText(`శ్రీ ${p.samvatsara} నామ సంవత్సరం`,textRightEdge,44);
   ctx.fillStyle=COLOR.inkMuted;ctx.font="400 19px 'Noto Sans Telugu',sans-serif";
-  ctx.fillText("వాజసనేయీ సంధ్యావందనం",W-56,144);
+  ctx.fillText("వాజసనేయీ సంధ్యావందనం",textRightEdge,72);
 
   ctx.strokeStyle=COLOR.gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(48,168);ctx.lineTo(W-48,168);ctx.stroke();
 
   // date band — maroon gradient, white text (10.3:1)
-  const bandY=176,bandH=92;
   ctx.save();roundRect(ctx,48,bandY,W-96,bandH,14);ctx.clip();
   const gBand=ctx.createLinearGradient(48,bandY,W-48,bandY+bandH);
   gBand.addColorStop(0,COLOR.maroon);gBand.addColorStop(1,COLOR.maroonDeep);
@@ -519,7 +590,6 @@ async function downloadPoster(dt:Date,loc?:LocationProp){
   ctx.fillText(`${p.vara} (${p.varaLong})  —  ${p.ritu} ఋతువు  ${locLabel}`,56,bandY+bandH+34);
 
   // ── 2×2 info grid ──
-  const gx=48,gy=bandY+bandH+56,gw=W-96,gh=H-gy-118,hw=gw/2,hh=gh/2;
   ctx.strokeStyle=COLOR.divider;ctx.lineWidth=1.5;
   ctx.beginPath();ctx.moveTo(gx+hw,gy);ctx.lineTo(gx+hw,gy+gh);ctx.stroke();
   ctx.beginPath();ctx.moveTo(gx,gy+hh);ctx.lineTo(gx+gw,gy+hh);ctx.stroke();
@@ -592,17 +662,31 @@ async function downloadPoster(dt:Date,loc?:LocationProp){
   }
   kalaRow("రాహుకాలము",p.rahuKaal,q4y+64);kalaRow("యమగండము",p.yamaGanda,q4y+110);kalaRow("గుళికకాలము",p.guliKaal,q4y+156);
 
-  // ── footer: shanti mantra + tagline + disclaimer + site ──
-  const fy=H-96;
-  ctx.strokeStyle=COLOR.gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(48,fy-52);ctx.lineTo(W-48,fy-52);ctx.stroke();
-  ctx.textAlign="center";ctx.fillStyle=COLOR.inkMuted;ctx.font="400 16px 'Noto Sans Telugu',sans-serif";
-  ctx.fillText(`${SHANTI_1} ${SHANTI_2}`,W/2,fy-28);
-  ctx.fillStyle=COLOR.maroon;ctx.font="700 22px 'Noto Sans Telugu',sans-serif";
-  ctx.fillText(FOOTER_TAGLINE,W/2,fy+2);
+  // ── యాజ్ఞవల్క్య ప్రార్థన panel ──
+  ctx.fillStyle=COLOR.goldSoft;
+  roundRect(ctx,gx,prayerY,gw,prayerH,14);ctx.fill();
+  ctx.strokeStyle=COLOR.gold;ctx.lineWidth=1.5;
+  roundRect(ctx,gx,prayerY,gw,prayerH,14);ctx.stroke();
+  ctx.textAlign="center";ctx.fillStyle=COLOR.maroon;ctx.font="700 24px 'Noto Sans Telugu',sans-serif";
+  ctx.fillText(PRAYER_TITLE,W/2,prayerY+38);
+  ctx.strokeStyle=COLOR.gold;ctx.lineWidth=1;ctx.beginPath();
+  ctx.moveTo(gx+80,prayerY+50);ctx.lineTo(gx+gw-80,prayerY+50);ctx.stroke();
+  ctx.fillStyle=COLOR.ink;ctx.font="500 20px 'Noto Sans Telugu',sans-serif";
+  PRAYER_LINES.forEach((line,i)=>{
+    ctx.fillText(line,W/2,prayerY+prayerPadTop+i*prayerLineH+16);
+  });
+
+  // ── banner image (if loaded) ──
+  if(banner){
+    ctx.strokeStyle=COLOR.gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(48,bannerY-16);ctx.lineTo(W-48,bannerY-16);ctx.stroke();
+    drawImageFit(ctx,banner,48,bannerY,bannerMaxW,bannerH);
+  }
+
+  // ── footer: disclaimer + site (always shown) ──
   ctx.textAlign="left";ctx.fillStyle=COLOR.inkMuted;ctx.font="400 18px 'Noto Sans Telugu',sans-serif";
-  ctx.fillText("* AI generated — DrikPanchang తో verify చేయండి",56,fy+34);
+  ctx.fillText("* AI generated — DrikPanchang తో verify చేయండి",56,footerTextY);
   ctx.textAlign="right";ctx.fillStyle=COLOR.maroon;ctx.font="700 18px 'Noto Sans Telugu',sans-serif";
-  ctx.fillText("vajasaneyasandhya.vercel.app",W-56,fy+34);
+  ctx.fillText("vajasaneyasandhya.vercel.app",W-56,footerTextY);
 
   triggerImageDownload(canvas,`panchanga_poster_${dateDisp}.png`);
 }
