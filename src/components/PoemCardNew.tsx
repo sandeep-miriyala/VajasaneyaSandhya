@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useMemo } from "react";
 
 import {
   Box,
@@ -110,6 +110,20 @@ export default function PoemCardNew({
     : authors;
 
   const voiceText = `${poem.title}\n${poem.content}`.trim();
+
+  // FIX: split the poem into its individual lines ONCE, up front, instead of
+  // relying on a single Typography with whiteSpace:"pre-line". Rendering
+  // each line as its own block guarantees a logical line never shares
+  // wrap-flow with the next one — see the note on the content block below
+  // for why that matters on mobile.
+  const contentLines = useMemo(
+    () =>
+      poem.content
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean),
+    [poem.content]
+  );
 
   useEffect(() => {
     return () => {
@@ -267,30 +281,50 @@ export default function PoemCardNew({
               }}
             />
 
-            <Typography
+            {/* FIX: each padyam line is its own Typography block, not one
+                blob with whiteSpace:"pre-line". Also textAlign is now
+                responsive — left on mobile (xs/sm), where a long line is
+                likely to wrap, and center once the screen is wide enough
+                (md+) that most lines fit on a single row. Centering a line
+                that has wrapped into two rows of different widths is what
+                made rows look misaligned/out of order before — each wrapped
+                row was centering independently. */}
+            <Box
               sx={{
-                whiteSpace: "pre-line",
-                fontSize: {
-                  xs: "1.05rem",
-                  sm: "1.18rem",
-                  md: "1.25rem",
-                },
-                lineHeight: {
-                  xs: 2.6,
-                  sm: 2.3,
-                },
-                color: POSTER_COLOR.ink,
-                fontFamily: "'Noto Serif Telugu', serif",
-                px: { xs: 0, sm: 2 },
+                textAlign: { xs: "left", sm: "left", md: "center" },
               }}
             >
-              {poem.content}
-            </Typography>
+              {contentLines.map((line, i) => (
+                <Typography
+                  key={i}
+                  sx={{
+                    fontSize: {
+                      xs: "1.05rem",
+                      sm: "1.18rem",
+                      md: "1.25rem",
+                    },
+                    lineHeight: {
+                      xs: 1.9,
+                      sm: 1.85,
+                      md: 2.3,
+                    },
+                    color: POSTER_COLOR.ink,
+                    fontFamily: "'Noto Serif Telugu', serif",
+                    px: { xs: 0, sm: 2 },
+                    mb: i === contentLines.length - 1 ? 0 : { xs: 0.5, sm: 0.75, md: 1 },
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  {line}
+                </Typography>
+              ))}
+            </Box>
 
             {(authorText || poetryName) && (
               <Box
                 sx={{
                   mt: { xs: 2.5, sm: 3.5 },
+                  textAlign: "center",
                 }}
               >
 
