@@ -15,6 +15,10 @@ const SOCIAL_SIZE = 1080;
 const A4_WIDTH = 2480;
 const A4_HEIGHT = 3508;
 
+// Temple teal — same tokens as PoemCardNew.tsx / poemPoster.ts
+const POSTER_BG = "#F0F7F5";
+const POSTER_BORDER = "#0F4C43";
+
 export default function ShareButtons({ targetRef }: Props) {
 
   /* 🔹 Shared Telugu Text */
@@ -35,7 +39,7 @@ export default function ShareButtons({ targetRef }: Props) {
       const isA4 = mode === "a4";
 
       const canvas = await html2canvas(targetRef.current, {
-        backgroundColor: "#ffffff",
+        backgroundColor: POSTER_BG, // was "#ffffff"
         scale: 2,
         useCORS: true,
         scrollX: 0,
@@ -58,7 +62,7 @@ export default function ShareButtons({ targetRef }: Props) {
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            background: "#ffffff",
+            background: POSTER_BG, // was "#ffffff"
           });
 
           Object.assign(body.style, {
@@ -73,6 +77,8 @@ export default function ShareButtons({ targetRef }: Props) {
             alignItems: "center",
             textAlign: "center",
             fontFamily: "var(--telugu-font-family)",
+            border: `2px solid ${POSTER_BORDER}`,
+            borderRadius: "12px",
           });
         },
       });
@@ -142,14 +148,14 @@ const shareOnX = async () => {
   return (
     <Stack direction="row" spacing={1}>
       <Tooltip title="వాట్సాప్ / టెలిగ్రామ్">
-        <IconButton color="success" onClick={share}>
+        <IconButton color="success" onClick={share} aria-label="వాట్సాప్‌లో పంచుకోండి">
           <WhatsAppIcon />
         </IconButton>
       </Tooltip>
 
 
       <Tooltip title="సోషల్ డౌన్‌లోడ్">
-        <IconButton color="secondary" onClick={() => download("social")}>
+        <IconButton color="secondary" onClick={() => download("social")} aria-label="పోస్టర్ డౌన్‌లోడ్ చేయండి">
           <DownloadIcon />
         </IconButton>
       </Tooltip>

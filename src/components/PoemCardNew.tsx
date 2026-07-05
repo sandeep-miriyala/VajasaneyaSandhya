@@ -36,6 +36,18 @@ type Props = {
   poetryName?: string;
 };
 
+// Temple teal — same WCAG-verified tokens as poemPoster.ts / ShareButtons.tsx.
+// Hardcoded (not theme.palette.*) on purpose: the poster capture must look
+// identical regardless of the app's light/dark mode or user theme settings.
+const POSTER_COLOR = {
+  bg: "#F0F7F5",       // page/card background — text 15.0:1 against ink
+  ink: "#0F241F",      // primary text
+  inkMuted: "#3D5A54", // secondary text (author line)
+  accent: "#0F4C43",   // title / divider bar — 9.1:1 on bg
+  bronze: "#8A5A2B",   // poetryName label (decorative accent)
+  border: "#0F4C43",
+};
+
 /* 🔊 Speaking Animation */
 function SpeakingBars() {
   return (
@@ -202,21 +214,35 @@ export default function PoemCardNew({
         }}
       >
 
-        {/* 📝 Poem */}
+        {/* 📝 Poem — this is the exact area html2canvas captures for the
+            share/poster image, so it's styled with fixed Temple teal colors
+            rather than theme.palette.* to keep the exported poster consistent
+            regardless of the app's light/dark mode. */}
         <Box
           ref={poemRef}
           data-poster-root
+          lang="te"
           sx={{
             textAlign: "center",
+            bgcolor: POSTER_COLOR.bg,
+            borderRadius: "12px",
+            p: { xs: 2, sm: 3 },
           }}
         >
 
-          <Box data-poster-body>
+          <Box
+            data-poster-body
+            sx={{
+              border: `2px solid ${POSTER_COLOR.border}`,
+              borderRadius: "10px",
+              p: { xs: 2, sm: 3 },
+            }}
+          >
 
             <Typography
               sx={{
                 fontWeight: 800,
-                color: "primary.main",
+                color: POSTER_COLOR.accent,
                 mb: 1.5,
                 fontFamily: "'Noto Serif Telugu', serif",
                 lineHeight: 1.45,
@@ -234,7 +260,7 @@ export default function PoemCardNew({
               sx={{
                 width: 32,
                 height: 3,
-                bgcolor: "secondary.light",
+                bgcolor: POSTER_COLOR.accent,
                 mx: "auto",
                 mb: { xs: 2, sm: 2.5 },
                 borderRadius: 2,
@@ -253,7 +279,7 @@ export default function PoemCardNew({
                   xs: 2.6,
                   sm: 2.3,
                 },
-                color: "text.primary",
+                color: POSTER_COLOR.ink,
                 fontFamily: "'Noto Serif Telugu', serif",
                 px: { xs: 0, sm: 2 },
               }}
@@ -276,7 +302,7 @@ export default function PoemCardNew({
                         xs: "0.82rem",
                         sm: "0.88rem",
                       },
-                      color: "text.secondary",
+                      color: POSTER_COLOR.inkMuted,
                     }}
                   >
                     — {authorText}
@@ -291,10 +317,7 @@ export default function PoemCardNew({
                       mt: 0.5,
                       letterSpacing: 1,
                       fontWeight: 700,
-                      color: alpha(
-                        theme.palette.text.secondary,
-                        0.45
-                      ),
+                      color: POSTER_COLOR.bronze,
                     }}
                   >
                     {poetryName}
@@ -335,6 +358,7 @@ export default function PoemCardNew({
                     ? <SpeakingBars />
                     : <VolumeUpRoundedIcon />
                 }
+                aria-label={isSpeaking ? "పద్యం చదవడం ఆపండి" : "పద్యం వినండి"}
                 sx={{
                   flex: 1,
                   borderRadius: "10px",
@@ -390,6 +414,7 @@ export default function PoemCardNew({
                 ? <ExpandLessRoundedIcon />
                 : <ExpandMoreRoundedIcon />
             }
+            aria-expanded={voiceOpen}
             sx={{
               borderRadius: "10px",
               py: { xs: 1.4, sm: 1.2 },
