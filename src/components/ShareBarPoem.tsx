@@ -19,6 +19,17 @@ const A4_HEIGHT = 3508;
 const POSTER_BG = "#F0F7F5";
 const POSTER_BORDER = "#0F4C43";
 
+// FIX: html2canvas renders its internal clone inside an iframe whose default
+// width is the ACTUAL device window width — not the 900px/1800px we force
+// onto root.style below. Since PoemCardNew.tsx now has textAlign switch at
+// the md breakpoint (900px in MUI's default theme), a phone user's capture
+// would otherwise evaluate at their real ~375px width and get the mobile
+// left-aligned style baked into the exported PNG, while a desktop user gets
+// the centered style — two different-looking posters for the same poem.
+// Forcing windowWidth here makes every export render at the md breakpoint
+// regardless of the device that triggered it.
+const CAPTURE_WINDOW_WIDTH = 1280;
+
 export default function ShareButtons({ targetRef }: Props) {
 
   /* 🔹 Shared Telugu Text */
@@ -44,6 +55,7 @@ export default function ShareButtons({ targetRef }: Props) {
         useCORS: true,
         scrollX: 0,
         scrollY: 0,
+        windowWidth: CAPTURE_WINDOW_WIDTH, // NEW — see comment above
 
         onclone: (_, doc) => {
           const root = doc.querySelector(
