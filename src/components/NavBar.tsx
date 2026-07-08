@@ -14,6 +14,7 @@ import {
   ChevronDown,
   MessageCircle,
   CheckCircle,
+  GraduationCap,
 } from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
@@ -34,14 +35,23 @@ const YOUR_TABS = [
   { key: "kshetrasankalpa",  label: "క్షేత్ర సంకల్పం", href: "/kshetrasankalpa",   icon: Clock    },
   { key: "QUIZ",             label: "పరీక్ష",          href: "/quiz",              icon: Sun      }];
 
+// నేర్చుకోండి (Learning) — కొత్త సెక్షన్. ఇది పెరుగుతూ ఉంటుంది కాబట్టి కొత్త
+// గైడ్‌లు చేర్చాలంటే ఇక్కడ ఒక్క లైన్ జోడిస్తే చాలు (దిగువ దానికి ప్రత్యేక
+// dropdown/mobile sub-view ఇప్పటికే ఏర్పాటు చేయబడింది).
+const LEARNING_TABS = [
+  { key: "panchangam-guide", label: "పంచాంగం లెక్కింపు", href: "/panchangamguide", icon: GraduationCap },
+  // ఇక్కడ మరిన్ని లెర్నింగ్ గైడ్‌లు చేర్చవచ్చు, ఉదా:
+  // { key: "sandhya-guide", label: "సంధ్యావందనం నేర్చుకోండి", href: "/sandhya-guide", icon: GraduationCap },
+];
+
 const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
 
 /* ─────────────────────────────────────────
    TYPES
 ───────────────────────────────────────── */
 
-type DropdownKey  = "your" | "rituals" | "general";
-type MobileView   = "main" | "your" | "rituals" | "general";
+type DropdownKey  = "your" | "rituals" | "general" | "learning";
+type MobileView   = "main" | "your" | "rituals" | "general" | "learning";
 
 /* ─────────────────────────────────────────
    COMPONENT
@@ -63,6 +73,7 @@ export default function NavBar() {
     your: false,
     rituals: false,
     general: false,
+    learning: false,
   });
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -70,7 +81,7 @@ export default function NavBar() {
   /* ── Outside-click: close all dropdowns ── */
   const handleClickOutside = useCallback((e: MouseEvent) => {
     if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-      setDropdowns({ your: false, rituals: false, general: false });
+      setDropdowns({ your: false, rituals: false, general: false, learning: false });
     }
   }, []);
 
@@ -83,15 +94,16 @@ export default function NavBar() {
   const toggleDropdown = useCallback(
     (key: DropdownKey) =>
       setDropdowns((prev) => ({
-        your:    key === "your"    ? !prev.your    : false,
-        rituals: key === "rituals" ? !prev.rituals : false,
-        general: key === "general" ? !prev.general : false,
+        your:     key === "your"     ? !prev.your     : false,
+        rituals:  key === "rituals"  ? !prev.rituals  : false,
+        general:  key === "general"  ? !prev.general  : false,
+        learning: key === "learning" ? !prev.learning : false,
       })),
     []
   );
 
   const closeAllDropdowns = () =>
-    setDropdowns({ your: false, rituals: false, general: false });
+    setDropdowns({ your: false, rituals: false, general: false, learning: false });
 
   const closeMobileMenu = () => {
     setMobileOpen(false);
@@ -215,6 +227,27 @@ export default function NavBar() {
             ))}
           </DesktopDropdown>
 
+          {/* నేర్చుకోండి (Learning) dropdown — కొత్తది, పెరుగుతుంది */}
+          <DesktopDropdown
+            label="నేర్చుకోండి"
+            icon={<GraduationCap size={18} />}
+            open={dropdowns.learning}
+            onToggle={() => toggleDropdown("learning")}
+            buttonTestId="nav-learning-menu-button"
+          >
+            {LEARNING_TABS.map((tab) => (
+              <Link
+                key={tab.key}
+                href={tab.href}
+                onClick={closeAllDropdowns}
+                className="dropdown-link p-3 flex items-center gap-2"
+              >
+                <tab.icon size={16} />
+                {tab.label}
+              </Link>
+            ))}
+          </DesktopDropdown>
+
           {/* E2E Testing 
           <Link
             href="/selftest"
@@ -262,13 +295,13 @@ export default function NavBar() {
                 ఆరంభం
               </Link>
 
-              {(["your", "rituals", "general"] as const).map((view) => (
+              {(["your", "rituals", "general", "learning"] as const).map((view) => (
                 <button
                   key={view}
                   className="mobile-menu-item p-4 w-full text-left"
                   onClick={() => setMobileView(view)}
                 >
-                  {{ your: "మీవి", rituals: "సంధ్యావందనం", general: "సాధారణ మంత్రాలు" }[view]} →
+                  {{ your: "మీవి", rituals: "సంధ్యావందనం", general: "సాధారణ మంత్రాలు", learning: "నేర్చుకోండి" }[view]} →
                 </button>
               ))}
              
@@ -330,6 +363,23 @@ export default function NavBar() {
                   className="mobile-menu-item p-4 border-b"
                 >
                   {shuklaYajurveda[k].title}
+                </Link>
+              ))}
+            </MobileSubView>
+          )}
+
+          {/* నేర్చుకోండి sub-view — కొత్తది, పెరుగుతుంది */}
+          {mobileView === "learning" && (
+            <MobileSubView title="నేర్చుకోండి" onBack={() => setMobileView("main")}>
+              {LEARNING_TABS.map((tab) => (
+                <Link
+                  key={tab.key}
+                  href={tab.href}
+                  onClick={closeMobileMenu}
+                  className="mobile-menu-item p-4 border-b flex items-center gap-2"
+                >
+                  <tab.icon size={16} />
+                  {tab.label}
                 </Link>
               ))}
             </MobileSubView>
