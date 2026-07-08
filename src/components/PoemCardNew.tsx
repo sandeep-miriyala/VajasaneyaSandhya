@@ -253,7 +253,12 @@ export default function PoemCardNew({
             }}
           >
 
+            {/* data-poster-title: lets ShareButtons.tsx apply poster-only
+                font sizes in html2canvas's onclone, independent of these
+                live/responsive rem values (which are tuned for in-app
+                reading on screen, not for a poster viewed at a glance). */}
             <Typography
+              data-poster-title
               sx={{
                 fontWeight: 800,
                 color: POSTER_COLOR.accent,
@@ -297,6 +302,7 @@ export default function PoemCardNew({
               {contentLines.map((line, i) => (
                 <Typography
                   key={i}
+                  data-poster-line
                   sx={{
                     fontSize: {
                       xs: "1.05rem",

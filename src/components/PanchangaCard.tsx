@@ -326,6 +326,7 @@ export function calcForDate(dt:Date,userLat?:number,userLon?:number){
     tithi:TITHI_TE[tIdx],tithiNext:TITHI_TE[(tIdx+1)%30],
     tithiEnd:endTimeStr(((12-(diff%12))/12)*23.6),
     paksha:tIdx<15?"శుక్ల పక్షం":"కృష్ణ పక్షం",pakshaS:tIdx<15?"శు":"కృ",
+    pakshaFull:tIdx<15?"శుక్ల":"కృష్ణ", // spelled-out — used on the poster instead of "శు"/"కృ"
     nak:NAK_TE[nIdx],nakNext:NAK_TE[(nIdx+1)%27],nakEnd:endTimeStr((1-(mL%(360/27))/(360/27))*0.93*24),
     yoga:YOGA_TE[yIdx],yogaNext:YOGA_TE[(yIdx+1)%27],
     karana:KARANA_TE[kIdx],karana2:KARANA_TE[(kIdx+1)%11],
@@ -463,7 +464,7 @@ async function downloadWhatsApp(dt:Date,loc?:LocationProp){
   }
   drawRow("అయనం / ఋతువు",`${p.ayana}, ${p.ritu} ఋతువు`);
   drawRow("మాసం / పక్షం",`${p.masa} మాసము, ${p.paksha}`);
-  drawRow("తిధి",`${p.pakshaS} ${p.tithi} — ${p.tithiEnd}`,p.tithiNext,true);
+  drawRow("తిధి",`${p.pakshaFull} ${p.tithi} — ${p.tithiEnd}`,p.tithiNext,true);
   drawRow("నక్షత్రం",`${p.nak} — ${p.nakEnd}`,p.nakNext);
   drawRow("యోగం",p.yoga,p.yogaNext);drawRow("కరణం",p.karana,p.karana2);
   drawRow("వర్జ్యము",p.varjyam,"",true);drawRow("అమృతకాలం",p.amritakalam);drawRow("దుర్ముహూర్తం",p.durmuhurtam);
@@ -490,8 +491,7 @@ async function downloadWhatsApp(dt:Date,loc?:LocationProp){
 // ══════════════════════════════════════════════
 // Yajnavalkya prayer — shown in its own panel on the poster, split at the
 // "|" pada markers already in the text so each half-verse gets its own line.
-const PRAYER_TITLE = "శ్రీ యాజ్ఞవల్క్య గురు ప్రార్థన ";
-
+const PRAYER_TITLE = "శ్రీ యాజ్ఞవల్క్య గురు ప్రార్థన";
 const PRAYER_LINES = [
   "ఓం వందేహం మంగళాత్మానం భాస్వంతం వేద విగ్రహమ్ |యాజ్ఞవల్క్యం మునిశ్రేష్ఠం జిష్ణుం హరిహర ప్రభుమ్ ||",
   "జితేంద్రియం జితక్రోధం సదాధ్యాన పరాయణం | ఆనందనిలయం వందే యోగానంద మునీశ్వరమ్ ||",
@@ -520,7 +520,11 @@ async function downloadPoster(dt:Date,loc?:LocationProp){
   // ── top-down layout math (compute all heights BEFORE creating the canvas) ──
   const bandY=176,bandH=92;
   const gx=48,gy=bandY+bandH+56,gw=W-96;
-  const gh=560; // fixed grid height — independent of banner/prayer/logo presence
+  // Q1 and Q2 content both run to ~319px tall (6 rows + sub-labels / rashi
+  // boxes + muhurta list) but the old gh=560 only gave each half 280px —
+  // that 39px shortfall is exactly why "పక్షం" overlapped "కాలమానం" in your
+  // screenshot. hh must be ≥ ~340 to clear it with breathing room.
+  const gh=680; // fixed grid height — independent of banner/prayer/logo presence
   const hw=gw/2,hh=gh/2;
   const gridBottom=gy+gh;
 
@@ -607,7 +611,7 @@ async function downloadPoster(dt:Date,loc?:LocationProp){
   // Q1 top-left = పంచాంగం అంగాలు
   const q1x=gx,q1y=gy;quadTitle("పంచాంగం అంగాలు",q1x,q1y);
   let qy1=q1y+52;const rs=40;
-  quadRow("తిధి",`${p.pakshaS} ${p.tithi}`,q1x,qy1,`తదుపరి: ${p.tithiNext}`);qy1+=rs+10;
+  quadRow("తిధి",`${p.pakshaFull} ${p.tithi}`,q1x,qy1,`తదుపరి: ${p.tithiNext}`);qy1+=rs+10;
   quadRow("నక్షత్రం",p.nak,q1x,qy1,`తదుపరి: ${p.nakNext}`);qy1+=rs+10;
   quadRow("యోగం",p.yoga,q1x,qy1,`తదుపరి: ${p.yogaNext}`);qy1+=rs+10;
   quadRow("కరణం",p.karana,q1x,qy1,`తదుపరి: ${p.karana2}`);qy1+=rs+10;

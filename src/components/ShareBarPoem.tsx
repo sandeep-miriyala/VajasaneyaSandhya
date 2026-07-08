@@ -19,15 +19,6 @@ const A4_HEIGHT = 3508;
 const POSTER_BG = "#F0F7F5";
 const POSTER_BORDER = "#0F4C43";
 
-// FIX: html2canvas renders its internal clone inside an iframe whose default
-// width is the ACTUAL device window width — not the 900px/1800px we force
-// onto root.style below. Since PoemCardNew.tsx now has textAlign switch at
-// the md breakpoint (900px in MUI's default theme), a phone user's capture
-// would otherwise evaluate at their real ~375px width and get the mobile
-// left-aligned style baked into the exported PNG, while a desktop user gets
-// the centered style — two different-looking posters for the same poem.
-// Forcing windowWidth here makes every export render at the md breakpoint
-// regardless of the device that triggered it.
 const CAPTURE_WINDOW_WIDTH = 1280;
 
 export default function ShareButtons({ targetRef }: Props) {
@@ -48,6 +39,8 @@ export default function ShareButtons({ targetRef }: Props) {
       }
 
       const isA4 = mode === "a4";
+      const targetWidth = isA4 ? A4_WIDTH : SOCIAL_SIZE;
+      const targetHeight = isA4 ? A4_HEIGHT : SOCIAL_SIZE;
 
       const canvas = await html2canvas(targetRef.current, {
         backgroundColor: POSTER_BG, // was "#ffffff"
@@ -55,7 +48,9 @@ export default function ShareButtons({ targetRef }: Props) {
         useCORS: true,
         scrollX: 0,
         scrollY: 0,
-        windowWidth: CAPTURE_WINDOW_WIDTH, // NEW — see comment above
+        width: targetWidth,
+        height: targetHeight,
+        windowWidth: CAPTURE_WINDOW_WIDTH, // see comment above
 
         onclone: (_, doc) => {
           const root = doc.querySelector(
@@ -68,30 +63,49 @@ export default function ShareButtons({ targetRef }: Props) {
 
           if (!root || !body) return;
 
+     
           Object.assign(root.style, {
-            width: isA4 ? `${A4_WIDTH}px` : `${SOCIAL_SIZE}px`,
-            height: isA4 ? `${A4_HEIGHT}px` : `${SOCIAL_SIZE}px`,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
+            width: `${targetWidth}px`,
+            height: `${targetHeight}px`,
+            boxSizing: "border-box",
             background: POSTER_BG, // was "#ffffff"
+         
+  
+            padding: isA4 ? "260px 0" : "100px 0",
           });
 
           Object.assign(body.style, {
-            width: "100%",
-            height: "100%",
-            maxWidth: isA4 ? "1800px" : "900px",
-            padding: isA4 ? "200px 180px" : "80px 72px",
+            width: isA4 ? "1800px" : "900px",
+            margin: "0 auto",
             boxSizing: "border-box",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            alignItems: "center",
+            
+            padding: isA4 ? "160px 140px" : "48px 36px",
             textAlign: "center",
             fontFamily: "var(--telugu-font-family)",
             border: `2px solid ${POSTER_BORDER}`,
             borderRadius: "12px",
           });
+
+         
+          const titleEl = doc.querySelector(
+            "[data-poster-title]"
+          ) as HTMLElement | null;
+
+          if (titleEl) {
+            Object.assign(titleEl.style, {
+              fontSize: isA4 ? "92px" : "40px",
+              lineHeight: "1.45",
+            });
+          }
+
+          doc
+            .querySelectorAll("[data-poster-line]")
+            .forEach((el) => {
+              Object.assign((el as HTMLElement).style, {
+                fontSize: isA4 ? "68px" : "30px",
+                lineHeight: isA4 ? "2.3" : "1.9",
+              });
+            });
         },
       });
 
