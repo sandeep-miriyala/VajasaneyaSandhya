@@ -40,6 +40,9 @@ const YOUR_TABS = [
 // dropdown/mobile sub-view ఇప్పటికే ఏర్పాటు చేయబడింది).
 const LEARNING_TABS = [
   { key: "panchangam-guide", label: "పంచాంగం లెక్కింపు", href: "/panchangamguide", icon: GraduationCap },
+ 
+   { key: "శతకాలమాల", label: "శతకాలమాల ", href: "/satakam", icon: GraduationCap },
+ 
   // ఇక్కడ మరిన్ని లెర్నింగ్ గైడ్‌లు చేర్చవచ్చు, ఉదా:
   // { key: "sandhya-guide", label: "సంధ్యావందనం నేర్చుకోండి", href: "/sandhya-guide", icon: GraduationCap },
 ];
