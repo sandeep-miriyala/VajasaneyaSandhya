@@ -120,7 +120,8 @@ export default function RootLayout({
           <InstallAppFab />
          
           <InstallAppPopup />
-          <ChatApp /> 
+         {/* <ChatApp /> */}
+             
           <NetworkStatus />
         </ClientProviders>
       </body>
