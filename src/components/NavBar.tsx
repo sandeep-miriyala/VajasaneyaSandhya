@@ -35,17 +35,11 @@ const YOUR_TABS = [
   { key: "kshetrasankalpa",  label: "క్షేత్ర సంకల్పం", href: "/kshetrasankalpa",   icon: Clock    },
   { key: "QUIZ",             label: "పరీక్ష",          href: "/quiz",              icon: Sun      }];
 
-// నేర్చుకోండి (Learning) — కొత్త సెక్షన్. ఇది పెరుగుతూ ఉంటుంది కాబట్టి కొత్త
-// గైడ్‌లు చేర్చాలంటే ఇక్కడ ఒక్క లైన్ జోడిస్తే చాలు (దిగువ దానికి ప్రత్యేక
-// dropdown/mobile sub-view ఇప్పటికే ఏర్పాటు చేయబడింది).
 const LEARNING_TABS = [
   { key: "panchangam-guide", label: "పంచాంగం లెక్కింపు", href: "/panchangamguide", icon: GraduationCap },
  
    { key: "శతకాలమాల", label: "శతకాలమాల ", href: "/satakam", icon: GraduationCap },
- 
-  // ఇక్కడ మరిన్ని లెర్నింగ్ గైడ్‌లు చేర్చవచ్చు, ఉదా:
-  // { key: "sandhya-guide", label: "సంధ్యావందనం నేర్చుకోండి", href: "/sandhya-guide", icon: GraduationCap },
-];
+ ];
 
 const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
 

@@ -77,7 +77,10 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
   };
 
   return (
-    <section className="mt-8 px-4 max-w-4xl mx-auto pb-20">
+    // pb-40 on mobile reserves room for BOTH fixed bars stacked at the bottom
+    // (this tab bar + the VedhaMantraRadio player above it). sm:pb-20 keeps the
+    // original spacing once the mobile tab bar disappears at the sm breakpoint.
+    <section className="mt-8 px-4 max-w-4xl mx-auto pb-40 sm:pb-20">
 
       {/* ================= DESKTOP / TABLET TABS ================= */}
       <div className="hidden sm:flex justify-center border-b mb-8">
@@ -159,9 +162,13 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
         </div>
       )}
 
-      {/* ================= MOBILE BOTTOM TABS ================= */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t shadow sm:hidden z-40">
-        <div className="flex justify-around py-2">
+      {/* ================= MOBILE BOTTOM TABS =================
+          Fixed h-16 (64px) height — VedhaMantraRadio's mini player is
+          positioned at "bottom-16" specifically to sit flush above this
+          bar. If this height ever changes, update VedhaMantraRadio's
+          "bottom-16" class to match. */}
+      <div className="fixed bottom-0 left-0 right-0 h-16 bg-white border-t shadow sm:hidden z-40 flex items-center">
+        <div className="flex justify-around w-full">
           {TABS.map(tab => (
             <button
               key={tab.key}
@@ -182,7 +189,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
 
       {/* ================= SLIDESHOW ================= */}
       {showSlideshow && (
-        <div className="fixed inset-0 bg-black bg-opacity-90 z-50 flex flex-col items-center justify-center">
+        <div className="fixed inset-0 bg-black bg-opacity-90 z-[60] flex flex-col items-center justify-center">
           <img
             src={CALENDAR_IMAGES[currentSlide].src}
             alt={CALENDAR_IMAGES[currentSlide].label}

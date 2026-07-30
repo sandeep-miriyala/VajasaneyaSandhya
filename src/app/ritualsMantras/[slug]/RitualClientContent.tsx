@@ -238,7 +238,7 @@ const GLOBAL_TEST_IMAGE = "/icons/logo.jpg";
         fontWeight: 500,
       }}
     >
-      🔊 శుద్ధ ఉచ్చారణ కోసం ఆడియో వినండి
+     శుద్ధ ఉచ్చారణ కోసం ఆడియో వినండి.
     </Typography>
   )}
 

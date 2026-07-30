@@ -215,9 +215,7 @@ export default function SandhyaBanner({ agent }: { agent: AgentResult }) {
         <Row label="వారం"      value={agent.vara}       />
       </div>
 
-      <p className="text-center text-xs text-gray-300 py-3">
-        * AI generated — DrikPanchang తో verify చేయండి.
-      </p>
+     
     </div>
   );
 }

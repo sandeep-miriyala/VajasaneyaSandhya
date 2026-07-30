@@ -5,10 +5,11 @@ import TabsSection from '@/components/TabsSection';
 import { Typography } from '@mui/material';
 import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import PanchangaCalendar from "@/components/PanchangaCard";
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Radio, Headphones } from 'lucide-react';
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
 import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
 import SandhyaBanner from "@/components/SandhyaBanner";
+import VedhaMantraRadio from "@/components/VedhaMantraRadio";
 
 type LocationData = { lat: number; lng: number; city?: string };
 const LOCATION_KEY = "vsv_location";
@@ -104,6 +105,25 @@ export default function HomePage() {
         </div>
       </header>
 
+      {/* ── Vedha Mantra Radio callout ── */}
+      <section
+        aria-label="వేద మంత్ర రేడియో పరిచయం"
+        className="mb-8 rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-[#fffaf3] to-orange-50 px-5 py-6 text-center"
+      >
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#4e342e] text-amber-100">
+          <Radio size={26} />
+        </div>
+        <h2 className="text-lg font-bold text-[#4e342e]">వేద మంత్ర రేడియో</h2>
+        <p className="mt-1.5 text-sm text-gray-600 max-w-md mx-auto">
+          ఒక్కసారి ప్లే నొక్కితే చాలు — ఉదయం, మధ్యాహ్నం, సాయంత్రం మంత్రాలు వరుసగా వినిపిస్తూనే ఉంటాయి.
+          మీ పనులు చేసుకుంటూ, రేడియో వినిపించుకుంటూ కొనసాగించండి.
+        </p>
+        <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700">
+          <Headphones size={14} />
+          స్క్రీన్ కింద ఎప్పుడూ అందుబాటులో ఉంటుంది
+        </div>
+      </section>
+
       {/* ── Tab toggle ── */}
       <div className="flex gap-1 rounded-2xl p-1 mb-5 border border-amber-200 bg-amber-50">
         <button
@@ -152,6 +172,9 @@ export default function HomePage() {
       <section aria-label="Sandhyavandanam steps" role="region">
         <TabsSection />
       </section>
+
+      {/* ── Persistent radio player (fixed to the bottom of the screen) ── */}
+      <VedhaMantraRadio />
 
     </main>
   );
