@@ -46,6 +46,8 @@ type AudioItem = {
 };
 
 const audioFiles: AudioItem[] = [
+   { file: 'శ్రీ యాజ్ఞవల్క్యు సుప్రభాత స్తోత్రం.mp3', label: 'శ్రీ యాజ్ఞవల్క్యు సుప్రభాత స్తోత్రం', category: 'common' },
+
   { file: '1-tejosi-eka-1.mp3', label: 'తేజోసి ఏక', category: 'morning' },
   { file: '1a-udityam-eka.mp3', label: 'ఉదిత్యం ఏక', category: 'morning' },
   { file: '1b-chitrandevanam-eka-1.mp3', label: 'చిత్రందేవానాం ఏక', category: 'morning' },
@@ -76,6 +78,7 @@ const audioFiles: AudioItem[] = [
   { file: 'deva-gatuvidah-eka.mp3', label: 'దేవ గాతువిదః ఏక', category: 'common' },
   { file: 'drupadadiva-eka-1.mp3', label: 'ద్రుపదాదివ ఏక', category: 'common' },
   { file: 'sumitriyana-eka-1.mp3', label: 'సుమిత్రియా న ఏక', category: 'common' },
+  
 ];
 
 const CATEGORY_META: Record<Category, { label: string; accent: string; soft: string; ring: string }> = {
