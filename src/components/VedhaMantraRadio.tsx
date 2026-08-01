@@ -47,7 +47,7 @@ type AudioItem = {
 
 const audioFiles: AudioItem[] = [
    { file: 'శ్రీ యాజ్ఞవల్క్యు సుప్రభాత స్తోత్రం.mp3', label: 'శ్రీ యాజ్ఞవల్క్యు సుప్రభాత స్తోత్రం', category: 'common' },
-
+  { file: 'శుక్ల యజుర్వేద పురుష సూక్తం.mp3', label: 'శుక్ల యజుర్వేద పురుష సూక్తం', category: 'common' },
   { file: '1-tejosi-eka-1.mp3', label: 'తేజోసి ఏక', category: 'morning' },
   { file: '1a-udityam-eka.mp3', label: 'ఉదిత్యం ఏక', category: 'morning' },
   { file: '1b-chitrandevanam-eka-1.mp3', label: 'చిత్రందేవానాం ఏక', category: 'morning' },
@@ -85,7 +85,7 @@ const CATEGORY_META: Record<Category, { label: string; accent: string; soft: str
   morning: { label: 'ఉదయం', accent: '#e8823a', soft: 'bg-orange-50 border-orange-200 text-orange-900', ring: '#e8823a' },
   noon: { label: 'మధ్యాహ్నం', accent: '#d99a1f', soft: 'bg-amber-50 border-amber-200 text-amber-900', ring: '#d99a1f' },
   evening: { label: 'సాయంత్రం', accent: '#b6501f', soft: 'bg-orange-100 border-orange-300 text-orange-950', ring: '#b6501f' },
-  common: { label: 'సాధారణ మంత్రాలు', accent: '#4e342e', soft: 'bg-[#f5ede7] border-[#d9c6ba] text-[#4e342e]', ring: '#4e342e' },
+  common: { label: 'మంత్రాలు', accent: '#4e342e', soft: 'bg-[#f5ede7] border-[#d9c6ba] text-[#4e342e]', ring: '#4e342e' },
 };
 
 const CATEGORY_ORDER: Category[] = ['morning', 'noon', 'evening', 'common'];
