@@ -37,7 +37,6 @@ const YOUR_TABS = [
 
 const LEARNING_TABS = [
   { key: "panchangam-guide", label: "పంచాంగం లెక్కింపు", href: "/panchangamguide", icon: GraduationCap },
- 
    { key: "శతకాలమాల", label: "శతకాలమాల ", href: "/satakam", icon: GraduationCap },
  ];
 

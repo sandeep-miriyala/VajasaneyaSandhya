@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { FiHome, FiDownload } from 'react-icons/fi';
+import { FiHome, FiCalendar, FiBookOpen } from 'react-icons/fi';
 import { FaUserTie } from 'react-icons/fa';
 
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
@@ -22,7 +22,7 @@ import type { AgentResult } from '@/lib/agents/usePanchangaAgent';
 
 /* ================= TYPES ================= */
 
-type TabName = 'home' | 'yagnavalkyaInfo' | 'calendar' | 'library'   | 'importantPersons';
+type TabName = 'home' | 'calendar' | 'library' | 'yagnavalkyaInfo' | 'importantPersons';
 type LibraryTab = 'audio' | 'books' | 'wallpapers';
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 type Props = {
@@ -30,13 +30,21 @@ type Props = {
   location?: LocationProp;
 };
 
-/* ================= TABS CONFIG ================= */
+/* ================= TABS CONFIG =================
+   Ordered to follow how someone actually moves through the app:
+   1. ఆరంభం          — start today's sandhyavandanam
+   2. క్యాలెండర్       — today's/monthly panchangam, the thing they check daily
+   3. గ్రంథాలయం        — audio/books/wallpapers reference material
+   4. యాజ్ఞవల్క్య       — background on the guru the practice is centered on
+   5. మహానుభావులు      — wider context: other important figures
+   Each tab now has a distinct icon (calendar vs library previously both
+   used FiDownload, which made them hard to tell apart in the tab bar). */
 
-const TABS: { key: TabName; label: string; icon:  React.ReactNode}[] = [
+const TABS: { key: TabName; label: string; icon: React.ReactNode }[] = [
   { key: 'home', label: 'ఆరంభం', icon: <FiHome /> },
+  { key: 'calendar', label: 'క్యాలెండర్', icon: <FiCalendar /> },
+  { key: 'library', label: 'గ్రంథాలయం', icon: <FiBookOpen /> },
   { key: 'yagnavalkyaInfo', label: 'యాజ్ఞవల్క్య', icon: <FaUserTie /> },
-  { key: 'library', label: 'గ్రంథాలయం', icon: <FiDownload /> },
-  { key: 'calendar', label: 'క్యాలెండర్', icon: <FiDownload /> },
   { key: 'importantPersons', label: 'మహానుభావులు', icon: <FaUserTie /> },
 ];
 
@@ -48,7 +56,7 @@ const TELUGU_MONTHS = [
 ];
 
 const CALENDAR_IMAGES = Array.from({ length: 12 }).map((_, i) => ({
-  src: `/icons/Calendar/${String(i + 1).padStart(2, '')}.png`,
+  src: `/icons/Calendar/${String(i + 1).padStart(2, '0')}.png`,
   label: `${TELUGU_MONTHS[i]} (నెల ${i + 1})`,
 }));
 
@@ -101,8 +109,6 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
 
       {/* ================= TAB CONTENT ================= */}
       {activeTab === 'home' && <StartSandhyavandanamButton showLogo />}
-      {activeTab === 'yagnavalkyaInfo' && <YagnavalkyaInfo />}
-      {activeTab === 'importantPersons' && <ImportantPersonsTab />}
 
       {activeTab === 'calendar' && (
         <>
@@ -161,6 +167,9 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
           {libraryTab === 'wallpapers' && <WallpapersSection />}
         </div>
       )}
+
+      {activeTab === 'yagnavalkyaInfo' && <YagnavalkyaInfo />}
+      {activeTab === 'importantPersons' && <ImportantPersonsTab />}
 
       {/* ================= MOBILE BOTTOM TABS =================
           Fixed h-16 (64px) height — VedhaMantraRadio's mini player is

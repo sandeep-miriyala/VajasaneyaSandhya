@@ -5,7 +5,7 @@ import TabsSection from '@/components/TabsSection';
 import { Typography } from '@mui/material';
 import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import PanchangaCalendar from "@/components/PanchangaCard";
-import { Sparkles, Radio, Headphones } from 'lucide-react';
+import { Radio } from 'lucide-react';
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
 import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
 import SandhyaBanner from "@/components/SandhyaBanner";
@@ -25,7 +25,9 @@ const ls = {
 export default function HomePage() {
   const [location,   setLocation]   = useState<LocationData | null>(null);
   const [locLoading, setLocLoading] = useState(false);
-  const [tab, setTab] = useState<'traditional' | 'agent'>('agent');
+  // Default view is the "today" agent card. Traditional panchangam is one
+  // click away instead of a second tab competing for attention up top.
+  const [showTraditional, setShowTraditional] = useState(false);
 
   useEffect(() => {
     const saved = ls.get(LOCATION_KEY) as LocationData | null;
@@ -53,13 +55,13 @@ export default function HomePage() {
     );
   }, []);
 
-  const agent   = usePanchangaAgent(location);
+  const agent = usePanchangaAgent(location);
 
   return (
     <main
       role="main"
       aria-labelledby="page-title"
-      className="max-w-3xl mx-auto mt-10 px-4 pb-16"
+      className="max-w-3xl mx-auto mt-10 px-4 pb-28"
       data-testid="home-aarambham-hero"
     >
       {/* ── Header ── */}
@@ -77,10 +79,8 @@ export default function HomePage() {
           సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
         </Typography>
 
-        {/* Location + Weather pill */}
-        <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
-
-          {/* Location button */}
+        {/* Location controls — single-line pills only */}
+        <div className="mt-3 flex items-center justify-center gap-3 flex-wrap">
           <button
             onClick={handleLocate}
             disabled={locLoading}
@@ -90,7 +90,6 @@ export default function HomePage() {
             {locLoading ? "⏳ వస్తున్నాం..." : "📍 నా స్థానం"}
           </button>
 
-          {/* City name */}
           {location && (
             <span className="text-sm text-gray-500">
               📌 {location.city
@@ -98,67 +97,37 @@ export default function HomePage() {
                 : `${location.lat.toFixed(2)}°, ${location.lng.toFixed(2)}°`}
             </span>
           )}
+        </div>
 
-          {/* A2A combined — SandhyaAgent + WeatherAgent */}
+        {/* Weather + Sandhya advice — its own row, since it carries two lines
+            of content and would break alignment if squeezed into the pill row above */}
+        <div className="mt-2.5">
           <SandhyaWeatherPill location={location} />
-
         </div>
       </header>
 
-      {/* ── Vedha Mantra Radio callout ── */}
-      <section
-        aria-label="వేద మంత్ర రేడియో పరిచయం"
-        className="mb-8 rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-[#fffaf3] to-orange-50 px-5 py-6 text-center"
-      >
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#4e342e] text-amber-100">
-          <Radio size={26} />
-        </div>
-        <h2 className="text-lg font-bold text-[#4e342e]">వేద మంత్ర రేడియో</h2>
-        <p className="mt-1.5 text-sm text-gray-600 max-w-md mx-auto">
-          ఒక్కసారి ప్లే నొక్కితే చాలు — ఉదయం, మధ్యాహ్నం, సాయంత్రం మంత్రాలు వరుసగా వినిపిస్తూనే ఉంటాయి.
-          మీ పనులు చేసుకుంటూ, రేడియో వినిపించుకుంటూ కొనసాగించండి.
-        </p>
-        <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700">
-          <Headphones size={14} />
-          స్క్రీన్ కింద ఎప్పుడూ అందుబాటులో ఉంటుంది
-        </div>
+      {/* ── Primary content: today's panchangam (default view) ── */}
+      <section className="mb-6 rounded-2xl overflow-hidden">
+        {showTraditional
+          ? <PanchangaCalendar location={location} />
+          : <SandhyaBanner agent={agent} />
+        }
       </section>
 
-      {/* ── Tab toggle ── */}
-      <div className="flex gap-1 rounded-2xl p-1 mb-5 border border-amber-200 bg-amber-50">
+      {/* ── Single small link instead of a full tab bar ── */}
+      <div className="text-center mb-8">
         <button
-          onClick={() => setTab('traditional')}
-          className={`flex-1 py-3 rounded-xl text-sm font-semibold transition ${
-            tab === 'traditional'
-              ? 'bg-[#4e342e] text-amber-200 shadow-sm'
-              : 'text-amber-800 hover:bg-amber-100'
-          }`}
+          onClick={() => setShowTraditional((v) => !v)}
+          className="text-xs font-semibold text-amber-700 hover:text-amber-900 underline underline-offset-2"
         >
-          పంచాంగం
-        </button>
-        <button
-          onClick={() => setTab('agent')}
-          className={`flex-1 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
-            tab === 'agent'
-              ? 'bg-[#4e342e] text-amber-200 shadow-sm'
-              : 'text-amber-800 hover:bg-amber-100'
-          }`}
-        >
-          <Sparkles size={13} />
-          ఈరోజు పంచాంగం
+          {showTraditional ? "ఈరోజు పంచాంగం చూడండి" : "పూర్తి పంచాంగం చూడండి"}
         </button>
       </div>
 
-      {/* ── Tab content ── */}
-      <div className="mb-8">
-        {tab === 'traditional' && (
-          <PanchangaCalendar location={location} />
-        )}
-        {tab === 'agent' && (
-          <div className="rounded-2xl overflow-hidden">
-            <SandhyaBanner agent={agent} />
-          </div>
-        )}
+      {/* ── Radio: one line instead of a full card ── */}
+      <div className="mb-8 flex items-center justify-center gap-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-4 py-2 mx-auto w-fit">
+        <Radio size={16} />
+        <span>వేద మంత్ర రేడియో స్క్రీన్ కింద ఎప్పుడూ ప్లే చేయవచ్చు</span>
       </div>
 
       {/* ── Divider ── */}
