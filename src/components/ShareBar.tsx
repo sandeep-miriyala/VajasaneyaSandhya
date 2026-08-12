@@ -37,9 +37,6 @@ function detectDeviceProfile(): DeviceProfile {
   const isMobileUA = /Android|iPhone|iPod/i.test(ua);
   const isTabletUA = /iPad|Tablet/i.test(ua) || (isTouchDevice && width >= 600 && width < 1024);
 
-  // Higher, uniform scale across profiles — quality should not depend on
-  // device class. Width still adapts to fit the platform (phone vs desktop
-  // share targets), but pixel density does not degrade on mobile.
   if (isMobileUA && width < 600) {
     return { name: "mobile", posterWidth: 540, scale: 3, baseFontPx: 16 };
   }
@@ -49,12 +46,12 @@ function detectDeviceProfile(): DeviceProfile {
   return { name: "desktop", posterWidth: 800, scale: 3, baseFontPx: 16 };
 }
 
-export default function ShareButtons({ targetRef, shareText = "🙏 Vedic Mantra" }: Props) {
+export default function ShareButtons({ targetRef, shareText = " Vedic Mantra" }: Props) {
   const [loading, setLoading] = useState<LoadingKey>(null);
   const [error, setError] = useState<string | null>(null);
 
-  /* ---- Wait for every image to actually finish loading, and report failures
-     instead of silently proceeding with a blank/broken image. ---- */
+  /* ---- Wait for every image to finish loading; report failures instead of
+     silently proceeding with a blank/broken image. ---- */
   const waitForImages = async (root: HTMLElement): Promise<string[]> => {
     const imgs = Array.from(root.querySelectorAll("img"));
     const failed: string[] = [];
@@ -70,7 +67,7 @@ export default function ShareButtons({ targetRef, shareText = "🙏 Vedic Mantra
             img.onload = () => resolve();
             img.onerror = () => {
               failed.push(img.src);
-              resolve(); // don't block capture, but we now KNOW it failed
+              resolve();
             };
           })
       )
@@ -79,7 +76,7 @@ export default function ShareButtons({ targetRef, shareText = "🙏 Vedic Mantra
     return failed;
   };
 
-  /* ================= Generate High-Quality Poster ================= */
+  /* ================= Generate Poster (guaranteed-attached wrapper) ================= */
 
   const generateImage = async (): Promise<Blob | null> => {
     if (!targetRef.current) {
@@ -87,8 +84,6 @@ export default function ShareButtons({ targetRef, shareText = "🙏 Vedic Mantra
       return null;
     }
 
-    // Guard against capturing before layout has actually happened
-    // (e.g. content still loading, zero-height container).
     const rect = targetRef.current.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) {
       setError("కంటెంట్ ఇంకా లోడ్ కాలేదు. కొద్దిసేపు ఆగి మళ్ళీ ప్రయత్నించండి.");
@@ -97,84 +92,84 @@ export default function ShareButtons({ targetRef, shareText = "🙏 Vedic Mantra
 
     const profile = detectDeviceProfile();
 
-    // Ensure webfonts are fully loaded BEFORE capture — this is one of the
-    // most common causes of soft/fallback-font text in html2canvas output.
     if (document.fonts?.ready) {
       await document.fonts.ready;
     }
 
+    // Build the themed wrapper directly in the REAL document, off-screen.
+    // This is what gets captured — not injected into html2canvas's internal
+    // clone, so there's no silent no-op failure point.
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText = `
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      display: inline-block;
+      width: ${profile.posterWidth}px;
+      box-sizing: border-box;
+      padding: ${profile.name === "mobile" ? "22px 18px 16px" : "30px 26px 20px"};
+      background: linear-gradient(180deg, #FFF8E9 0%, #FFFDF8 60%, #FBEFDD 100%);
+      border: 3px solid #C9A227;
+      border-radius: 18px;
+      box-shadow: 0 0 0 6px #FFFBEF inset;
+      font-size: ${profile.baseFontPx}px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    `;
+
+    const contentClone = targetRef.current.cloneNode(true) as HTMLElement;
+    contentClone.style.width = "100%";
+    contentClone.style.margin = "0";
+    contentClone.style.boxSizing = "border-box";
+    wrapper.appendChild(contentClone);
+
+    const footer = document.createElement("div");
+    footer.style.cssText = `
+      margin-top: 14px;
+      text-align: center;
+      font-size: ${profile.name === "mobile" ? "12px" : "13px"};
+      line-height: 1.7;
+      letter-spacing: 0.02em;
+      color: #7A1F1F;
+      opacity: 0.85;
+    `;
+    footer.textContent = FOOTER_TEXT;
+    wrapper.appendChild(footer);
+
+    document.body.appendChild(wrapper);
+
     let failedImages: string[] = [];
+    let canvas: HTMLCanvasElement;
 
-    const canvas = await html2canvas(targetRef.current, {
-      backgroundColor: "#ffffff",
-      useCORS: true,
-      allowTaint: false, // fail loudly rather than silently taint the canvas
-      logging: false,
-      imageTimeout: 15000, // give slow-loading images (deity artwork etc.) real time
-      scale: profile.scale,
-      width: profile.posterWidth,
-      windowWidth: profile.posterWidth,
-      onclone: async (clonedDoc: Document, clonedEl: HTMLElement) => {
-        clonedDoc.documentElement.style.fontSize = `${profile.baseFontPx}px`;
-        clonedDoc.body.style.fontSize = `${profile.baseFontPx}px`;
+    try {
+      failedImages = await waitForImages(wrapper);
 
-        // Turn off font kerning/ligature smoothing quirks some browsers
-        // apply differently at capture time than on-screen.
-        clonedDoc.body.style.setProperty("-webkit-font-smoothing", "antialiased");
-        clonedDoc.body.style.setProperty("text-rendering", "optimizeLegibility");
+      // One paint frame so layout/fonts are fully settled before capture.
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
 
-        clonedEl.style.width = `${profile.posterWidth}px`;
-        clonedEl.style.margin = "0";
-        clonedEl.style.boxSizing = "border-box";
-
-        const wrapper = clonedDoc.createElement("div");
-        wrapper.style.cssText = `
-          display: block;
-          width: ${profile.posterWidth}px;
-          box-sizing: border-box;
-          padding: ${profile.name === "mobile" ? "22px 18px 16px" : "30px 26px 20px"};
-          background: linear-gradient(180deg, #FFF8E9 0%, #FFFDF8 60%, #FBEFDD 100%);
-          border: 3px solid #C9A227;
-          border-radius: 18px;
-          box-shadow: 0 0 0 6px #FFFBEF inset;
-        `;
-
-        clonedEl.parentNode?.insertBefore(wrapper, clonedEl);
-        wrapper.appendChild(clonedEl);
-
-        const footer = clonedDoc.createElement("div");
-        footer.style.cssText = `
-          margin-top: 14px;
-          text-align: center;
-          font-size: ${profile.name === "mobile" ? "12px" : "13px"};
-          line-height: 1.7;
-          letter-spacing: 0.02em;
-          color: #7A1F1F;
-          opacity: 0.85;
-        `;
-        footer.textContent = FOOTER_TEXT;
-        wrapper.appendChild(footer);
-
-        failedImages = await waitForImages(wrapper);
-      },
-    });
+      canvas = await html2canvas(wrapper, {
+        backgroundColor: null, // wrapper already paints its own gradient
+        useCORS: true,
+        allowTaint: false,
+        logging: false,
+        imageTimeout: 15000,
+        scale: profile.scale,
+      });
+    } finally {
+      document.body.removeChild(wrapper);
+    }
 
     if (failedImages.length > 0) {
-      // Images failed (likely a CORS issue on an external image host) —
-      // surface it instead of shipping a poster with blank gaps.
       console.warn("Poster images failed to load:", failedImages);
       setError("కొన్ని చిత్రాలు లోడ్ కాలేదు. పోస్టర్ అసంపూర్ణంగా ఉండవచ్చు.");
     }
 
-    // Minimum output-size sanity check — catches cases where html2canvas
-    // silently produced a near-empty canvas.
     if (canvas.width < 100 || canvas.height < 100) {
       setError("పోస్టర్ సరిగ్గా తయారవ్వలేదు. మళ్ళీ ప్రయత్నించండి.");
       return null;
     }
 
     return new Promise((resolve) => {
-      // Max quality PNG (lossless) — no compression artifacts, unlike JPEG.
       canvas.toBlob((blob) => resolve(blob), "image/png", 1.0);
     });
   };
@@ -185,7 +180,7 @@ export default function ShareButtons({ targetRef, shareText = "🙏 Vedic Mantra
     setLoading("download");
     try {
       const blob = await generateImage();
-      if (!blob) return; // error already set by generateImage
+      if (!blob) return;
 
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
