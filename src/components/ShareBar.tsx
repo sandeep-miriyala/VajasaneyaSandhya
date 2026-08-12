@@ -9,92 +9,174 @@ import html2canvas from "html2canvas";
 
 type Props = {
   targetRef: React.RefObject<HTMLDivElement | null>;
-  shareText?: string; // e.g. mantra title, used in WhatsApp/Telegram web fallback text
+  shareText?: string;
 };
 
 type LoadingKey = "whatsapp" | "telegram" | "download" | null;
 
-export default function ShareButtons({ targetRef, shareText = " Vedic Mantra" }: Props) {
+type DeviceProfile = {
+  name: "mobile" | "tablet" | "desktop";
+  posterWidth: number;
+  scale: number;
+  baseFontPx: number;
+};
+
+const FOOTER_TEXT =
+  "ఓం పూర్ణమదః పూర్ణమిదం ।పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ ।పూర్ణమే వావశిష్యతే ॥";
+
+/* ================= Device Detection ================= */
+
+function detectDeviceProfile(): DeviceProfile {
+  if (typeof window === "undefined") {
+    return { name: "desktop", posterWidth: 800, scale: 3, baseFontPx: 16 };
+  }
+
+  const width = window.innerWidth;
+  const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+  const ua = navigator.userAgent;
+  const isMobileUA = /Android|iPhone|iPod/i.test(ua);
+  const isTabletUA = /iPad|Tablet/i.test(ua) || (isTouchDevice && width >= 600 && width < 1024);
+
+  // Higher, uniform scale across profiles — quality should not depend on
+  // device class. Width still adapts to fit the platform (phone vs desktop
+  // share targets), but pixel density does not degrade on mobile.
+  if (isMobileUA && width < 600) {
+    return { name: "mobile", posterWidth: 540, scale: 3, baseFontPx: 16 };
+  }
+  if (isTabletUA) {
+    return { name: "tablet", posterWidth: 680, scale: 3, baseFontPx: 16 };
+  }
+  return { name: "desktop", posterWidth: 800, scale: 3, baseFontPx: 16 };
+}
+
+export default function ShareButtons({ targetRef, shareText = "🙏 Vedic Mantra" }: Props) {
   const [loading, setLoading] = useState<LoadingKey>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const isMobile =
-    typeof window !== "undefined" &&
-    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-  /* ================= Generate Themed, Optimized Image ================= */
-
-  const waitForImages = async (root: HTMLElement) => {
+  /* ---- Wait for every image to actually finish loading, and report failures
+     instead of silently proceeding with a blank/broken image. ---- */
+  const waitForImages = async (root: HTMLElement): Promise<string[]> => {
     const imgs = Array.from(root.querySelectorAll("img"));
+    const failed: string[] = [];
+
     await Promise.all(
-      imgs.map((img) =>
-        img.complete
-          ? Promise.resolve()
-          : new Promise<void>((resolve) => {
-              img.onload = () => resolve();
-              img.onerror = () => resolve(); // don't block on a broken image
-            })
+      imgs.map(
+        (img) =>
+          new Promise<void>((resolve) => {
+            if (img.complete && img.naturalWidth > 0) {
+              resolve();
+              return;
+            }
+            img.onload = () => resolve();
+            img.onerror = () => {
+              failed.push(img.src);
+              resolve(); // don't block capture, but we now KNOW it failed
+            };
+          })
       )
     );
+
+    return failed;
   };
 
+  /* ================= Generate High-Quality Poster ================= */
+
   const generateImage = async (): Promise<Blob | null> => {
-    if (!targetRef.current) return null;
+    if (!targetRef.current) {
+      setError("పోస్టర్ కంటెంట్ కనిపించలేదు.");
+      return null;
+    }
 
-    const original = targetRef.current;
+    // Guard against capturing before layout has actually happened
+    // (e.g. content still loading, zero-height container).
+    const rect = targetRef.current.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) {
+      setError("కంటెంట్ ఇంకా లోడ్ కాలేదు. కొద్దిసేపు ఆగి మళ్ళీ ప్రయత్నించండి.");
+      return null;
+    }
 
-    // Ensure webfonts are ready before capture (more reliable than a fixed delay)
+    const profile = detectDeviceProfile();
+
+    // Ensure webfonts are fully loaded BEFORE capture — this is one of the
+    // most common causes of soft/fallback-font text in html2canvas output.
     if (document.fonts?.ready) {
       await document.fonts.ready;
     }
 
-    // Themed wrapper — maroon/gold panchangam palette, matches the poster theme
-    const wrapper = document.createElement("div");
-    wrapper.style.cssText = `
-      display: inline-block;
-      padding: 28px 24px 20px;
-      background: linear-gradient(180deg, #FFF8E9 0%, #FFFDF8 60%, #FBEFDD 100%);
-      border: 3px solid #C9A227;
-      border-radius: 18px;
-      box-shadow: 0 0 0 6px #FFFBEF inset;
-    `;
+    let failedImages: string[] = [];
 
-    const clone = original.cloneNode(true) as HTMLElement;
-    clone.style.margin = "0";
-    wrapper.appendChild(clone);
+    const canvas = await html2canvas(targetRef.current, {
+      backgroundColor: "#ffffff",
+      useCORS: true,
+      allowTaint: false, // fail loudly rather than silently taint the canvas
+      logging: false,
+      imageTimeout: 15000, // give slow-loading images (deity artwork etc.) real time
+      scale: profile.scale,
+      width: profile.posterWidth,
+      windowWidth: profile.posterWidth,
+      onclone: async (clonedDoc: Document, clonedEl: HTMLElement) => {
+        clonedDoc.documentElement.style.fontSize = `${profile.baseFontPx}px`;
+        clonedDoc.body.style.fontSize = `${profile.baseFontPx}px`;
 
-    const footer = document.createElement("div");
-    footer.style.cssText = `
-      margin-top: 14px;
-      text-align: center;
-      font-size: 13px;
-      letter-spacing: 0.03em;
-      color: #7A1F1F;
-      opacity: 0.8;
-    `;
-    footer.textContent = "ఓం పూర్ణమదః పూర్ణమిదం ।పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ ।పూర్ణమే వావశిష్యతే ॥";
-    wrapper.appendChild(footer);
+        // Turn off font kerning/ligature smoothing quirks some browsers
+        // apply differently at capture time than on-screen.
+        clonedDoc.body.style.setProperty("-webkit-font-smoothing", "antialiased");
+        clonedDoc.body.style.setProperty("text-rendering", "optimizeLegibility");
 
-    wrapper.style.position = "fixed";
-    wrapper.style.left = "-9999px";
-    wrapper.style.top = "0";
-    document.body.appendChild(wrapper);
+        clonedEl.style.width = `${profile.posterWidth}px`;
+        clonedEl.style.margin = "0";
+        clonedEl.style.boxSizing = "border-box";
 
-    try {
-      await waitForImages(wrapper);
+        const wrapper = clonedDoc.createElement("div");
+        wrapper.style.cssText = `
+          display: block;
+          width: ${profile.posterWidth}px;
+          box-sizing: border-box;
+          padding: ${profile.name === "mobile" ? "22px 18px 16px" : "30px 26px 20px"};
+          background: linear-gradient(180deg, #FFF8E9 0%, #FFFDF8 60%, #FBEFDD 100%);
+          border: 3px solid #C9A227;
+          border-radius: 18px;
+          box-shadow: 0 0 0 6px #FFFBEF inset;
+        `;
 
-      const canvas = await html2canvas(wrapper, {
-        scale: isMobile ? 1.8 : 2,
-        backgroundColor: "#ffffff",
-        useCORS: true,
-      });
+        clonedEl.parentNode?.insertBefore(wrapper, clonedEl);
+        wrapper.appendChild(clonedEl);
 
-      return await new Promise((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), "image/png", 0.95);
-      });
-    } finally {
-      document.body.removeChild(wrapper);
+        const footer = clonedDoc.createElement("div");
+        footer.style.cssText = `
+          margin-top: 14px;
+          text-align: center;
+          font-size: ${profile.name === "mobile" ? "12px" : "13px"};
+          line-height: 1.7;
+          letter-spacing: 0.02em;
+          color: #7A1F1F;
+          opacity: 0.85;
+        `;
+        footer.textContent = FOOTER_TEXT;
+        wrapper.appendChild(footer);
+
+        failedImages = await waitForImages(wrapper);
+      },
+    });
+
+    if (failedImages.length > 0) {
+      // Images failed (likely a CORS issue on an external image host) —
+      // surface it instead of shipping a poster with blank gaps.
+      console.warn("Poster images failed to load:", failedImages);
+      setError("కొన్ని చిత్రాలు లోడ్ కాలేదు. పోస్టర్ అసంపూర్ణంగా ఉండవచ్చు.");
     }
+
+    // Minimum output-size sanity check — catches cases where html2canvas
+    // silently produced a near-empty canvas.
+    if (canvas.width < 100 || canvas.height < 100) {
+      setError("పోస్టర్ సరిగ్గా తయారవ్వలేదు. మళ్ళీ ప్రయత్నించండి.");
+      return null;
+    }
+
+    return new Promise((resolve) => {
+      // Max quality PNG (lossless) — no compression artifacts, unlike JPEG.
+      canvas.toBlob((blob) => resolve(blob), "image/png", 1.0);
+    });
   };
 
   /* ================= Download ================= */
@@ -103,7 +185,7 @@ export default function ShareButtons({ targetRef, shareText = " Vedic Mantra" }:
     setLoading("download");
     try {
       const blob = await generateImage();
-      if (!blob) throw new Error("no-blob");
+      if (!blob) return; // error already set by generateImage
 
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -111,7 +193,8 @@ export default function ShareButtons({ targetRef, shareText = " Vedic Mantra" }:
       link.download = "vedic-mantra.png";
       link.click();
       URL.revokeObjectURL(url);
-    } catch {
+    } catch (err) {
+      console.error("Poster generation failed:", err);
       setError("డౌన్‌లోడ్ విఫలమైంది. మళ్ళీ ప్రయత్నించండి.");
     } finally {
       setLoading(null);
@@ -147,19 +230,17 @@ export default function ShareButtons({ targetRef, shareText = " Vedic Mantra" }:
 
       if (canShareFiles) {
         const blob = await generateImage();
-        if (!blob) throw new Error("no-blob");
+        if (!blob) return;
 
         const file = new File([blob], "vedic-mantra.png", { type: "image/png" });
         await navigator.share({ files: [file], title: "Vedic Mantra", text: shareText });
       } else {
-        // Desktop / unsupported: open the platform's web share link instead
-        // of silently downloading — the person still gets a WhatsApp/Telegram
-        // action, they just attach the file manually after downloading it.
         await downloadPng();
         shareViaWebFallback(key);
       }
     } catch (err: any) {
       if (err?.name !== "AbortError") {
+        console.error("Share failed:", err);
         setError("షేర్ చేయడంలో సమస్య వచ్చింది. మళ్ళీ ప్రయత్నించండి.");
       }
     } finally {
@@ -258,11 +339,11 @@ export default function ShareButtons({ targetRef, shareText = " Vedic Mantra" }:
 
       <Snackbar
         open={!!error}
-        autoHideDuration={3500}
+        autoHideDuration={4000}
         onClose={() => setError(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       >
-        <Alert severity="error" onClose={() => setError(null)} variant="filled">
+        <Alert severity="warning" onClose={() => setError(null)} variant="filled">
           {error}
         </Alert>
       </Snackbar>
