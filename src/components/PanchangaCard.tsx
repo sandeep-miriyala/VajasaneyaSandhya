@@ -249,6 +249,20 @@ function getMasaLabel(dt: Date, mIdx: number): string {
   return MASA_TE[mIdx];
 }
 
+function getMasaIndex(dt: Date, mIdx?: number): number {
+  const jd  = julianDay(new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12,0,0));
+  const nms = getNewMoonList();
+  for(let i=1;i<nms.length;i++){
+    const nmStart=nms[i-1];
+    const nmEnd  =nms[i];
+    if(jd>nmStart && jd<=nmEnd){
+      const r1=rashiAt(nmEnd);
+      return r1;
+    }
+  }
+  return (typeof mIdx==='number')?mIdx:getTeluguMasaIdx(dt);
+}
+
 // ── Sunrise / Sunset ──────────────────────────────────────────────────────
 function getSunriseSunset(dt: Date,userLat=17.385,userLon=78.486):{sr:number;ss:number}{
   const tz=-dt.getTimezoneOffset()/60;
@@ -331,7 +345,7 @@ export function calcForDate(dt:Date,userLat?:number,userLon?:number){
     yoga:YOGA_TE[yIdx],yogaNext:YOGA_TE[(yIdx+1)%27],
     karana:KARANA_TE[kIdx],karana2:KARANA_TE[(kIdx+1)%11],
     masa:getMasaLabel(dt,mIdx),
-    ritu:RITU_TE[mIdx],ayana:AYANA_TE[mIdx],
+    ritu:RITU_TE[getMasaIndex(dt,mIdx)],ayana:AYANA_TE[getMasaIndex(dt,mIdx)],
     sunRashi:RASHI_TE[solarMIdx],moonRashi:RASHI_TE[Math.floor(mL/30)%12],
     samvatsara:getSamvatsara(dt),
     sunrise:fmtHHMM(sr),sunset:fmtHHMM(ss),srH:sr,ssH:ss,
