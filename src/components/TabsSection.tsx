@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { FiHome, FiCalendar, FiBookOpen } from 'react-icons/fi';
+import { FiHome, FiCalendar, FiBookOpen, FiVideo } from 'react-icons/fi';
 import { FaUserTie } from 'react-icons/fa';
 
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
@@ -15,6 +15,7 @@ import { saveAs } from 'file-saver';
 import DownloadFile from './DownloadFile';
 import YagnavalkyaInfo from './YagnavalkyaInfo';
 import SimpleAudioPlayer from './SimpleAudioPlayer';
+import VideoGallery from './VideoGallery';
 import StartSandhyavandanamButton from './StartSandhyavandanamButton';
 import WallpapersSection from './WallpapersSection';
 import ImportantPersonsTab from "./ImportantPersonsTab";
@@ -23,7 +24,7 @@ import type { AgentResult } from '@/lib/agents/usePanchangaAgent';
 /* ================= TYPES ================= */
 
 type TabName = 'home' | 'calendar' | 'library' | 'yagnavalkyaInfo' | 'importantPersons';
-type LibraryTab = 'audio' | 'books' | 'wallpapers';
+type LibraryTab = 'audio' | 'videos' | 'books' | 'wallpapers';
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 type Props = {
   agent?: AgentResult;
@@ -147,7 +148,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
       {activeTab === 'library' && (
         <div className="bg-slate-50 p-6 rounded-xl shadow">
           <div className="flex justify-center gap-6 border-b mb-6">
-            {(['audio','books','wallpapers'] as LibraryTab[]).map(t => (
+            {(['audio','videos','books','wallpapers'] as LibraryTab[]).map(t => (
               <button
                 key={t}
                 onClick={() => setLibraryTab(t)}
@@ -163,6 +164,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
           </div>
 
           {libraryTab === 'audio' && <SimpleAudioPlayer />}
+          {libraryTab === 'videos' && <VideoGallery />}
           {libraryTab === 'books' && <DownloadFile />}
           {libraryTab === 'wallpapers' && <WallpapersSection />}
         </div>
