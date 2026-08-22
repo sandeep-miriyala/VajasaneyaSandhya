@@ -102,7 +102,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="te" suppressHydrationWarning>
+    <html lang="te" data-scroll-behavior="smooth" suppressHydrationWarning>
 <body className={inter.className} suppressHydrationWarning>
         <ClientProviders>
           <SWRegister />

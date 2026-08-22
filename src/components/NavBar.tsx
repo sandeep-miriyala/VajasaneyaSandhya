@@ -123,6 +123,7 @@ export default function NavBar() {
               height={44}
               priority
               className="rounded-md"
+              style={{ width: "44px", height: "44px" }}
             />
             <span className="font-black text-xl bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
               వాజసనేయీ సంధ్యావందనం
