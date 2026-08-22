@@ -1,14 +1,12 @@
+/* ── page.tsx (HomePage) ── */
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
 import TabsSection from '@/components/TabsSection';
 import { Typography } from '@mui/material';
 import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
-import PanchangaCalendar from "@/components/PanchangaCard";
-import { Radio } from 'lucide-react';
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
 import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
-import SandhyaBanner from "@/components/SandhyaBanner";
 import VedhaMantraRadio from "@/components/VedhaMantraRadio";
 
 type LocationData = { lat: number; lng: number; city?: string };
@@ -25,9 +23,6 @@ const ls = {
 export default function HomePage() {
   const [location,   setLocation]   = useState<LocationData | null>(null);
   const [locLoading, setLocLoading] = useState(false);
-  // Default view is the "today" agent card. Traditional panchangam is one
-  // click away instead of a second tab competing for attention up top.
-  const [showTraditional, setShowTraditional] = useState(false);
 
   useEffect(() => {
     const saved = ls.get(LOCATION_KEY) as LocationData | null;
@@ -65,7 +60,7 @@ export default function HomePage() {
       data-testid="home-aarambham-hero"
     >
       {/* ── Header ── */}
-      <header className="text-center mb-8">
+      <header className="text-center mb-6">
         <Typography
           id="page-title"
           component="h1"
@@ -78,71 +73,34 @@ export default function HomePage() {
         <Typography component="p" variant="body1" className="mt-2 text-gray-600">
           సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
         </Typography>
-
-        {/* Location controls — single-line pills only */}
-        <div className="mt-3 flex items-center justify-center gap-3 flex-wrap">
-          <button
-            onClick={handleLocate}
-            disabled={locLoading}
-            aria-label="నా స్థానం తెలుసుకో"
-            className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-300 px-4 py-1.5 text-sm font-semibold text-amber-800 hover:bg-amber-100 transition disabled:opacity-50"
-          >
-            {locLoading ? "⏳ వస్తున్నాం..." : "📍 నా స్థానం"}
-          </button>
-
-          {location && (
-            <span className="text-sm text-gray-500">
-              📌 {location.city
-                ? location.city
-                : `${location.lat.toFixed(2)}°, ${location.lng.toFixed(2)}°`}
-            </span>
-          )}
-        </div>
-
-        {/* Weather + Sandhya advice — its own row, since it carries two lines
-            of content and would break alignment if squeezed into the pill row above */}
-        <div className="mt-2.5">
-          <SandhyaWeatherPill location={location} />
-        </div>
       </header>
 
-      {/* ── Primary content: today's panchangam (default view) ── */}
-      <section className="mb-6 rounded-2xl overflow-hidden">
-        {showTraditional
-          ? <PanchangaCalendar location={location} />
-          : <SandhyaBanner agent={agent} />
-        }
-      </section>
-
-      {/* ── Single small link instead of a full tab bar ── */}
-      <div className="text-center mb-8">
+      {/* ── Status row ── */}
+      <div className="mb-8 flex items-center justify-center gap-2 flex-wrap text-sm">
         <button
-          onClick={() => setShowTraditional((v) => !v)}
-          className="text-xs font-semibold text-amber-700 hover:text-amber-900 underline underline-offset-2"
+          onClick={handleLocate}
+          disabled={locLoading}
+          aria-label="నా స్థానం తెలుసుకో"
+          className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-300 px-3.5 py-1.5 font-semibold text-amber-800 hover:bg-amber-100 transition disabled:opacity-50"
         >
-          {showTraditional ? "ఈరోజు పంచాంగం చూడండి" : "పూర్తి పంచాంగం చూడండి"}
+          {locLoading ? "⏳ వస్తున్నాం..." : location ? "📍 మార్చు" : "📍 నా స్థానం"}
         </button>
+
+        {location && (
+          <span className="text-gray-500">
+            {location.city ?? `${location.lat.toFixed(2)}°, ${location.lng.toFixed(2)}°`}
+          </span>
+        )}
+
+        <SandhyaWeatherPill location={location} inline />
       </div>
 
-      {/* ── Radio: one line instead of a full card ── */}
-      <div className="mb-8 flex items-center justify-center gap-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-4 py-2 mx-auto w-fit">
-        <Radio size={16} />
-        <span>వేద మంత్ర రేడియో స్క్రీన్ కింద ఎప్పుడూ ప్లే చేయవచ్చు</span>
-      </div>
+      {/* ── ONE tabbed surface now. The live panchangam (today/full) lives
+          inside the "క్యాలెండర్" tab itself, so switching tabs never hides
+          the panchangam the user was just viewing — it's one of the tabs,
+          not a competing section stacked above them. ── */}
+      <TabsSection agent={agent} location={location} />
 
-      {/* ── Divider ── */}
-      <div className="flex items-center gap-3 mb-8">
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
-        <span className="text-amber-500 text-lg">🌅</span>
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
-      </div>
-
-      {/* ── Sandhyavandanam Steps ── */}
-      <section aria-label="Sandhyavandanam steps" role="region">
-        <TabsSection />
-      </section>
-
-      {/* ── Persistent radio player (fixed to the bottom of the screen) ── */}
       <VedhaMantraRadio />
 
     </main>

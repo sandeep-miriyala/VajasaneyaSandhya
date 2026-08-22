@@ -1,13 +1,18 @@
+/* ── TabsSection.tsx ── */
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { FiHome, FiCalendar, FiBookOpen, FiVideo } from 'react-icons/fi';
+import {
+  FiHome, FiCalendar, FiBookOpen, FiMusic, FiVideo, FiImage, FiGrid, FiChevronLeft,
+} from 'react-icons/fi';
 import { FaUserTie } from 'react-icons/fa';
 
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
 import CloseIcon from '@mui/icons-material/Close';
 import DownloadIcon from '@mui/icons-material/Download';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
@@ -18,35 +23,48 @@ import SimpleAudioPlayer from './SimpleAudioPlayer';
 import VideoGallery from './VideoGallery';
 import StartSandhyavandanamButton from './StartSandhyavandanamButton';
 import WallpapersSection from './WallpapersSection';
-import ImportantPersonsTab from "./ImportantPersonsTab";
+import ImportantPersonsTab from './ImportantPersonsTab';
+import PanchangaCalendar from './PanchangaCard';
+import SandhyaBanner from './SandhyaBanner';
 import type { AgentResult } from '@/lib/agents/usePanchangaAgent';
 
 /* ================= TYPES ================= */
 
-type TabName = 'home' | 'calendar' | 'library' | 'yagnavalkyaInfo' | 'importantPersons';
-type LibraryTab = 'audio' | 'videos' | 'books' | 'wallpapers';
+type TabName = 'home' | 'calendar' | 'library' | 'people';
+type CalendarView = 'today' | 'traditional';
+type LibraryItem = 'audio' | 'videos' | 'books' | 'wallpapers' | 'posters';
+type PeopleView = 'yagnavalkya' | 'important';
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 type Props = {
   agent?: AgentResult;
   location?: LocationProp;
 };
 
-/* ================= TABS CONFIG =================
-   Ordered to follow how someone actually moves through the app:
-   1. ఆరంభం          — start today's sandhyavandanam
-   2. క్యాలెండర్       — today's/monthly panchangam, the thing they check daily
-   3. గ్రంథాలయం        — audio/books/wallpapers reference material
-   4. యాజ్ఞవల్క్య       — background on the guru the practice is centered on
-   5. మహానుభావులు      — wider context: other important figures
-   Each tab now has a distinct icon (calendar vs library previously both
-   used FiDownload, which made them hard to tell apart in the tab bar). */
+export const MOBILE_TAB_BAR_HEIGHT = 64;
+
+/* ================= TABS CONFIG ================= */
 
 const TABS: { key: TabName; label: string; icon: React.ReactNode }[] = [
   { key: 'home', label: 'ఆరంభం', icon: <FiHome /> },
-  { key: 'calendar', label: 'క్యాలెండర్', icon: <FiCalendar /> },
+  { key: 'calendar', label: ' పంచాంగం', icon: <FiCalendar /> },
   { key: 'library', label: 'గ్రంథాలయం', icon: <FiBookOpen /> },
-  { key: 'yagnavalkyaInfo', label: 'యాజ్ఞవల్క్య', icon: <FaUserTie /> },
-  { key: 'importantPersons', label: 'మహానుభావులు', icon: <FaUserTie /> },
+  { key: 'people', label: 'గురువులు', icon: <FaUserTie /> },
+];
+
+const LIBRARY_ITEMS: { key: LibraryItem; label: string; desc: string; icon: React.ReactNode }[] = [
+  { key: 'audio', label: 'ఆడియో', desc: 'మంత్రాలు, శ్లోకాలు వినండి', icon: <FiMusic size={20} /> },
+  { key: 'videos', label: 'వీడియోలు', desc: 'బోధనా వీడియోలు చూడండి', icon: <FiVideo size={20} /> },
+  { key: 'books', label: 'పుస్తకాలు', desc: 'డౌన్‌లోడ్ చేసుకోండి', icon: <FiBookOpen size={20} /> },
+  { key: 'wallpapers', label: 'వాల్‌పేపర్లు', desc: 'ఫోన్ కోసం చిత్రాలు', icon: <FiImage size={20} /> },
+  // moved here from the Calendar tab — these are printable monthly
+  // posters, not the live panchangam, so they belong with other
+  // "downloadable images" rather than competing with real calendar data.
+  { key: 'posters', label: 'క్యాలెండర్ పోస్టర్లు', desc: 'నెలవారీ పోస్టర్లు డౌన్‌లోడ్', icon: <FiGrid size={20} /> },
+];
+
+const PEOPLE_VIEWS: { key: PeopleView; label: string }[] = [
+  { key: 'yagnavalkya', label: 'యాజ్ఞవల్క్య మహర్షి' },
+  { key: 'important', label: 'ఇతర మహానుభావులు' },
 ];
 
 /* ================= DATA ================= */
@@ -61,135 +79,225 @@ const CALENDAR_IMAGES = Array.from({ length: 12 }).map((_, i) => ({
   label: `${TELUGU_MONTHS[i]} (నెల ${i + 1})`,
 }));
 
+const AMBER_ACTIVE = 'text-amber-800 border-b-2 border-amber-700';
+const AMBER_INACTIVE = 'text-gray-500 border-b-2 border-transparent';
+
 /* ================= COMPONENT ================= */
 
 const TabsSection: React.FC<Props> = ({ agent, location }) => {
   const [activeTab, setActiveTab] = useState<TabName>('home');
-  const [libraryTab, setLibraryTab] = useState<LibraryTab>('audio');
+  const [calendarView, setCalendarView] = useState<CalendarView>('today');
+  const [libraryItem, setLibraryItem] = useState<LibraryItem | null>(null);
+  const [peopleView, setPeopleView] = useState<PeopleView>('yagnavalkya');
   const [isMounted, setIsMounted] = useState(false);
 
   const [showSlideshow, setShowSlideshow] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [isZipping, setIsZipping] = useState(false);
 
   useEffect(() => setIsMounted(true), []);
+
+  useEffect(() => {
+    if (activeTab !== 'library') setLibraryItem(null);
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!showSlideshow || !isPlaying) return;
+    const id = setInterval(() => {
+      setCurrentSlide((s) => (s + 1) % CALENDAR_IMAGES.length);
+    }, 4000);
+    return () => clearInterval(id);
+  }, [showSlideshow, isPlaying]);
+
+  useEffect(() => {
+    if (!showSlideshow) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowSlideshow(false);
+      if (e.key === 'ArrowRight') setCurrentSlide((s) => (s + 1) % CALENDAR_IMAGES.length);
+      if (e.key === 'ArrowLeft') setCurrentSlide((s) => (s - 1 + CALENDAR_IMAGES.length) % CALENDAR_IMAGES.length);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showSlideshow]);
+
   if (!isMounted) return null;
 
   const downloadAllAsZip = async () => {
-    const zip = new JSZip();
-    const folder = zip.folder('Yajnavalkya-Calendar');
-    for (const img of CALENDAR_IMAGES) {
-      const res = await fetch(img.src);
-      folder?.file(img.src.split('/').pop()!, await res.blob());
+    setIsZipping(true);
+    try {
+      const zip = new JSZip();
+      const folder = zip.folder('Yajnavalkya-Calendar');
+      for (const img of CALENDAR_IMAGES) {
+        const res = await fetch(img.src);
+        folder?.file(img.src.split('/').pop()!, await res.blob());
+      }
+      saveAs(await zip.generateAsync({ type: 'blob' }), 'Yajnavalkya-Calendar.zip');
+    } finally {
+      setIsZipping(false);
     }
-    saveAs(await zip.generateAsync({ type: 'blob' }), 'Yajnavalkya-Calendar.zip');
   };
 
+  const activeLibraryItem = LIBRARY_ITEMS.find((i) => i.key === libraryItem);
+
   return (
-    // pb-40 on mobile reserves room for BOTH fixed bars stacked at the bottom
-    // (this tab bar + the VedhaMantraRadio player above it). sm:pb-20 keeps the
-    // original spacing once the mobile tab bar disappears at the sm breakpoint.
-    <section className="mt-8 px-4 max-w-4xl mx-auto pb-40 sm:pb-20">
+    <section
+      className="mt-8 px-4 max-w-4xl mx-auto pb-40 sm:pb-20"
+      style={{ ['--tabbar-h' as string]: `${MOBILE_TAB_BAR_HEIGHT}px` }}
+    >
 
       {/* ================= DESKTOP / TABLET TABS ================= */}
       <div className="hidden sm:flex justify-center border-b mb-8">
-        {TABS.map(tab => (
+        {TABS.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`px-4 py-2 font-bold flex gap-2 items-center
-              ${activeTab === tab.key
-                ? 'text-indigo-700 border-b-2'
-                : 'text-gray-600'}
-            `}
+            className={`px-4 py-2 font-bold flex gap-2 items-center transition-colors
+              ${activeTab === tab.key ? AMBER_ACTIVE : AMBER_INACTIVE}`}
           >
             {tab.icon} {tab.label}
           </button>
         ))}
       </div>
 
-      {/* ================= TAB CONTENT ================= */}
+      {/* ================= HOME ================= */}
       {activeTab === 'home' && <StartSandhyavandanamButton showLogo />}
 
+      {/* ================= CALENDAR — the live panchangam lives here now,
+          with the same today/full toggle that used to sit in a separate
+          card above the tabs. This is the ONLY panchangam surface. ================= */}
       {activeTab === 'calendar' && (
-        <>
-          <div className="flex gap-4 justify-center mb-6">
-            <button
-              onClick={() => setShowSlideshow(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded"
-            >
-              <PlayArrowIcon /> Slide Show
-            </button>
-
-            <button
-              onClick={downloadAllAsZip}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded"
-            >
-              <DownloadIcon /> Download All
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-            {CALENDAR_IMAGES.map(img => (
-              <figure key={img.src} className="bg-white rounded shadow">
-                <img src={img.src} alt={img.label} />
-                <figcaption className="flex justify-between p-2 text-sm">
-                  {img.label}
-                  <a href={img.src} download>
-                    <DownloadIcon fontSize="small" />
-                  </a>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </>
-      )}
-
-      {activeTab === 'library' && (
-        <div className="bg-slate-50 p-6 rounded-xl shadow">
-          <div className="flex justify-center gap-6 border-b mb-6">
-            {(['audio','videos','books','wallpapers'] as LibraryTab[]).map(t => (
+        <div>
+          <div className="flex justify-center gap-1 mb-6 bg-amber-50 rounded-full p-1 max-w-md mx-auto">
+            {([
+              { id: 'today', label: 'ఈరోజు' },
+              { id: 'traditional', label: 'పూర్తి పంచాంగం' },
+            ] as const).map((t) => (
               <button
-                key={t}
-                onClick={() => setLibraryTab(t)}
-                className={`font-bold pb-2
-                  ${libraryTab === t
-                    ? 'text-indigo-700 border-b-2'
-                    : 'text-gray-600'}
-                `}
+                key={t.id}
+                onClick={() => setCalendarView(t.id)}
+                aria-pressed={calendarView === t.id}
+                className={`flex-1 rounded-full px-3 py-1.5 text-sm font-semibold transition
+                  ${calendarView === t.id ? 'bg-white text-amber-900 shadow-sm' : 'text-amber-700'}`}
               >
-                {t.toUpperCase()}
+                {t.label}
               </button>
             ))}
           </div>
 
-          {libraryTab === 'audio' && <SimpleAudioPlayer />}
-          {libraryTab === 'videos' && <VideoGallery />}
-          {libraryTab === 'books' && <DownloadFile />}
-          {libraryTab === 'wallpapers' && <WallpapersSection />}
+          <div className="rounded-2xl border border-amber-100 overflow-hidden">
+            {calendarView === 'traditional'
+              ? <PanchangaCalendar location={location} />
+              : <SandhyaBanner agent={agent} />
+            }
+          </div>
         </div>
       )}
 
-      {activeTab === 'yagnavalkyaInfo' && <YagnavalkyaInfo />}
-      {activeTab === 'importantPersons' && <ImportantPersonsTab />}
+      {/* ================= LIBRARY: menu → drill-down (no nested tab row) ================= */}
+      {activeTab === 'library' && (
+        <div className="bg-slate-50 p-6 rounded-xl shadow">
+          {!activeLibraryItem ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {LIBRARY_ITEMS.map((item) => (
+                <button
+                  key={item.key}
+                  onClick={() => setLibraryItem(item.key)}
+                  className="flex flex-col items-center gap-2 rounded-xl bg-white border border-slate-200 p-4 text-center hover:border-amber-400 hover:bg-amber-50 transition"
+                >
+                  <span className="text-amber-700">{item.icon}</span>
+                  <span className="font-bold text-sm text-slate-800">{item.label}</span>
+                  <span className="text-xs text-slate-500">{item.desc}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <>
+              <button
+                onClick={() => setLibraryItem(null)}
+                className="mb-4 flex items-center gap-1 text-sm font-semibold text-amber-700 hover:text-amber-900"
+              >
+                <FiChevronLeft /> గ్రంథాలయం
+              </button>
 
-      {/* ================= MOBILE BOTTOM TABS =================
-          Fixed h-16 (64px) height — VedhaMantraRadio's mini player is
-          positioned at "bottom-16" specifically to sit flush above this
-          bar. If this height ever changes, update VedhaMantraRadio's
-          "bottom-16" class to match. */}
-      <div className="fixed bottom-0 left-0 right-0 h-16 bg-white border-t shadow sm:hidden z-40 flex items-center">
+              {libraryItem === 'audio' && <SimpleAudioPlayer />}
+              {libraryItem === 'videos' && <VideoGallery />}
+              {libraryItem === 'books' && <DownloadFile />}
+              {libraryItem === 'wallpapers' && <WallpapersSection />}
+
+              {libraryItem === 'posters' && (
+                <>
+                  <div className="flex gap-4 justify-center mb-6">
+                    <button
+                      onClick={() => setShowSlideshow(true)}
+                      className="flex items-center gap-2 px-4 py-2 bg-amber-700 text-white rounded"
+                    >
+                      <PlayArrowIcon /> Slide Show
+                    </button>
+                    <button
+                      onClick={downloadAllAsZip}
+                      disabled={isZipping}
+                      className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded disabled:opacity-60"
+                    >
+                      <DownloadIcon /> {isZipping ? 'తయారవుతోంది...' : 'Download All'}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    {CALENDAR_IMAGES.map((img) => (
+                      <figure key={img.src} className="bg-white rounded shadow">
+                        <img src={img.src} alt={img.label} />
+                        <figcaption className="flex justify-between p-2 text-sm">
+                          {img.label}
+                          <a href={img.src} download aria-label={`${img.label} డౌన్‌లోడ్`}>
+                            <DownloadIcon fontSize="small" />
+                          </a>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ================= PEOPLE ================= */}
+      {activeTab === 'people' && (
+        <div>
+          <div className="flex justify-center gap-1 mb-6 bg-amber-50 rounded-full p-1 max-w-md mx-auto">
+            {PEOPLE_VIEWS.map((v) => (
+              <button
+                key={v.key}
+                onClick={() => setPeopleView(v.key)}
+                aria-pressed={peopleView === v.key}
+                className={`flex-1 rounded-full px-3 py-1.5 text-sm font-semibold transition
+                  ${peopleView === v.key ? 'bg-white text-amber-900 shadow-sm' : 'text-amber-700'}`}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+
+          {peopleView === 'yagnavalkya' ? <YagnavalkyaInfo /> : <ImportantPersonsTab />}
+        </div>
+      )}
+
+      {/* ================= MOBILE BOTTOM TABS ================= */}
+      <div
+        className="fixed bottom-0 left-0 right-0 bg-white border-t shadow sm:hidden z-40 flex items-center"
+        style={{ height: MOBILE_TAB_BAR_HEIGHT }}
+      >
         <div className="flex justify-around w-full">
-          {TABS.map(tab => (
+          {TABS.map((tab) => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`flex flex-col items-center text-xs
-                ${activeTab === tab.key
-                  ? 'text-indigo-700 font-bold'
-                  : 'text-gray-500'}
-              `}
+              className={`flex flex-col items-center text-xs gap-0.5
+                ${activeTab === tab.key ? 'text-amber-800 font-bold' : 'text-gray-500'}`}
               aria-label={tab.label}
+              aria-current={activeTab === tab.key ? 'page' : undefined}
             >
               <div className="text-lg">{tab.icon}</div>
               {tab.label}
@@ -198,22 +306,45 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
         </div>
       </div>
 
-      {/* ================= SLIDESHOW ================= */}
+      {/* ================= SLIDESHOW (posters) ================= */}
       {showSlideshow && (
-        <div className="fixed inset-0 bg-black bg-opacity-90 z-[60] flex flex-col items-center justify-center">
+        <div
+          className="fixed inset-0 bg-black bg-opacity-90 z-[60] flex flex-col items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="పంచాంగం స్లైడ్ షో"
+        >
+          <button
+            onClick={() => setCurrentSlide((s) => (s - 1 + CALENDAR_IMAGES.length) % CALENDAR_IMAGES.length)}
+            className="absolute left-4 text-white"
+            aria-label="మునుపటి"
+          >
+            <ChevronLeftIcon fontSize="large" />
+          </button>
+
           <img
             src={CALENDAR_IMAGES[currentSlide].src}
             alt={CALENDAR_IMAGES[currentSlide].label}
             className="max-h-[80vh] max-w-full mb-4"
           />
+          <p className="text-white text-sm mb-2">{CALENDAR_IMAGES[currentSlide].label}</p>
+
           <div className="flex gap-6 text-white">
-            <button onClick={() => setIsPlaying(p => !p)}>
+            <button onClick={() => setIsPlaying((p) => !p)} aria-label={isPlaying ? 'పాజ్' : 'ప్లే'}>
               {isPlaying ? <PauseIcon /> : <PlayArrowIcon />}
             </button>
-            <button onClick={() => setShowSlideshow(false)}>
+            <button onClick={() => setShowSlideshow(false)} aria-label="మూసివేయండి">
               <CloseIcon />
             </button>
           </div>
+
+          <button
+            onClick={() => setCurrentSlide((s) => (s + 1) % CALENDAR_IMAGES.length)}
+            className="absolute right-4 text-white"
+            aria-label="తరువాతి"
+          >
+            <ChevronRightIcon fontSize="large" />
+          </button>
         </div>
       )}
     </section>

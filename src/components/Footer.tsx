@@ -5,18 +5,31 @@ import { Box, Typography, Stack, Chip, useTheme } from "@mui/material";
 import SpeedIcon from "@mui/icons-material/Speed";
 import { usePathname } from "next/navigation";
 
+const SANDHYA_PERIODS: { start: number; end: number; label: string }[] = [
+  { start: 4,  end: 11, label: "🌅 ప్రాతః" },
+  { start: 11, end: 16, label: "☀️ మాధ్యాహ్నిక" },
+  { start: 16, end: 20, label: "🌇 సాయంత్ర" },
+  { start: 20, end: 4,  label: "🌙 రాత్రి" }, // wraps past midnight
+];
+
 function getSandhyaLabel(date: Date) {
   const h = date.getHours();
-  if (h >= 4  && h < 11) return "🌅 ప్రాతః";
-  if (h >= 11 && h < 16) return "☀️ మాధ్యాహ్నిక";
-  if (h >= 16 && h < 20) return "🌇 సాయంత్ర";
-  return "🌙 రాత్రి";
+  const period = SANDHYA_PERIODS.find(({ start, end }) =>
+    start < end ? h >= start && h < end : h >= start || h < end
+  );
+  return period?.label ?? "";
 }
 
+const LOAD_THRESHOLDS_MS = { fast: 500, ok: 1500 };
+
 function loadColor(ms: number): "success" | "warning" | "error" {
-  if (ms < 500)  return "success";
-  if (ms < 1500) return "warning";
+  if (ms < LOAD_THRESHOLDS_MS.fast) return "success";
+  if (ms < LOAD_THRESHOLDS_MS.ok) return "warning";
   return "error";
+}
+
+function formatLoadMs(ms: number) {
+  return ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(1)}s`;
 }
 
 const Footer: React.FC = () => {
@@ -26,29 +39,47 @@ const Footer: React.FC = () => {
   const [now,       setNow]       = useState<Date | null>(null);
   const [loadMs,    setLoadMs]    = useState<number | null>(null);
   const [measuring, setMeasuring] = useState(false);
-  const startRef = useRef<number | null>(null);
 
-  // clock — update every minute
+  const startRef      = useRef<number | null>(null);
+  const isFirstRender  = useRef(true);
+
+  // clock — update on the minute, synced to wall-clock boundaries
   useEffect(() => {
     setNow(new Date());
-    const id = setInterval(() => setNow(new Date()), 60000);
-    return () => clearInterval(id);
+
+    let interval: ReturnType<typeof setInterval>;
+    const msToNextMinute = 60000 - (Date.now() % 60000);
+
+    const timeout = setTimeout(() => {
+      setNow(new Date());
+      interval = setInterval(() => setNow(new Date()), 60000);
+    }, msToNextMinute);
+
+    return () => {
+      clearTimeout(timeout);
+      if (interval) clearInterval(interval);
+    };
   }, []);
 
-  // initial load via Navigation Timing API
+  // load timing: first render uses Navigation Timing; later runs are
+  // route-change measurements. Merged into one effect so they can't race.
   useEffect(() => {
-    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    if (nav?.domInteractive) setLoadMs(Math.round(nav.domInteractive));
-  }, []);
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      const nav = performance.getEntriesByType("navigation")[0] as
+        | PerformanceNavigationTiming
+        | undefined;
+      if (nav?.domInteractive) {
+        setLoadMs(Math.round(nav.domInteractive));
+      }
+      return;
+    }
 
-  // route-change: start timer
-  useEffect(() => {
     startRef.current = performance.now();
     setMeasuring(true);
     setLoadMs(null);
   }, [pathname]);
 
-  // route-change: stop timer after paint
   useEffect(() => {
     if (!measuring || startRef.current === null) return;
     const raf = requestAnimationFrame(() => {
@@ -56,16 +87,14 @@ const Footer: React.FC = () => {
       setMeasuring(false);
     });
     return () => cancelAnimationFrame(raf);
-  }, [measuring, pathname]);
+  }, [measuring]);
 
   const sandhya = useMemo(() => (now ? getSandhyaLabel(now) : ""), [now]);
 
   const loadLabel = measuring
     ? "…"
     : loadMs !== null
-      ? loadMs < 1000
-        ? `${loadMs}ms`
-        : `${(loadMs / 1000).toFixed(1)}s`
+      ? formatLoadMs(loadMs)
       : null;
 
   if (!now) return null;
@@ -82,14 +111,14 @@ const Footer: React.FC = () => {
     >
       <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
 
-        {/* Sandhya period — key info */}
         <Typography variant="caption" fontWeight={600}>
           {sandhya} సంధ్య
         </Typography>
 
-        <Typography variant="caption" color="text.disabled">·</Typography>
+        <Typography variant="caption" color="text.disabled" aria-hidden="true">
+          ·
+        </Typography>
 
-        {/* Page load time chip — the star */}
         {loadLabel && (
           <Chip
             size="small"
@@ -99,10 +128,10 @@ const Footer: React.FC = () => {
             variant="outlined"
             sx={{ height: 20, fontSize: 11 }}
             title="పేజీ లోడ్ సమయం"
+            aria-label={`page load time: ${loadLabel}`}
           />
         )}
 
-        {/* Push copyright to the right */}
         <Box flex={1} />
 
         <Typography variant="caption" color="text.disabled">

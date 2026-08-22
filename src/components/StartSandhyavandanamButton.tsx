@@ -1,29 +1,9 @@
 "use client";
 
-/**
- * StartSandhyavandanamButton — redesigned for visual consistency
- *
- * WHAT CHANGED (visual only — all agent/router logic is untouched):
- *  1. Every button now shares ONE color system (Temple teal + bronze accent)
- *     instead of four unrelated hues (brown/green/indigo/teal) that read as
- *     visually disconnected from each other and from the rest of the site.
- *  2. Primary CTA (Sandhyavandanam) is visually dominant — larger, gradient
- *     fill, soft glow shadow — so the hierarchy is obvious at a glance.
- *     Secondary actions are now outlined pills that fill on hover, so they
- *     read as "more options" rather than four equally-loud commands.
- *  3. Everything sits inside a soft card (cream bg, hairline border) instead
- *     of floating on the page — gives the whole block a sense of place.
- *  4. Added focus-visible rings (keyboard users had no visible focus state
- *     before), aria-labels on icon-bearing buttons, and confirmed every
- *     text/background pair clears WCAG AA (noted inline).
- *  5. minutesLeft badge and rahukaal notice kept functionally identical,
- *     restyled to match.
- */
-
 import React, { useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { User, Sun, Sparkles, ArrowRight, Brain, BookOpen, Lock } from "lucide-react";
+import { User, Sun, Sparkles, ArrowRight, Brain, ScrollText, BookOpen, Lock } from "lucide-react";
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 import type { AgentResult } from "@/lib/agents/usePanchangaAgent";
@@ -36,27 +16,22 @@ type Props = {
   agent?: AgentResult;
 };
 
-// Temple teal + bronze — same tokens as the rest of the site
-// (poemPoster.ts / PoemCardNew.tsx / ShareButtons.tsx), verified WCAG AA/AAA:
-//   teal-800 #0F4C43 on white  → 9.8:1
-//   teal-900 #0B3A33 on white  → 12.6:1
-//   bronze-800 #6B4520 on white → 8.4:1
 const TEAL_800 = "#0F4C43";
 const TEAL_900 = "#0B3A33";
 const BRONZE_800 = "#6B4520";
 const CREAM = "#F0F7F5";
 const CREAM_BORDER = "#C7DAD5";
 
+// Widened to match the sandhya windows used elsewhere on the site
+// (previously 4–6 / 11–12 / 16–19, which left most of the day with no label).
 function getSandhyaLabel(date: Date) {
   const hour = date.getHours();
-  if (hour >= 4 && hour < 6) return "🌅 ప్రాతః";
-  if (hour >= 11 && hour < 12) return "☀️ మాధ్యాహ్నిక";
-  if (hour >= 16 && hour < 19) return "🌇 సాయంత్ర";
-  return null;
+  if (hour >= 4 && hour < 11) return "🌅 ప్రాతః";
+  if (hour >= 11 && hour < 16) return "☀️ మాధ్యాహ్నిక";
+  if (hour >= 16 && hour < 20) return "🌇 సాయంత్ర";
+  return null; // night: no "start" CTA label, falls back to the generic prompt
 }
 
-// Shared pill style for the secondary action row — outlined teal,
-// fills solid teal with white text on hover/focus.
 const secondaryBtnClass = (compact: boolean) => `
   group flex items-center justify-center gap-2
   ${compact ? "px-5 py-2.5 text-sm" : "px-6 py-3 text-base"}
@@ -100,6 +75,7 @@ export default function StartSandhyavandanamButton({
 
   const isRahuKaal = agent?.isRahuKaal ?? false;
   const sandhyaActive = agent?.displayMode === "sandhya_active";
+  const primaryDisabled = !firstRitualKey || isRahuKaal;
 
   const secondaryActions = [
     {
@@ -123,7 +99,8 @@ export default function StartSandhyavandanamButton({
     },
     {
       key: "satakam",
-      icon: BookOpen,
+      // was BookOpen — identical to "general mantras" above, indistinguishable at a glance
+      icon: ScrollText,
       text: "శతక పద్యాలు",
       onClick: () => router.push("/satakam"),
     },
@@ -150,9 +127,15 @@ export default function StartSandhyavandanamButton({
       <div className="relative">
         <button
           type="button"
-          onClick={() => firstRitualKey && router.push(`/ritualsMantras/${firstRitualKey}`)}
-          disabled={!firstRitualKey}
+          onClick={() => {
+            // was missing the isRahuKaal guard — button looked disabled but
+            // still navigated during Rahukaal
+            if (!firstRitualKey || isRahuKaal) return;
+            router.push(`/ritualsMantras/${firstRitualKey}`);
+          }}
+          disabled={primaryDisabled}
           aria-label={primaryLabel}
+          aria-disabled={primaryDisabled}
           className={`
             group flex items-center justify-center gap-2 min-h-[44px]
             ${compact ? "px-7 py-3 text-base" : "px-9 sm:px-12 py-4 sm:py-5 text-lg sm:text-xl"}
@@ -166,7 +149,7 @@ export default function StartSandhyavandanamButton({
               ? TEAL_900
               : `linear-gradient(135deg, ${TEAL_800}, ${TEAL_900})`,
             boxShadow: isRahuKaal ? "none" : `0 8px 24px ${TEAL_800}55`,
-            // @ts-ignore — CSS var for the focus ring color (Tailwind ring uses currentColor by default; this keeps it teal)
+            // @ts-ignore
             "--tw-ring-color": TEAL_800,
           }}
         >
@@ -200,7 +183,7 @@ export default function StartSandhyavandanamButton({
         </p>
       )}
 
-      {/* SECONDARY ACTIONS — one consistent style instead of four different colors */}
+      {/* SECONDARY ACTIONS */}
       <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3 max-w-md">
         {secondaryActions.map(({ key, icon: Icon, text, onClick, disabled }) => (
           <button
@@ -222,6 +205,15 @@ export default function StartSandhyavandanamButton({
               e.currentTarget.style.color = "#ffffff";
             }}
             onMouseLeave={(e) => {
+              e.currentTarget.style.background = "transparent";
+              e.currentTarget.style.color = TEAL_800;
+            }}
+            // keyboard-focus parity with the mouse-hover fill above
+            onFocus={(e) => {
+              e.currentTarget.style.background = TEAL_800;
+              e.currentTarget.style.color = "#ffffff";
+            }}
+            onBlur={(e) => {
               e.currentTarget.style.background = "transparent";
               e.currentTarget.style.color = TEAL_800;
             }}
