@@ -1,23 +1,5 @@
 "use client";
 
-/**
- * PravarForm.tsx
- *
- * WCAG 2.1 AA standards applied:
- *  - All inputs have unique id + htmlFor label association
- *  - aria-required, aria-invalid, aria-describedby on inputs
- *  - aria-live="polite" region for dynamic status messages
- *  - aria-live="assertive" for errors
- *  - role="alert" on error messages
- *  - Minimum 4.5:1 colour contrast on all text
- *  - Minimum 44×44px tap targets (py-3 = 48px+)
- *  - focus-visible ring on all interactive elements
- *  - Disabled state communicated via aria-disabled + visual
- *  - Delete confirmation: focus managed, ESC closes, role="dialog"
- *  - MUI icons only (no Lucide)
- *  - aria-label on icon-only buttons
- */
-
 import React, { useState, useEffect, useRef } from "react";
 import {
   PersonOutlined,
@@ -32,60 +14,116 @@ import {
   CheckCircleOutlined,
   ErrorOutlineOutlined,
   HourglassEmptyOutlined,
+  AddOutlined,
+  CloseOutlined,
+  GroupsOutlined,
+  Person4Outlined,
 } from "@mui/icons-material";
 import { GOTRA_GANA_MAP } from "./GotraData";
 import { usePravarAgent } from "@/lib/agents/usePravarAgent";
 
+/* ================= TYPES ================= */
+
+type Mode = "single" | "family";
+
+type FamilyMember = {
+  id: string;
+  name: string;
+  gotra: string; // used only when useIndividualGotras is true
+};
+
+type MemberResult = {
+  id: string;
+  name: string;
+  gotra: string;
+  gana: string;
+  pravarText: string;
+  status: "running" | "success" | "error";
+  error?: string;
+};
+
+const GOTRA_OPTIONS = [...new Set(GOTRA_GANA_MAP.map((i) => i.gotra))];
+
+const gotraToGana = (gotra: string) =>
+  GOTRA_GANA_MAP.find((i) => i.gotra.trim() === gotra.trim())?.gana?.trim() ?? "";
+
+const makeId = () => Math.random().toString(36).slice(2, 10);
+
 export default function PravarForm() {
   const agent = usePravarAgent();
 
-  const [name,  setName]  = useState("");
-  const [gotra, setGotra] = useState("");
+  const [mode, setMode] = useState<Mode>("single");
 
-  const gana = GOTRA_GANA_MAP.find(i => i.gotra.trim() === gotra.trim())?.gana ?? "";
+  /* ── single-person state (unchanged behaviour) ── */
+  const [name, setName] = useState("");
+  const [gotra, setGotra] = useState("");
+  const gana = gotraToGana(gotra);
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [audioPlaying,      setAudioPlaying]      = useState(false);
-  const [copied,            setCopied]            = useState(false);
-  const [errors,            setErrors]            = useState({ name: "", gotra: "" });
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [errors, setErrors] = useState({ name: "", gotra: "" });
 
-  // For managing focus when delete dialog opens
   const deleteConfirmRef = useRef<HTMLDivElement>(null);
   const deleteTriggerRef = useRef<HTMLButtonElement>(null);
 
-  // Load saved profile on mount
+  /* ── family/batch state ── */
+  const [sharedGotra, setSharedGotra] = useState("");
+  const [useIndividualGotras, setUseIndividualGotras] = useState(false);
+  const [members, setMembers] = useState<FamilyMember[]>([
+    { id: makeId(), name: "", gotra: "" },
+    { id: makeId(), name: "", gotra: "" },
+  ]);
+  const [familyErrors, setFamilyErrors] = useState<Record<string, string>>({});
+  const [familyResults, setFamilyResults] = useState<MemberResult[]>([]);
+  const [isBatchRunning, setIsBatchRunning] = useState(false);
+  const [batchProgress, setBatchProgress] = useState({ done: 0, total: 0 });
+  const [playingMemberId, setPlayingMemberId] = useState<string | null>(null);
+  const [copiedMemberId, setCopiedMemberId] = useState<string | null>(null);
+
+  // ── family delete confirm (new) ──
+  const [showFamilyDeleteConfirm, setShowFamilyDeleteConfirm] = useState(false);
+  const familyDeleteConfirmRef = useRef<HTMLDivElement>(null);
+  const familyDeleteTriggerRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     const saved = agent.load();
     if (saved?.status === "success") {
       setName(saved.name);
       setGotra(saved.gotra);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Focus delete dialog when it opens
   useEffect(() => {
-    if (showDeleteConfirm) {
-      deleteConfirmRef.current?.focus();
-    }
+    if (showDeleteConfirm) deleteConfirmRef.current?.focus();
   }, [showDeleteConfirm]);
 
-  // ESC closes delete dialog
+  useEffect(() => {
+    if (showFamilyDeleteConfirm) familyDeleteConfirmRef.current?.focus();
+  }, [showFamilyDeleteConfirm]);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape" && showDeleteConfirm) {
         setShowDeleteConfirm(false);
         deleteTriggerRef.current?.focus();
       }
+      if (e.key === "Escape" && showFamilyDeleteConfirm) {
+        setShowFamilyDeleteConfirm(false);
+        familyDeleteTriggerRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [showDeleteConfirm]);
+  }, [showDeleteConfirm, showFamilyDeleteConfirm]);
+
+  /* ── single-person handlers (unchanged) ── */
 
   const validate = (): boolean => {
     const e = {
-      name:  name.trim().length < 2 ? "పేరు కనీసం 2 అక్షరాలు ఉండాలి" : "",
-      gotra: !gotra                  ? "గోత్రం ఎంచుకోండి" : "",
+      name: name.trim().length < 2 ? "పేరు కనీసం 2 అక్షరాలు ఉండాలి" : "",
+      gotra: !gotra ? "గోత్రం ఎంచుకోండి" : "",
     };
     setErrors(e);
     return !e.name && !e.gotra;
@@ -105,9 +143,11 @@ export default function PravarForm() {
 
   const downloadText = () => {
     const blob = new Blob([agent.result.pravarText], { type: "text/plain;charset=utf-8" });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement("a");
-    a.href = url; a.download = `${name}_pravar.txt`; a.click();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${name}_pravar.txt`;
+    a.click();
     URL.revokeObjectURL(url);
   };
 
@@ -117,9 +157,11 @@ export default function PravarForm() {
 
   const playAudio = () => {
     if (!agent.result.pravarText) return;
-    const u   = new SpeechSynthesisUtterance(agent.result.pravarText);
-    u.lang    = "te-IN"; u.rate = 0.9; u.pitch = 0.9;
-    u.onend   = () => setAudioPlaying(false);
+    const u = new SpeechSynthesisUtterance(agent.result.pravarText);
+    u.lang = "te-IN";
+    u.rate = 0.9;
+    u.pitch = 0.9;
+    u.onend = () => setAudioPlaying(false);
     u.onerror = () => setAudioPlaying(false);
     setAudioPlaying(true);
     window.speechSynthesis.speak(u);
@@ -132,17 +174,174 @@ export default function PravarForm() {
 
   const confirmReset = () => {
     agent.reset();
-    setName(""); setGotra("");
+    setName("");
+    setGotra("");
     setErrors({ name: "", gotra: "" });
     setAudioPlaying(false);
     setShowDeleteConfirm(false);
-    // Return focus to top of form
     document.getElementById("pravar-name")?.focus();
+  };
+
+  /* ── family/batch handlers ── */
+
+  const addMember = () => {
+    setMembers((m) => [...m, { id: makeId(), name: "", gotra: "" }]);
+  };
+
+  const removeMember = (id: string) => {
+    setMembers((m) => (m.length > 1 ? m.filter((x) => x.id !== id) : m));
+  };
+
+  const updateMemberName = (id: string, value: string) => {
+    setMembers((m) => m.map((x) => (x.id === id ? { ...x, name: value } : x)));
+    setFamilyErrors((e) => ({ ...e, [`name-${id}`]: "" }));
+  };
+
+  const updateMemberGotra = (id: string, value: string) => {
+    setMembers((m) => m.map((x) => (x.id === id ? { ...x, gotra: value } : x)));
+    setFamilyErrors((e) => ({ ...e, [`gotra-${id}`]: "" }));
+  };
+
+  const validateFamily = (): boolean => {
+    const e: Record<string, string> = {};
+    if (!useIndividualGotras && !sharedGotra) {
+      e.sharedGotra = "గోత్రం ఎంచుకోండి";
+    }
+    members.forEach((m) => {
+      if (m.name.trim().length < 2) e[`name-${m.id}`] = "పేరు కనీసం 2 అక్షరాలు ఉండాలి";
+      if (useIndividualGotras && !m.gotra) e[`gotra-${m.id}`] = "గోత్రం ఎంచుకోండి";
+    });
+    setFamilyErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const runFamilyBatch = async () => {
+    if (!validateFamily()) return;
+
+    setIsBatchRunning(true);
+    setFamilyResults([]);
+    setBatchProgress({ done: 0, total: members.length });
+
+    // Sequential, not Promise.all — keeps the shared agent state (and any
+    // rate-limited backend) from having members race each other, and lets
+    // results appear one by one for a "mass calculation in progress" feel.
+    for (const m of members) {
+      const effectiveGotra = useIndividualGotras ? m.gotra : sharedGotra;
+      try {
+        // NOTE: assumes agent.run resolves with the result object directly.
+        // If it currently only updates hook state, this needs that change
+        // in usePravarAgent for batch mode to capture each result correctly.
+        const result = await agent.run({ name: m.name, gotra: effectiveGotra });
+        setFamilyResults((prev) => [
+          ...prev,
+          {
+            id: m.id,
+            name: m.name,
+            gotra: effectiveGotra,
+            gana: gotraToGana(effectiveGotra),
+            pravarText: result?.pravarText ?? "",
+            status: result?.status === "error" ? "error" : "success",
+            error: result?.error,
+          },
+        ]);
+      } catch (err) {
+        setFamilyResults((prev) => [
+          ...prev,
+          {
+            id: m.id,
+            name: m.name,
+            gotra: effectiveGotra,
+            gana: gotraToGana(effectiveGotra),
+            pravarText: "",
+            status: "error",
+            error: "వివరాలు తయారు చేయడంలో సమస్య వచ్చింది",
+          },
+        ]);
+      }
+      setBatchProgress((p) => ({ ...p, done: p.done + 1 }));
+    }
+
+    setIsBatchRunning(false);
+  };
+
+  const copyMemberText = async (r: MemberResult) => {
+    await navigator.clipboard.writeText(r.pravarText);
+    setCopiedMemberId(r.id);
+    setTimeout(() => setCopiedMemberId(null), 2000);
+  };
+
+  const downloadMemberText = (r: MemberResult) => {
+    const blob = new Blob([r.pravarText], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${r.name}_pravar.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const shareMemberWhatsApp = (r: MemberResult) => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(r.pravarText)}`, "_blank", "noopener,noreferrer");
+  };
+
+  const toggleMemberAudio = (r: MemberResult) => {
+    if (playingMemberId === r.id) {
+      window.speechSynthesis.cancel();
+      setPlayingMemberId(null);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(r.pravarText);
+    u.lang = "te-IN";
+    u.rate = 0.9;
+    u.pitch = 0.9;
+    u.onend = () => setPlayingMemberId(null);
+    u.onerror = () => setPlayingMemberId(null);
+    setPlayingMemberId(r.id);
+    window.speechSynthesis.speak(u);
+  };
+
+  const downloadAllFamily = () => {
+    const combined = familyResults
+      .filter((r) => r.status === "success")
+      .map((r) => `── ${r.name} (${r.gotra} గోత్రం) ──\n\n${r.pravarText}`)
+      .join("\n\n════════════════════\n\n");
+    const blob = new Blob([combined], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "కుటుంబం_pravar.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // ── family delete handler (new) ──
+  const confirmFamilyReset = () => {
+    setSharedGotra("");
+    setUseIndividualGotras(false);
+    setMembers([
+      { id: makeId(), name: "", gotra: "" },
+      { id: makeId(), name: "", gotra: "" },
+    ]);
+    setFamilyErrors({});
+    setFamilyResults([]);
+    setBatchProgress({ done: 0, total: 0 });
+    window.speechSynthesis.cancel();
+    setPlayingMemberId(null);
+    setShowFamilyDeleteConfirm(false);
   };
 
   const hasResult = agent.result.status === "success";
   const isRunning = agent.result.status === "running";
-  const hasError  = agent.result.status === "error";
+  const hasError = agent.result.status === "error";
+
+  const successCount = familyResults.filter((r) => r.status === "success").length;
+
+  // ── whether there's any family data worth offering to delete (new) ──
+  const hasFamilyData =
+    familyResults.length > 0 ||
+    sharedGotra !== "" ||
+    members.some((m) => m.name.trim() !== "" || m.gotra !== "");
 
   return (
     <div className="max-w-lg mx-auto w-full">
@@ -161,373 +360,535 @@ export default function PravarForm() {
           మీ గోత్రం &amp; ప్రవర తెలుసుకోండి
         </p>
 
-        {/* WCAG: aria-live for dynamic welcome */}
         <div aria-live="polite" aria-atomic="true">
-          {hasResult && (
+          {mode === "single" && hasResult && (
             <div className="mt-3 flex items-center gap-2 bg-green-800/40 rounded-2xl px-3 py-2">
-              <CheckCircleOutlined
-                fontSize="small"
-                className="text-green-300 flex-shrink-0"
-                aria-hidden="true"
-              />
+              <CheckCircleOutlined fontSize="small" className="text-green-300 flex-shrink-0" aria-hidden="true" />
               <p className="text-green-200 text-sm font-medium">
                 {agent.result.name} గారి వివరాలు సిద్ధంగా ఉన్నాయి
               </p>
             </div>
           )}
+          {mode === "family" && successCount > 0 && (
+            <div className="mt-3 flex items-center gap-2 bg-green-800/40 rounded-2xl px-3 py-2">
+              <CheckCircleOutlined fontSize="small" className="text-green-300 flex-shrink-0" aria-hidden="true" />
+              <p className="text-green-200 text-sm font-medium">
+                {successCount} మంది వివరాలు సిద్ధంగా ఉన్నాయి
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* ── INFO PARAGRAPH ── */}
-      <p className="text-center text-[#5d4037] text-sm leading-relaxed px-2 mb-4">
-        ఈ పేజీలో మీ పేరు మరియు గోత్రం నమోదు చేయండి. గణము ఆటోమేటిక్‌గా వస్తుంది.{" "}
-        <strong className="text-[#3e2723]">&ldquo;ప్రవర వివరాలు చూపించు&rdquo;</strong>{" "}
-        క్లిక్ చేసి వివరాలు చూడండి.{" "}
-        మీ డేటా పూర్తిగా{" "}
-        <strong className="text-[#3e2723]">మీ బ్రౌజర్‌లోనే</strong>{" "}
-        భద్రపరచబడుతుంది — మా సర్వర్‌లో ఎక్కడా నిల్వ చేయబడదు.{" "}
-        కాపీ, TXT డౌన్‌లోడ్, ఆడియో వినికిడి, WhatsApp షేర్ వంటి సౌకర్యాలు అందుబాటులో ఉన్నాయి.
-      </p>
-
-      {/* ── FORM ── */}
-      {/* WCAG: role=form + aria-label */}
-      <div
-        className="bg-white rounded-3xl border border-amber-100 shadow-sm px-5 py-6 mb-4"
-        role="form"
-        aria-label="ప్రవర వివరాల ఫారమ్"
-      >
-
-        {/* WCAG: assertive live region for agent errors */}
-        <div aria-live="assertive" aria-atomic="true">
-          {hasError && (
-            <div
-              role="alert"
-              className="flex items-center gap-2 bg-red-50 border border-red-300 rounded-2xl px-4 py-3 mb-5"
-            >
-              <ErrorOutlineOutlined
-                fontSize="small"
-                className="text-red-600 flex-shrink-0"
-                aria-hidden="true"
-              />
-              <p className="text-red-700 text-sm font-semibold">{agent.result.error}</p>
-            </div>
-          )}
-        </div>
-
-        {/* NAME */}
-        <div className="mb-5">
-          {/* WCAG: label linked via htmlFor */}
-          <label
-            htmlFor="pravar-name"
-            className="flex items-center gap-2 text-[#4e342e] font-semibold text-sm mb-2"
-          >
-            <PersonOutlined fontSize="small" className="text-[#8d6e63]" aria-hidden="true" />
-            పేరు
-            {/* WCAG: visible required marker + aria-required on input */}
-            <span className="text-red-600" aria-hidden="true">*</span>
-          </label>
-          <input
-            id="pravar-name"
-            value={name}
-            onChange={e => { setName(e.target.value); setErrors(p => ({ ...p, name: "" })); }}
-            placeholder="మీ పేరు ఇక్కడ రాయండి"
-            data-testid="pravar-name-input"
-            aria-required="true"
-            aria-invalid={!!errors.name}
-            aria-describedby={errors.name ? "name-error" : undefined}
-            autoComplete="given-name"
-            className={`
-              w-full px-4 py-3 rounded-2xl border text-base text-[#3e2723]
-              placeholder:text-gray-400 transition-colors
-              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-2
-              ${errors.name
-                ? "border-red-400 bg-red-50"
-                : "border-amber-200 bg-amber-50/30 focus:border-amber-500"
-              }
-            `}
-          />
-          {/* WCAG: error linked by aria-describedby */}
-          {errors.name && (
-            <p
-              id="name-error"
-              role="alert"
-              className="text-red-600 text-xs mt-1.5 flex items-center gap-1 font-medium"
-            >
-              <ErrorOutlineOutlined style={{ fontSize: 14 }} aria-hidden="true" />
-              {errors.name}
-            </p>
-          )}
-        </div>
-
-        {/* GOTRA */}
-        <div className="mb-5">
-          <label
-            htmlFor="pravar-gotra"
-            className="flex items-center gap-2 text-[#4e342e] font-semibold text-sm mb-2"
-          >
-            <PlaceOutlined fontSize="small" className="text-[#8d6e63]" aria-hidden="true" />
-            గోత్రం
-            <span className="text-red-600" aria-hidden="true">*</span>
-          </label>
-          <select
-            id="pravar-gotra"
-            value={gotra}
-            onChange={e => { setGotra(e.target.value); setErrors(p => ({ ...p, gotra: "" })); }}
-            aria-required="true"
-            aria-invalid={!!errors.gotra}
-            aria-describedby={errors.gotra ? "gotra-error" : undefined}
-            className={`
-              w-full px-4 py-3 rounded-2xl border text-base text-[#3e2723]
-              transition-colors cursor-pointer
-              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-2
-              ${errors.gotra
-                ? "border-red-400 bg-red-50"
-                : "border-amber-200 bg-amber-50/30 focus:border-amber-500"
-              }
-            `}
-          >
-            <option value="">గోత్రం ఎంచుకోండి</option>
-            {[...new Set(GOTRA_GANA_MAP.map(i => i.gotra))].map(g => (
-              <option key={g} value={g}>{g.trim()}</option>
-            ))}
-          </select>
-          {errors.gotra && (
-            <p
-              id="gotra-error"
-              role="alert"
-              className="text-red-600 text-xs mt-1.5 flex items-center gap-1 font-medium"
-            >
-              <ErrorOutlineOutlined style={{ fontSize: 14 }} aria-hidden="true" />
-              {errors.gotra}
-            </p>
-          )}
-        </div>
-
-        {/* GANA — read only, auto filled */}
-        {gana && (
-          <div className="mb-6">
-            <p
-              className="flex items-center gap-2 text-[#4e342e] font-semibold text-sm mb-2"
-              id="gana-label"
-            >
-              <FormatListBulletedOutlined fontSize="small" className="text-[#8d6e63]" aria-hidden="true" />
-              గణము
-              <span className="text-xs text-green-700 font-normal ml-1">
-                (స్వయంచాలకంగా నిండింది)
-              </span>
-            </p>
-            {/* WCAG: readonly field described by label id */}
-            <div
-              aria-labelledby="gana-label"
-              aria-readonly="true"
-              className="px-4 py-3 rounded-2xl bg-green-50 border border-green-300 text-green-800 font-semibold text-base"
-            >
-              {gana.trim()}
-            </div>
-          </div>
-        )}
-
-        {/* GENERATE BUTTON */}
+      {/* ── MODE TOGGLE ── */}
+      <div className="flex gap-1 mb-4 bg-amber-50 rounded-2xl p-1" role="radiogroup" aria-label="ఒకరు లేదా కుటుంబం ఎంచుకోండి">
         <button
           type="button"
-          onClick={handleGenerate}
-          disabled={isRunning}
-          aria-disabled={isRunning}
-          aria-busy={isRunning}
-          className={`
-            w-full flex items-center justify-center gap-2
-            py-4 rounded-2xl font-bold text-base
-            transition-all duration-200
-            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-2
-            ${isRunning
-              ? "bg-amber-200 text-amber-800/60 cursor-not-allowed"
-              : "bg-[#4e342e] hover:bg-[#3e2723] active:scale-[0.98] text-amber-200 shadow-md"
-            }
-          `}
+          role="radio"
+          aria-checked={mode === "single"}
+          onClick={() => setMode("single")}
+          className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition ${
+            mode === "single" ? "bg-white text-[#4e342e] shadow-sm" : "text-[#8d6e63]"
+          }`}
         >
-          {isRunning
-            ? (
-              <>
-                <HourglassEmptyOutlined fontSize="small" aria-hidden="true" />
-                తయారవుతోంది...
-              </>
-            ) : "ప్రవర వివరాలు చూపించు"
-          }
+          <Person4Outlined fontSize="small" aria-hidden="true" />
+          ఒకరు
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={mode === "family"}
+          onClick={() => setMode("family")}
+          className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition ${
+            mode === "family" ? "bg-white text-[#4e342e] shadow-sm" : "text-[#8d6e63]"
+          }`}
+        >
+          <GroupsOutlined fontSize="small" aria-hidden="true" />
+          కుటుంబం
         </button>
       </div>
 
-      {/* ── RESULT CARD ── */}
-      {/* WCAG: aria-live so screen reader announces when result appears */}
-      <div aria-live="polite" aria-atomic="false">
-        {hasResult && (
-          <div
-            className="bg-white rounded-3xl border border-amber-100 shadow-sm overflow-hidden mb-4"
-            role="region"
-            aria-label="ప్రవర వివరాల ఫలితం"
-          >
-            {/* Result header */}
-            <div className="bg-amber-50 border-b border-amber-100 px-5 py-4">
-              <p className="text-[#5d4037] font-bold text-base">
-                ✦ ప్రవర వివరాలు
-              </p>
-              <p className="text-[#8d6e63] text-xs mt-0.5">
-                {agent.result.gotra} గోత్రం · {agent.result.gana} గణం
-              </p>
+      {/* ══════════════════ SINGLE MODE (unchanged) ══════════════════ */}
+      {mode === "single" && (
+        <>
+          <p className="text-center text-[#5d4037] text-sm leading-relaxed px-2 mb-4">
+            ఈ పేజీలో మీ పేరు మరియు గోత్రం నమోదు చేయండి. గణము ఆటోమేటిక్‌గా వస్తుంది.{" "}
+            <strong className="text-[#3e2723]">&ldquo;ప్రవర వివరాలు చూపించు&rdquo;</strong>{" "}
+            క్లిక్ చేసి వివరాలు చూడండి.{" "}
+            మీ డేటా పూర్తిగా <strong className="text-[#3e2723]">మీ బ్రౌజర్‌లోనే</strong> భద్రపరచబడుతుంది — మా సర్వర్‌లో ఎక్కడా నిల్వ చేయబడదు.{" "}
+            కాపీ, TXT డౌన్‌లోడ్, ఆడియో వినికిడి, WhatsApp షేర్ వంటి సౌకర్యాలు అందుబాటులో ఉన్నాయి.
+          </p>
+
+          <div className="bg-white rounded-3xl border border-amber-100 shadow-sm px-5 py-6 mb-4" role="form" aria-label="ప్రవర వివరాల ఫారమ్">
+            <div aria-live="assertive" aria-atomic="true">
+              {hasError && (
+                <div role="alert" className="flex items-center gap-2 bg-red-50 border border-red-300 rounded-2xl px-4 py-3 mb-5">
+                  <ErrorOutlineOutlined fontSize="small" className="text-red-600 flex-shrink-0" aria-hidden="true" />
+                  <p className="text-red-700 text-sm font-semibold">{agent.result.error}</p>
+                </div>
+              )}
             </div>
 
-            {/* Pravar text — WCAG: lang attribute for Telugu */}
-            <pre
-              lang="te"
-              className="whitespace-pre-wrap text-[#4e342e] text-sm leading-relaxed px-5 py-5 font-medium"
-            >
-              {agent.result.pravarText}
-            </pre>
+            <div className="mb-5">
+              <label htmlFor="pravar-name" className="flex items-center gap-2 text-[#4e342e] font-semibold text-sm mb-2">
+                <PersonOutlined fontSize="small" className="text-[#8d6e63]" aria-hidden="true" />
+                పేరు
+                <span className="text-red-600" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="pravar-name"
+                value={name}
+                onChange={(e) => { setName(e.target.value); setErrors((p) => ({ ...p, name: "" })); }}
+                placeholder="మీ పేరు ఇక్కడ రాయండి"
+                data-testid="pravar-name-input"
+                aria-required="true"
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? "name-error" : undefined}
+                autoComplete="given-name"
+                className={`w-full px-4 py-3 rounded-2xl border text-base text-[#3e2723] placeholder:text-gray-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-2 ${
+                  errors.name ? "border-red-400 bg-red-50" : "border-amber-200 bg-amber-50/30 focus:border-amber-500"
+                }`}
+              />
+              {errors.name && (
+                <p id="name-error" role="alert" className="text-red-600 text-xs mt-1.5 flex items-center gap-1 font-medium">
+                  <ErrorOutlineOutlined style={{ fontSize: 14 }} aria-hidden="true" />
+                  {errors.name}
+                </p>
+              )}
+            </div>
 
-            {/* Action buttons */}
-            <div className="border-t border-amber-50 px-5 py-4">
-              <p className="text-xs text-[#8d6e63] font-semibold mb-3" id="share-label">
-                Share చేయండి
-              </p>
-              <div
-                className="grid grid-cols-2 gap-2"
-                role="group"
-                aria-labelledby="share-label"
+            <div className="mb-5">
+              <label htmlFor="pravar-gotra" className="flex items-center gap-2 text-[#4e342e] font-semibold text-sm mb-2">
+                <PlaceOutlined fontSize="small" className="text-[#8d6e63]" aria-hidden="true" />
+                గోత్రం
+                <span className="text-red-600" aria-hidden="true">*</span>
+              </label>
+              <select
+                id="pravar-gotra"
+                value={gotra}
+                onChange={(e) => { setGotra(e.target.value); setErrors((p) => ({ ...p, gotra: "" })); }}
+                aria-required="true"
+                aria-invalid={!!errors.gotra}
+                aria-describedby={errors.gotra ? "gotra-error" : undefined}
+                className={`w-full px-4 py-3 rounded-2xl border text-base text-[#3e2723] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-2 ${
+                  errors.gotra ? "border-red-400 bg-red-50" : "border-amber-200 bg-amber-50/30 focus:border-amber-500"
+                }`}
               >
-                {/* COPY */}
-                <button
-                  type="button"
-                  onClick={copyText}
-                  aria-label={copied ? "కాపీ అయింది" : "ప్రవర వివరాలు కాపీ చేయి"}
-                  aria-live="polite"
-                  className="flex items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100"
-                >
-                  <ContentCopyOutlined style={{ fontSize: 18 }} aria-hidden="true" />
-                  {copied ? "కాపీ అయింది!" : "కాపీ"}
-                </button>
+                <option value="">గోత్రం ఎంచుకోండి</option>
+                {GOTRA_OPTIONS.map((g) => (
+                  <option key={g} value={g}>{g.trim()}</option>
+                ))}
+              </select>
+              {errors.gotra && (
+                <p id="gotra-error" role="alert" className="text-red-600 text-xs mt-1.5 flex items-center gap-1 font-medium">
+                  <ErrorOutlineOutlined style={{ fontSize: 14 }} aria-hidden="true" />
+                  {errors.gotra}
+                </p>
+              )}
+            </div>
 
-                {/* DOWNLOAD */}
+            {gana && (
+              <div className="mb-6">
+                <p className="flex items-center gap-2 text-[#4e342e] font-semibold text-sm mb-2" id="gana-label">
+                  <FormatListBulletedOutlined fontSize="small" className="text-[#8d6e63]" aria-hidden="true" />
+                  గణము
+                  <span className="text-xs text-green-700 font-normal ml-1">(స్వయంచాలకంగా నిండింది)</span>
+                </p>
+                <div aria-labelledby="gana-label" aria-readonly="true" className="px-4 py-3 rounded-2xl bg-green-50 border border-green-300 text-green-800 font-semibold text-base">
+                  {gana}
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={isRunning}
+              aria-disabled={isRunning}
+              aria-busy={isRunning}
+              className={`w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-bold text-base transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-2 ${
+                isRunning ? "bg-amber-200 text-amber-800/60 cursor-not-allowed" : "bg-[#4e342e] hover:bg-[#3e2723] active:scale-[0.98] text-amber-200 shadow-md"
+              }`}
+            >
+              {isRunning ? (
+                <>
+                  <HourglassEmptyOutlined fontSize="small" aria-hidden="true" />
+                  తయారవుతోంది...
+                </>
+              ) : "ప్రవర వివరాలు చూపించు"}
+            </button>
+          </div>
+
+          <div aria-live="polite" aria-atomic="false">
+            {hasResult && (
+              <div className="bg-white rounded-3xl border border-amber-100 shadow-sm overflow-hidden mb-4" role="region" aria-label="ప్రవర వివరాల ఫలితం">
+                <div className="bg-amber-50 border-b border-amber-100 px-5 py-4">
+                  <p className="text-[#5d4037] font-bold text-base">✦ ప్రవర వివరాలు</p>
+                  <p className="text-[#8d6e63] text-xs mt-0.5">
+                    {agent.result.gotra} గోత్రం · {agent.result.gana} గణం
+                  </p>
+                </div>
+
+                <pre lang="te" className="whitespace-pre-wrap text-[#4e342e] text-sm leading-relaxed px-5 py-5 font-medium">
+                  {agent.result.pravarText}
+                </pre>
+
+                <div className="border-t border-amber-50 px-5 py-4">
+                  <p className="text-xs text-[#8d6e63] font-semibold mb-3" id="share-label">Share చేయండి</p>
+                  <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="share-label">
+                    <button type="button" onClick={copyText} aria-label={copied ? "కాపీ అయింది" : "ప్రవర వివరాలు కాపీ చేయి"} aria-live="polite"
+                      className="flex items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100">
+                      <ContentCopyOutlined style={{ fontSize: 18 }} aria-hidden="true" />
+                      {copied ? "కాపీ అయింది!" : "కాపీ"}
+                    </button>
+
+                    <button type="button" onClick={downloadText} aria-label="ప్రవర వివరాలు TXT గా డౌన్‌లోడ్ చేయి"
+                      className="flex items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-1 bg-green-50 text-green-800 border-green-200 hover:bg-green-100">
+                      <FileDownloadOutlined style={{ fontSize: 18 }} aria-hidden="true" />
+                      డౌన్‌లోడ్
+                    </button>
+
+                    <button type="button" onClick={audioPlaying ? stopAudio : playAudio} aria-label={audioPlaying ? "ఆడియో ఆపు" : "ప్రవర వివరాలు తెలుగులో వినండి"} aria-pressed={audioPlaying}
+                      className={`flex items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
+                        audioPlaying ? "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200 focus-visible:ring-gray-500" : "bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100 focus-visible:ring-purple-500"
+                      }`}>
+                      {audioPlaying ? <StopCircleOutlined style={{ fontSize: 18 }} aria-hidden="true" /> : <VolumeUpOutlined style={{ fontSize: 18 }} aria-hidden="true" />}
+                      {audioPlaying ? "ఆపు" : "వినండి"}
+                    </button>
+
+                    <button type="button" onClick={shareWhatsApp} aria-label="WhatsApp ద్వారా ప్రవర వివరాలు పంపు"
+                      className="flex items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100">
+                      <ShareOutlined style={{ fontSize: 18 }} aria-hidden="true" />
+                      WhatsApp
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {(hasResult || name || gotra) && (
+            <div className="mb-8">
+              {!showDeleteConfirm ? (
+                <button ref={deleteTriggerRef} type="button" onClick={() => setShowDeleteConfirm(true)}
+                  aria-label="నా ప్రవర డేటా తొలగించు" aria-expanded={showDeleteConfirm} aria-controls="delete-confirm-dialog"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-red-300 text-red-700 text-sm font-semibold hover:bg-red-50 transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">
+                  <DeleteOutlineOutlined fontSize="small" aria-hidden="true" />
+                  డేటా తొలగించు
+                </button>
+              ) : (
+                <div id="delete-confirm-dialog" ref={deleteConfirmRef} role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-desc" tabIndex={-1}
+                  className="rounded-2xl border border-red-300 bg-red-50 overflow-hidden focus-visible:outline-none">
+                  <div className="px-5 py-5">
+                    <div className="flex items-start gap-3 mb-5">
+                      <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                        <DeleteOutlineOutlined className="text-red-700" />
+                      </div>
+                      <div>
+                        <p id="dialog-title" className="text-red-800 font-bold text-base">మీ డేటా తొలగించాలా?</p>
+                        <p id="dialog-desc" className="text-red-700 text-sm mt-1 leading-relaxed">
+                          మీ పేరు, గోత్రం, ప్రవర వివరాలు అన్నీ తొలగిపోతాయి. ఈ చర్య మళ్ళీ చేయలేరు.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button type="button" onClick={() => { setShowDeleteConfirm(false); deleteTriggerRef.current?.focus(); }}
+                        className="py-3 rounded-xl border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50 transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-1">
+                        వద్దు, ఉంచు
+                      </button>
+                      <button type="button" onClick={confirmReset}
+                        className="py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-1">
+                        అవును, తొలగించు
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* ══════════════════ FAMILY / BATCH MODE ══════════════════ */}
+      {mode === "family" && (
+        <>
+          <p className="text-center text-[#5d4037] text-sm leading-relaxed px-2 mb-4">
+            కుటుంబంలో ఎంతమంది పేర్లు అయినా ఒకేసారి చేర్చి, అందరి ప్రవర వివరాలు ఒకేసారి చూడవచ్చు.
+            సాధారణంగా కుటుంబం అంతటికీ ఒకే గోత్రం ఉంటుంది — వేరే గోత్రం ఉన్నవారు ఉంటే (ఉదా. కోడలు) కింద మార్చుకోవచ్చు.
+          </p>
+
+          <div className="bg-white rounded-3xl border border-amber-100 shadow-sm px-5 py-6 mb-4">
+
+            {/* Shared gotra + toggle for individual gotras */}
+            <div className="mb-5">
+              <div className="flex items-center justify-between mb-2">
+                <label htmlFor="shared-gotra" className="flex items-center gap-2 text-[#4e342e] font-semibold text-sm">
+                  <PlaceOutlined fontSize="small" className="text-[#8d6e63]" aria-hidden="true" />
+                  కుటుంబ గోత్రం
+                  {!useIndividualGotras && <span className="text-red-600" aria-hidden="true">*</span>}
+                </label>
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-[#8d6e63] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={useIndividualGotras}
+                    onChange={(e) => setUseIndividualGotras(e.target.checked)}
+                    className="w-4 h-4 rounded accent-[#4e342e]"
+                  />
+                  వేర్వేరు గోత్రాలు
+                </label>
+              </div>
+
+              {!useIndividualGotras && (
+                <>
+                  <select
+                    id="shared-gotra"
+                    value={sharedGotra}
+                    onChange={(e) => { setSharedGotra(e.target.value); setFamilyErrors((p) => ({ ...p, sharedGotra: "" })); }}
+                    aria-required="true"
+                    aria-invalid={!!familyErrors.sharedGotra}
+                    className={`w-full px-4 py-3 rounded-2xl border text-base text-[#3e2723] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-2 ${
+                      familyErrors.sharedGotra ? "border-red-400 bg-red-50" : "border-amber-200 bg-amber-50/30 focus:border-amber-500"
+                    }`}
+                  >
+                    <option value="">గోత్రం ఎంచుకోండి</option>
+                    {GOTRA_OPTIONS.map((g) => (
+                      <option key={g} value={g}>{g.trim()}</option>
+                    ))}
+                  </select>
+                  {sharedGotra && (
+                    <p className="text-xs text-green-700 font-medium mt-1.5">
+                      గణము: {gotraToGana(sharedGotra)} (అందరికీ వర్తిస్తుంది)
+                    </p>
+                  )}
+                  {familyErrors.sharedGotra && (
+                    <p role="alert" className="text-red-600 text-xs mt-1.5 flex items-center gap-1 font-medium">
+                      <ErrorOutlineOutlined style={{ fontSize: 14 }} aria-hidden="true" />
+                      {familyErrors.sharedGotra}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Member rows */}
+            <div className="mb-4">
+              <p className="flex items-center gap-2 text-[#4e342e] font-semibold text-sm mb-3">
+                <PersonOutlined fontSize="small" className="text-[#8d6e63]" aria-hidden="true" />
+                సభ్యుల పేర్లు
+              </p>
+
+              <div className="space-y-3">
+                {members.map((m, idx) => (
+                  <div key={m.id} className="rounded-2xl border border-amber-100 bg-amber-50/30 p-3">
+                    <div className="flex items-center gap-2">
+                      <input
+                        value={m.name}
+                        onChange={(e) => updateMemberName(m.id, e.target.value)}
+                        placeholder={`సభ్యుడు ${idx + 1} పేరు`}
+                        aria-label={`సభ్యుడు ${idx + 1} పేరు`}
+                        aria-invalid={!!familyErrors[`name-${m.id}`]}
+                        className={`flex-1 px-4 py-2.5 rounded-xl border text-base text-[#3e2723] placeholder:text-gray-400 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-1 ${
+                          familyErrors[`name-${m.id}`] ? "border-red-400" : "border-amber-200"
+                        }`}
+                      />
+                      {members.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeMember(m.id)}
+                          aria-label={`సభ్యుడు ${idx + 1} తీసివేయి`}
+                          className="w-9 h-9 flex-shrink-0 rounded-xl border border-red-200 text-red-600 flex items-center justify-center hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                        >
+                          <CloseOutlined style={{ fontSize: 16 }} />
+                        </button>
+                      )}
+                    </div>
+
+                    {familyErrors[`name-${m.id}`] && (
+                      <p role="alert" className="text-red-600 text-xs mt-1.5 ml-1">{familyErrors[`name-${m.id}`]}</p>
+                    )}
+
+                    {useIndividualGotras && (
+                      <div className="mt-2">
+                        <select
+                          value={m.gotra}
+                          onChange={(e) => updateMemberGotra(m.id, e.target.value)}
+                          aria-label={`సభ్యుడు ${idx + 1} గోత్రం`}
+                          aria-invalid={!!familyErrors[`gotra-${m.id}`]}
+                          className={`w-full px-4 py-2.5 rounded-xl border text-sm text-[#3e2723] bg-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-1 ${
+                            familyErrors[`gotra-${m.id}`] ? "border-red-400" : "border-amber-200"
+                          }`}
+                        >
+                          <option value="">గోత్రం ఎంచుకోండి</option>
+                          {GOTRA_OPTIONS.map((g) => (
+                            <option key={g} value={g}>{g.trim()}</option>
+                          ))}
+                        </select>
+                        {m.gotra && (
+                          <p className="text-xs text-green-700 font-medium mt-1">గణము: {gotraToGana(m.gotra)}</p>
+                        )}
+                        {familyErrors[`gotra-${m.id}`] && (
+                          <p role="alert" className="text-red-600 text-xs mt-1">{familyErrors[`gotra-${m.id}`]}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={addMember}
+                className="mt-3 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-dashed border-amber-300 text-[#8d6e63] text-sm font-semibold hover:bg-amber-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-1"
+              >
+                <AddOutlined fontSize="small" aria-hidden="true" />
+                సభ్యుడిని చేర్చు
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={runFamilyBatch}
+              disabled={isBatchRunning}
+              aria-busy={isBatchRunning}
+              className={`w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-bold text-base transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-2 ${
+                isBatchRunning ? "bg-amber-200 text-amber-800/60 cursor-not-allowed" : "bg-[#4e342e] hover:bg-[#3e2723] active:scale-[0.98] text-amber-200 shadow-md"
+              }`}
+            >
+              {isBatchRunning ? (
+                <>
+                  <HourglassEmptyOutlined fontSize="small" aria-hidden="true" />
+                  తయారవుతోంది... ({batchProgress.done}/{batchProgress.total})
+                </>
+              ) : `అందరి వివరాలు చూపించు (${members.length})`}
+            </button>
+          </div>
+
+          {/* Batch results */}
+          {familyResults.length > 0 && (
+            <div className="mb-8" aria-live="polite">
+              {successCount > 1 && (
                 <button
                   type="button"
-                  onClick={downloadText}
-                  aria-label="ప్రవర వివరాలు TXT గా డౌన్‌లోడ్ చేయి"
-                  className="flex items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-1 bg-green-50 text-green-800 border-green-200 hover:bg-green-100"
+                  onClick={downloadAllFamily}
+                  className="w-full mb-3 flex items-center justify-center gap-2 py-3 rounded-2xl border border-green-300 bg-green-50 text-green-800 text-sm font-semibold hover:bg-green-100 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-1"
                 >
                   <FileDownloadOutlined style={{ fontSize: 18 }} aria-hidden="true" />
-                  డౌన్‌లోడ్
+                  అందరి వివరాలు ఒకే ఫైల్‌గా డౌన్‌లోడ్ చేయి
                 </button>
+              )}
 
-                {/* AUDIO */}
-                <button
-                  type="button"
-                  onClick={audioPlaying ? stopAudio : playAudio}
-                  aria-label={audioPlaying ? "ఆడియో ఆపు" : "ప్రవర వివరాలు తెలుగులో వినండి"}
-                  aria-pressed={audioPlaying}
-                  className={`flex items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
-                    audioPlaying
-                      ? "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200 focus-visible:ring-gray-500"
-                      : "bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100 focus-visible:ring-purple-500"
-                  }`}
-                >
-                  {audioPlaying
-                    ? <StopCircleOutlined style={{ fontSize: 18 }} aria-hidden="true" />
-                    : <VolumeUpOutlined style={{ fontSize: 18 }} aria-hidden="true" />
-                  }
-                  {audioPlaying ? "ఆపు" : "వినండి"}
-                </button>
+              <div className="space-y-3">
+                {familyResults.map((r) => (
+                  <div key={r.id} className="bg-white rounded-2xl border border-amber-100 shadow-sm overflow-hidden" role="region" aria-label={`${r.name} ప్రవర వివరాలు`}>
+                    {r.status === "error" ? (
+                      <div role="alert" className="flex items-center gap-2 bg-red-50 px-4 py-3">
+                        <ErrorOutlineOutlined fontSize="small" className="text-red-600 flex-shrink-0" aria-hidden="true" />
+                        <p className="text-red-700 text-sm font-semibold">{r.name}: {r.error ?? "వివరాలు రాలేదు"}</p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="bg-amber-50 border-b border-amber-100 px-4 py-3">
+                          <p className="text-[#5d4037] font-bold text-sm">{r.name}</p>
+                          <p className="text-[#8d6e63] text-xs mt-0.5">{r.gotra} గోత్రం · {r.gana} గణం</p>
+                        </div>
 
-                {/* WHATSAPP */}
-                <button
-                  type="button"
-                  onClick={shareWhatsApp}
-                  aria-label="WhatsApp ద్వారా ప్రవర వివరాలు పంపు"
-                  className="flex items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
-                >
-                  <ShareOutlined style={{ fontSize: 18 }} aria-hidden="true" />
-                  WhatsApp
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+                        <pre lang="te" className="whitespace-pre-wrap text-[#4e342e] text-sm leading-relaxed px-4 py-4 font-medium">
+                          {r.pravarText}
+                        </pre>
 
-      {/* ── DELETE BUTTON + INLINE DIALOG ── */}
-      {(hasResult || name || gotra) && (
-        <div className="mb-8">
-          {!showDeleteConfirm ? (
-            <button
-              ref={deleteTriggerRef}
-              type="button"
-              onClick={() => setShowDeleteConfirm(true)}
-              aria-label="నా ప్రవర డేటా తొలగించు"
-              aria-expanded={showDeleteConfirm}
-              aria-controls="delete-confirm-dialog"
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-red-300 text-red-700 text-sm font-semibold hover:bg-red-50 transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
-            >
-              <DeleteOutlineOutlined fontSize="small" aria-hidden="true" />
-              డేటా తొలగించు
-            </button>
-          ) : (
-            /* WCAG: role=dialog, aria-modal, aria-labelledby, aria-describedby, tabIndex for focus */
-            <div
-              id="delete-confirm-dialog"
-              ref={deleteConfirmRef}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="dialog-title"
-              aria-describedby="dialog-desc"
-              tabIndex={-1}
-              className="rounded-2xl border border-red-300 bg-red-50 overflow-hidden focus-visible:outline-none"
-            >
-              <div className="px-5 py-5">
-                <div className="flex items-start gap-3 mb-5">
-                  <div
-                    className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0"
-                    aria-hidden="true"
-                  >
-                    <DeleteOutlineOutlined className="text-red-700" />
+                        <div className="grid grid-cols-4 gap-1.5 px-4 pb-4">
+                          <button type="button" onClick={() => copyMemberText(r)} aria-label={`${r.name} వివరాలు కాపీ చేయి`}
+                            className="flex items-center justify-center py-2 rounded-xl border text-xs font-semibold bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                            <ContentCopyOutlined style={{ fontSize: 16 }} aria-hidden="true" />
+                          </button>
+                          <button type="button" onClick={() => downloadMemberText(r)} aria-label={`${r.name} వివరాలు డౌన్‌లోడ్ చేయి`}
+                            className="flex items-center justify-center py-2 rounded-xl border text-xs font-semibold bg-green-50 text-green-800 border-green-200 hover:bg-green-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500">
+                            <FileDownloadOutlined style={{ fontSize: 16 }} aria-hidden="true" />
+                          </button>
+                          <button type="button" onClick={() => toggleMemberAudio(r)} aria-label={playingMemberId === r.id ? `${r.name} ఆడియో ఆపు` : `${r.name} వివరాలు వినండి`} aria-pressed={playingMemberId === r.id}
+                            className={`flex items-center justify-center py-2 rounded-xl border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 ${
+                              playingMemberId === r.id ? "bg-gray-100 text-gray-700 border-gray-300 focus-visible:ring-gray-500" : "bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100 focus-visible:ring-purple-500"
+                            }`}>
+                            {playingMemberId === r.id ? <StopCircleOutlined style={{ fontSize: 16 }} aria-hidden="true" /> : <VolumeUpOutlined style={{ fontSize: 16 }} aria-hidden="true" />}
+                          </button>
+                          <button type="button" onClick={() => shareMemberWhatsApp(r)} aria-label={`${r.name} వివరాలు WhatsApp ద్వారా పంపు`}
+                            className="flex items-center justify-center py-2 rounded-xl border text-xs font-semibold bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                            <ShareOutlined style={{ fontSize: 16 }} aria-hidden="true" />
+                          </button>
+                        </div>
+
+                        {copiedMemberId === r.id && (
+                          <p className="text-xs text-blue-700 font-medium px-4 pb-3 -mt-2">కాపీ అయింది!</p>
+                        )}
+                      </>
+                    )}
                   </div>
-                  <div>
-                    <p
-                      id="dialog-title"
-                      className="text-red-800 font-bold text-base"
-                    >
-                      మీ డేటా తొలగించాలా?
-                    </p>
-                    <p
-                      id="dialog-desc"
-                      className="text-red-700 text-sm mt-1 leading-relaxed"
-                    >
-                      మీ పేరు, గోత్రం, ప్రవర వివరాలు అన్నీ తొలగిపోతాయి.
-                      ఈ చర్య మళ్ళీ చేయలేరు.
-                    </p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  {/* Cancel — first, so Tab order reaches it first */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowDeleteConfirm(false);
-                      deleteTriggerRef.current?.focus();
-                    }}
-                    className="py-3 rounded-xl border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50 transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-1"
-                  >
-                    వద్దు, ఉంచు
-                  </button>
-                  {/* Confirm delete */}
-                  <button
-                    type="button"
-                    onClick={confirmReset}
-                    className="py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-1"
-                  >
-                    అవును, తొలగించు
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
           )}
-        </div>
+
+          {/* ── Delete family data (new) — same pattern as single mode ── */}
+          {hasFamilyData && (
+            <div className="mb-8">
+              {!showFamilyDeleteConfirm ? (
+                <button
+                  ref={familyDeleteTriggerRef}
+                  type="button"
+                  onClick={() => setShowFamilyDeleteConfirm(true)}
+                  aria-label="కుటుంబ డేటా తొలగించు"
+                  aria-expanded={showFamilyDeleteConfirm}
+                  aria-controls="family-delete-confirm-dialog"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-red-300 text-red-700 text-sm font-semibold hover:bg-red-50 transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+                >
+                  <DeleteOutlineOutlined fontSize="small" aria-hidden="true" />
+                  డేటా తొలగించు
+                </button>
+              ) : (
+                <div
+                  id="family-delete-confirm-dialog"
+                  ref={familyDeleteConfirmRef}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="family-dialog-title"
+                  aria-describedby="family-dialog-desc"
+                  tabIndex={-1}
+                  className="rounded-2xl border border-red-300 bg-red-50 overflow-hidden focus-visible:outline-none"
+                >
+                  <div className="px-5 py-5">
+                    <div className="flex items-start gap-3 mb-5">
+                      <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                        <DeleteOutlineOutlined className="text-red-700" />
+                      </div>
+                      <div>
+                        <p id="family-dialog-title" className="text-red-800 font-bold text-base">కుటుంబ డేటా తొలగించాలా?</p>
+                        <p id="family-dialog-desc" className="text-red-700 text-sm mt-1 leading-relaxed">
+                          సభ్యుల పేర్లు, గోత్రం, అందరి ప్రవర వివరాలు తొలగిపోతాయి. ఈ చర్య మళ్ళీ చేయలేరు.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => { setShowFamilyDeleteConfirm(false); familyDeleteTriggerRef.current?.focus(); }}
+                        className="py-3 rounded-xl border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50 transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-1"
+                      >
+                        వద్దు, ఉంచు
+                      </button>
+                      <button
+                        type="button"
+                        onClick={confirmFamilyReset}
+                        className="py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-1"
+                      >
+                        అవును, తొలగించు
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </>
       )}
 
     </div>
