@@ -654,7 +654,7 @@ export default function PravarForm() {
         <>
           <p className="text-center text-[#5d4037] text-sm leading-relaxed px-2 mb-4">
             కుటుంబంలో ఎంతమంది పేర్లు అయినా ఒకేసారి చేర్చి, అందరి ప్రవర వివరాలు ఒకేసారి చూడవచ్చు.
-            సాధారణంగా కుటుంబం అంతటికీ ఒకే గోత్రం ఉంటుంది — వేరే గోత్రం ఉన్నవారు ఉంటే (ఉదా. కోడలు) కింద మార్చుకోవచ్చు.
+            సాధారణంగా కుటుంబం అంతటికీ ఒకే గోత్రం ఉంటుంది — వేరే గోత్రం ఉన్నవారు ఉంటే కింద మార్చుకోవచ్చు.
           </p>
 
           <div className="bg-white rounded-3xl border border-amber-100 shadow-sm px-5 py-6 mb-4">
