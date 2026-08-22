@@ -3,7 +3,10 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { User, Sun, Sparkles, ArrowRight, Brain, ScrollText, BookOpen, Lock } from "lucide-react";
+import {
+  User, Sun, Sparkles, ArrowRight, Brain, ScrollText, BookOpen, Lock,
+  MapPin, ListChecks, Search, MessageCircle,
+} from "lucide-react";
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 import type { AgentResult } from "@/lib/agents/usePanchangaAgent";
@@ -22,23 +25,13 @@ const BRONZE_800 = "#6B4520";
 const CREAM = "#F0F7F5";
 const CREAM_BORDER = "#C7DAD5";
 
-// Widened to match the sandhya windows used elsewhere on the site
-// (previously 4–6 / 11–12 / 16–19, which left most of the day with no label).
 function getSandhyaLabel(date: Date) {
   const hour = date.getHours();
   if (hour >= 4 && hour < 11) return "🌅 ప్రాతః";
   if (hour >= 11 && hour < 16) return "☀️ మాధ్యాహ్నిక";
   if (hour >= 16 && hour < 20) return "🌇 సాయంత్ర";
-  return null; // night: no "start" CTA label, falls back to the generic prompt
+  return null;
 }
-
-const secondaryBtnClass = (compact: boolean) => `
-  group flex items-center justify-center gap-2
-  ${compact ? "px-5 py-2.5 text-sm" : "px-6 py-3 text-base"}
-  rounded-full border-2 min-h-[44px]
-  transition-colors duration-200
-  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2
-`;
 
 export default function StartSandhyavandanamButton({
   className = "",
@@ -77,7 +70,10 @@ export default function StartSandhyavandanamButton({
   const sandhyaActive = agent?.displayMode === "sandhya_active";
   const primaryDisabled = !firstRitualKey || isRahuKaal;
 
-  const secondaryActions = [
+  // Grouped: personal practice tools, then reference/community tools —
+  // matches how the PDF itself groups these (అనుష్ఠానం/ప్రవర as private
+  // personal-data features vs. గ్రంథాలయం/చాట్ as shared/reference features).
+  const actionGrid = [
     {
       key: "general",
       icon: BookOpen,
@@ -86,10 +82,16 @@ export default function StartSandhyavandanamButton({
       disabled: !firstGeneralKey,
     },
     {
-      key: "quiz",
-      icon: Brain,
-      text: "మహర్షి పై క్విజ్",
-      onClick: () => router.push("/quiz"),
+      key: "anushtanam",
+      icon: ListChecks,
+      text: "అనుష్ఠానం లెక్క",
+      onClick: () => router.push("/practicetracker"),
+    },
+    {
+      key: "kshetra",
+      icon: MapPin,
+      text: "క్షేత్ర సంకల్పం",
+      onClick: () => router.push("/kshetrasankalpa"),
     },
     {
       key: "pravar",
@@ -98,8 +100,14 @@ export default function StartSandhyavandanamButton({
       onClick: () => router.push("/pravarform"),
     },
     {
+      key: "quiz",
+      icon: Brain,
+      text: "మహర్షి పై క్విజ్",
+      onClick: () => router.push("/quiz"),
+    },
+  
+    {
       key: "satakam",
-      // was BookOpen — identical to "general mantras" above, indistinguishable at a glance
       icon: ScrollText,
       text: "శతక పద్యాలు",
       onClick: () => router.push("/satakam"),
@@ -128,8 +136,6 @@ export default function StartSandhyavandanamButton({
         <button
           type="button"
           onClick={() => {
-            // was missing the isRahuKaal guard — button looked disabled but
-            // still navigated during Rahukaal
             if (!firstRitualKey || isRahuKaal) return;
             router.push(`/ritualsMantras/${firstRitualKey}`);
           }}
@@ -183,44 +189,31 @@ export default function StartSandhyavandanamButton({
         </p>
       )}
 
-      {/* SECONDARY ACTIONS */}
-      <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3 max-w-md">
-        {secondaryActions.map(({ key, icon: Icon, text, onClick, disabled }) => (
+      {/* ACTION GRID — icon tiles instead of a pill row, so 8 links don't
+          repeat the "too many equal-weight controls" problem. */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full max-w-lg">
+        {actionGrid.map(({ key, icon: Icon, text, onClick, disabled }) => (
           <button
             key={key}
             type="button"
             onClick={onClick}
             disabled={disabled}
             aria-label={text}
-            className={`${secondaryBtnClass(compact)} disabled:opacity-40 disabled:cursor-not-allowed`}
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-3 text-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed"
             style={{
-              borderColor: TEAL_800,
+              borderColor: `${TEAL_800}33`,
               color: TEAL_800,
-              background: "transparent",
+              background: "#ffffff",
               // @ts-ignore
               "--tw-ring-color": TEAL_800,
             }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = TEAL_800;
-              e.currentTarget.style.color = "#ffffff";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "transparent";
-              e.currentTarget.style.color = TEAL_800;
-            }}
-            // keyboard-focus parity with the mouse-hover fill above
-            onFocus={(e) => {
-              e.currentTarget.style.background = TEAL_800;
-              e.currentTarget.style.color = "#ffffff";
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.background = "transparent";
-              e.currentTarget.style.color = TEAL_800;
-            }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = `${TEAL_800}10`; e.currentTarget.style.borderColor = TEAL_800; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = "#ffffff"; e.currentTarget.style.borderColor = `${TEAL_800}33`; }}
+            onFocus={(e) => { e.currentTarget.style.background = `${TEAL_800}10`; e.currentTarget.style.borderColor = TEAL_800; }}
+            onBlur={(e) => { e.currentTarget.style.background = "#ffffff"; e.currentTarget.style.borderColor = `${TEAL_800}33`; }}
           >
-            <Icon className="w-4 h-4" aria-hidden="true" />
-            <span>{text}</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+            <Icon className="w-5 h-5" aria-hidden="true" />
+            <span className="text-xs font-semibold leading-tight">{text}</span>
           </button>
         ))}
       </div>
@@ -228,6 +221,27 @@ export default function StartSandhyavandanamButton({
       <span className="text-sm italic text-center" style={{ color: BRONZE_800 }}>
         సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
       </span>
+
+      {/* ── About the project — plain text, no controls ── */}
+      <div className="text-center max-w-md mt-1">
+        <p className="text-xs leading-relaxed" style={{ color: "rgba(36,28,21,0.6)" }}>
+          శుక్ల యజుర్వేద సంధ్యావందనాన్ని ఆధునిక సాంకేతికతతో అందించే ఉచిత, ఓపెన్ సోర్స్,
+          ఆఫ్‌లైన్-ఫస్ట్ డిజిటల్ వేదిక. ఇది వాణిజ్య ప్రయోజనాల కోసం రూపొందించబడలేదు —
+          వేద సంప్రదాయాన్ని అందించే ఒక హాబీ ప్రాజెక్ట్, మహర్షి శ్రీ యాజ్ఞవల్క్యులకు అంకితం.
+        </p>
+      </div>
+
+      {/* ── How AI was used for the Vedic text specifically ── */}
+      <div className="text-center max-w-md">
+        <p className="text-xs leading-relaxed" style={{ color: "rgba(36,28,21,0.6)" }}>
+          సాధారణ తెలుగు పాఠ్యాన్ని డిజిటల్ రూపంలోకి మార్చడం పెద్ద సమస్య కాదు — కానీ వేద
+          పాఠ్యంలోని ఉదాత్త, అనుదాత్త, స్వరిత వంటి స్వర చిహ్నాలను గుర్తించడం ప్రధాన సవాలుగా
+          నిలిచింది, ఎందుకంటే సాధారణ OCR వాటిని సరిగ్గా చదవలేదు. అనేక విధానాలు పరీక్షించిన
+          తర్వాత, అక్షర-స్థాయిలో స్వరాలను గుర్తించే డేటా నిర్మాణాన్ని రూపొందించి, Generative AI
+          సహాయంతో ప్రతి చిహ్నాన్ని సరైన స్థానంలో పునర్నిర్మించారు — వేద సంప్రదాయాన్ని
+          యథాతథంగా, ఆధునిక సాంకేతికతతో భవిష్యత్ తరాలకు అందించాలన్న లక్ష్యంతో.
+        </p>
+      </div>
     </div>
   );
 }

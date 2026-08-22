@@ -20,9 +20,14 @@ const ls = {
   },
 };
 
+// Same tokens as StartSandhyavandanamButton — keeping the accent
+// consistent across the page instead of amber-here / teal-there.
+const TEAL_800 = "#0F4C43";
+
 export default function HomePage() {
   const [location,   setLocation]   = useState<LocationData | null>(null);
   const [locLoading, setLocLoading] = useState(false);
+  const [locError,   setLocError]   = useState<string | null>(null);
 
   useEffect(() => {
     const saved = ls.get(LOCATION_KEY) as LocationData | null;
@@ -30,7 +35,11 @@ export default function HomePage() {
   }, []);
 
   const handleLocate = useCallback(() => {
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation) {
+      setLocError("మీ బ్రౌజర్‌లో లొకేషన్ సదుపాయం లేదు");
+      return;
+    }
+    setLocError(null);
     setLocLoading(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -46,7 +55,16 @@ export default function HomePage() {
         ls.set(LOCATION_KEY, loc);
         setLocLoading(false);
       },
-      () => setLocLoading(false)
+      (err) => {
+        setLocLoading(false);
+        // Previously failed silently — button just reset with no feedback,
+        // so a denied permission looked like a broken button.
+        setLocError(
+          err.code === err.PERMISSION_DENIED
+            ? "లొకేషన్ అనుమతి నిరాకరించారు — బ్రౌజర్ సెట్టింగ్స్‌లో అనుమతించండి"
+            : "స్థానం తెలుసుకోలేకపోయాం, మళ్ళీ ప్రయత్నించండి"
+        );
+      }
     );
   }, []);
 
@@ -66,6 +84,7 @@ export default function HomePage() {
           component="h1"
           variant="h4"
           className="flex items-center justify-center gap-2"
+          style={{ color: TEAL_800 }}
         >
           <WbSunnyOutlinedIcon aria-hidden="true" fontSize="large" />
           వాజసనేయీ సంధ్యావందనం
@@ -76,12 +95,13 @@ export default function HomePage() {
       </header>
 
       {/* ── Status row ── */}
-      <div className="mb-8 flex items-center justify-center gap-2 flex-wrap text-sm">
+      <div className="mb-2 flex items-center justify-center gap-2 flex-wrap text-sm">
         <button
           onClick={handleLocate}
           disabled={locLoading}
           aria-label="నా స్థానం తెలుసుకో"
-          className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-300 px-3.5 py-1.5 font-semibold text-amber-800 hover:bg-amber-100 transition disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition disabled:opacity-50"
+          style={{ background: `${TEAL_800}0F`, border: `1px solid ${TEAL_800}55`, color: TEAL_800 }}
         >
           {locLoading ? "⏳ వస్తున్నాం..." : location ? "📍 మార్చు" : "📍 నా స్థానం"}
         </button>
@@ -92,13 +112,21 @@ export default function HomePage() {
           </span>
         )}
 
-        <SandhyaWeatherPill location={location} />
+        {/* restored: without `inline`, this can wrap onto its own line
+            and reopen the two-line status-row problem from earlier */}
+        <SandhyaWeatherPill location={location} inline />
       </div>
 
-      {/* ── ONE tabbed surface now. The live panchangam (today/full) lives
+      {locError && (
+        <p className="mb-6 text-center text-xs" style={{ color: "#a3241a" }}>
+          {locError}
+        </p>
+      )}
+      {!locError && <div className="mb-8" />}
+
+      {/* ── ONE tabbed surface. The live panchangam (today/full) lives
           inside the "క్యాలెండర్" tab itself, so switching tabs never hides
-          the panchangam the user was just viewing — it's one of the tabs,
-          not a competing section stacked above them. ── */}
+          the panchangam the user was just viewing. ── */}
       <TabsSection agent={agent} location={location} />
 
       <VedhaMantraRadio />
