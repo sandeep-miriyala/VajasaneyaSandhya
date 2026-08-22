@@ -6,12 +6,12 @@ import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import Chip from "@mui/material/Chip";
 import Skeleton from "@mui/material/Skeleton";
-import IconButton from "@mui/material/IconButton";
 import Collapse from "@mui/material/Collapse";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 import TextFieldsRoundedIcon from "@mui/icons-material/TextFieldsRounded";
 import SelfImprovementRoundedIcon from "@mui/icons-material/SelfImprovementRounded";
+import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 
 import FontControlsTelugu, {
   DEFAULT_FONT,
@@ -43,14 +43,26 @@ export default function GlobalFontController() {
 
   const debounceRef = useRef<number | null>(null);
 
-  const [daily, setDaily] = useState<DailyGeetaSummary | null>(null);
-  const [dailyLoading, setDailyLoading] = useState(true);
-  const [dailyError, setDailyError] = useState(false);
-  const [dailyExpanded, setDailyExpanded] = useState(true); // open by default — śloka shows immediately
-  const [fontPanelExpanded, setFontPanelExpanded] = useState(false); // collapsed — secondary utility
+  // Whole panel — nothing inside it renders or fetches until the user
+  // explicitly opens it, so page load never shows a half-ready card.
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
 
+  const [daily, setDaily] = useState<DailyGeetaSummary | null>(null);
+  const [dailyLoading, setDailyLoading] = useState(false);
+  const [dailyError, setDailyError] = useState(false);
+  const [dailyExpanded, setDailyExpanded] = useState(true);
+  const [fontPanelExpanded, setFontPanelExpanded] = useState(false);
+
+  // Fetch only fires the first time the user opens the panel — not on
+  // page load, not in the background.
   useEffect(() => {
+    if (!panelOpen || hasLoadedOnce) return;
+
     let cancelled = false;
+    setDailyLoading(true);
+    setHasLoadedOnce(true);
+
     fetch("/api/geeta/daily")
       .then((res) => res.json())
       .then((json) => {
@@ -64,10 +76,11 @@ export default function GlobalFontController() {
       .finally(() => {
         if (!cancelled) setDailyLoading(false);
       });
+
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [panelOpen, hasLoadedOnce]);
 
   const applyFontSettings = useCallback((family: string, size: number) => {
     if (typeof document === "undefined") return;
@@ -103,194 +116,239 @@ export default function GlobalFontController() {
 
   return (
     <Box sx={{ maxWidth: 900, mx: "auto", px: 2, pt: 2, pb: 1.5 }}>
-      <Paper
-        elevation={0}
+      {/* Single entry point — closed by default, nothing fetches or
+          renders until the user taps this. */}
+      <Box
+        component="button"
+        type="button"
+        onClick={() => setPanelOpen((v) => !v)}
+        aria-expanded={panelOpen}
+        aria-controls="reading-settings-panel"
         sx={{
-          borderRadius: "16px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 1,
+          width: "100%",
+          px: 2.5,
+          py: 1.5,
           border: "1px solid",
           borderColor: "divider",
-          bgcolor: "background.paper",
-          overflow: "hidden",
-          boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
+          borderRadius: "16px",
+          bgcolor: panelOpen ? `${TEAL}08` : "background.paper",
+          cursor: "pointer",
+          fontFamily: "inherit",
+          transition: "background-color 0.2s",
+          "&:hover": { bgcolor: `${TEAL}08` },
+          "&:focus-visible": { outline: `2px solid ${TEAL}`, outlineOffset: -2 },
         }}
       >
-        {/* Śānti mantra — quiet, always visible, sets the tone */}
-        <Box
+        <TuneRoundedIcon sx={{ fontSize: 18, color: TEAL }} aria-hidden="true" />
+        <Typography variant="body2" sx={{ fontWeight: 700, color: TEAL }}>
+          నేటి శ్లోకం & పఠన సెట్టింగ్‌లు
+        </Typography>
+        <ExpandMoreRoundedIcon
+          fontSize="small"
           sx={{
-            px: 2.5,
-            py: 2,
-            textAlign: "center",
-            bgcolor: `${TEAL}08`,
-            borderBottom: "1px solid",
+            color: TEAL,
+            transform: panelOpen ? "rotate(180deg)" : "none",
+            transition: "transform 0.2s",
+          }}
+        />
+      </Box>
+
+      <Collapse in={panelOpen}>
+        <Paper
+          id="reading-settings-panel"
+          elevation={0}
+          sx={{
+            mt: 1.5,
+            borderRadius: "16px",
+            border: "1px solid",
             borderColor: "divider",
+            bgcolor: "background.paper",
+            overflow: "hidden",
+            boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
           }}
         >
-          <Typography
-            variant="body2"
+          {/* Śānti mantra */}
+          <Box
             sx={{
-              fontWeight: 500,
-              lineHeight: 1.85,
-              letterSpacing: "0.02em",
-              color: "text.secondary",
+              px: 2.5,
+              py: 2,
+              textAlign: "center",
+              bgcolor: `${TEAL}08`,
+              borderBottom: "1px solid",
+              borderColor: "divider",
             }}
           >
-            ఓం పూర్ణమదః పూర్ణమిదం ।పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ ।పూర్ణమే వావశిష్యతే ॥
-          </Typography>
-        </Box>
-
-        {/* Today's Geeta śloka — open by default, the featured content */}
-        {dailyLoading && (
-          <Box sx={{ px: 2.5, py: 2 }}>
-            <Skeleton variant="text" width="55%" sx={{ mx: "auto", mb: 1 }} />
-            <Skeleton variant="text" width="80%" sx={{ mx: "auto" }} />
-            <Skeleton variant="text" width="65%" sx={{ mx: "auto" }} />
-          </Box>
-        )}
-
-        {!dailyLoading && !dailyError && daily && (
-          <Box>
-            <Box
-              component="button"
-              type="button"
-              onClick={() => setDailyExpanded((v) => !v)}
-              aria-expanded={dailyExpanded}
-              aria-controls="daily-sloka-panel"
+            <Typography
+              variant="body2"
               sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 1,
-                width: "100%",
-                px: 2.5,
-                py: 1.5,
-                border: "none",
-                bgcolor: "transparent",
-                cursor: "pointer",
-                fontFamily: "inherit",
-                "&:hover": { bgcolor: "action.hover" },
-                "&:focus-visible": { outline: `2px solid ${TEAL}`, outlineOffset: -2 },
+                fontWeight: 500,
+                lineHeight: 1.85,
+                letterSpacing: "0.02em",
+                color: "text.secondary",
               }}
             >
-              <MenuBookRoundedIcon sx={{ fontSize: 18, color: TEAL }} aria-hidden="true" />
-              <Typography variant="body2" sx={{ fontWeight: 700, color: TEAL }}>
-                నేటి గీత శ్లోకం — అధ్యాయము {daily.chapterNumber}, శ్లోకం {daily.sloka.number}
-              </Typography>
-              <ExpandMoreRoundedIcon
-                fontSize="small"
-                sx={{
-                  color: "text.secondary",
-                  transform: dailyExpanded ? "rotate(180deg)" : "none",
-                  transition: "transform 0.2s",
-                }}
-              />
-            </Box>
+              ఓం పూర్ణమదః పూర్ణమిదం ।పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ ।పూర్ణమే వావశిష్యతే ॥
+            </Typography>
+          </Box>
 
-            <Collapse in={dailyExpanded}>
-              <Box id="daily-sloka-panel" sx={{ px: 2.5, pb: 2.5, textAlign: "center" }}>
-                <Box
+          {/* Today's Geeta śloka */}
+          {dailyLoading && (
+            <Box sx={{ px: 2.5, py: 2 }}>
+              <Skeleton variant="text" width="55%" sx={{ mx: "auto", mb: 1 }} />
+              <Skeleton variant="text" width="80%" sx={{ mx: "auto" }} />
+              <Skeleton variant="text" width="65%" sx={{ mx: "auto" }} />
+            </Box>
+          )}
+
+          {!dailyLoading && !dailyError && daily && (
+            <Box>
+              <Box
+                component="button"
+                type="button"
+                onClick={() => setDailyExpanded((v) => !v)}
+                aria-expanded={dailyExpanded}
+                aria-controls="daily-sloka-panel"
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 1,
+                  width: "100%",
+                  px: 2.5,
+                  py: 1.5,
+                  border: "none",
+                  bgcolor: "transparent",
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                  "&:hover": { bgcolor: "action.hover" },
+                  "&:focus-visible": { outline: `2px solid ${TEAL}`, outlineOffset: -2 },
+                }}
+              >
+                <MenuBookRoundedIcon sx={{ fontSize: 18, color: TEAL }} aria-hidden="true" />
+                <Typography variant="body2" sx={{ fontWeight: 700, color: TEAL }}>
+                  నేటి గీత శ్లోకం — అధ్యాయము {daily.chapterNumber}, శ్లోకం {daily.sloka.number}
+                </Typography>
+                <ExpandMoreRoundedIcon
+                  fontSize="small"
                   sx={{
-                    bgcolor: `${TEAL}06`,
-                    border: "1px solid",
-                    borderColor: `${TEAL}22`,
-                    borderRadius: "12px",
-                    px: 2,
-                    py: 1.75,
+                    color: "text.secondary",
+                    transform: dailyExpanded ? "rotate(180deg)" : "none",
+                    transition: "transform 0.2s",
                   }}
-                >
-                  <Typography
-                    variant="body2"
+                />
+              </Box>
+
+              <Collapse in={dailyExpanded}>
+                <Box id="daily-sloka-panel" sx={{ px: 2.5, pb: 2.5, textAlign: "center" }}>
+                  <Box
                     sx={{
-                      fontWeight: 500,
-                      lineHeight: 1.95,
-                      whiteSpace: "pre-line",
-                      mb: 1.25,
-                      color: "text.primary",
+                      bgcolor: `${TEAL}06`,
+                      border: "1px solid",
+                      borderColor: `${TEAL}22`,
+                      borderRadius: "12px",
+                      px: 2,
+                      py: 1.75,
                     }}
                   >
-                    {daily.sloka.text}
-                  </Typography>
-                  {daily.sloka.bhavam && (
-                    <>
-                      <Box sx={{ width: 32, height: "2px", bgcolor: `${TEAL}33`, mx: "auto", mb: 1.25, borderRadius: 1 }} />
-                      <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.8 }}>
-                        {daily.sloka.bhavam}
-                      </Typography>
-                    </>
-                  )}
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        fontWeight: 500,
+                        lineHeight: 1.95,
+                        whiteSpace: "pre-line",
+                        mb: 1.25,
+                        color: "text.primary",
+                      }}
+                    >
+                      {daily.sloka.text}
+                    </Typography>
+                    {daily.sloka.bhavam && (
+                      <>
+                        <Box sx={{ width: 32, height: "2px", bgcolor: `${TEAL}33`, mx: "auto", mb: 1.25, borderRadius: 1 }} />
+                        <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.8 }}>
+                          {daily.sloka.bhavam}
+                        </Typography>
+                      </>
+                    )}
+                  </Box>
                 </Box>
-              </Box>
-            </Collapse>
-          </Box>
-        )}
-
-        {/* Font settings — collapsed, secondary utility */}
-        <Box
-          component="button"
-          type="button"
-          onClick={() => setFontPanelExpanded((v) => !v)}
-          aria-expanded={fontPanelExpanded}
-          aria-controls="font-settings-panel"
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 1,
-            width: "100%",
-            px: 2.5,
-            py: 1.5,
-            border: "none",
-            borderTop: "1px solid",
-            borderColor: "divider",
-            bgcolor: "transparent",
-            cursor: "pointer",
-            fontFamily: "inherit",
-            "&:hover": { bgcolor: "action.hover" },
-            "&:focus-visible": { outline: `2px solid ${TEAL}`, outlineOffset: -2 },
-          }}
-        >
-          <TextFieldsRoundedIcon sx={{ fontSize: 18, color: "text.secondary" }} aria-hidden="true" />
-          <Typography variant="body2" sx={{ fontWeight: 700, color: "text.primary" }}>
-            ఫాంట్ సెట్టింగ్స్
-          </Typography>
-          <Chip
-            label={`${TELUGU_FONTS.length} ఫాంట్‌లు`}
-            size="small"
-            sx={{
-              height: 22,
-              fontSize: "0.72rem",
-              fontWeight: 600,
-              bgcolor: `${TEAL}12`,
-              color: TEAL,
-            }}
-          />
-          <ExpandMoreRoundedIcon
-            fontSize="small"
-            sx={{
-              color: "text.secondary",
-              transform: fontPanelExpanded ? "rotate(180deg)" : "none",
-              transition: "transform 0.2s",
-            }}
-          />
-        </Box>
-
-        <Collapse in={fontPanelExpanded}>
-          <Box id="font-settings-panel" sx={{ px: 2, pb: 2.5, pt: 0.5 }}>
-            <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.75, mb: 2, px: 0.5 }}>
-              <SelfImprovementRoundedIcon sx={{ fontSize: 16, color: "text.secondary", mt: 0.2 }} aria-hidden="true" />
-              <Typography variant="caption" sx={{ color: "text.secondary", lineHeight: 1.6 }}>
-                మీ కంటికి హాయిగా, సులభంగా చదవగలిగేలా — ఫాంట్ మరియు అక్షర పరిమాణాన్ని మీ ఇష్టప్రకారం మార్చుకోండి.
-              </Typography>
+              </Collapse>
             </Box>
-            <FontControlsTelugu
-              fontFamily={fontFamily}
-              setFontFamily={setFontFamily}
-              fontSize={fontSize}
-              setFontSize={setFontSize}
-              onApply={handleApply}
+          )}
+
+          {/* Font settings */}
+          <Box
+            component="button"
+            type="button"
+            onClick={() => setFontPanelExpanded((v) => !v)}
+            aria-expanded={fontPanelExpanded}
+            aria-controls="font-settings-panel"
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 1,
+              width: "100%",
+              px: 2.5,
+              py: 1.5,
+              border: "none",
+              borderTop: "1px solid",
+              borderColor: "divider",
+              bgcolor: "transparent",
+              cursor: "pointer",
+              fontFamily: "inherit",
+              "&:hover": { bgcolor: "action.hover" },
+              "&:focus-visible": { outline: `2px solid ${TEAL}`, outlineOffset: -2 },
+            }}
+          >
+            <TextFieldsRoundedIcon sx={{ fontSize: 18, color: "text.secondary" }} aria-hidden="true" />
+            <Typography variant="body2" sx={{ fontWeight: 700, color: "text.primary" }}>
+              ఫాంట్ సెట్టింగ్స్
+            </Typography>
+            <Chip
+              label={`${TELUGU_FONTS.length} ఫాంట్‌లు`}
+              size="small"
+              sx={{
+                height: 22,
+                fontSize: "0.72rem",
+                fontWeight: 600,
+                bgcolor: `${TEAL}12`,
+                color: TEAL,
+              }}
+            />
+            <ExpandMoreRoundedIcon
+              fontSize="small"
+              sx={{
+                color: "text.secondary",
+                transform: fontPanelExpanded ? "rotate(180deg)" : "none",
+                transition: "transform 0.2s",
+              }}
             />
           </Box>
-        </Collapse>
-      </Paper>
+
+          <Collapse in={fontPanelExpanded}>
+            <Box id="font-settings-panel" sx={{ px: 2, pb: 2.5, pt: 0.5 }}>
+              <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.75, mb: 2, px: 0.5 }}>
+                <SelfImprovementRoundedIcon sx={{ fontSize: 16, color: "text.secondary", mt: 0.2 }} aria-hidden="true" />
+                <Typography variant="caption" sx={{ color: "text.secondary", lineHeight: 1.6 }}>
+                  మీ కంటికి హాయిగా, సులభంగా చదవగలిగేలా — ఫాంట్ మరియు అక్షర పరిమాణాన్ని మీ ఇష్టప్రకారం మార్చుకోండి.
+                </Typography>
+              </Box>
+              <FontControlsTelugu
+                fontFamily={fontFamily}
+                setFontFamily={setFontFamily}
+                fontSize={fontSize}
+                setFontSize={setFontSize}
+                onApply={handleApply}
+              />
+            </Box>
+          </Collapse>
+        </Paper>
+      </Collapse>
     </Box>
   );
 }
