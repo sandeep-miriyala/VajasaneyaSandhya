@@ -4,13 +4,14 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
+import Chip from "@mui/material/Chip";
 
 import FontControlsTelugu, {
   DEFAULT_FONT,
   DEFAULT_SIZE,
   isKnownFont,
+  TELUGU_FONTS,
 } from "@/components/FontSelection";
-import ShowHideSection from "@/components/ShowHideSection";
 
 export default function GlobalFontController() {
 
@@ -107,36 +108,37 @@ export default function GlobalFontController() {
       {/* ℹ️ Helper */}
       <Typography
         variant="caption"
-        sx={{ textAlign: "center", mb: 1, opacity: 0.75 }}
+        sx={{ textAlign: "center", mb: 0.5, opacity: 0.75 }}
       >
-        సౌకర్యవంతమైన తెలుగు పఠనం కోసం ఫాంట్ మరియు అక్షర పరిమాణాన్ని మీకు నచ్చినట్లు మార్చుకోండి.
+         మీ కంటికి హాయిగా, సులభంగా చదవగలిగేలా  ఫాంట్ మరియు అక్షర పరిమాణాన్ని మీ ఇష్టప్రకారం మార్చుకోండి.
       </Typography>
 
-      {/* 🔽 Controls */}
-      <ShowHideSection
-        id="global-font-controller"
-        closedLabel="ఫాంట్ సెట్టింగ్స్"
-        openLabel="దాచు"
-        defaultOpen={false}
-        align="right"
+      {/* 🔤 Font count badge */}
+      <Box sx={{ display: "flex", justifyContent: "center", mb: 1.5 }}>
+        <Chip
+          label={`${TELUGU_FONTS.length} తెలుగు ఫాంట్‌లు అందుబాటులో ఉన్నాయి`}
+          size="small"
+          variant="outlined"
+          sx={{ fontWeight: 600, borderRadius: "999px" }}
+        />
+      </Box>
+
+      {/* 🔽 Controls — always visible */}
+      <Paper
+        elevation={1}
+        sx={{
+          p: 2,
+          borderRadius: 2,
+        }}
       >
-        <Paper
-          elevation={1}
-          sx={{
-            p: 2,
-            mt: 1,
-            borderRadius: 2,
-          }}
-        >
-          <FontControlsTelugu
-            fontFamily={fontFamily}
-            setFontFamily={setFontFamily}
-            fontSize={fontSize}
-            setFontSize={setFontSize}
-            onApply={handleApply}
-          />
-        </Paper>
-      </ShowHideSection>
+        <FontControlsTelugu
+          fontFamily={fontFamily}
+          setFontFamily={setFontFamily}
+          fontSize={fontSize}
+          setFontSize={setFontSize}
+          onApply={handleApply}
+        />
+      </Paper>
     </Box>
   );
 }
