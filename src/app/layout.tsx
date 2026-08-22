@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
-import ChatApp from "@/components/ChatApp";
+import AIChatbot from "@/components/Chatbot";
 
 import InstallAppPopup from "@/components/InstallAppPopup";
 import GlobalFontController from "@/components/GlobalFontController";
@@ -101,25 +101,24 @@ export default function RootLayout({
 }) {
   return (
     <html lang="te" data-scroll-behavior="smooth" suppressHydrationWarning>
-<body suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <ClientProviders>
           <SWRegister />
           <NavBar />
           <GlobalFontController />
 
-    
-            <main className="p-4 min-h-[70vh] telugu-content content-surface">
-              {children}
-              
-            </main>
+          <main className="p-4 min-h-[70vh] telugu-content content-surface">
+            {children}
+          </main>
+
           <GoogleAnalytics />
           <Footer />
           <ScrollToTopButton />
           <InstallAppFab />
-         
+
           <InstallAppPopup />
-         {/* <ChatApp /> */}
-             
+          <AIChatbot />
+
           <NetworkStatus />
         </ClientProviders>
       </body>

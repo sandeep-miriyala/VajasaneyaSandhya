@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { ritualsMantras } from "@/data/ritualsMantras";
 
-import { shuklaYajurveda } from "@/data/shuklaYajurveda";
+import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 
 import {
   Box,
@@ -279,7 +279,7 @@ const NOT_UNDERSTOOD_MSG =
   "🤖 అర్థం కాలేదు.\nఉదాహరణలు: గాయత్రి, ఆచమనం, సంకల్పం, తర్పణం, పంచాంగం, శివ రక్షా స్తోత్రం";
 
 /* ================= COMPONENT ================= */
-export default function Chatbot() {
+export default function AIChatbot() {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -354,10 +354,9 @@ export default function Chatbot() {
     setInput("");
   };
 
-  const handleQuickTopic = useCallback((topic: string) => {
+  const handleQuickTopic = (topic: string) => {
     sendMessage(topic);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  };
 
   const clearChat = () => {
     setMessages([{ sender: "bot", text: "🧹 చాట్ క్లియర్ అయింది. కొత్త ప్రశ్న అడగండి." }]);

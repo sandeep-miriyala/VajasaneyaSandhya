@@ -3,7 +3,6 @@
 import React, { forwardRef } from "react";
 import { Box, Typography } from "@mui/material";
 import type { GeetaSloka } from "@/types/geeta";
-import "./globals.css";
 const PALETTE = {
   bg: "#F3ECDD",
   card: "#FFFDF8",
