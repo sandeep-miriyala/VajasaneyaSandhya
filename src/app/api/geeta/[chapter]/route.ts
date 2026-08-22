@@ -1,82 +1,68 @@
-import { NextResponse } from "next/server";
-import fs from "fs";
+import { NextRequest, NextResponse } from "next/server";
+import { promises as fs } from "fs";
 import path from "path";
-import matter from "gray-matter";
+import { parseGeetaMarkdown } from "@/lib/geeta/parseGeeta";
+
+const CHAPTER_PATTERN = /^chapter([1-9]|1[0-2])$/;
 
 export async function GET(
-  request: Request,
+  _req: NextRequest,
   { params }: { params: Promise<{ chapter: string }> }
 ) {
+  const { chapter } = await params;
+
+  if (!CHAPTER_PATTERN.test(chapter)) {
+    return NextResponse.json(
+      { success: false, error: "చెల్లని అధ్యాయం." },
+      { status: 400 }
+    );
+  }
+
+  const filePath = path.join(
+    process.cwd(),
+    "src",
+    "data",
+    "Geeta",
+    `${chapter}.md`
+  );
+
+  let markdown: string;
   try {
-    const { chapter } = await params;
-
-    // Only allow chapter1 to chapter12
-    const match = chapter.match(
-      /^chapter([1-9]|1[0-2])$/
+    markdown = await fs.readFile(filePath, "utf-8");
+  } catch {
+    return NextResponse.json(
+      { success: false, error: "ఈ అధ్యాయం అందుబాటులో లేదు." },
+      { status: 404 }
     );
+  }
 
-    if (!match) {
+  try {
+    const parsed = parseGeetaMarkdown(markdown);
+
+    if (!parsed.slokas.length) {
       return NextResponse.json(
-        {
-          success: false,
-          error: "Invalid Geeta chapter",
-          allowed: "chapter1 to chapter12",
-        },
-        { status: 400 }
+        { success: false, error: "ఈ అధ్యాయంలో శ్లోకములు కనబడలేదు." },
+        { status: 422 }
       );
     }
 
-    const filePath = path.join(
-      process.cwd(),
-      "src",
-      "data",
-      "Geeta",
-      `${chapter}.md`
-    );
-
-    console.log(
-      "Loading Geeta chapter:",
-      filePath
-    );
-
-    if (!fs.existsSync(filePath)) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Geeta chapter not found",
-          chapter,
-          checkedPath: filePath,
-        },
-        { status: 404 }
-      );
-    }
-
-    const fileContent = fs.readFileSync(
-      filePath,
-      "utf-8"
-    );
-
-    const { data, content } =
-      matter(fileContent);
+    const chapterNumber = Number(chapter.replace("chapter", ""));
 
     return NextResponse.json({
       success: true,
-      key: "Geeta",
       chapter,
-      title: data.title || chapter,
-      content: content.trim(),
+      chapterNumber,
+      title: parsed.scriptureTitle || "శ్రీమద్భగవద్గీత",
+      chapterName: parsed.chapterName || `అధ్యాయము ${chapterNumber}`,
+      author: parsed.author,
+      intro: parsed.intro,
+      totalSlokas: parsed.slokas.length,
+      slokas: parsed.slokas,
     });
-  } catch (error) {
-    console.error(
-      "Error loading Geeta chapter:",
-      error
-    );
-
+  } catch (err) {
+    console.error("Geeta parse error:", err);
     return NextResponse.json(
-      {
-        success: false,
-        error: "Failed to load Geeta chapter",
-      },
+      { success: false, error: "అధ్యాయాన్ని విశ్లేషించడంలో సమస్య వచ్చింది." },
       { status: 500 }
     );
   }
