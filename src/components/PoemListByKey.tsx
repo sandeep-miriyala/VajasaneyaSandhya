@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { Box, Typography, TextField, Button, Pagination } from "@mui/material";
-
+import SwaramalaRadio from "@/components/radio/SwaramalaRadio";
 import PoemCardNew from "./PoemCardNew";
 import GeetaReader from "@/components/geeta/GeetaReader";
 import { POETRY_COLLECTIONS } from "@/types/poetry";
@@ -151,6 +151,25 @@ const GenericPoemList: React.FC<Props> = ({ apiKey, poetryName, authors }) => {
           {viewAll ? "పేజీలవారీగా చూడండి" : "అన్ని పద్యాలు చూడండి"}
         </Button>
       </Box>
+
+      {/* =====================================================
+          🎧 SWARAMALA RADIO
+          Uses `filtered` (search-matched poems across the whole
+          collection), not `current` (just this page's 10), so
+          next/prev/shuffle plays through the full result set.
+          Hidden while loading, on error, or when search yields
+          no results.
+      ===================================================== */}
+      {!loading && !error && filtered.length > 0 && (
+        <SwaramalaRadio
+          tracks={filtered.map((p, i) => ({
+            id: p.slug ?? String(i),
+            title: p.title,
+            subtitle: "పైన నొక్కి వినడం మొదలుపెట్టండి",
+            text: p.content,
+          }))}
+        />
+      )}
 
       {loading && (
         <Typography align="center" sx={{ py: 4, fontSize: "var(--telugu-font-size)" }}>
