@@ -1,7 +1,6 @@
 // app/layout.tsx
 import "./globals.css";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
@@ -15,7 +14,6 @@ import InstallAppFab from "@/components/InstallAppFab";
 import NetworkStatus from "@/components/NetworkStatus";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import SWRegister from "@/components/sw";
-const inter = Inter({ subsets: ["latin"] });
 
 const APP_NAME = "వాజసనేయీ సంధ్యావందనం";
 const APP_TAGLINE = "శుక్ల యజుర్వేద వాజసనేయీ సంధ్యావందనం";
@@ -103,7 +101,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="te" data-scroll-behavior="smooth" suppressHydrationWarning>
-<body className={inter.className} suppressHydrationWarning>
+<body suppressHydrationWarning>
         <ClientProviders>
           <SWRegister />
           <NavBar />

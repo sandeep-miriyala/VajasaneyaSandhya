@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   PersonOutlined,
   PlaceOutlined,
@@ -18,6 +18,8 @@ import {
   CloseOutlined,
   GroupsOutlined,
   Person4Outlined,
+  ChevronLeftOutlined,
+  SearchOutlined,
 } from "@mui/icons-material";
 import { GOTRA_GANA_MAP } from "./GotraData";
 import { usePravarAgent } from "@/lib/agents/usePravarAgent";
@@ -48,6 +50,8 @@ const gotraToGana = (gotra: string) =>
   GOTRA_GANA_MAP.find((i) => i.gotra.trim() === gotra.trim())?.gana?.trim() ?? "";
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
+
+const initialOf = (name: string) => (name.trim()[0] || "?").toUpperCase();
 
 export default function PravarForm() {
   const agent = usePravarAgent();
@@ -81,10 +85,16 @@ export default function PravarForm() {
   const [playingMemberId, setPlayingMemberId] = useState<string | null>(null);
   const [copiedMemberId, setCopiedMemberId] = useState<string | null>(null);
 
-  // ── family delete confirm (new) ──
+  // ── family delete confirm ──
   const [showFamilyDeleteConfirm, setShowFamilyDeleteConfirm] = useState(false);
   const familyDeleteConfirmRef = useRef<HTMLDivElement>(null);
   const familyDeleteTriggerRef = useRef<HTMLButtonElement>(null);
+
+  // ── grid / drill-down state (new) ──
+  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
+  const [memberSearch, setMemberSearch] = useState("");
+  const [showFailedOnly, setShowFailedOnly] = useState(false);
+  const gridTopRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const saved = agent.load();
@@ -113,10 +123,14 @@ export default function PravarForm() {
         setShowFamilyDeleteConfirm(false);
         familyDeleteTriggerRef.current?.focus();
       }
+      // Escape also backs out of the drill-down detail view
+      if (e.key === "Escape" && selectedMemberId) {
+        setSelectedMemberId(null);
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [showDeleteConfirm, showFamilyDeleteConfirm]);
+  }, [showDeleteConfirm, showFamilyDeleteConfirm, selectedMemberId]);
 
   /* ── single-person handlers (unchanged) ── */
 
@@ -220,6 +234,9 @@ export default function PravarForm() {
 
     setIsBatchRunning(true);
     setFamilyResults([]);
+    setSelectedMemberId(null);
+    setMemberSearch("");
+    setShowFailedOnly(false);
     setBatchProgress({ done: 0, total: members.length });
 
     // Sequential, not Promise.all — keeps the shared agent state (and any
@@ -315,7 +332,6 @@ export default function PravarForm() {
     URL.revokeObjectURL(url);
   };
 
-  // ── family delete handler (new) ──
   const confirmFamilyReset = () => {
     setSharedGotra("");
     setUseIndividualGotras(false);
@@ -328,6 +344,9 @@ export default function PravarForm() {
     setBatchProgress({ done: 0, total: 0 });
     window.speechSynthesis.cancel();
     setPlayingMemberId(null);
+    setSelectedMemberId(null);
+    setMemberSearch("");
+    setShowFailedOnly(false);
     setShowFamilyDeleteConfirm(false);
   };
 
@@ -336,12 +355,33 @@ export default function PravarForm() {
   const hasError = agent.result.status === "error";
 
   const successCount = familyResults.filter((r) => r.status === "success").length;
+  const failedCount = familyResults.filter((r) => r.status === "error").length;
 
-  // ── whether there's any family data worth offering to delete (new) ──
   const hasFamilyData =
     familyResults.length > 0 ||
     sharedGotra !== "" ||
     members.some((m) => m.name.trim() !== "" || m.gotra !== "");
+
+  // ── grid filtering (new) ──
+  const visibleResults = useMemo(() => {
+    const q = memberSearch.trim().toLowerCase();
+    return familyResults.filter((r) => {
+      if (showFailedOnly && r.status !== "error") return false;
+      if (q && !r.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [familyResults, memberSearch, showFailedOnly]);
+
+  const selectedMember = familyResults.find((r) => r.id === selectedMemberId) ?? null;
+
+  const openMember = (id: string) => {
+    setSelectedMemberId(id);
+    gridTopRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
+
+  const closeMember = () => {
+    setSelectedMemberId(null);
+  };
 
   return (
     <div className="max-w-lg mx-auto w-full">
@@ -763,10 +803,11 @@ export default function PravarForm() {
             </button>
           </div>
 
-          {/* Batch results */}
+          {/* ══════════════ RESULTS: grid → drill-down (new) ══════════════ */}
           {familyResults.length > 0 && (
-            <div className="mb-8" aria-live="polite">
-              {successCount > 1 && (
+            <div className="mb-8" aria-live="polite" ref={gridTopRef}>
+
+              {successCount > 1 && !selectedMember && (
                 <button
                   type="button"
                   onClick={downloadAllFamily}
@@ -777,58 +818,164 @@ export default function PravarForm() {
                 </button>
               )}
 
-              <div className="space-y-3">
-                {familyResults.map((r) => (
-                  <div key={r.id} className="bg-white rounded-2xl border border-amber-100 shadow-sm overflow-hidden" role="region" aria-label={`${r.name} ప్రవర వివరాలు`}>
-                    {r.status === "error" ? (
-                      <div role="alert" className="flex items-center gap-2 bg-red-50 px-4 py-3">
-                        <ErrorOutlineOutlined fontSize="small" className="text-red-600 flex-shrink-0" aria-hidden="true" />
-                        <p className="text-red-700 text-sm font-semibold">{r.name}: {r.error ?? "వివరాలు రాలేదు"}</p>
+              {!selectedMember ? (
+                <>
+                  {/* search + failed-only filter, only worth showing once there's enough to filter */}
+                  {familyResults.length > 4 && (
+                    <div className="flex gap-2 mb-3">
+                      <div className="relative flex-1">
+                        <SearchOutlined
+                          style={{ fontSize: 18 }}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8d6e63]"
+                          aria-hidden="true"
+                        />
+                        <input
+                          value={memberSearch}
+                          onChange={(e) => setMemberSearch(e.target.value)}
+                          placeholder="పేరు వెతకండి"
+                          aria-label="పేరు వెతకండి"
+                          className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-amber-200 bg-white text-sm text-[#3e2723] placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-1"
+                        />
                       </div>
-                    ) : (
-                      <>
-                        <div className="bg-amber-50 border-b border-amber-100 px-4 py-3">
-                          <p className="text-[#5d4037] font-bold text-sm">{r.name}</p>
-                          <p className="text-[#8d6e63] text-xs mt-0.5">{r.gotra} గోత్రం · {r.gana} గణం</p>
-                        </div>
+                      {failedCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowFailedOnly((v) => !v)}
+                          aria-pressed={showFailedOnly}
+                          className={`flex-shrink-0 px-3 py-2.5 rounded-xl border text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+                            showFailedOnly
+                              ? "bg-red-600 text-white border-red-600"
+                              : "bg-white text-red-700 border-red-200 hover:bg-red-50"
+                          }`}
+                        >
+                          విఫలమైనవి ({failedCount})
+                        </button>
+                      )}
+                    </div>
+                  )}
 
-                        <pre lang="te" className="whitespace-pre-wrap text-[#4e342e] text-sm leading-relaxed px-4 py-4 font-medium">
-                          {r.pravarText}
-                        </pre>
+                  {/* GRID */}
+                  {visibleResults.length === 0 ? (
+                    <p className="text-center text-sm text-[#8d6e63] py-8">ఫలితాలు కనిపించలేదు</p>
+                  ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      {visibleResults.map((r) => (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => openMember(r.id)}
+                          aria-label={`${r.name} వివరాలు చూడండి`}
+                          className="relative flex flex-col items-center gap-2 rounded-2xl bg-white border border-amber-100 shadow-sm p-4 text-center transition hover:border-amber-300 hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-1"
+                        >
+                          {/* status marker */}
+                          <span className="absolute top-2 right-2" aria-hidden="true">
+                            {r.status === "error" ? (
+                              <ErrorOutlineOutlined style={{ fontSize: 16 }} className="text-red-500" />
+                            ) : (
+                              <CheckCircleOutlined style={{ fontSize: 16 }} className="text-green-500" />
+                            )}
+                          </span>
 
-                        <div className="grid grid-cols-4 gap-1.5 px-4 pb-4">
-                          <button type="button" onClick={() => copyMemberText(r)} aria-label={`${r.name} వివరాలు కాపీ చేయి`}
-                            className="flex items-center justify-center py-2 rounded-xl border text-xs font-semibold bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-                            <ContentCopyOutlined style={{ fontSize: 16 }} aria-hidden="true" />
+                          {/* initial avatar */}
+                          <div
+                            className={`w-11 h-11 rounded-full flex items-center justify-center font-bold text-base ${
+                              r.status === "error" ? "bg-red-100 text-red-700" : "bg-amber-100 text-[#4e342e]"
+                            }`}
+                          >
+                            {initialOf(r.name)}
+                          </div>
+
+                          <div className="min-w-0 w-full">
+                            <p className="text-sm font-semibold text-[#3e2723] truncate">{r.name}</p>
+                            <p className="text-xs text-[#8d6e63] truncate">
+                              {r.status === "error" ? "విఫలమైంది" : `${r.gotra} గోత్రం`}
+                            </p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                /* ── DRILL-DOWN: single member detail, same actions as before ── */
+                <div className="bg-white rounded-3xl border border-amber-100 shadow-sm overflow-hidden" role="region" aria-label={`${selectedMember.name} ప్రవర వివరాలు`}>
+                  <button
+                    type="button"
+                    onClick={closeMember}
+                    className="flex items-center gap-1 px-5 pt-4 text-sm font-semibold text-[#4e342e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e342e] focus-visible:ring-offset-1 rounded"
+                  >
+                    <ChevronLeftOutlined fontSize="small" aria-hidden="true" />
+                    అందరూ
+                  </button>
+
+                  {selectedMember.status === "error" ? (
+                    <div role="alert" className="flex items-center gap-2 bg-red-50 mx-5 my-4 rounded-2xl px-4 py-3">
+                      <ErrorOutlineOutlined fontSize="small" className="text-red-600 flex-shrink-0" aria-hidden="true" />
+                      <p className="text-red-700 text-sm font-semibold">
+                        {selectedMember.name}: {selectedMember.error ?? "వివరాలు రాలేదు"}
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="bg-amber-50 border-b border-amber-100 px-5 py-4 mt-4">
+                        <p className="text-[#5d4037] font-bold text-base">{selectedMember.name}</p>
+                        <p className="text-[#8d6e63] text-xs mt-0.5">
+                          {selectedMember.gotra} గోత్రం · {selectedMember.gana} గణం
+                        </p>
+                      </div>
+
+                      <pre lang="te" className="whitespace-pre-wrap text-[#4e342e] text-sm leading-relaxed px-5 py-5 font-medium">
+                        {selectedMember.pravarText}
+                      </pre>
+
+                      <div className="border-t border-amber-50 px-5 py-4">
+                        <p className="text-xs text-[#8d6e63] font-semibold mb-3">Share చేయండి</p>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button type="button" onClick={() => copyMemberText(selectedMember)}
+                            aria-label={copiedMemberId === selectedMember.id ? "కాపీ అయింది" : `${selectedMember.name} వివరాలు కాపీ చేయి`}
+                            aria-live="polite"
+                            className="flex items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100">
+                            <ContentCopyOutlined style={{ fontSize: 18 }} aria-hidden="true" />
+                            {copiedMemberId === selectedMember.id ? "కాపీ అయింది!" : "కాపీ"}
                           </button>
-                          <button type="button" onClick={() => downloadMemberText(r)} aria-label={`${r.name} వివరాలు డౌన్‌లోడ్ చేయి`}
-                            className="flex items-center justify-center py-2 rounded-xl border text-xs font-semibold bg-green-50 text-green-800 border-green-200 hover:bg-green-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500">
-                            <FileDownloadOutlined style={{ fontSize: 16 }} aria-hidden="true" />
+
+                          <button type="button" onClick={() => downloadMemberText(selectedMember)}
+                            aria-label={`${selectedMember.name} వివరాలు TXT గా డౌన్‌లోడ్ చేయి`}
+                            className="flex items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-1 bg-green-50 text-green-800 border-green-200 hover:bg-green-100">
+                            <FileDownloadOutlined style={{ fontSize: 18 }} aria-hidden="true" />
+                            డౌన్‌లోడ్
                           </button>
-                          <button type="button" onClick={() => toggleMemberAudio(r)} aria-label={playingMemberId === r.id ? `${r.name} ఆడియో ఆపు` : `${r.name} వివరాలు వినండి`} aria-pressed={playingMemberId === r.id}
-                            className={`flex items-center justify-center py-2 rounded-xl border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 ${
-                              playingMemberId === r.id ? "bg-gray-100 text-gray-700 border-gray-300 focus-visible:ring-gray-500" : "bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100 focus-visible:ring-purple-500"
+
+                          <button type="button" onClick={() => toggleMemberAudio(selectedMember)}
+                            aria-label={playingMemberId === selectedMember.id ? "ఆడియో ఆపు" : `${selectedMember.name} వివరాలు వినండి`}
+                            aria-pressed={playingMemberId === selectedMember.id}
+                            className={`flex items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
+                              playingMemberId === selectedMember.id
+                                ? "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200 focus-visible:ring-gray-500"
+                                : "bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100 focus-visible:ring-purple-500"
                             }`}>
-                            {playingMemberId === r.id ? <StopCircleOutlined style={{ fontSize: 16 }} aria-hidden="true" /> : <VolumeUpOutlined style={{ fontSize: 16 }} aria-hidden="true" />}
+                            {playingMemberId === selectedMember.id
+                              ? <StopCircleOutlined style={{ fontSize: 18 }} aria-hidden="true" />
+                              : <VolumeUpOutlined style={{ fontSize: 18 }} aria-hidden="true" />}
+                            {playingMemberId === selectedMember.id ? "ఆపు" : "వినండి"}
                           </button>
-                          <button type="button" onClick={() => shareMemberWhatsApp(r)} aria-label={`${r.name} వివరాలు WhatsApp ద్వారా పంపు`}
-                            className="flex items-center justify-center py-2 rounded-xl border text-xs font-semibold bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
-                            <ShareOutlined style={{ fontSize: 16 }} aria-hidden="true" />
+
+                          <button type="button" onClick={() => shareMemberWhatsApp(selectedMember)}
+                            aria-label={`${selectedMember.name} వివరాలు WhatsApp ద్వారా పంపు`}
+                            className="flex items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100">
+                            <ShareOutlined style={{ fontSize: 18 }} aria-hidden="true" />
+                            WhatsApp
                           </button>
                         </div>
-
-                        {copiedMemberId === r.id && (
-                          <p className="text-xs text-blue-700 font-medium px-4 pb-3 -mt-2">కాపీ అయింది!</p>
-                        )}
-                      </>
-                    )}
-                  </div>
-                ))}
-              </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
-          {/* ── Delete family data (new) — same pattern as single mode ── */}
+          {/* ── Delete family data — same pattern as single mode ── */}
           {hasFamilyData && (
             <div className="mb-8">
               {!showFamilyDeleteConfirm ? (

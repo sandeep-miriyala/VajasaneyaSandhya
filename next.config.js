@@ -6,9 +6,9 @@ const nextConfig = {
   // Package Transpilation — required for yuktai
   transpilePackages: ["@yuktishaalaa/yuktai"],
 
-  // Image Optimization
+  // Keep Next.js responsive image optimization enabled.
   images: {
-    unoptimized: true,
+    formats: ["image/avif", "image/webp"],
   },
 
   // Headers — WASM only, removed COEP/COOP which blocked yuktai
