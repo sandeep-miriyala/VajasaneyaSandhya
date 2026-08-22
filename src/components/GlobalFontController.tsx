@@ -47,6 +47,7 @@ export default function GlobalFontController() {
   // explicitly opens it, so page load never shows a half-ready card.
   const [panelOpen, setPanelOpen] = useState(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+  const [dailyRetry, setDailyRetry] = useState(0);
 
   const [daily, setDaily] = useState<DailyGeetaSummary | null>(null);
   const [dailyLoading, setDailyLoading] = useState(false);
@@ -80,7 +81,7 @@ export default function GlobalFontController() {
     return () => {
       cancelled = true;
     };
-  }, [panelOpen, hasLoadedOnce]);
+  }, [panelOpen, dailyRetry]);
 
   const applyFontSettings = useCallback((family: string, size: number) => {
     if (typeof document === "undefined") return;
@@ -277,6 +278,35 @@ export default function GlobalFontController() {
                   </Box>
                 </Box>
               </Collapse>
+            </Box>
+          )}
+
+          {!dailyLoading && dailyError && (
+            <Box sx={{ px: 2.5, py: 2, textAlign: "center" }}>
+              <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>
+                నేటి శ్లోకం లోడ్ కాలేదు.
+              </Typography>
+              <Box
+                component="button"
+                type="button"
+                onClick={() => {
+                  setDailyError(false);
+                  setHasLoadedOnce(false);
+                  setDailyRetry((value) => value + 1);
+                }}
+                sx={{
+                  border: "1px solid",
+                  borderColor: `${TEAL}55`,
+                  borderRadius: "8px",
+                  bgcolor: "transparent",
+                  color: TEAL,
+                  px: 1.5,
+                  py: 0.5,
+                  cursor: "pointer",
+                }}
+              >
+                మళ్ళీ ప్రయత్నించండి
+              </Box>
             </Box>
           )}
 

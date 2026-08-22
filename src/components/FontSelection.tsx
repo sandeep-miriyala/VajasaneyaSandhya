@@ -130,9 +130,12 @@ export default function FontControlsTelugu({
 }: Props) {
   const [snackbarOpen, setSnackbarOpen] = React.useState(false);
   const [snackbarMessage, setSnackbarMessage] = React.useState("సెట్టింగులు సేవ్ అయ్యాయి!");
-  const [bounds, setBounds] = useState(computeDeviceBounds);
+  // Keep the first client render identical to SSR; apply viewport-specific
+  // bounds after hydration to avoid changing disabled button attributes.
+  const [bounds, setBounds] = useState({ min: 1.0, max: 2.0 });
 
   useEffect(() => {
+    setBounds(computeDeviceBounds());
     const onResize = () => setBounds(computeDeviceBounds());
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
