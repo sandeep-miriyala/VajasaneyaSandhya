@@ -17,17 +17,10 @@ import type { AgentResult } from "@/lib/agents/usePanchangaAgent";
 
 /* ================= CONSTANTS ================= */
 
-// Single-person storage key kept unchanged so existing users' saved
-// data isn't orphaned by this refactor.
 const SELF_STORAGE_KEY = "sandyam_practice_sessions";
 const FAMILY_MEMBERS_KEY = "sandyam_family_members";
 const FAMILY_SESSIONS_KEY = "sandyam_family_sessions";
 
-// Session keys are now explicit and decoupled from the display label/emoji.
-// Previously the storage key was derived from the label text by stripping
-// emoji — which only worked for 🌅/🌇 (outside the BMP, matched by the
-// surrogate-pair regex) and silently failed for ☀️ (inside the BMP), so
-// "మధ్యాహ్నం" was stored under a key that still contained the emoji.
 const SESSION_DEFS = [
   { key: "morning", label: "ఉదయం", emoji: "🌅", Icon: FiSunrise, iconClass: "icon-sunrise" },
   { key: "noon", label: "మధ్యాహ్నం", emoji: "☀️", Icon: FiSun, iconClass: "icon-sun" },
@@ -41,18 +34,17 @@ type FamilyMember = { id: string; name: string };
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
 
-/* ================= DATE HELPERS =================
-   Previously used `date.toISOString().slice(0, 10)`, which converts to
-   UTC first. For India (UTC+5:30), any local time between midnight and
-   5:30am rolls back to the previous UTC day — meaning early-morning
-   (ఉదయం) sandhya entries were silently saved under yesterday's date.
-   toLocalDateKey builds the key from local Y/M/D directly instead. */
+/* ================= DATE HELPERS ================= */
 
 function toLocalDateKey(date: Date) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
+}
+
+function isSameLocalDay(a: Date, b: Date) {
+  return toLocalDateKey(a) === toLocalDateKey(b);
 }
 
 function daySessionTotal(day?: DaySessions) {
@@ -70,11 +62,7 @@ function totalAcrossAllDates(sessions?: SessionsByDate) {
   return Object.values(sessions).reduce((sum, day) => sum + daySessionTotal(day), 0);
 }
 
-/* ================= SHARED CONFIRM DIALOG =================
-   Centralizes focus management + Escape-to-close (previously missing on
-   both modals) so every confirm dialog in this file — day delete, full
-   history delete, remove member, and the validation alert — behaves the
-   same way and none of them get built without accessibility handling. */
+/* ================= SHARED CONFIRM DIALOG ================= */
 
 function ConfirmDialog({
   open,
@@ -143,12 +131,39 @@ function ConfirmDialog({
 }
 
 /* ================= PANCHANGAM SUMMARY CARD =================
-   Shown once above both modes (sandhya timing applies to the whole
-   family/location, not per person). Renders nothing if no agent is
-   passed — this component still works standalone without panchangam
-   data wired up. */
+   Now date-aware. selectedDate is lifted from PersonTracker up to the
+   top level (see PracticeTracker below) specifically so this card can
+   see what was clicked on the calendar.
 
-function PanchangamCard({ agent }: { agent: AgentResult }) {
+   - If the selected date is today: shows the live `agent` data, same
+     as before.
+   - If a different date is selected AND `getPanchangamForDate` was
+     supplied: uses that instead of fabricating anything.
+   - Otherwise: says plainly that detailed panchangam isn't available
+     for that date, rather than silently continuing to show "today's"
+     data as if it belonged to the selected day. */
+
+function PanchangamCard({
+  agent,
+  selectedDate,
+  getPanchangamForDate,
+}: {
+  agent: AgentResult;
+  selectedDate: Date;
+  getPanchangamForDate?: (date: Date) => AgentResult | undefined;
+}) {
+  const today = new Date();
+  const isToday = isSameLocalDay(selectedDate, today);
+
+  const dateSpecificAgent = isToday ? agent : getPanchangamForDate?.(selectedDate);
+
+  const selectedLabel = selectedDate.toLocaleDateString('te-IN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long',
+  });
+
   return (
     <div
       className="mb-4 rounded-2xl border p-4 flex items-center gap-3"
@@ -163,19 +178,31 @@ function PanchangamCard({ agent }: { agent: AgentResult }) {
       </div>
       <div className="min-w-0">
         <p className="text-sm font-bold" style={{ color: "#0F4C43" }}>
-          {agent.status === "success" && agent.sandhyaType ? `${agent.label} సంధ్య` : "ఇవాళ పంచాంగం"}
+          {isToday ? "ఇవాళ పంచాంగం" : selectedLabel}
         </p>
-        {agent.isRahuKaal ? (
-          <p className="text-xs" style={{ color: "#a3241a" }}>
-            రాహుకాలం జరుగుతోంది{agent.rahuKaal ? ` (${agent.rahuKaal})` : ""}
-          </p>
-        ) : agent.displayMode === "sandhya_active" && agent.minutesLeft > 0 ? (
-          <p className="text-xs" style={{ color: "#0F4C43aa" }}>
-            {agent.minutesLeft} నిమిషాలు మిగిలి ఉన్నాయి
-          </p>
+
+        {dateSpecificAgent ? (
+          dateSpecificAgent.isRahuKaal ? (
+            <p className="text-xs" style={{ color: "#a3241a" }}>
+              రాహుకాలం జరుగుతోంది{dateSpecificAgent.rahuKaal ? ` (${dateSpecificAgent.rahuKaal})` : ""}
+            </p>
+          ) : dateSpecificAgent.status === "success" && dateSpecificAgent.sandhyaType ? (
+            <p className="text-xs" style={{ color: "#0F4C43aa" }}>
+              {dateSpecificAgent.label} సంధ్య
+              {isToday && dateSpecificAgent.displayMode === "sandhya_active" && dateSpecificAgent.minutesLeft > 0
+                ? ` · ${dateSpecificAgent.minutesLeft} నిమిషాలు మిగిలి ఉన్నాయి`
+                : ""}
+            </p>
+          ) : (
+            <p className="text-xs" style={{ color: "#0F4C43aa" }}>
+              సాధన పూర్తయ్యాక కింద లెక్క నమోదు చేయండి
+            </p>
+          )
         ) : (
+          // Honest fallback instead of silently showing today's data for
+          // a different selected date.
           <p className="text-xs" style={{ color: "#0F4C43aa" }}>
-            సాధన పూర్తయ్యాక కింద లెక్క నమోదు చేయండి
+            ఈ తేదీ కోసం పంచాంగ వివరాలు అందుబాటులో లేవు — పైన కనిపించేది ప్రస్తుత సమయానికి సంబంధించినది మాత్రమే.
           </p>
         )}
       </div>
@@ -184,11 +211,9 @@ function PanchangamCard({ agent }: { agent: AgentResult }) {
 }
 
 /* ================= PER-PERSON TRACKER =================
-   Holds the calendar + stats + inputs UI. Used both for "self" and for
-   each family member — parameterized by which sessions object it reads
-   from and how it persists changes back up, so the calendar/streak/
-   validation logic exists in exactly one place instead of being
-   duplicated per person. */
+   selectedDate is now a CONTROLLED prop (previously its own internal
+   useState), so the calendar selection is visible to PanchangamCard —
+   that's the actual fix for "panchangam not updating per clicked date". */
 
 function PersonTracker({
   sessions,
@@ -196,14 +221,17 @@ function PersonTracker({
   heading,
   deleteAllLabel,
   idPrefix,
+  selectedDate,
+  onSelectedDateChange,
 }: {
   sessions: SessionsByDate;
   onSessionsChange: (next: SessionsByDate) => void;
   heading?: string;
   deleteAllLabel: string;
   idPrefix: string;
+  selectedDate: Date;
+  onSelectedDateChange: (date: Date) => void;
 }) {
-  const [selectedDate, setSelectedDate] = useState(new Date());
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<string | null>(null);
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
@@ -249,8 +277,6 @@ function PersonTracker({
   const streak = useMemo(() => {
     let count = 0;
     let day = new Date();
-    // Safety cap (~10 years) so an unusual dataset can't loop indefinitely —
-    // the original `while (true)` had no bound at all.
     for (let i = 0; i < 3660; i++) {
       const key = toLocalDateKey(day);
       if (isDayComplete(sessions[key])) {
@@ -263,10 +289,6 @@ function PersonTracker({
     return count;
   }, [sessions]);
 
-  // Cutoff built from local Y/M/D (not a parsed UTC string) so it lines up
-  // with the local-midnight Date objects react-calendar passes per tile —
-  // previously `new Date("2025-08-01")` (UTC) could mismatch by hours
-  // near the boundary for IST users.
   const disableBefore2025Aug = ({ date, view }: { date: Date; view: string }) =>
     view === "month" && date < new Date(2025, 7, 1);
 
@@ -324,10 +346,6 @@ function PersonTracker({
     setIsSaving(false);
   };
 
-  // Deletes ONLY the currently selected day — previously the single
-  // "డిలీట్" button wiped every date ever recorded via
-  // localStorage.removeItem(STORAGE_KEY), with no way to just clear one
-  // day's mistaken entry.
   const handleDeleteDay = () => {
     const next = { ...sessions };
     delete next[dateKey];
@@ -368,8 +386,6 @@ function PersonTracker({
         ఎంపిక చేసిన తేదీ: {formattedSelectedDate}
       </div>
 
-      {/* Stat chips replace the four plain <p> lines — same numbers,
-          scannable at a glance instead of read top-to-bottom as text. */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 my-3">
         <div className="rounded-xl px-3 py-2" style={{ background: "#0F4C430D" }}>
           <p className="text-xs" style={{ color: "#0F4C43aa" }}>ఈ రోజు</p>
@@ -393,8 +409,8 @@ function PersonTracker({
         <Calendar
           value={selectedDate}
           onChange={(value) => {
-            if (value instanceof Date) setSelectedDate(value);
-            else if (Array.isArray(value) && value[0] instanceof Date) setSelectedDate(value[0]);
+            if (value instanceof Date) onSelectedDateChange(value);
+            else if (Array.isArray(value) && value[0] instanceof Date) onSelectedDateChange(value[0]);
           }}
           tileDisabled={disableBefore2025Aug}
           tileContent={tileContent}
@@ -413,8 +429,6 @@ function PersonTracker({
           <div key={key} className="input-row">
             <label htmlFor={`${idPrefix}-${key}`} className="input-label">
               <Icon className={iconClass} />
-              {/* previously `label.split(" ")[0]` on "🌅 ఉదయం" rendered
-                  only the emoji — the Telugu word never showed on screen */}
               <span>{emoji} {label}</span>
             </label>
             <input
@@ -492,9 +506,6 @@ function PersonTracker({
         onCancel={() => { setShowDayDelete(false); dayDeleteTriggerRef.current?.focus(); }}
       />
 
-      {/* Fixed the original wording bug: it previously claimed this action
-          "can be undone" (తిరిగి తీసుకోవచ్చు), which was false for an
-          irreversible localStorage wipe. */}
       <ConfirmDialog
         open={showAllDelete}
         titleId={`${idPrefix}-all-delete-title`}
@@ -526,10 +537,18 @@ function PersonTracker({
 
 type Props = {
   agent?: AgentResult;
+  // Optional hook for real per-date panchangam data, if/when you have a
+  // date-aware calculation available. Until then, selecting a non-today
+  // date shows an honest "not available" note instead of stale data.
+  getPanchangamForDate?: (date: Date) => AgentResult | undefined;
 };
 
-export default function PracticeTracker({ agent }: Props) {
+export default function PracticeTracker({ agent, getPanchangamForDate }: Props) {
   const [mode, setMode] = useState<"self" | "family">("self");
+
+  // Lifted out of PersonTracker — this is what actually connects the
+  // calendar click to PanchangamCard.
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
   const [selfSessions, setSelfSessions] = useState<SessionsByDate>({});
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
@@ -592,11 +611,14 @@ export default function PracticeTracker({ agent }: Props) {
 
   return (
     <div className="container">
-      {agent && <PanchangamCard agent={agent} />}
+      {agent && (
+        <PanchangamCard
+          agent={agent}
+          selectedDate={selectedDate}
+          getPanchangamForDate={getPanchangamForDate}
+        />
+      )}
 
-      {/* Mode toggle — same segmented-control pattern used elsewhere in
-          this app (today/full-panchangam, single/family in PravarForm)
-          so it doesn't introduce a new interaction style. */}
       <div
         className="flex gap-1 mb-4 rounded-2xl p-1"
         style={{ background: "#0F4C430D" }}
@@ -640,6 +662,8 @@ export default function PracticeTracker({ agent }: Props) {
           sessions={selfSessions}
           onSessionsChange={persistSelf}
           deleteAllLabel="మీ మొత్తం సాధన చరిత్ర"
+          selectedDate={selectedDate}
+          onSelectedDateChange={setSelectedDate}
         />
       )}
 
@@ -749,6 +773,8 @@ export default function PracticeTracker({ agent }: Props) {
                   persistFamilySessions({ ...familySessions, [selectedMember.id]: next })
                 }
                 deleteAllLabel={`${selectedMember.name} గారి మొత్తం సాధన చరిత్ర`}
+                selectedDate={selectedDate}
+                onSelectedDateChange={setSelectedDate}
               />
             </div>
           )}
