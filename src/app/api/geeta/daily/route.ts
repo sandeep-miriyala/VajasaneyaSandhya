@@ -4,8 +4,9 @@ import path from "path";
 import { parseGeetaMarkdown } from "@/lib/geeta/parseGeeta";
 
 const MAX_CHAPTER = 12;
-const EPOCH = new Date("2026-08-23T00:00:00Z"); // rotation start reference — reset so Ch.1/Śl.1 begins tomorrow
+const EPOCH = new Date("2026-08-23T00:00:00Z"); // rotation start reference — Ch.1/Śl.1 begins this date
 const MANIFEST_TTL_MS = 60 * 60 * 1000; // 1 hour — chapter files rarely change
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000; // UTC+5:30
 
 interface ChapterManifestEntry {
   chapter: string;
@@ -59,15 +60,51 @@ function addDaysUTC(dayUTC: number, days: number): string {
   return new Date(dayUTC + days * 86_400_000).toISOString().slice(0, 10);
 }
 
+/** Returns the UTC-midnight timestamp corresponding to "today" AS SEEN IN
+ *  IST (Asia/Kolkata) — not UTC. Without this, the day boundary silently
+ *  falls at 5:30 AM IST (UTC midnight), which looks like the śloka is
+ *  changing at a random/wrong time to users in India. This makes the
+ *  rotation change exactly once per 24 hours, at IST midnight. */
+function istDayUTC(d: Date): number {
+  const istShifted = new Date(d.getTime() + IST_OFFSET_MS);
+  return Date.UTC(
+    istShifted.getUTCFullYear(),
+    istShifted.getUTCMonth(),
+    istShifted.getUTCDate()
+  );
+}
+
+/** Milliseconds remaining until the next IST midnight, from `now`. Used to
+ *  set an explicit Cache-Control max-age so the response is guaranteed to
+ *  stay identical for the rest of the current IST day, and only becomes
+ *  eligible to change right at the next day boundary — not hourly, not on
+ *  every request. */
+function msUntilNextISTMidnight(now: Date): number {
+  const currentDayUTC = istDayUTC(now);
+  const nextDayUTC = currentDayUTC + 86_400_000; // next IST midnight, expressed as its UTC-midnight equivalent
+  const nextMidnightRealTime = nextDayUTC - IST_OFFSET_MS;
+  return Math.max(1000, nextMidnightRealTime - now.getTime());
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const dateParam = searchParams.get("date");
 
   let targetDate: Date;
+  let dayUTC: number;
+
   if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+    // Explicit ?date= override (testing) — treated as an IST calendar date
+    // directly, not passed through the UTC-shift logic.
     targetDate = new Date(`${dateParam}T00:00:00Z`);
+    dayUTC = Date.UTC(
+      targetDate.getUTCFullYear(),
+      targetDate.getUTCMonth(),
+      targetDate.getUTCDate()
+    );
   } else {
     targetDate = new Date();
+    dayUTC = istDayUTC(targetDate);
   }
 
   const manifest = await getChapterManifest();
@@ -80,11 +117,6 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const dayUTC = Date.UTC(
-    targetDate.getUTCFullYear(),
-    targetDate.getUTCMonth(),
-    targetDate.getUTCDate()
-  );
   const daysSinceEpoch = Math.floor((dayUTC - EPOCH.getTime()) / 86_400_000);
 
   // Cycle-relative position (0-based), NOT wrapped yet — used to detect
@@ -150,7 +182,7 @@ export async function GET(req: NextRequest) {
   const isCycleLastDay = daysRemainingInCycle === 0;
   const cycleRestartDate = addDaysUTC(dayUTC, 1); // tomorrow always starts the next cycle's day 1 if today is last day
 
-  return NextResponse.json({
+  const response = NextResponse.json({
     success: true,
     date: new Date(dayUTC).toISOString().slice(0, 10),
     dayIndex: cyclePosition,
@@ -182,4 +214,21 @@ export async function GET(req: NextRequest) {
       cycleRestartDate, // date when Chapter 1 Śloka 1 begins again
     },
   });
+
+  // Only cache the "today" (no ?date=) response — a specific historical
+  // date is stable forever and doesn't need this dynamic max-age, but
+  // "today" must expire exactly at the next IST midnight so browsers/CDNs
+  // never serve yesterday's or tomorrow's śloka past the boundary, and
+  // never refetch mid-day either.
+  if (!dateParam) {
+    const maxAgeSeconds = Math.floor(msUntilNextISTMidnight(targetDate) / 1000);
+    response.headers.set(
+      "Cache-Control",
+      `public, max-age=${maxAgeSeconds}, s-maxage=${maxAgeSeconds}`
+    );
+  } else {
+    response.headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  }
+
+  return response;
 }
