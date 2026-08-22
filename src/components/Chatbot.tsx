@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import NextLink from "next/link";
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 
@@ -27,6 +28,8 @@ import SmartToyIcon from "@mui/icons-material/SmartToy";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
+import ImageRoundedIcon from "@mui/icons-material/ImageRounded";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 
 /* =========================================================
    DATA MODEL
@@ -53,6 +56,10 @@ interface ChatMessage {
   sender: "user" | "bot";
   text: string;
   pending?: boolean;
+  // Optional tappable CTA rendered under a bot message — used for things
+  // like "నేటి పోస్టర్" where the real destination is a full page, not
+  // something that fits in a chat bubble.
+  action?: { label: string; href: string };
 }
 
 const ALL_RITUALS: Record<string, RitualEntry> = {
@@ -383,6 +390,25 @@ function buildGeetaReply(result: GeetaFetchResult): string {
 }
 
 /* =========================================================
+   🖼️ POSTER — routes to the daily poster hub page
+   (Geeta poster / Panchangam poster chooser at /dailyposter).
+   This is a navigation intent, not something the bot can render
+   inline in a chat bubble, so the reply pairs a short explanation
+   with a real tappable button rather than a bare URL string.
+========================================================= */
+function isPosterQuery(norm: string): boolean {
+  return (
+    norm.includes("పోస్టర్") ||
+    norm.includes("poster") ||
+    norm.includes("నేటి పోస్టర్") ||
+    norm.includes("daily poster")
+  );
+}
+
+const POSTER_REPLY_TEXT =
+  "🖼️ నేటి పోస్టర్‌లో రెండు ఆప్షన్లు ఉన్నాయి — 📖 నేటి గీత శ్లోకం పోస్టర్ లేదా 📅 పంచాంగం పోస్టర్. కింద నొక్కి చూడండి, డౌన్‌లోడ్ కూడా చేసుకోవచ్చు.";
+
+/* =========================================================
    PANCHANGAM
 ========================================================= */
 function isPanchangamQuery(norm: string): boolean {
@@ -447,6 +473,7 @@ const QUICK_TOPICS = [
   "తర్పణం",
   "పంచాంగం",
   "భగవద్గీత",
+  "నేటి పోస్టర్",
   "శతకాలు",
   "శివ రక్ష",
   "ధ్యానం",
@@ -464,10 +491,10 @@ const QUICK_TOPICS = [
 ];
 
 const WELCOME_MSG =
-  "🙏 నమస్కారం! సంధ్యావందన అంశాన్ని టైప్ చేయండి — ఉదా: గాయత్రి, ఆచమనం, తర్పణం, పంచాంగం, భగవద్గీత అధ్యాయం 2, యాజ్ఞవల్క్య శతకం పద్యం 5. లేదా క్రింది బటన్లను నొక్కండి.";
+  "🙏 నమస్కారం! సంధ్యావందన అంశాన్ని టైప్ చేయండి — ఉదా: గాయత్రి, ఆచమనం, తర్పణం, పంచాంగం, భగవద్గీత అధ్యాయం 2, నేటి పోస్టర్, యాజ్ఞవల్క్య శతకం పద్యం 5. లేదా క్రింది బటన్లను నొక్కండి.";
 
 const NOT_UNDERSTOOD_MSG =
-  "🤖 అర్థం కాలేదు.\nఉదాహరణలు: గాయత్రి, ఆచమనం, తర్పణం, పంచాంగం, భగవద్గీత అధ్యాయం 3, యాజ్ఞవల్క్య శతకం, శివ రక్షా స్తోత్రం";
+  "🤖 అర్థం కాలేదు.\nఉదాహరణలు: గాయత్రి, ఆచమనం, తర్పణం, పంచాంగం, భగవద్గీత అధ్యాయం 3, నేటి పోస్టర్, యాజ్ఞవల్క్య శతకం, శివ రక్షా స్తోత్రం";
 
 /* ================= COMPONENT ================= */
 export default function AIChatbot() {
@@ -512,13 +539,13 @@ export default function AIChatbot() {
     setMessages((p) => [...p, { sender: "bot", text, pending: true }]);
   };
 
-  const resolvePending = (text: string) => {
+  const resolvePending = (text: string, action?: ChatMessage["action"]) => {
     setMessages((p) => {
       const idxFromEnd = [...p].reverse().findIndex((m) => m.pending);
-      if (idxFromEnd === -1) return [...p, { sender: "bot", text }];
+      if (idxFromEnd === -1) return [...p, { sender: "bot", text, action }];
       const idx = p.length - 1 - idxFromEnd;
       const copy = [...p];
-      copy[idx] = { sender: "bot", text };
+      copy[idx] = { sender: "bot", text, action };
       return copy;
     });
   };
@@ -570,12 +597,31 @@ export default function AIChatbot() {
     }
   };
 
+  /* ---------- POSTER ---------- */
+  const handlePosterRequest = () => {
+    setMessages((p) => [
+      ...p,
+      { sender: "user", text: "నేటి పోస్టర్" },
+      {
+        sender: "bot",
+        text: POSTER_REPLY_TEXT,
+        action: { label: "నేటి పోస్టర్ చూడండి →", href: "/dailyposter" },
+      },
+    ]);
+  };
+
   /* ---------- ACTIONS ---------- */
   const sendMessage = (forcedText?: string) => {
     const query = (forcedText ?? input).trim();
     if (!query) return;
 
     const norm = normalize(query);
+
+    if (isPosterQuery(norm)) {
+      setInput("");
+      handlePosterRequest();
+      return;
+    }
 
     if (isPanchangamQuery(norm)) {
       setInput("");
@@ -651,6 +697,10 @@ export default function AIChatbot() {
     }
     if (topic === "శతకాలు") {
       handlePoemListRequest();
+      return;
+    }
+    if (topic === "నేటి పోస్టర్") {
+      handlePosterRequest();
       return;
     }
     sendMessage(topic);
@@ -745,15 +795,34 @@ export default function AIChatbot() {
                     borderTopLeftRadius: m.sender === "bot" ? 4 : "14px",
                     px: 1.5,
                     py: 1,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 0.75,
                   }}
                 >
-                  {m.pending && <CircularProgress size={14} thickness={5} />}
-                  <Typography whiteSpace="pre-line" fontSize="0.88rem" lineHeight={1.6}>
-                    {m.text}
-                  </Typography>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                    {m.pending && <CircularProgress size={14} thickness={5} />}
+                    <Typography whiteSpace="pre-line" fontSize="0.88rem" lineHeight={1.6}>
+                      {m.text}
+                    </Typography>
+                  </Box>
+
+                  {m.action && (
+                    <Button
+                      component={NextLink}
+                      href={m.action.href}
+                      variant="contained"
+                      size="small"
+                      endIcon={<ArrowForwardRoundedIcon fontSize="small" />}
+                      sx={{
+                        mt: 1,
+                        textTransform: "none",
+                        fontWeight: 700,
+                        bgcolor: "background.paper",
+                        color: "primary.main",
+                        "&:hover": { bgcolor: "grey.200" },
+                      }}
+                    >
+                      {m.action.label}
+                    </Button>
+                  )}
                 </Box>
               </Box>
             ))}
@@ -763,7 +832,14 @@ export default function AIChatbot() {
           <Box sx={{ px: 1.25, pt: 1, pb: 0.5 }}>
             <Stack direction="row" spacing={1} sx={{ overflowX: "auto", pb: 0.5 }}>
               {QUICK_TOPICS.map((topic) => (
-                <Chip key={topic} label={topic} size="small" onClick={() => handleQuickTopic(topic)} sx={{ flexShrink: 0, fontWeight: 600 }} />
+                <Chip
+                  key={topic}
+                  label={topic}
+                  size="small"
+                  icon={topic === "నేటి పోస్టర్" ? <ImageRoundedIcon fontSize="small" /> : undefined}
+                  onClick={() => handleQuickTopic(topic)}
+                  sx={{ flexShrink: 0, fontWeight: 600 }}
+                />
               ))}
             </Stack>
           </Box>
@@ -772,7 +848,7 @@ export default function AIChatbot() {
             <TextField
               fullWidth
               size="small"
-              placeholder="ఉదా: గాయత్రి, భగవద్గీత, యాజ్ఞవల్క్య శతకం..."
+              placeholder="ఉదా: గాయత్రి, భగవద్గీత, నేటి పోస్టర్..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && sendMessage()}
