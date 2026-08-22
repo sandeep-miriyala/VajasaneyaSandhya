@@ -166,7 +166,7 @@ const PoemListByKey: React.FC<Props> = ({
               };
             })
             .filter(
-              (poem): poem is Poem =>
+              (poem: Poem | null): poem is Poem =>
                 poem !== null
             );
 
