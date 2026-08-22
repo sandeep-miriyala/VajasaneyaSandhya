@@ -10,10 +10,30 @@ export async function captureElementAsPngBlob(
 ): Promise<Blob> {
   const html2canvas = (await import("html2canvas")).default;
 
+  // Force layout to settle and read the element's true dimensions before
+  // capture — on mobile PWAs, html2canvas can otherwise crop to the
+  // current viewport/scroll position instead of the full element, cutting
+  // off the bottom of tall posters.
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+
+  const rect = el.getBoundingClientRect();
+  const fullWidth = Math.ceil(Math.max(el.scrollWidth, rect.width));
+  const fullHeight = Math.ceil(Math.max(el.scrollHeight, rect.height));
+
   const canvas = await html2canvas(el, {
     backgroundColor: "#FFFDF8",
     scale: 2,
     useCORS: true,
+    // Explicit dimensions + zeroed scroll offsets prevent PWA/mobile
+    // viewport-relative cropping.
+    width: fullWidth,
+    height: fullHeight,
+    windowWidth: fullWidth,
+    windowHeight: fullHeight,
+    scrollX: 0,
+    scrollY: 0,
+    x: 0,
+    y: 0,
   });
 
   return new Promise((resolve, reject) => {

@@ -32,6 +32,8 @@ interface Props {
 const GeetaPoster = forwardRef<HTMLDivElement, Props>(
   ({ scriptureTitle, chapterLabel, chapterName, author, sloka, fixedWidth }, ref) => {
     const textLines = sloka.text.split("\n").filter(Boolean);
+    const hasBhavam = Boolean(sloka.bhavam?.trim());
+    const hasExplanation = Boolean(sloka.explanation?.trim());
 
     return (
       <Box
@@ -52,7 +54,7 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
             bgcolor: PALETTE.card,
             border: `2px solid ${PALETTE.border}`,
             borderRadius: "14px",
-            p: { xs: 2, sm: 3.5 },
+            p: { xs: 2, sm: 3 },
             textAlign: "center",
             boxSizing: "border-box",
             overflowWrap: "break-word",
@@ -90,7 +92,7 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
                 fontFamily: "'Noto Serif Telugu', serif",
                 color: PALETTE.greenSoft,
                 fontSize: { xs: "0.82rem", sm: "0.95rem" },
-                mb: 2,
+                mb: 1.5,
                 overflowWrap: "break-word",
               }}
             >
@@ -104,7 +106,7 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
               height: 3,
               bgcolor: PALETTE.gold,
               mx: "auto",
-              mb: 2.5,
+              mb: 1.75,
               borderRadius: 2,
             }}
           />
@@ -115,13 +117,13 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
               fontWeight: 700,
               color: PALETTE.green,
               fontSize: { xs: "0.85rem", sm: "0.95rem" },
-              mb: 1.5,
+              mb: 1.25,
             }}
           >
             శ్లోకం {sloka.number}
           </Typography>
 
-          <Box sx={{ mb: 2.5 }}>
+          <Box sx={{ mb: hasBhavam || hasExplanation ? 2 : 0 }}>
             {textLines.map((line, i) => (
               <Typography
                 key={i}
@@ -129,7 +131,7 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
                   fontFamily: "'Noto Serif Telugu', serif",
                   color: PALETTE.text,
                   fontSize: { xs: "0.92rem", sm: "1.05rem" },
-                  lineHeight: { xs: 1.75, sm: 1.9 },
+                  lineHeight: { xs: 1.7, sm: 1.85 },
                   overflowWrap: "break-word",
                   wordBreak: "break-word",
                 }}
@@ -139,10 +141,10 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
             ))}
           </Box>
 
-          {sloka.bhavam && (
-            <Box sx={{ textAlign: "left", mb: sloka.explanation ? 2 : 0 }}>
+          {hasBhavam && (
+            <Box sx={{ textAlign: "left", mb: hasExplanation ? 1.5 : 0 }}>
               <Typography
-                sx={{ fontWeight: 700, color: PALETTE.gold, fontSize: "0.85rem", mb: 0.5 }}
+                sx={{ fontWeight: 700, color: PALETTE.gold, fontSize: "0.85rem", mb: 0.4 }}
               >
                 భావము
               </Typography>
@@ -151,7 +153,7 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
                   fontFamily: "'Noto Serif Telugu', serif",
                   color: PALETTE.text,
                   fontSize: { xs: "0.85rem", sm: "0.92rem" },
-                  lineHeight: { xs: 1.7, sm: 1.8 },
+                  lineHeight: { xs: 1.65, sm: 1.75 },
                   overflowWrap: "break-word",
                   wordBreak: "break-word",
                 }}
@@ -161,10 +163,10 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
             </Box>
           )}
 
-          {sloka.explanation && (
+          {hasExplanation && (
             <Box sx={{ textAlign: "left" }}>
               <Typography
-                sx={{ fontWeight: 700, color: PALETTE.gold, fontSize: "0.85rem", mb: 0.5 }}
+                sx={{ fontWeight: 700, color: PALETTE.gold, fontSize: "0.85rem", mb: 0.4 }}
               >
                 వివరణ
               </Typography>
@@ -173,7 +175,7 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
                   fontFamily: "'Noto Serif Telugu', serif",
                   color: PALETTE.text,
                   fontSize: { xs: "0.85rem", sm: "0.92rem" },
-                  lineHeight: { xs: 1.7, sm: 1.8 },
+                  lineHeight: { xs: 1.65, sm: 1.75 },
                   overflowWrap: "break-word",
                   wordBreak: "break-word",
                 }}
@@ -186,7 +188,7 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
           {author && (
             <Typography
               sx={{
-                mt: 3,
+                mt: hasBhavam || hasExplanation ? 2 : 1.5,
                 fontSize: "0.78rem",
                 fontWeight: 600,
                 color: PALETTE.greenSoft,
