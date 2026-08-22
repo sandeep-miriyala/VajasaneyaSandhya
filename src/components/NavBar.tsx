@@ -15,6 +15,7 @@ import {
   MessageCircle,
   CheckCircle,
   GraduationCap,
+  ImageIcon
 } from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
@@ -37,8 +38,9 @@ const YOUR_TABS = [
 
 const LEARNING_TABS = [
   { key: "panchangam-guide", label: "పంచాంగం లెక్కింపు", href: "/panchangamguide", icon: GraduationCap },
-   { key: "శతకాలమాల", label: "శతకాలమాల ", href: "/satakam", icon: GraduationCap },
- ];
+  { key: "శతకాలమాల", label: "శతకాలమాల ", href: "/satakam", icon: GraduationCap },
+  { key: "daily-poster", label: "నేటి పోస్టర్", href: "/dailyposter", icon: ImageIcon },
+];
 
 const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
 
