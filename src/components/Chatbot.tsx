@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 
@@ -394,15 +394,14 @@ function buildPanchangamReplyFromAgent(result: AgentResult): string {
   const dateStr = now.toLocaleDateString("te-IN", { day: "numeric", month: "long", year: "numeric" });
   const lines: string[] = [`🗓️ తేదీ: ${dateStr}`, ""];
 
-  const r = result as Record<string, unknown>;
-  const vaara = (r.vaara as string) ?? (r.weekday as string);
-  const tithi = r.tithi as string | undefined;
-  const paksha = r.paksha as string | undefined;
-  const nakshatra = r.nakshatra as string | undefined;
-  const yoga = r.yoga as string | undefined;
-  const karana = r.karana as string | undefined;
-  const sunrise = r.sunrise as string | undefined;
-  const sunset = r.sunset as string | undefined;
+  const vaara = result.vara;
+  const tithi = result.tithi;
+  const paksha = result.paksha;
+  const nakshatra = result.nakshatra;
+  const yoga = result.yoga;
+  const karana = result.karana;
+  const sunrise = result.sunrise;
+  const sunset = result.sunset;
 
   if (vaara) lines.push(`📅 వారం: ${vaara}`);
   if (paksha) lines.push(`🌓 పక్షం: ${paksha}`);
@@ -478,7 +477,7 @@ export default function AIChatbot() {
 
   const [messages, setMessages] = useState<ChatMessage[]>([{ sender: "bot", text: WELCOME_MSG }]);
 
-  const panchanga = usePanchangaAgent();
+  const panchanga = usePanchangaAgent(null);
   const awaitingPanchangamRef = useRef(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -491,21 +490,21 @@ export default function AIChatbot() {
 
   useEffect(() => {
     if (!awaitingPanchangamRef.current) return;
-    if (panchanga.loading) return;
+    if (panchanga.status === "loading") return;
 
     awaitingPanchangamRef.current = false;
 
-    if (panchanga.error) {
+    if (panchanga.status === "error") {
       resolvePending(`⚠️ పంచాంగం లోడ్ చేయడంలో సమస్య వచ్చింది.\n\n${buildFallbackPanchangamReply()}`);
       return;
     }
-    if (panchanga.result) {
-      resolvePending(buildPanchangamReplyFromAgent(panchanga.result as AgentResult));
+    if (panchanga.status === "success") {
+      resolvePending(buildPanchangamReplyFromAgent(panchanga));
     } else {
       resolvePending(buildFallbackPanchangamReply());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [panchanga.loading, panchanga.error, panchanga.result]);
+  }, [panchanga.status, panchanga.lastRun]);
 
   if (!mounted) return null;
 
@@ -528,17 +527,16 @@ export default function AIChatbot() {
   const handlePanchangamRequest = () => {
     setMessages((p) => [...p, { sender: "user", text: "పంచాంగం" }]);
 
-    if (!panchanga.loading && panchanga.result && !panchanga.error) {
+    if (panchanga.status === "success") {
       setMessages((p) => [
         ...p,
-        { sender: "bot", text: buildPanchangamReplyFromAgent(panchanga.result as AgentResult) },
+        { sender: "bot", text: buildPanchangamReplyFromAgent(panchanga) },
       ]);
       return;
     }
 
     awaitingPanchangamRef.current = true;
     pushPending("🔄 పంచాంగం లెక్కిస్తోంది...");
-    panchanga.refresh?.();
   };
 
   /* ---------- GEETA ---------- */
@@ -642,25 +640,21 @@ export default function AIChatbot() {
     setInput("");
   };
 
-  const handleQuickTopic = useCallback(
-    (topic: string) => {
-      if (topic === "పంచాంగం") {
-        handlePanchangamRequest();
-        return;
-      }
-      if (topic === "భగవద్గీత") {
-        void handleGeetaRequest(1, 1, topic);
-        return;
-      }
-      if (topic === "శతకాలు") {
-        handlePoemListRequest();
-        return;
-      }
-      sendMessage(topic);
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [panchanga.loading, panchanga.result, panchanga.error]
-  );
+  const handleQuickTopic = (topic: string) => {
+    if (topic === "పంచాంగం") {
+      handlePanchangamRequest();
+      return;
+    }
+    if (topic === "భగవద్గీత") {
+      void handleGeetaRequest(1, 1, topic);
+      return;
+    }
+    if (topic === "శతకాలు") {
+      handlePoemListRequest();
+      return;
+    }
+    sendMessage(topic);
+  };
 
   const clearChat = () => {
     setMessages([{ sender: "bot", text: "🧹 చాట్ క్లియర్ అయింది. కొత్త ప్రశ్న అడగండి." }]);
