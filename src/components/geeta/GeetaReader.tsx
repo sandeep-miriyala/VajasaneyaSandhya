@@ -542,6 +542,8 @@ export default function GeetaReader({ fallbackAuthors }: Props) {
             }}
           >
             <CardContent sx={{ p: { xs: "20px 16px", sm: "28px" } }}>
+              {/* 📌 Responsive on-screen poster — no fixedWidth, so it
+                  scales to its container and never overflows on mobile. */}
               <GeetaPoster
                 ref={posterRef}
                 scriptureTitle={chapterData.title}
@@ -749,11 +751,15 @@ export default function GeetaReader({ fallbackAuthors }: Props) {
         </>
       )}
 
-      {/* Offscreen render targets for bulk poster + PDF generation. */}
+      {/* Offscreen render targets for bulk poster + PDF generation.
+          These are always captured at a fixed 680px width so ZIP/PDF
+          output stays visually consistent no matter what device
+          triggered the download. */}
       <Box aria-hidden sx={{ position: "fixed", top: 0, left: "-10000px", width: 680 }}>
         {bulkSloka && chapterData && (
           <GeetaPoster
             ref={bulkPosterRef}
+            fixedWidth={680}
             scriptureTitle={chapterData.title}
             chapterLabel={chapterLabel}
             chapterName={chapterData.chapterName}
@@ -778,6 +784,7 @@ export default function GeetaReader({ fallbackAuthors }: Props) {
               </Box>
             ) : pdfSloka ? (
               <GeetaPoster
+                fixedWidth={680}
                 scriptureTitle={chapterData.title}
                 chapterLabel={chapterLabel}
                 chapterName={chapterData.chapterName}
