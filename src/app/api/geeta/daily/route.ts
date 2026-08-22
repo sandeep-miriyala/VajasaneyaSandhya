@@ -4,7 +4,7 @@ import path from "path";
 import { parseGeetaMarkdown } from "@/lib/geeta/parseGeeta";
 
 const MAX_CHAPTER = 12;
-const EPOCH = new Date("2026-01-01T00:00:00Z"); // rotation start reference
+const EPOCH = new Date("2026-08-23T00:00:00Z"); // rotation start reference — reset so Ch.1/Śl.1 begins tomorrow
 const MANIFEST_TTL_MS = 60 * 60 * 1000; // 1 hour — chapter files rarely change
 
 interface ChapterManifestEntry {
