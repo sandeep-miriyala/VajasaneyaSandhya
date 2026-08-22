@@ -114,7 +114,7 @@ export default function HomePage() {
 
         {/* restored: without `inline`, this can wrap onto its own line
             and reopen the two-line status-row problem from earlier */}
-        <SandhyaWeatherPill location={location} inline />
+        <SandhyaWeatherPill location={location}  />
       </div>
 
       {locError && (
