@@ -5,15 +5,27 @@ import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 
-import FontControlsTelugu from "@/components/FontSelection";
+import FontControlsTelugu, {
+  DEFAULT_FONT,
+  DEFAULT_SIZE,
+  isKnownFont,
+} from "@/components/FontSelection";
 import ShowHideSection from "@/components/ShowHideSection";
 
-const DEFAULT_FONT = "Gidugu";
-const DEFAULT_SIZE = 1.0;
-
 export default function GlobalFontController() {
-  const [fontFamily, setFontFamily] = useState(DEFAULT_FONT);
-  const [fontSize, setFontSize] = useState(DEFAULT_SIZE);
+
+  const [fontFamily, setFontFamily] = useState<string>(() => {
+    if (typeof window === "undefined") return DEFAULT_FONT;
+    const saved = localStorage.getItem("mantraFontFamily");
+    return saved && isKnownFont(saved) ? saved : DEFAULT_FONT;
+  });
+
+  const [fontSize, setFontSize] = useState<number>(() => {
+    if (typeof window === "undefined") return DEFAULT_SIZE;
+    const saved = localStorage.getItem("mantraFontSize");
+    const parsed = saved ? parseFloat(saved) : NaN;
+    return Number.isFinite(parsed) ? parsed : DEFAULT_SIZE;
+  });
 
   const debounceRef = useRef<number | null>(null);
 
@@ -25,20 +37,14 @@ export default function GlobalFontController() {
     root.style.setProperty("--mantra-size", `${size}rem`);
   }, []);
 
-  /* ---------- Load from localStorage ---------- */
+  /* ---------- Apply on mount (covers SSR → client handoff) ---------- */
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const savedFont =
-      localStorage.getItem("mantraFontFamily") || DEFAULT_FONT;
-    const savedSize = parseFloat(
-      localStorage.getItem("mantraFontSize") || String(DEFAULT_SIZE)
-    );
-
-    setFontFamily(savedFont);
-    setFontSize(savedSize);
-    applyFontSettings(savedFont, savedSize);
-  }, [applyFontSettings]);
+    applyFontSettings(fontFamily, fontSize);
+    // Only meant to run once, right after the lazy-initialized state above
+    // is available on the client — not on every fontFamily/fontSize change
+    // (the debounced effect below already handles that).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /* ---------- Debounced preview ---------- */
   useEffect(() => {
@@ -96,8 +102,8 @@ export default function GlobalFontController() {
         }}
       >
         ఓం పూర్ణమదః పూర్ణమిదం ।పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ ।పూర్ణమే వావశిష్యతే ॥
-    
       </Typography>
+
       {/* ℹ️ Helper */}
       <Typography
         variant="caption"
@@ -129,7 +135,6 @@ export default function GlobalFontController() {
             setFontSize={setFontSize}
             onApply={handleApply}
           />
-
         </Paper>
       </ShowHideSection>
     </Box>

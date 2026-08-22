@@ -19,7 +19,7 @@ type Props = {
 };
 
 // Make sure these names match your @font-face font-family values in globals.css
-const TELUGU_FONTS = [
+export const TELUGU_FONTS = [
   { label: "ఎన్‌టిఆర్", value: "NTR-Regular", family: "NTR-Regular" },
   { label: "గురజాడ", value: "Gurajada-Regular", family: "Gurajada-Regular" },
 
@@ -92,16 +92,23 @@ const TELUGU_FONTS = [
   { label: "సురవరం (ఇటాలిక్)", value: "Suravaram-Italic", family: "Suravaram-Italic" },
 ];
 
-// Default font — must exactly match a `value` in TELUGU_FONTS above,
-// which in turn must match a real @font-face family name. Previously
-// this was "Gurajada" (no such font/option existed), so "Restore
-// Defaults" silently fell back to the browser default instead of
-// actually restoring anything.
-const DEFAULT_FONT = "Gurajada-Regular";
-const DEFAULT_SIZE = 1.0;
+// Single source of truth for defaults — GlobalFontController imports these
+// too, instead of redefining its own copies. Fixes the earlier drift where
+// the parent's "first load" default and this component's "reset" default
+// silently disagreed.
+export const DEFAULT_FONT = "Gurajada-Regular";
+export const DEFAULT_SIZE = 1.0;
 
-// Device-wise min/max bounds — now re-read on resize instead of once
-// at first render, so rotating a device or resizing the window doesn't
+/** True if `value` matches a real, currently-available font option.
+ *  Guards against MUI's Select rendering blank when a value saved to
+ *  localStorage no longer exists in TELUGU_FONTS (renamed/removed font,
+ *  stale save from an older version of this list, etc). */
+export function isKnownFont(value: string): boolean {
+  return TELUGU_FONTS.some((f) => f.value === value);
+}
+
+// Device-wise min/max bounds — re-read on resize instead of once at
+// first render, so rotating a device or resizing the window doesn't
 // leave the clamp stuck at stale values.
 function computeDeviceBounds() {
   if (typeof window === "undefined") {
@@ -155,6 +162,12 @@ export default function FontControlsTelugu({
     setSnackbarOpen(true);
   };
 
+  // Defensive fallback: if fontFamily somehow isn't a known value (e.g. a
+  // stale prop from the parent before it finishes validating localStorage),
+  // fall back to DEFAULT_FONT for what we hand to Select, rather than
+  // letting MUI render a blank selection.
+  const selectValue = isKnownFont(fontFamily) ? fontFamily : DEFAULT_FONT;
+
   return (
     <>
       <Box
@@ -173,11 +186,11 @@ export default function FontControlsTelugu({
 
           <Select
             size="small"
-            value={fontFamily}
+            value={selectValue}
             onChange={(e) => setFontFamily(e.target.value as string)}
             sx={{
               minWidth: 150,
-              fontFamily,
+              fontFamily: selectValue,
               height: 34,
             }}
           >
