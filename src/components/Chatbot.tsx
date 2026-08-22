@@ -2,8 +2,15 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { ritualsMantras } from "@/data/ritualsMantras";
-
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
+
+// ASSUMPTION: usePanchangaAgent is a hook exporting { result, loading, error,
+// refresh } and AgentResult has the fields listed below. Adjust the
+// destructuring / field access in buildPanchangamReply() once the real
+// hook/type is available — grep this file for "ASSUMPTION" to find every
+// spot that depends on this guess.
+import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
+import type { AgentResult } from "@/lib/agents/usePanchangaAgent";
 
 import {
   Box,
@@ -14,6 +21,7 @@ import {
   Button,
   Chip,
   Stack,
+  CircularProgress,
 } from "@mui/material";
 
 import SmartToyIcon from "@mui/icons-material/SmartToy";
@@ -23,8 +31,6 @@ import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 
 /* =========================================================
    DATA MODEL — minimal local shape matching both ritual files.
-   Kept self-contained rather than importing a shared RitualData
-   type, since its exact location wasn't provided.
 ========================================================= */
 interface MantraToken {
   char: string;
@@ -44,21 +50,15 @@ interface RitualEntry {
   instructions: RitualInstruction[];
 }
 
-/* Merge both ritual collections into one lookup table. */
 const ALL_RITUALS: Record<string, RitualEntry> = {
   ...(ritualsMantras as unknown as Record<string, RitualEntry>),
   ...(shuklaYajurveda as unknown as Record<string, RitualEntry>),
 };
 
 /* =========================================================
-   CURATED ALIASES — English transliteration + Telugu variants
-   for the rituals people are most likely to search by a
-   different word than the exact title. Anything NOT listed
-   here still works via the automatic title-based fallback
-   further below, so every ritual in ALL_RITUALS is reachable.
+   CURATED ALIASES
 ========================================================= */
 const RITUAL_ALIASES: Record<string, string[]> = {
-  // ritualsMantras
   PuranoktaGayatri_JapaLakshanam: ["gayatri", "గాయత్రి", "గాయత్రీ", "గాయత్రి మంత్రం", "gayatri mantram", "జపం", "japam"],
   TrikalaGayatriDhyanam: ["dhyanam", "ధ్యానం", "trikala", "గాయత్రీ ధ్యానం"],
   Achamanam: ["achamanam", "ఆచమనం"],
@@ -86,7 +86,6 @@ const RITUAL_ALIASES: Record<string, string[]> = {
   GayatriTarpanam: ["gayatri tarpanam", "గాయత్రీ తర్పణం"],
   DigdevataNamasakaram: ["digdevata", "దిగ్దేవత", "దిక్కులకు నమస్కారం"],
 
-  // shuklaYajurveda
   srishivarakshastotram: ["shiva raksha", "శివ రక్ష", "శివరక్షా స్తోత్రం"],
   srishriyajnavalkyopanishat: ["yajnavalkya upanishad", "యాజ్ఞవల్క్య ఉపనిషత్"],
   amavasyamahalayapitrutarpanam: ["pitru tarpanam", "పితృ తర్పణం", "అమావాస్య", "మహాలయ", "amavasya", "mahalaya"],
@@ -102,9 +101,6 @@ const RITUAL_ALIASES: Record<string, string[]> = {
 const normalize = (t: string) => t.toLowerCase().trim();
 const tokenize = (t: string) => normalize(t).split(/[\s,.-]+/).filter(Boolean);
 
-/** Turns a camelCase/underscored slug into space-separated lowercase words,
- *  so e.g. "AghamarshanaShatrukshaya" also becomes matchable as
- *  "aghamarshana shatrukshaya" even without a curated alias. */
 function slugToWords(slug: string): string {
   return slug
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
@@ -112,10 +108,6 @@ function slugToWords(slug: string): string {
     .toLowerCase();
 }
 
-/** Flat word → slug map built from curated aliases, PLUS every ritual's
- *  full title and slug-derived words as automatic fallback aliases.
- *  This guarantees every entry in ALL_RITUALS is reachable, not just the
- *  ones with curated aliases. */
 const FLAT_ALIAS_MAP: Record<string, string> = {};
 
 for (const [slug, aliases] of Object.entries(RITUAL_ALIASES)) {
@@ -132,8 +124,6 @@ for (const [slug, data] of Object.entries(ALL_RITUALS)) {
   if (slugKey && !FLAT_ALIAS_MAP[slugKey]) FLAT_ALIAS_MAP[slugKey] = slug;
 }
 
-/** Search corpus per ritual — used only as a last-resort fallback when no
- *  alias hit is found, so partial/unlisted phrasing can still resolve. */
 interface IndexEntry {
   slug: string;
   corpus: string;
@@ -163,12 +153,10 @@ function resolveQuery(input: string): ResolveResult {
 
   const tokens = tokenize(input);
 
-  // 1) exact token match against an alias/title/slug key
   for (const t of tokens) {
     if (FLAT_ALIAS_MAP[t]) return { type: "ritual", slug: FLAT_ALIAS_MAP[t] };
   }
 
-  // 2) partial match: token is a prefix/substring of an alias key
   for (const t of tokens) {
     if (t.length < 2) continue;
     for (const key in FLAT_ALIAS_MAP) {
@@ -178,15 +166,12 @@ function resolveQuery(input: string): ResolveResult {
     }
   }
 
-  // 3) whole-input containment either direction against alias keys
   for (const key in FLAT_ALIAS_MAP) {
     if (norm.includes(key) || key.includes(norm)) {
       return { type: "ritual", slug: FLAT_ALIAS_MAP[key] };
     }
   }
 
-  // 4) last resort — fuzzy corpus search; if ambiguous, offer suggestions
-  //    instead of silently guessing wrong.
   const matches = RITUAL_INDEX.filter((entry) =>
     tokens.some((t) => t.length >= 3 && entry.corpus.includes(t))
   );
@@ -199,9 +184,6 @@ function resolveQuery(input: string): ResolveResult {
 
 /* =========================================================
    RITUAL PREVIEW BUILDER
-   Pulls the first few non-empty mantra lines across all
-   instructions for that ritual, so the reply shows real content
-   even for entries whose top-level `description` is empty.
 ========================================================= */
 function buildRitualPreview(ritual: RitualEntry, maxLines = 4): string {
   const lines: string[] = [];
@@ -223,15 +205,50 @@ function buildRitualPreview(ritual: RitualEntry, maxLines = 4): string {
 }
 
 /* =========================================================
-   PANCHANGAM REPLY
-   Uses the REAL current date/weekday (Date()), and gives an
-   accurate general explanation of the five limbs of a
-   panchangam. It deliberately does NOT invent today's tithi /
-   nakshatra / yoga / karana — those need real astronomical
-   calculation this app doesn't have, so we say so plainly
-   instead of guessing.
+   PANCHANGAM REPLY — now backed by usePanchangaAgent's live
+   result when available, falling back to the honest "can't
+   calculate" message only if the agent has no data yet.
+
+   ASSUMPTION: AgentResult field names below (tithi, nakshatra,
+   yoga, karana, vaara, paksha, sunrise, sunset). Rename these
+   accessors to match the real AgentResult shape once known.
 ========================================================= */
-function buildPanchangamReply(): string {
+function buildPanchangamReplyFromAgent(result: AgentResult): string {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("te-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  const lines: string[] = [`🗓️ తేదీ: ${dateStr}`, ""];
+
+  const vaara = result.vara;
+  const tithi = result.tithi;
+  const paksha = result.paksha;
+  const nakshatra = result.nakshatra;
+  const yoga = result.yoga;
+  const karana = result.karana;
+  const sunrise = result.sunrise;
+  const sunset = result.sunset;
+
+  if (vaara) lines.push(`📅 వారం: ${vaara}`);
+  if (paksha) lines.push(`🌓 పక్షం: ${paksha}`);
+  if (tithi) lines.push(`🌙 తిథి: ${tithi}`);
+  if (nakshatra) lines.push(`⭐ నక్షత్రం: ${nakshatra}`);
+  if (yoga) lines.push(`🔗 యోగం: ${yoga}`);
+  if (karana) lines.push(`🔷 కరణం: ${karana}`);
+  if (sunrise) lines.push(`🌅 సూర్యోదయం: ${sunrise}`);
+  if (sunset) lines.push(`🌇 సూర్యాస్తమయం: ${sunset}`);
+
+  if (lines.length <= 2) {
+    lines.push("పంచాంగ వివరాలు అందుబాటులో లేవు.");
+  }
+
+  return lines.join("\n");
+}
+
+function buildFallbackPanchangamReply(): string {
   const now = new Date();
 
   const teluguDays = [
@@ -262,13 +279,12 @@ function buildPanchangamReply(): string {
     "4️⃣ యోగం",
     "5️⃣ కరణం",
     "",
-    "ఖచ్చితమైన తిథి / నక్షత్రం / యోగం / కరణం లెక్కించడానికి జ్యోతిష గణన అవసరం — ఇది ప్రస్తుతం ఈ చాట్‌బాట్‌లో అందుబాటులో లేదు. దయచేసి విశ్వసనీయ పంచాంగం మూలం ద్వారా ఖచ్చితమైన వివరాలు తనిఖీ చేయండి.",
+    "ఖచ్చితమైన వివరాలు లభించడం లేదు — దయచేసి కొద్దిసేపు తర్వాత మళ్ళీ ప్రయత్నించండి.",
   ].join("\n");
 }
 
 /* =========================================================
-   QUICK-TOPIC CHIPS — tap-to-ask shortcuts, helpful for
-   elder users who'd rather tap than type.
+   QUICK-TOPIC CHIPS
 ========================================================= */
 const QUICK_TOPICS = ["గాయత్రి", "ఆచమనం", "సంకల్పం", "తర్పణం", "పంచాంగం", "శివ రక్ష"];
 
@@ -288,6 +304,12 @@ export default function AIChatbot() {
     { sender: "bot", text: WELCOME_MSG },
   ]);
 
+  const panchanga = usePanchangaAgent(null);
+
+  // Tracks whether the user is actively waiting on a panchangam request,
+  // so we know to push a message once `panchanga.loading` flips to false.
+  const awaitingPanchangamRef = useRef(false);
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const touchStartY = useRef<number | null>(null);
 
@@ -297,25 +319,66 @@ export default function AIChatbot() {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // When a pending panchangam request finishes loading, push the result
+  // (or error/fallback) as a bot message.
+  useEffect(() => {
+    if (!awaitingPanchangamRef.current) return;
+    if (panchanga.status === "loading") return;
+
+    awaitingPanchangamRef.current = false;
+
+    if (panchanga.status === "error") {
+      setMessages((p) => [
+        ...p,
+        { sender: "bot", text: `⚠️ పంచాంగం లోడ్ చేయడంలో సమస్య వచ్చింది.\n\n${buildFallbackPanchangamReply()}` },
+      ]);
+      return;
+    }
+
+    if (panchanga.status === "success") {
+      setMessages((p) => [...p, { sender: "bot", text: buildPanchangamReplyFromAgent(panchanga) }]);
+    } else {
+      setMessages((p) => [...p, { sender: "bot", text: buildFallbackPanchangamReply() }]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panchanga.status, panchanga.lastRun]);
+
   if (!mounted) return null;
+
+  /* ---------- PANCHANGAM TRIGGER ---------- */
+  const handlePanchangamRequest = () => {
+    setMessages((p) => [...p, { sender: "user", text: "పంచాంగం" }]);
+
+    // If the agent already has a fresh result and isn't currently loading,
+    // show it immediately instead of waiting on a refresh round-trip.
+    if (panchanga.status === "success") {
+      setMessages((p) => [...p, { sender: "bot", text: buildPanchangamReplyFromAgent(panchanga) }]);
+      return;
+    }
+
+    awaitingPanchangamRef.current = true;
+    setMessages((p) => [...p, { sender: "bot", text: "🔄 పంచాంగం లెక్కిస్తోంది..." }]);
+  };
 
   /* ---------- ACTIONS ---------- */
   const sendMessage = (forcedText?: string) => {
     const query = (forcedText ?? input).trim();
     if (!query) return;
 
-    setMessages((p) => [...p, { sender: "user", text: query }]);
-
     const result = resolveQuery(query);
 
-    if (!result) {
-      setMessages((p) => [...p, { sender: "bot", text: NOT_UNDERSTOOD_MSG }]);
+    // Route panchangam queries (typed OR via chip) through the same
+    // agent-backed path instead of the old static reply.
+    if (result?.type === "panchangam") {
       setInput("");
+      handlePanchangamRequest();
       return;
     }
 
-    if (result.type === "panchangam") {
-      setMessages((p) => [...p, { sender: "bot", text: buildPanchangamReply() }]);
+    setMessages((p) => [...p, { sender: "user", text: query }]);
+
+    if (!result) {
+      setMessages((p) => [...p, { sender: "bot", text: NOT_UNDERSTOOD_MSG }]);
       setInput("");
       return;
     }
@@ -355,6 +418,10 @@ export default function AIChatbot() {
   };
 
   const handleQuickTopic = (topic: string) => {
+    if (topic === "పంచాంగం") {
+      handlePanchangamRequest();
+      return;
+    }
     sendMessage(topic);
   };
 
@@ -493,6 +560,11 @@ export default function AIChatbot() {
                   label={topic}
                   size="small"
                   onClick={() => handleQuickTopic(topic)}
+                  icon={
+                    topic === "పంచాంగం" && panchanga.status === "loading" ? (
+                      <CircularProgress size={12} sx={{ ml: 0.5 }} />
+                    ) : undefined
+                  }
                   sx={{ flexShrink: 0, fontWeight: 600 }}
                 />
               ))}
