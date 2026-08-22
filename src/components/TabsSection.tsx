@@ -36,7 +36,7 @@ type LibraryItem = 'audio' | 'videos' | 'books' | 'wallpapers' | 'posters';
 type PeopleView = 'yagnavalkya' | 'important';
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 type Props = {
-  agent?: AgentResult;
+  agent: AgentResult;
   location?: LocationProp;
 };
 

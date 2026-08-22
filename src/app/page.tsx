@@ -92,7 +92,7 @@ export default function HomePage() {
           </span>
         )}
 
-        <SandhyaWeatherPill location={location} inline />
+        <SandhyaWeatherPill location={location} />
       </div>
 
       {/* ── ONE tabbed surface now. The live panchangam (today/full) lives
