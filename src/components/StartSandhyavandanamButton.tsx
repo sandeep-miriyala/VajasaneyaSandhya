@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   User, Sun, Sparkles, ArrowRight, Brain, ScrollText, BookOpen, Lock,
-  MapPin, ListChecks, Search, MessageCircle,
+  MapPin, ListChecks, Search, MessageCircle, ChevronDown, Heart,
+  Mic, Download, Calendar, ShieldCheck, WifiOff, FileText,
 } from "lucide-react";
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
@@ -33,6 +34,21 @@ function getSandhyaLabel(date: Date) {
   return null;
 }
 
+// Compact "what you can do here" feature list — icon + short label,
+// rendered as chips instead of prose so it can be scanned in seconds.
+const FEATURE_HIGHLIGHTS = [
+  { icon: BookOpen, text: "30+ మంత్రాలు స్వరసహితంగా" },
+  { icon: ScrollText, text: "భగవద్గీత శ్లోకం వారీగా" },
+  { icon: Mic, text: "తెలుగు వాయిస్ — అన్ని బ్రౌజర్లలో" },
+  { icon: Calendar, text: "ప్రతిరోజు పంచాంగం" },
+  { icon: MessageCircle, text: "AI సహాయకుడు" },
+  { icon: User, text: "ప్రవర వివరాలు" },
+  { icon: ListChecks, text: "జప లెక్క ట్రాకర్" },
+  { icon: Download, text: "పోస్టర్లు & PDF డౌన్‌లోడ్" },
+  { icon: WifiOff, text: "ఆఫ్‌లైన్‌లో వాడుక (PWA)" },
+  { icon: ShieldCheck, text: "100% ప్రైవసీ — డేటా ఫోన్‌లోనే" },
+];
+
 export default function StartSandhyavandanamButton({
   className = "",
   compact = false,
@@ -49,6 +65,8 @@ export default function StartSandhyavandanamButton({
   const firstGeneralKey = generalKeys.length > 0 ? generalKeys[0] : null;
 
   const [currentTime, setCurrentTime] = useState<Date | null>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
+
   useEffect(() => {
     if (agent) return;
     const update = () => setCurrentTime(new Date());
@@ -105,7 +123,6 @@ export default function StartSandhyavandanamButton({
       text: "మహర్షి పై క్విజ్",
       onClick: () => router.push("/quiz"),
     },
-  
     {
       key: "satakam",
       icon: ScrollText,
@@ -221,52 +238,91 @@ export default function StartSandhyavandanamButton({
       <span className="text-sm italic text-center" style={{ color: BRONZE_800 }}>
         సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
       </span>
-      {/* ── About the project — plain text, no controls ── */}
-      <div className="text-center max-w-md mt-1">
-        <p className="text-xs leading-relaxed" style={{ color: "rgba(36,28,21,0.6)" }}>
-          శుక్ల యజుర్వేద సంధ్యావందనాన్ని ఆధునిక సాంకేతికతతో అందించే ఉచిత, ఓపెన్ సోర్స్,
-          ఆఫ్‌లైన్-ఫస్ట్ డిజిటల్ వేదిక. ఇది వాణిజ్య ప్రయోజనాల కోసం రూపొందించబడలేదు —
-          వేద సంప్రదాయాన్ని అందించే ఒక హాబీ ప్రాజెక్ట్, మహర్షి శ్రీ యాజ్ఞవల్క్యులకు అంకితం.
-        </p>
+
+      {/* ── WHAT YOU CAN DO — compact icon-chip summary, always visible
+          but far lighter than a paragraph. ── */}
+      <div className="flex flex-wrap justify-center gap-1.5 max-w-lg">
+        {FEATURE_HIGHLIGHTS.map(({ icon: Icon, text }, i) => (
+          <span
+            key={i}
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium"
+            style={{ background: `${TEAL_800}0D`, color: TEAL_800 }}
+          >
+            <Icon className="w-3 h-3" aria-hidden="true" />
+            {text}
+          </span>
+        ))}
       </div>
 
-      {/* ── Why this effort was needed ── */}
-      <div className="text-center max-w-md">
-        <p className="text-xs leading-relaxed" style={{ color: "rgba(36,28,21,0.6)" }}>
-          నేటి తరంలో చాలామందికి సంధ్యావందనం చేయాలనే కోరిక ఉన్నా, సరైన గురు మార్గదర్శకత్వం
-          అందుబాటులో లేకపోవడం, ముద్రిత పుస్తకాలు అరుదవడం వంటి కారణాలవల్ల ఈ నిత్యకర్మ నుండి
-          దూరమవుతున్నారు. తల్లిదండ్రుల నుండి పిల్లలకు నోటిమాటగా అందవలసిన ఈ సంప్రదాయం,
-          ఆధునిక జీవనశైలిలో అంతరించిపోకూడదనే ఆలోచనతో ఈ వేదిక రూపుదిద్దుకుంది.
-        </p>
-      </div>
+      {/* ── ABOUT THE PROJECT — collapsed by default so the hero stays
+          clean; expands into the full mission/story on request. ── */}
+      <div className="w-full max-w-md">
+        <button
+          type="button"
+          onClick={() => setAboutOpen((v) => !v)}
+          aria-expanded={aboutOpen}
+          aria-controls="about-project-panel"
+          className="mx-auto flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+          style={{
+            color: BRONZE_800,
+            background: `${BRONZE_800}0D`,
+            // @ts-ignore
+            "--tw-ring-color": BRONZE_800,
+          }}
+        >
+          <Heart className="w-3.5 h-3.5" aria-hidden="true" />
+          మా గురించి
+          <ChevronDown
+            className={`w-3.5 h-3.5 transition-transform duration-200 ${aboutOpen ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </button>
 
-      {/* ── How the Vedic text was digitized ── */}
-      <div className="text-center max-w-md">
-        <p className="text-xs leading-relaxed" style={{ color: "rgba(36,28,21,0.6)" }}>
-          సాధారణ తెలుగు పాఠ్యాన్ని డిజిటల్ రూపంలోకి మార్చడం పెద్ద సమస్య కాదు — కానీ వేద
-          పాఠ్యంలోని ఉదాత్త, అనుదాత్త, స్వరిత వంటి స్వర చిహ్నాలను గుర్తించడం ప్రధాన సవాలుగా
-          నిలిచింది, ఎందుకంటే సాధారణ OCR వాటిని సరిగ్గా చదవలేదు. వేద మంత్రాలలో స్వరం తప్పితే
-          అర్థమే మారిపోతుందని శాస్త్రవచనం — కేవలం అక్షరాలను స్కాన్ చేయడం సరిపోదు.
-        </p>
-      </div>
+        {aboutOpen && (
+          <div
+            id="about-project-panel"
+            className="mt-3 flex flex-col gap-3 rounded-xl border p-4"
+            style={{ borderColor: CREAM_BORDER, background: "#ffffff" }}
+          >
+            <p className="text-xs leading-relaxed" style={{ color: "rgba(36,28,21,0.75)" }}>
+              శుక్ల యజుర్వేద సంధ్యావందనాన్ని ఆధునిక సాంకేతికతతో అందించే ఉచిత,
+              ఓపెన్ సోర్స్, ఆఫ్‌లైన్-ఫస్ట్ డిజిటల్ వేదిక. ఇది వాణిజ్య ప్రయోజనాల
+              కోసం రూపొందించబడలేదు — వేద సంప్రదాయాన్ని అందించే ఒక హాబీ ప్రాజెక్ట్,
+              మహర్షి శ్రీ యాజ్ఞవల్క్యులకు అంకితం.
+            </p>
 
-      {/* ── The technical approach taken ── */}
-      <div className="text-center max-w-md">
-        <p className="text-xs leading-relaxed" style={{ color: "rgba(36,28,21,0.6)" }}>
-          అనేక విధానాలు పరీక్షించిన తర్వాత, అక్షర-స్థాయిలో స్వరాలను గుర్తించే డేటా
-          నిర్మాణాన్ని రూపొందించి, ప్రతి చిహ్నాన్ని సరైన స్థానంలో పునర్నిర్మించారు —
-          వేద సంప్రదాయాన్ని యథాతథంగా, ఆధునిక సాంకేతికతతో భవిష్యత్ తరాలకు అందించాలన్న
-          లక్ష్యంతో.
-        </p>
-      </div>
+            <p className="text-xs leading-relaxed" style={{ color: "rgba(36,28,21,0.75)" }}>
+              నేటి తరంలో చాలామందికి సంధ్యావందనం చేయాలనే కోరిక ఉన్నా, సరైన గురు
+              మార్గదర్శకత్వం అందుబాటులో లేకపోవడం, ముద్రిత పుస్తకాలు అరుదవడం వంటి
+              కారణాలవల్ల ఈ నిత్యకర్మ నుండి దూరమవుతున్నారు. ఈ సంప్రదాయం ఆధునిక
+              జీవనశైలిలో అంతరించిపోకూడదనే ఆలోచనతో ఈ వేదిక రూపుదిద్దుకుంది.
+            </p>
 
-      {/* ── Closing note ── */}
-      <div className="text-center max-w-md">
-        <p className="text-xs leading-relaxed" style={{ color: "rgba(36,28,21,0.6)" }}>
-          వాణిజ్యపరమైన ఆలోచన లేకుండా, కేవలం భక్తి భావంతో సాగుతున్న ఈ ప్రయత్నం —
-          ఆఫ్‌లైన్‌లో కూడా పనిచేసేలా రూపొందించబడింది, ఎందుకంటే నిత్యకర్మ చేయడానికి
-          ఇంటర్నెట్ అవసరం అడ్డంకిగా ఉండకూడదు. ఓం పూర్ణమదః పూర్ణమిదం ।పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ ।పూర్ణమే వావశిష్యతే ॥
-        </p>
+            <p className="text-xs leading-relaxed" style={{ color: "rgba(36,28,21,0.75)" }}>
+              సాధారణ తెలుగు పాఠ్యాన్ని డిజిటల్ రూపంలోకి మార్చడం పెద్ద సమస్య కాదు
+              — కానీ వేద పాఠ్యంలోని ఉదాత్త, అనుదాత్త, స్వరిత వంటి స్వర చిహ్నాలను
+              గుర్తించడం ప్రధాన సవాలుగా నిలిచింది, ఎందుకంటే సాధారణ OCR వాటిని
+              సరిగ్గా చదవలేదు. వేద మంత్రాలలో స్వరం తప్పితే అర్థమే మారిపోతుందని
+              శాస్త్రవచనం. అనేక విధానాలు పరీక్షించిన తర్వాత, అక్షర-స్థాయిలో
+              స్వరాలను గుర్తించే డేటా నిర్మాణాన్ని రూపొందించి, ప్రతి చిహ్నాన్ని
+              సరైన స్థానంలో పునర్నిర్మించారు.
+            </p>
+
+            <p className="text-xs leading-relaxed" style={{ color: "rgba(36,28,21,0.75)" }}>
+              వాణిజ్యపరమైన ఆలోచన లేకుండా, కేవలం భక్తి భావంతో సాగుతున్న ఈ
+              ప్రయత్నం — ఆఫ్‌లైన్‌లో కూడా పనిచేసేలా రూపొందించబడింది, ఎందుకంటే
+              నిత్యకర్మ చేయడానికి ఇంటర్నెట్ అవసరం అడ్డంకిగా ఉండకూడదు.
+            </p>
+
+            <p
+              className="text-xs leading-relaxed text-center italic pt-1 border-t"
+              style={{ color: BRONZE_800, borderColor: CREAM_BORDER }}
+            >
+              ఓం పూర్ణమదః పూర్ణమిదం । పూర్ణాత్ పూర్ణముదచ్యతే ।<br />
+              పూర్ణస్య పూర్ణమాదాయ । పూర్ణమేవావశిష్యతే ॥
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
