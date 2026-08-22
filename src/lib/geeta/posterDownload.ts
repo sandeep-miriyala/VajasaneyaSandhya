@@ -9,11 +9,7 @@ export async function captureElementAsPngBlob(
   el: HTMLElement
 ): Promise<Blob> {
   const html2canvas = (await import("html2canvas")).default;
-
-  // Force layout to settle and read the element's true dimensions before
-  // capture — on mobile PWAs, html2canvas can otherwise crop to the
-  // current viewport/scroll position instead of the full element, cutting
-  // off the bottom of tall posters.
+  await new Promise((resolve) => requestAnimationFrame(resolve));
   await new Promise((resolve) => requestAnimationFrame(resolve));
 
   const rect = el.getBoundingClientRect();
@@ -24,8 +20,7 @@ export async function captureElementAsPngBlob(
     backgroundColor: "#FFFDF8",
     scale: 2,
     useCORS: true,
-    // Explicit dimensions + zeroed scroll offsets prevent PWA/mobile
-    // viewport-relative cropping.
+    logging: false,
     width: fullWidth,
     height: fullHeight,
     windowWidth: fullWidth,
@@ -55,12 +50,6 @@ export function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-/**
- * Renders and captures one shloka at a time (via `renderSloka`) instead of
- * mounting all shlokas simultaneously — keeps memory bounded on long
- * chapters. `renderSloka` is expected to update an offscreen DOM node and
- * resolve with that node once it has painted.
- */
 export async function downloadPosterZip(
   filenamePrefix: string,
   renderSloka: (index: number) => Promise<HTMLElement | null>,
@@ -83,7 +72,6 @@ export async function downloadPosterZip(
 
     onProgress({ current: i + 1, total });
 
-    // Yield back to the browser between captures so the UI stays responsive.
     await new Promise((resolve) => setTimeout(resolve, 30));
   }
 

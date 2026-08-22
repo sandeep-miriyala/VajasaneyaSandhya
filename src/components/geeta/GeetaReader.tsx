@@ -755,7 +755,25 @@ export default function GeetaReader({ fallbackAuthors }: Props) {
           These are always captured at a fixed 680px width so ZIP/PDF
           output stays visually consistent no matter what device
           triggered the download. */}
-      <Box aria-hidden sx={{ position: "fixed", top: 0, left: "-10000px", width: 680 }}>
+          {/* Offscreen render targets for bulk poster + PDF generation.
+          IMPORTANT: positioned at top:0/left:0 with opacity:0 (NOT pushed
+          off-screen via a large negative left offset). Mobile PWA browsers
+          apply paint-culling to content far outside the viewport bounds,
+          which causes html2canvas to capture a partially-painted/cropped
+          snapshot. Keeping it in-viewport-but-invisible avoids that. */}
+      <Box
+        aria-hidden
+        sx={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: 680,
+          opacity: 0,
+          pointerEvents: "none",
+          zIndex: -1,
+          overflow: "visible",
+        }}
+      >
         {bulkSloka && chapterData && (
           <GeetaPoster
             ref={bulkPosterRef}
