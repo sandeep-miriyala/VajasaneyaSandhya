@@ -33,8 +33,8 @@ export const POETRY_COLLECTIONS: PoetryMeta[] = [
   {
     key: "Geeta",
     label: "శ్రీ యాజ్ఞవల్క్య గీతా",
-    authors: "యోగీశ్వర శ్రీ యాజ్ఞవల్క్య మహర్షి",
-    totalPoems: 21
+    authors: "యోగీశ్వర శ్రీ యాజ్ఞవల్క్య మహర్షి గారు",
+    totalPoems: 54
   },
 
   {
@@ -46,4 +46,4 @@ export const POETRY_COLLECTIONS: PoetryMeta[] = [
 ];
 
 export const DEFAULT_POETRY_KEY: PoetryKey =
-  "YajnavalkyaSatakam";
+  "Geeta";
