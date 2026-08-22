@@ -1,4 +1,5 @@
 import { browserVoiceEngine } from "./browserEngine";
+import { freeCloudVoiceEngine } from "./freeCloudEngine";
 import { createUnavailableEngine } from "./stubEngine";
 import { VoiceEngine, VoiceProviderId } from "./types";
 
@@ -7,13 +8,9 @@ export const voiceEngines: Record<VoiceProviderId, VoiceEngine> = {
   microsoft: createUnavailableEngine(
     "microsoft",
     "Microsoft Edge / Azure వాయిస్",
-    "Azure Speech కీ కాన్ఫిగర్ చేస్తే ఇక్కడ కనిపిస్తుంది."
+    "ఇది ఖర్చుతో కూడిన సేవ — ప్రస్తుతం కాన్ఫిగర్ చేయబడలేదు."
   ),
-  opensource: createUnavailableEngine(
-    "opensource",
-    "ఓపెన్ సోర్స్ తెలుగు వాయిస్",
-    "సొంత మోడల్ ఎండ్‌పాయింట్ కాన్ఫిగర్ చేస్తే ఇక్కడ కనిపిస్తుంది."
-  ),
+  opensource: freeCloudVoiceEngine, // ← now real, free, works in Chrome
   swaram: createUnavailableEngine(
     "swaram",
     "స్వరం వాయిస్",
@@ -23,8 +20,8 @@ export const voiceEngines: Record<VoiceProviderId, VoiceEngine> = {
 
 export const voiceProviderOrder: VoiceProviderId[] = [
   "browser",
-  "microsoft",
   "opensource",
+  "microsoft",
   "swaram",
 ];
 
