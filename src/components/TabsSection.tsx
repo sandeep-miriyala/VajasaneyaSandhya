@@ -59,7 +59,7 @@ const TABS: { key: TabName; label: string; icon: React.ReactNode }[] = [
 
 const LIBRARY_ITEMS: { key: LibraryItem; label: string; desc: string; icon: React.ReactNode }[] = [
   { key: 'audio', label: 'ఆడియో', desc: 'మంత్రాలు, శ్లోకాలు వినండి', icon: <FiMusic size={20} /> },
-  { key: 'videos', label: 'వీడియోలు', desc: 'బోధనా వీడియోలు చూడండి', icon: <FiVideo size={20} /> },
+  { key: 'videos', label: 'వీడియోలు', desc: ' వీడియోలు చూడండి', icon: <FiVideo size={20} /> },
   { key: 'books', label: 'పుస్తకాలు', desc: 'డౌన్‌లోడ్ చేసుకోండి', icon: <FiBookOpen size={20} /> },
   { key: 'wallpapers', label: 'వాల్‌పేపర్లు', desc: 'ఫోన్ కోసం చిత్రాలు', icon: <FiImage size={20} /> },
   { key: 'posters', label: 'క్యాలెండర్ పోస్టర్లు', desc: 'నెలవారీ పోస్టర్లు డౌన్‌లోడ్', icon: <FiGrid size={20} /> },
