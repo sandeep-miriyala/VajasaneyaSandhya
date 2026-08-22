@@ -3,12 +3,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
-
-// ASSUMPTION: usePanchangaAgent is a hook exporting { result, loading, error,
-// refresh } and AgentResult has the fields listed below. Adjust the
-// destructuring / field access in buildPanchangamReply() once the real
-// hook/type is available — grep this file for "ASSUMPTION" to find every
-// spot that depends on this guess.
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
 import type { AgentResult } from "@/lib/agents/usePanchangaAgent";
 
@@ -286,10 +280,29 @@ function buildFallbackPanchangamReply(): string {
 /* =========================================================
    QUICK-TOPIC CHIPS
 ========================================================= */
-const QUICK_TOPICS = ["గాయత్రి", "ఆచమనం", "సంకల్పం", "తర్పణం", "పంచాంగం", "శివ రక్ష"];
+const QUICK_TOPICS = [
+  "గాయత్రి",
+  "ఆచమనం",
+  "సంకల్పం",
+  "తర్పణం",
+  "పంచాంగం",
+  "శివ రక్ష",
+  "ధ్యానం",
+  "ప్రవర",
+  "న్యాసం",
+  "అర్ఘ్యం",
+  "సూర్యోపస్థానం",
+  "అష్టోత్తరం",
+  "యమ తర్పణం",
+  "గాయత్రీ కవచం",
+  "భోజన విధి",
+  "మార్జనం",
+  "అఘమర్షణ",
+  "పితృ తర్పణం",
+];
 
 const WELCOME_MSG =
-  "🙏 నమస్కారం! సంధ్యావందన అంశాన్ని టైప్ చేయండి — ఉదా: గాయత్రి, ఆచమనం, సంకల్పం, తర్పణం, పంచాంగం. లేదా క్రింది బటన్లను నొక్కండి.";
+  " నమస్కారం! సంధ్యావందన అంశాన్ని టైప్ చేయండి — ఉదా: గాయత్రి, ఆచమనం, సంకల్పం, తర్పణం, పంచాంగం. లేదా క్రింది బటన్లను నొక్కండి.";
 
 const NOT_UNDERSTOOD_MSG =
   "🤖 అర్థం కాలేదు.\nఉదాహరణలు: గాయత్రి, ఆచమనం, సంకల్పం, తర్పణం, పంచాంగం, శివ రక్షా స్తోత్రం";
