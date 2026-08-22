@@ -40,9 +40,9 @@ export const metadata: Metadata = {
     "PWA Sandhyavandanam",
   ],
 
-  authors: [{ name: "Sandeep Miriyala" }],
-  creator: "Sandeep Miriyala",
-  publisher: "Sandeep Miriyala",
+  authors: [{ name: "వాజసనేయీ సంధ్యావందనం" }],
+  creator: "వాజసనేయీ సంధ్యావందనం",
+  publisher: "వాజసనేయీ సంధ్యావందనం",
 
   robots: {
     index: true,
@@ -105,11 +105,12 @@ export default function RootLayout({
         <ClientProviders>
           <SWRegister />
           <NavBar />
-          <GlobalFontController />
 
           <main className="p-4 min-h-[70vh] telugu-content content-surface">
             {children}
           </main>
+
+          <GlobalFontController />
 
           <GoogleAnalytics />
           <Footer />

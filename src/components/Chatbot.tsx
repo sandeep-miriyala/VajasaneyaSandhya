@@ -24,7 +24,7 @@ import {
   CircularProgress,
 } from "@mui/material";
 
-import SmartToyIcon from "@mui/icons-material/SmartToy";
+import SelfImprovementRoundedIcon from "@mui/icons-material/SelfImprovementRounded";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
@@ -497,6 +497,8 @@ const NOT_UNDERSTOOD_MSG =
   "🤖 అర్థం కాలేదు.\nఉదాహరణలు: గాయత్రి, ఆచమనం, తర్పణం, పంచాంగం, భగవద్గీత అధ్యాయం 3, నేటి పోస్టర్, యాజ్ఞవల్క్య శతకం, శివ రక్షా స్తోత్రం";
 
 /* ================= COMPONENT ================= */
+const CHATBOT_COLOR = "#0F4C43"; // teal — matches the app's brand, replaces MUI's default blue
+
 export default function AIChatbot() {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
@@ -729,15 +731,16 @@ export default function AIChatbot() {
             position: "fixed",
             bottom: 20,
             right: 20,
-            bgcolor: "primary.main",
+            bgcolor: CHATBOT_COLOR,
             color: "#fff",
             zIndex: 9999,
             width: 56,
             height: 56,
-            "&:hover": { bgcolor: "primary.dark" },
+            boxShadow: "0 4px 14px rgba(15,76,67,0.35)",
+            "&:hover": { bgcolor: "#0B3A33" },
           }}
         >
-          <SmartToyIcon />
+          <SelfImprovementRoundedIcon />
         </IconButton>
       )}
 
@@ -764,14 +767,17 @@ export default function AIChatbot() {
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              bgcolor: "primary.main",
+              bgcolor: CHATBOT_COLOR,
               color: "#fff",
               p: 1.25,
             }}
           >
-            <Typography fontWeight={700} fontSize="0.95rem">
-              🕉️ AI సంధ్యావందన సహాయకుడు
-            </Typography>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <SelfImprovementRoundedIcon sx={{ fontSize: 20 }} />
+              <Typography fontWeight={700} fontSize="0.95rem">
+                AI సంధ్యావందన సహాయకుడు
+              </Typography>
+            </Box>
             <Box>
               <IconButton onClick={clearChat} aria-label="చాట్ క్లియర్ చేయండి" sx={{ color: "#fff" }} size="small">
                 <DeleteSweepIcon fontSize="small" />
@@ -788,7 +794,7 @@ export default function AIChatbot() {
                 <Box
                   sx={{
                     maxWidth: "88%",
-                    bgcolor: m.sender === "user" ? "primary.main" : "grey.100",
+                    bgcolor: m.sender === "user" ? CHATBOT_COLOR : "grey.100",
                     color: m.sender === "user" ? "#fff" : "text.primary",
                     borderRadius: "14px",
                     borderTopRightRadius: m.sender === "user" ? 4 : "14px",
@@ -798,7 +804,7 @@ export default function AIChatbot() {
                   }}
                 >
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-                    {m.pending && <CircularProgress size={14} thickness={5} />}
+                    {m.pending && <CircularProgress size={14} thickness={5} sx={{ color: m.sender === "user" ? "#fff" : CHATBOT_COLOR }} />}
                     <Typography whiteSpace="pre-line" fontSize="0.88rem" lineHeight={1.6}>
                       {m.text}
                     </Typography>
@@ -816,7 +822,7 @@ export default function AIChatbot() {
                         textTransform: "none",
                         fontWeight: 700,
                         bgcolor: "background.paper",
-                        color: "primary.main",
+                        color: CHATBOT_COLOR,
                         "&:hover": { bgcolor: "grey.200" },
                       }}
                     >
@@ -853,7 +859,12 @@ export default function AIChatbot() {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && sendMessage()}
             />
-            <Button onClick={() => sendMessage()} variant="contained" aria-label="పంపండి" sx={{ minWidth: 44, px: 1.5 }}>
+            <Button
+              onClick={() => sendMessage()}
+              variant="contained"
+              aria-label="పంపండి"
+              sx={{ minWidth: 44, px: 1.5, bgcolor: CHATBOT_COLOR, "&:hover": { bgcolor: "#0B3A33" } }}
+            >
               <SendIcon fontSize="small" />
             </Button>
           </Box>
