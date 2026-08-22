@@ -30,6 +30,7 @@ import ShareBarPoem from "@/components/ShareBarPoem";
 import GeetaPoster from "@/components/geeta/GeetaPoster";
 import ShlokaNavigation from "@/components/geeta/ShlokaNavigation";
 import VoiceSettingsDialog from "@/components/geeta/VoiceSettingsDialog";
+import SwaramalaRadio from "@/components/radio/SwaramalaRadio";
 
 import { useVoiceSettings } from "@/hooks/useVoiceSettings";
 import { getVoiceEngine } from "@/lib/voice/registry";
@@ -208,7 +209,7 @@ export default function GeetaReader({ fallbackAuthors }: Props) {
   const currentSloka = chapterData?.slokas[currentIndex] ?? null;
   const chapterLabel = chapterData ? `అధ్యాయము ${chapterData.chapterNumber}` : "";
 
-  /* 🔊 Playback */
+  /* 🔊 Playback (single-shloka controls, unchanged) */
   const stopPlayback = useCallback(() => {
     getVoiceEngine(settings.provider).stop();
     setIsPlaying(false);
@@ -500,6 +501,24 @@ export default function GeetaReader({ fallbackAuthors }: Props) {
             </Typography>
           )}
 
+          {/* =====================================================
+              🎧 SWARAMALA RADIO — whole-chapter listening mode.
+              Plays through every shloka in this chapter (shloka +
+              bhavam) sequentially, independent of the single-shloka
+              controls below. Uses the SAME Telugu-only browser
+              voice engine, so switching between this and the
+              single-shloka "వినండి" button won't conflict — each
+              stops any in-progress speech before starting its own.
+          ===================================================== */}
+          <SwaramalaRadio
+            tracks={chapterData.slokas.map((s) => ({
+              id: `${chapterData.chapter}-${s.number}`,
+              title: `శ్లోకం ${s.number}`,
+              subtitle: chapterData.chapterName || chapterLabel,
+              text: `${s.text}. భావము. ${s.bhavam}`,
+            }))}
+          />
+
           <Box sx={{ textAlign: "center", mb: 1.5 }}>
             <ShlokaNavigation
               current={currentIndex + 1}
@@ -730,8 +749,7 @@ export default function GeetaReader({ fallbackAuthors }: Props) {
         </>
       )}
 
-      {/* Offscreen render targets for bulk poster + PDF generation.
-          Positioned off-canvas (not display:none) so html2canvas can capture them. */}
+      {/* Offscreen render targets for bulk poster + PDF generation. */}
       <Box aria-hidden sx={{ position: "fixed", top: 0, left: "-10000px", width: 680 }}>
         {bulkSloka && chapterData && (
           <GeetaPoster

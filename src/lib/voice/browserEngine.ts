@@ -2,10 +2,6 @@
 
 import { VoiceEngine, VoiceOption } from "./types";
 
-// Microsoft's Edge-bundled Telugu neural voices expose these names via the
-// browser's built-in SpeechSynthesis API (no Azure key needed) — but only
-// in Microsoft Edge. Chrome/Firefox won't have te-IN voices at all.
-// Reference: https://speech.microsoft.com/portal/voicegallery
 const KNOWN_TELUGU_VOICE_GENDER: Record<string, VoiceOption["gender"]> = {
   mohan: "male",
   shruti: "female",
@@ -13,11 +9,9 @@ const KNOWN_TELUGU_VOICE_GENDER: Record<string, VoiceOption["gender"]> = {
 
 function guessGender(name: string): VoiceOption["gender"] {
   const lower = name.toLowerCase();
-
   for (const [key, gender] of Object.entries(KNOWN_TELUGU_VOICE_GENDER)) {
     if (lower.includes(key)) return gender;
   }
-
   if (lower.includes("female") || lower.includes("woman")) return "female";
   if (lower.includes("male") || lower.includes("man")) return "male";
   return "unknown";
@@ -25,19 +19,18 @@ function guessGender(name: string): VoiceOption["gender"] {
 
 function friendlyTeluguLabel(voice: SpeechSynthesisVoice): string {
   const lower = voice.name.toLowerCase();
-
   if (lower.includes("mohan")) return "మగ స్వరం (Mohan)";
   if (lower.includes("shruti")) return "స్త్రీ స్వరం (Shruti)";
-
   const gender = guessGender(voice.name);
   if (gender === "male") return `మగ స్వరం (${voice.name})`;
   if (gender === "female") return `స్త్రీ స్వరం (${voice.name})`;
-
   return voice.name;
 }
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 
+// Chrome sometimes takes several event ticks to populate getVoices().
+// Poll a few times instead of a single 1s timeout.
 function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   return new Promise((resolve) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
@@ -52,19 +45,39 @@ function loadVoices(): Promise<SpeechSynthesisVoice[]> {
       return;
     }
 
-    const handle = () => {
+    let attempts = 0;
+    const maxAttempts = 10; // ~3s total
+
+    const tryResolve = () => {
       const voices = window.speechSynthesis.getVoices();
-      cachedVoices = voices;
-      window.speechSynthesis.removeEventListener("voiceschanged", handle);
-      resolve(voices);
+      if (voices.length || attempts >= maxAttempts) {
+        cachedVoices = voices;
+        window.speechSynthesis.removeEventListener("voiceschanged", tryResolve);
+        clearInterval(poll);
+        resolve(voices);
+
+        if (!voices.length) {
+          console.warn(
+            "[SwaramalaRadio] No system TTS voices found at all in this browser."
+          );
+        } else if (!voices.some((v) => v.lang.toLowerCase().startsWith("te"))) {
+          console.warn(
+            "[SwaramalaRadio] speechSynthesis has voices, but none for Telugu (te-IN). " +
+              "This browser/OS does not have a Telugu TTS voice installed. " +
+              "Try Microsoft Edge, which bundles Telugu voices (Mohan/Shruti). " +
+              "Available voices:",
+            voices.map((v) => `${v.name} (${v.lang})`)
+          );
+        }
+      }
+      attempts++;
     };
 
-    window.speechSynthesis.addEventListener("voiceschanged", handle);
-    setTimeout(() => resolve(window.speechSynthesis.getVoices()), 1000);
+    window.speechSynthesis.addEventListener("voiceschanged", tryResolve);
+    const poll = setInterval(tryResolve, 300);
   });
 }
 
-/** Strictly Telugu — "te", "te-IN", etc. Never falls back to other languages. */
 function onlyTelugu(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice[] {
   return voices.filter((v) => v.lang.toLowerCase().startsWith("te"));
 }
@@ -86,7 +99,6 @@ export const browserVoiceEngine: VoiceEngine = {
     const voices = await loadVoices();
     const telugu = onlyTelugu(voices);
 
-    // Strictly Telugu only — no fallback to other languages, per requirement.
     return telugu.map((v) => ({
       id: v.voiceURI,
       label: friendlyTeluguLabel(v),
@@ -105,7 +117,7 @@ export const browserVoiceEngine: VoiceEngine = {
 
     if (!voices.length) {
       handlers?.onError?.(
-        "ఈ బ్రౌజర్‌లో తెలుగు వాయిస్ కనబడలేదు. Microsoft Edge వాడితే మగ/స్త్రీ తెలుగు వాయిస్‌లు లభిస్తాయి."
+        "ఈ బ్రౌజర్‌లో తెలుగు వాయిస్ కనబడలేదు. దయచేసి Microsoft Edge బ్రౌజర్ వాడండి — దానిలో మగ/స్త్రీ తెలుగు వాయిస్‌లు ముందుగానే ఉంటాయి."
       );
       return;
     }
@@ -116,7 +128,6 @@ export const browserVoiceEngine: VoiceEngine = {
 
     const chosen =
       (voiceId && voices.find((v) => v.voiceURI === voiceId)) || voices[0];
-
     utterance.voice = chosen;
 
     utterance.onstart = () => handlers?.onStart?.();
