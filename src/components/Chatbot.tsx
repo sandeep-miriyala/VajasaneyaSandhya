@@ -1,8 +1,13 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
+
+// ASSUMPTION: POETRY_COLLECTIONS shape — see note above.
+import { POETRY_COLLECTIONS } from "@/types/poetry";
+
+// ASSUMPTION: usePanchangaAgent shape — see earlier notes in this thread.
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
 import type { AgentResult } from "@/lib/agents/usePanchangaAgent";
 
@@ -24,7 +29,7 @@ import SendIcon from "@mui/icons-material/Send";
 import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 
 /* =========================================================
-   DATA MODEL — minimal local shape matching both ritual files.
+   DATA MODEL
 ========================================================= */
 interface MantraToken {
   char: string;
@@ -44,13 +49,19 @@ interface RitualEntry {
   instructions: RitualInstruction[];
 }
 
+interface ChatMessage {
+  sender: "user" | "bot";
+  text: string;
+  pending?: boolean;
+}
+
 const ALL_RITUALS: Record<string, RitualEntry> = {
   ...(ritualsMantras as unknown as Record<string, RitualEntry>),
   ...(shuklaYajurveda as unknown as Record<string, RitualEntry>),
 };
 
 /* =========================================================
-   CURATED ALIASES
+   CURATED RITUAL ALIASES
 ========================================================= */
 const RITUAL_ALIASES: Record<string, string[]> = {
   PuranoktaGayatri_JapaLakshanam: ["gayatri", "గాయత్రి", "గాయత్రీ", "గాయత్రి మంత్రం", "gayatri mantram", "జపం", "japam"],
@@ -59,7 +70,7 @@ const RITUAL_ALIASES: Record<string, string[]> = {
   PuranaAchamanam: ["purana achamanam", "పురాణ ఆచమనం"],
   SmrutyAchamanam: ["smrutyachamanam", "స్మృత్యాచమనం", "smruty achamanam"],
   GayatriSmrutyAchama: ["gayatri smrutyachamanam", "గాయత్రీ స్మృత్యాచమనం"],
-  YajnavalkyaPrarthana: ["yajnavalkya prarthana", "యాజ్ఞవల్క్య ప్రార్థన", "yajnavalkya"],
+  YajnavalkyaPrarthana: ["yajnavalkya prarthana", "యాజ్ఞవల్క్య ప్రార్థన"],
   ApavitrahPavitra: ["apavitra", "అపవిత్రః", "పుండరీకాక్ష"],
   BhumiPrarthana: ["bhumi", "భూమి ప్రార్థన", "bhumi prarthana"],
   Nyasam: ["nyasam", "న్యాసం"],
@@ -96,24 +107,18 @@ const normalize = (t: string) => t.toLowerCase().trim();
 const tokenize = (t: string) => normalize(t).split(/[\s,.-]+/).filter(Boolean);
 
 function slugToWords(slug: string): string {
-  return slug
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .replace(/_/g, " ")
-    .toLowerCase();
+  return slug.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/_/g, " ").toLowerCase();
 }
 
 const FLAT_ALIAS_MAP: Record<string, string> = {};
 
 for (const [slug, aliases] of Object.entries(RITUAL_ALIASES)) {
-  for (const alias of aliases) {
-    FLAT_ALIAS_MAP[normalize(alias)] = slug;
-  }
+  for (const alias of aliases) FLAT_ALIAS_MAP[normalize(alias)] = slug;
 }
 
 for (const [slug, data] of Object.entries(ALL_RITUALS)) {
   const titleKey = normalize(data.title || "");
   if (titleKey && !FLAT_ALIAS_MAP[titleKey]) FLAT_ALIAS_MAP[titleKey] = slug;
-
   const slugKey = slugToWords(slug);
   if (slugKey && !FLAT_ALIAS_MAP[slugKey]) FLAT_ALIAS_MAP[slugKey] = slug;
 }
@@ -128,103 +133,276 @@ const RITUAL_INDEX: IndexEntry[] = Object.entries(ALL_RITUALS).map(([slug, data]
   corpus: normalize(`${data.title} ${slugToWords(slug)} ${(RITUAL_ALIASES[slug] || []).join(" ")}`),
 }));
 
-/* =========================================================
-   RESOLVER
-========================================================= */
 type ResolveResult =
-  | { type: "panchangam" }
   | { type: "ritual"; slug: string }
   | { type: "suggestions"; slugs: string[] }
   | null;
 
-function isPanchangamQuery(norm: string): boolean {
-  return norm.includes("పంచాంగం") || norm.includes("panchangam") || norm.includes("panchang");
-}
-
-function resolveQuery(input: string): ResolveResult {
+function resolveRitualQuery(input: string): ResolveResult {
   const norm = normalize(input);
-  if (isPanchangamQuery(norm)) return { type: "panchangam" };
-
   const tokens = tokenize(input);
 
   for (const t of tokens) {
     if (FLAT_ALIAS_MAP[t]) return { type: "ritual", slug: FLAT_ALIAS_MAP[t] };
   }
-
   for (const t of tokens) {
     if (t.length < 2) continue;
     for (const key in FLAT_ALIAS_MAP) {
-      if (key.startsWith(t) || key.includes(t)) {
-        return { type: "ritual", slug: FLAT_ALIAS_MAP[key] };
-      }
+      if (key.startsWith(t) || key.includes(t)) return { type: "ritual", slug: FLAT_ALIAS_MAP[key] };
     }
   }
-
   for (const key in FLAT_ALIAS_MAP) {
-    if (norm.includes(key) || key.includes(norm)) {
-      return { type: "ritual", slug: FLAT_ALIAS_MAP[key] };
-    }
+    if (norm.includes(key) || key.includes(norm)) return { type: "ritual", slug: FLAT_ALIAS_MAP[key] };
   }
 
-  const matches = RITUAL_INDEX.filter((entry) =>
-    tokens.some((t) => t.length >= 3 && entry.corpus.includes(t))
-  );
-
+  const matches = RITUAL_INDEX.filter((entry) => tokens.some((t) => t.length >= 3 && entry.corpus.includes(t)));
   if (matches.length === 1) return { type: "ritual", slug: matches[0].slug };
   if (matches.length > 1) return { type: "suggestions", slugs: matches.slice(0, 6).map((m) => m.slug) };
 
   return null;
 }
 
-/* =========================================================
-   RITUAL PREVIEW BUILDER
-========================================================= */
 function buildRitualPreview(ritual: RitualEntry, maxLines = 4): string {
   const lines: string[] = [];
-
   for (const instr of ritual.instructions) {
     for (const line of instr.mantra) {
-      const text = line
-        .map((t) => t.char)
-        .join("")
-        .replace(/\s+/g, " ")
-        .trim();
+      const text = line.map((t) => t.char).join("").replace(/\s+/g, " ").trim();
       if (text) lines.push(text);
       if (lines.length >= maxLines) break;
     }
     if (lines.length >= maxLines) break;
   }
+  return lines.join("\n");
+}
+
+/* =========================================================
+   📜 POEMS / శతకాలు — fetches live from /api/poems?key=...
+   Covers YajnavalkyaSatakam, RamachandraPrabhu,
+   DasarathiKaruNapaYonidhi, etc. (any entry in
+   POETRY_COLLECTIONS except "Geeta", which has its own handler).
+========================================================= */
+
+// Curated aliases for known collection keys, PLUS every collection's
+// label/key is auto-indexed below so new collections work without
+// code changes.
+const POEM_COLLECTION_ALIASES: Record<string, string[]> = {
+  YajnavalkyaSatakam: ["యాజ్ఞవల్క్య శతకం", "yajnavalkya satakam", "యాజ్ఞవల్క్య పద్యాలు"],
+  RamachandraPrabhu: ["రామచంద్రప్రభు", "ramachandra prabhu", "రామచంద్రప్రభు శతకం"],
+  DasarathiKaruNapaYonidhi: ["దాశరథీ", "dasarathi", "దాశరథీ శతకం", "కరుణాపయోనిధి", "karunapayonidhi"],
+};
+
+const POEM_FLAT_ALIAS_MAP: Record<string, string> = {};
+
+for (const [key, aliases] of Object.entries(POEM_COLLECTION_ALIASES)) {
+  for (const alias of aliases) POEM_FLAT_ALIAS_MAP[normalize(alias)] = key;
+}
+
+// ASSUMPTION: POETRY_COLLECTIONS entries have { key, label }.
+for (const collection of POETRY_COLLECTIONS as Array<{ key: string; label: string }>) {
+  if (collection.key === "Geeta" || collection.key === "all") continue;
+  const labelKey = normalize(collection.label || "");
+  if (labelKey && !POEM_FLAT_ALIAS_MAP[labelKey]) POEM_FLAT_ALIAS_MAP[collection.key] = collection.key;
+  if (labelKey && !POEM_FLAT_ALIAS_MAP[labelKey]) POEM_FLAT_ALIAS_MAP[labelKey] = collection.key;
+}
+
+const GENERIC_POEM_WORDS = ["శతకం", "శతకాలు", "పద్యం", "పద్యాలు", "satakam", "poem", "poems"];
+
+function isPoemQuery(norm: string): boolean {
+  if (GENERIC_POEM_WORDS.some((w) => norm.includes(w))) return true;
+  return Object.keys(POEM_FLAT_ALIAS_MAP).some((key) => norm.includes(key));
+}
+
+/** Identifies which collection the user meant, if any. Returns null when
+ *  the query is a generic "పద్యం" ask with no collection named — caller
+ *  should then list available collections instead of guessing one. */
+function resolvePoemCollection(norm: string): string | null {
+  for (const key in POEM_FLAT_ALIAS_MAP) {
+    if (norm.includes(key)) return POEM_FLAT_ALIAS_MAP[key];
+  }
+  return null;
+}
+
+function extractPoemNumber(input: string): number | null {
+  const match = input.match(/(?:పద్యం|poem)\s*[:\-]?\s*(\d+)/i) || input.match(/\d+/);
+  return match ? parseInt(match[1] ?? match[0], 10) : null;
+}
+
+interface PoemFetchResult {
+  collectionLabel: string;
+  total: number;
+  title: string;
+  content: string;
+}
+
+// ASSUMPTION: /api/poems?key=X returns { poems: Record<title, content> }
+// (matching the shape already consumed in PoemListByKey.tsx).
+async function fetchPoem(collectionKey: string, poemNumber: number | null): Promise<PoemFetchResult> {
+  const res = await fetch(`/api/poems?key=${collectionKey}`);
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data?.error || "పద్యాలను లోడ్ చేయడంలో సమస్య వచ్చింది.");
+  }
+
+  const poemsMap: Record<string, string> = data.poems || data;
+  const entries = Object.entries(poemsMap);
+
+  if (!entries.length) {
+    throw new Error("ఈ శతకంలో పద్యాలు కనబడలేదు.");
+  }
+
+  const numbered = entries.map(([title, content]) => {
+    const m = title.match(/\d+/);
+    return { title, content, num: m ? parseInt(m[0], 10) : 0 };
+  });
+  numbered.sort((a, b) => a.num - b.num);
+
+  let chosen = numbered[0];
+  if (poemNumber !== null) {
+    const found = numbered.find((e) => e.num === poemNumber);
+    chosen = found ?? numbered[Math.min(Math.max(poemNumber - 1, 0), numbered.length - 1)];
+  }
+
+  // ASSUMPTION: collection.label field for display name.
+  const collection = (POETRY_COLLECTIONS as Array<{ key: string; label: string }>).find(
+    (c) => c.key === collectionKey
+  );
+
+  return {
+    collectionLabel: collection?.label ?? collectionKey,
+    total: numbered.length,
+    title: chosen.title,
+    content: chosen.content,
+  };
+}
+
+function buildPoemReply(result: PoemFetchResult): string {
+  return [
+    `📜 ${result.collectionLabel}`,
+    `${result.title}  (మొత్తం: ${result.total})`,
+    "",
+    result.content.trim(),
+  ].join("\n");
+}
+
+function buildPoemCollectionListReply(): string {
+  // ASSUMPTION: label + totalPoems fields on each collection.
+  const collections = (POETRY_COLLECTIONS as Array<{ key: string; label: string; totalPoems?: number }>).filter(
+    (c) => c.key !== "Geeta" && c.key !== "all"
+  );
+
+  const list = collections
+    .map((c) => `• ${c.label}${c.totalPoems ? ` (${c.totalPoems} పద్యాలు)` : ""}`)
+    .join("\n");
+
+  return `📚 అందుబాటులో ఉన్న శతకాలు:\n\n${list}\n\nశతకం పేరు టైప్ చేయండి — ఉదా: "యాజ్ఞవల్క్య శతకం" లేదా "యాజ్ఞవల్క్య శతకం పద్యం 5"`;
+}
+
+/* =========================================================
+   🕉️ GEETA
+========================================================= */
+const GEETA_MAX_CHAPTER = 12;
+
+function isGeetaQuery(norm: string): boolean {
+  return (
+    norm.includes("గీత") ||
+    norm.includes("gita") ||
+    norm.includes("bhagavad") ||
+    norm.includes("bhagwad") ||
+    norm.includes("యాజ్ఞవల్క్య గీత")
+  );
+}
+
+function extractGeetaRequest(input: string): { chapter: number; shloka: number } {
+  const chapterMatch = input.match(/(?:అధ్యాయ\w*|chapter)\s*[:\-]?\s*(\d+)/i);
+  const shlokaMatch = input.match(/(?:శ్లోక\w*|sloka|shloka)\s*[:\-]?\s*(\d+)/i);
+
+  let chapter = chapterMatch ? parseInt(chapterMatch[1], 10) : 1;
+  let shloka = shlokaMatch ? parseInt(shlokaMatch[1], 10) : 1;
+
+  if (!chapterMatch && !shlokaMatch) {
+    const lone = input.match(/\d+/);
+    if (lone) shloka = parseInt(lone[0], 10);
+  }
+
+  chapter = Math.min(Math.max(chapter, 1), GEETA_MAX_CHAPTER);
+  shloka = Math.max(shloka, 1);
+
+  return { chapter, shloka };
+}
+
+interface GeetaFetchResult {
+  title: string;
+  chapterName?: string;
+  totalSlokas: number;
+  chapterNumber: number;
+  sloka: { number: number; text: string; bhavam: string; explanation?: string };
+}
+
+async function fetchGeetaSloka(chapter: number, requestedShloka: number): Promise<GeetaFetchResult> {
+  const res = await fetch(`/api/geeta/chapter${chapter}`);
+  const data = await res.json();
+
+  if (!res.ok || !data.success) {
+    throw new Error(data?.error || "గీత అధ్యాయాన్ని లోడ్ చేయడంలో సమస్య వచ్చింది.");
+  }
+
+  const total: number = data.totalSlokas;
+  const safeIndex = Math.min(Math.max(requestedShloka, 1), total) - 1;
+  const sloka = data.slokas[safeIndex];
+
+  if (!sloka) throw new Error("ఈ శ్లోకం కనబడలేదు.");
+
+  return {
+    title: data.title,
+    chapterName: data.chapterName,
+    totalSlokas: total,
+    chapterNumber: data.chapterNumber ?? chapter,
+    sloka,
+  };
+}
+
+function buildGeetaReply(result: GeetaFetchResult): string {
+  const { title, chapterName, chapterNumber, totalSlokas, sloka } = result;
+
+  const lines = [
+    `📖 ${title || "శ్రీమద్భగవద్గీత"}`,
+    chapterName ? `అధ్యాయము ${chapterNumber} — ${chapterName}` : `అధ్యాయము ${chapterNumber}`,
+    "",
+    `శ్లోకం ${sloka.number} / ${totalSlokas}`,
+    "",
+    sloka.text,
+  ];
+
+  if (sloka.bhavam?.trim()) lines.push("", "భావము:", sloka.bhavam.trim());
+
+  // ASSUMPTION: actual Geeta reading route — adjust if different.
+  lines.push("", `👉 పూర్తి అధ్యాయం కోసం యాప్‌లో చూడండి: /satakam?chapter=chapter${chapterNumber}&shloka=${sloka.number}`);
 
   return lines.join("\n");
 }
 
 /* =========================================================
-   PANCHANGAM REPLY — now backed by usePanchangaAgent's live
-   result when available, falling back to the honest "can't
-   calculate" message only if the agent has no data yet.
-
-   ASSUMPTION: AgentResult field names below (tithi, nakshatra,
-   yoga, karana, vaara, paksha, sunrise, sunset). Rename these
-   accessors to match the real AgentResult shape once known.
+   PANCHANGAM
 ========================================================= */
+function isPanchangamQuery(norm: string): boolean {
+  return norm.includes("పంచాంగం") || norm.includes("panchangam") || norm.includes("panchang");
+}
+
 function buildPanchangamReplyFromAgent(result: AgentResult): string {
   const now = new Date();
-  const dateStr = now.toLocaleDateString("te-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-
+  const dateStr = now.toLocaleDateString("te-IN", { day: "numeric", month: "long", year: "numeric" });
   const lines: string[] = [`🗓️ తేదీ: ${dateStr}`, ""];
 
-  const vaara = result.vara;
-  const tithi = result.tithi;
-  const paksha = result.paksha;
-  const nakshatra = result.nakshatra;
-  const yoga = result.yoga;
-  const karana = result.karana;
-  const sunrise = result.sunrise;
-  const sunset = result.sunset;
+  const r = result as Record<string, unknown>;
+  const vaara = (r.vaara as string) ?? (r.weekday as string);
+  const tithi = r.tithi as string | undefined;
+  const paksha = r.paksha as string | undefined;
+  const nakshatra = r.nakshatra as string | undefined;
+  const yoga = r.yoga as string | undefined;
+  const karana = r.karana as string | undefined;
+  const sunrise = r.sunrise as string | undefined;
+  const sunset = r.sunset as string | undefined;
 
   if (vaara) lines.push(`📅 వారం: ${vaara}`);
   if (paksha) lines.push(`🌓 పక్షం: ${paksha}`);
@@ -234,33 +412,16 @@ function buildPanchangamReplyFromAgent(result: AgentResult): string {
   if (karana) lines.push(`🔷 కరణం: ${karana}`);
   if (sunrise) lines.push(`🌅 సూర్యోదయం: ${sunrise}`);
   if (sunset) lines.push(`🌇 సూర్యాస్తమయం: ${sunset}`);
-
-  if (lines.length <= 2) {
-    lines.push("పంచాంగ వివరాలు అందుబాటులో లేవు.");
-  }
+  if (lines.length <= 2) lines.push("పంచాంగ వివరాలు అందుబాటులో లేవు.");
 
   return lines.join("\n");
 }
 
 function buildFallbackPanchangamReply(): string {
   const now = new Date();
-
-  const teluguDays = [
-    "ఆదివారం",
-    "సోమవారం",
-    "మంగళవారం",
-    "బుధవారం",
-    "గురువారం",
-    "శుక్రవారం",
-    "శనివారం",
-  ];
-
+  const teluguDays = ["ఆదివారం", "సోమవారం", "మంగళవారం", "బుధవారం", "గురువారం", "శుక్రవారం", "శనివారం"];
   const dayName = teluguDays[now.getDay()];
-  const dateStr = now.toLocaleDateString("te-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const dateStr = now.toLocaleDateString("te-IN", { day: "numeric", month: "long", year: "numeric" });
 
   return [
     `📅 నేటి వారం: ${dayName}`,
@@ -286,6 +447,8 @@ const QUICK_TOPICS = [
   "సంకల్పం",
   "తర్పణం",
   "పంచాంగం",
+  "భగవద్గీత",
+  "శతకాలు",
   "శివ రక్ష",
   "ధ్యానం",
   "ప్రవర",
@@ -302,10 +465,10 @@ const QUICK_TOPICS = [
 ];
 
 const WELCOME_MSG =
-  " నమస్కారం! సంధ్యావందన అంశాన్ని టైప్ చేయండి — ఉదా: గాయత్రి, ఆచమనం, సంకల్పం, తర్పణం, పంచాంగం. లేదా క్రింది బటన్లను నొక్కండి.";
+  "🙏 నమస్కారం! సంధ్యావందన అంశాన్ని టైప్ చేయండి — ఉదా: గాయత్రి, ఆచమనం, తర్పణం, పంచాంగం, భగవద్గీత అధ్యాయం 2, యాజ్ఞవల్క్య శతకం పద్యం 5. లేదా క్రింది బటన్లను నొక్కండి.";
 
 const NOT_UNDERSTOOD_MSG =
-  "🤖 అర్థం కాలేదు.\nఉదాహరణలు: గాయత్రి, ఆచమనం, సంకల్పం, తర్పణం, పంచాంగం, శివ రక్షా స్తోత్రం";
+  "🤖 అర్థం కాలేదు.\nఉదాహరణలు: గాయత్రి, ఆచమనం, తర్పణం, పంచాంగం, భగవద్గీత అధ్యాయం 3, యాజ్ఞవల్క్య శతకం, శివ రక్షా స్తోత్రం";
 
 /* ================= COMPONENT ================= */
 export default function AIChatbot() {
@@ -313,64 +476,100 @@ export default function AIChatbot() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
 
-  const [messages, setMessages] = useState<{ sender: "user" | "bot"; text: string }[]>([
-    { sender: "bot", text: WELCOME_MSG },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([{ sender: "bot", text: WELCOME_MSG }]);
 
-  const panchanga = usePanchangaAgent(null);
-
-  // Tracks whether the user is actively waiting on a panchangam request,
-  // so we know to push a message once `panchanga.loading` flips to false.
+  const panchanga = usePanchangaAgent();
   const awaitingPanchangamRef = useRef(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const touchStartY = useRef<number | null>(null);
 
   useEffect(() => setMounted(true), []);
-
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // When a pending panchangam request finishes loading, push the result
-  // (or error/fallback) as a bot message.
   useEffect(() => {
     if (!awaitingPanchangamRef.current) return;
-    if (panchanga.status === "loading") return;
+    if (panchanga.loading) return;
 
     awaitingPanchangamRef.current = false;
 
-    if (panchanga.status === "error") {
+    if (panchanga.error) {
+      resolvePending(`⚠️ పంచాంగం లోడ్ చేయడంలో సమస్య వచ్చింది.\n\n${buildFallbackPanchangamReply()}`);
+      return;
+    }
+    if (panchanga.result) {
+      resolvePending(buildPanchangamReplyFromAgent(panchanga.result as AgentResult));
+    } else {
+      resolvePending(buildFallbackPanchangamReply());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panchanga.loading, panchanga.error, panchanga.result]);
+
+  if (!mounted) return null;
+
+  const pushPending = (text: string) => {
+    setMessages((p) => [...p, { sender: "bot", text, pending: true }]);
+  };
+
+  const resolvePending = (text: string) => {
+    setMessages((p) => {
+      const idxFromEnd = [...p].reverse().findIndex((m) => m.pending);
+      if (idxFromEnd === -1) return [...p, { sender: "bot", text }];
+      const idx = p.length - 1 - idxFromEnd;
+      const copy = [...p];
+      copy[idx] = { sender: "bot", text };
+      return copy;
+    });
+  };
+
+  /* ---------- PANCHANGAM ---------- */
+  const handlePanchangamRequest = () => {
+    setMessages((p) => [...p, { sender: "user", text: "పంచాంగం" }]);
+
+    if (!panchanga.loading && panchanga.result && !panchanga.error) {
       setMessages((p) => [
         ...p,
-        { sender: "bot", text: `⚠️ పంచాంగం లోడ్ చేయడంలో సమస్య వచ్చింది.\n\n${buildFallbackPanchangamReply()}` },
+        { sender: "bot", text: buildPanchangamReplyFromAgent(panchanga.result as AgentResult) },
       ]);
       return;
     }
 
-    if (panchanga.status === "success") {
-      setMessages((p) => [...p, { sender: "bot", text: buildPanchangamReplyFromAgent(panchanga) }]);
-    } else {
-      setMessages((p) => [...p, { sender: "bot", text: buildFallbackPanchangamReply() }]);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [panchanga.status, panchanga.lastRun]);
-
-  if (!mounted) return null;
-
-  /* ---------- PANCHANGAM TRIGGER ---------- */
-  const handlePanchangamRequest = () => {
-    setMessages((p) => [...p, { sender: "user", text: "పంచాంగం" }]);
-
-    // If the agent already has a fresh result and isn't currently loading,
-    // show it immediately instead of waiting on a refresh round-trip.
-    if (panchanga.status === "success") {
-      setMessages((p) => [...p, { sender: "bot", text: buildPanchangamReplyFromAgent(panchanga) }]);
-      return;
-    }
-
     awaitingPanchangamRef.current = true;
-    setMessages((p) => [...p, { sender: "bot", text: "🔄 పంచాంగం లెక్కిస్తోంది..." }]);
+    pushPending("🔄 పంచాంగం లెక్కిస్తోంది...");
+    panchanga.refresh?.();
+  };
+
+  /* ---------- GEETA ---------- */
+  const handleGeetaRequest = async (chapter: number, shloka: number, userLabel?: string) => {
+    setMessages((p) => [...p, { sender: "user", text: userLabel ?? `భగవద్గీత అధ్యాయం ${chapter} శ్లోకం ${shloka}` }]);
+    pushPending("🔄 గీత శ్లోకం లోడ్ అవుతోంది...");
+
+    try {
+      const result = await fetchGeetaSloka(chapter, shloka);
+      resolvePending(buildGeetaReply(result));
+    } catch (err) {
+      resolvePending(err instanceof Error ? `⚠️ ${err.message}` : "⚠️ గీత లోడ్ చేయడంలో సమస్య వచ్చింది.");
+    }
+  };
+
+  /* ---------- POEMS / శతకాలు ---------- */
+  const handlePoemListRequest = () => {
+    setMessages((p) => [...p, { sender: "user", text: "శతకాలు" }]);
+    setMessages((p) => [...p, { sender: "bot", text: buildPoemCollectionListReply() }]);
+  };
+
+  const handlePoemRequest = async (collectionKey: string, poemNumber: number | null, userLabel: string) => {
+    setMessages((p) => [...p, { sender: "user", text: userLabel }]);
+    pushPending("🔄 పద్యం లోడ్ అవుతోంది...");
+
+    try {
+      const result = await fetchPoem(collectionKey, poemNumber);
+      resolvePending(buildPoemReply(result));
+    } catch (err) {
+      resolvePending(err instanceof Error ? `⚠️ ${err.message}` : "⚠️ పద్యాలను లోడ్ చేయడంలో సమస్య వచ్చింది.");
+    }
   };
 
   /* ---------- ACTIONS ---------- */
@@ -378,17 +577,38 @@ export default function AIChatbot() {
     const query = (forcedText ?? input).trim();
     if (!query) return;
 
-    const result = resolveQuery(query);
+    const norm = normalize(query);
 
-    // Route panchangam queries (typed OR via chip) through the same
-    // agent-backed path instead of the old static reply.
-    if (result?.type === "panchangam") {
+    if (isPanchangamQuery(norm)) {
       setInput("");
       handlePanchangamRequest();
       return;
     }
 
+    if (isGeetaQuery(norm)) {
+      setInput("");
+      const { chapter, shloka } = extractGeetaRequest(query);
+      void handleGeetaRequest(chapter, shloka, query);
+      return;
+    }
+
+    if (isPoemQuery(norm)) {
+      setInput("");
+      const collectionKey = resolvePoemCollection(norm);
+
+      if (!collectionKey) {
+        handlePoemListRequest();
+        return;
+      }
+
+      const poemNumber = extractPoemNumber(query);
+      void handlePoemRequest(collectionKey, poemNumber, query);
+      return;
+    }
+
     setMessages((p) => [...p, { sender: "user", text: query }]);
+
+    const result = resolveRitualQuery(query);
 
     if (!result) {
       setMessages((p) => [...p, { sender: "bot", text: NOT_UNDERSTOOD_MSG }]);
@@ -400,10 +620,7 @@ export default function AIChatbot() {
       const list = result.slugs.map((s) => `• ${ALL_RITUALS[s]?.title ?? s}`).join("\n");
       setMessages((p) => [
         ...p,
-        {
-          sender: "bot",
-          text: `🤔 మీరు వీటిలో దేని గురించి అడుగుతున్నారు?\n\n${list}\n\nదయచేసి పేరును మరింత స్పష్టంగా టైప్ చేయండి.`,
-        },
+        { sender: "bot", text: `🤔 మీరు వీటిలో దేని గురించి అడుగుతున్నారు?\n\n${list}\n\nదయచేసి పేరును మరింత స్పష్టంగా టైప్ చేయండి.` },
       ]);
       setInput("");
       return;
@@ -417,12 +634,7 @@ export default function AIChatbot() {
     }
 
     const preview = buildRitualPreview(ritual);
-
-    const reply = [
-      `🕉️ ${ritual.title}`,
-      ritual.description ? `\n${ritual.description}` : "",
-      preview ? `\n${preview}` : "",
-    ]
+    const reply = [`🕉️ ${ritual.title}`, ritual.description ? `\n${ritual.description}` : "", preview ? `\n${preview}` : ""]
       .filter(Boolean)
       .join("\n");
 
@@ -430,33 +642,41 @@ export default function AIChatbot() {
     setInput("");
   };
 
-  const handleQuickTopic = (topic: string) => {
-    if (topic === "పంచాంగం") {
-      handlePanchangamRequest();
-      return;
-    }
-    sendMessage(topic);
-  };
+  const handleQuickTopic = useCallback(
+    (topic: string) => {
+      if (topic === "పంచాంగం") {
+        handlePanchangamRequest();
+        return;
+      }
+      if (topic === "భగవద్గీత") {
+        void handleGeetaRequest(1, 1, topic);
+        return;
+      }
+      if (topic === "శతకాలు") {
+        handlePoemListRequest();
+        return;
+      }
+      sendMessage(topic);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [panchanga.loading, panchanga.result, panchanga.error]
+  );
 
   const clearChat = () => {
     setMessages([{ sender: "bot", text: "🧹 చాట్ క్లియర్ అయింది. కొత్త ప్రశ్న అడగండి." }]);
   };
 
-  /* ---------- SWIPE ---------- */
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartY.current = e.touches[0].clientY;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     if (!touchStartY.current) return;
-    if (e.changedTouches[0].clientY - touchStartY.current > 120) {
-      setOpen(false);
-    }
+    if (e.changedTouches[0].clientY - touchStartY.current > 120) setOpen(false);
   };
 
   return (
     <>
-      {/* FAB */}
       {!open && (
         <IconButton
           onClick={() => setOpen(true)}
@@ -477,7 +697,6 @@ export default function AIChatbot() {
         </IconButton>
       )}
 
-      {/* CHAT */}
       {open && (
         <Paper
           onTouchStart={handleTouchStart}
@@ -496,7 +715,6 @@ export default function AIChatbot() {
             overflow: "hidden",
           }}
         >
-          {/* HEADER */}
           <Box
             sx={{
               display: "flex",
@@ -510,39 +728,19 @@ export default function AIChatbot() {
             <Typography fontWeight={700} fontSize="0.95rem">
               🕉️ AI సంధ్యావందన సహాయకుడు
             </Typography>
-
             <Box>
-              <IconButton
-                onClick={clearChat}
-                aria-label="చాట్ క్లియర్ చేయండి"
-                sx={{ color: "#fff" }}
-                size="small"
-              >
+              <IconButton onClick={clearChat} aria-label="చాట్ క్లియర్ చేయండి" sx={{ color: "#fff" }} size="small">
                 <DeleteSweepIcon fontSize="small" />
               </IconButton>
-
-              <IconButton
-                onClick={() => setOpen(false)}
-                aria-label="మూసివేయండి"
-                sx={{ color: "#fff" }}
-                size="small"
-              >
+              <IconButton onClick={() => setOpen(false)} aria-label="మూసివేయండి" sx={{ color: "#fff" }} size="small">
                 <CloseIcon fontSize="small" />
               </IconButton>
             </Box>
           </Box>
 
-          {/* MESSAGES */}
           <Box sx={{ flex: 1, overflowY: "auto", p: 1.25, bgcolor: "background.default" }}>
             {messages.map((m, i) => (
-              <Box
-                key={i}
-                sx={{
-                  display: "flex",
-                  justifyContent: m.sender === "user" ? "flex-end" : "flex-start",
-                  mb: 1,
-                }}
-              >
+              <Box key={i} sx={{ display: "flex", justifyContent: m.sender === "user" ? "flex-end" : "flex-start", mb: 1 }}>
                 <Box
                   sx={{
                     maxWidth: "88%",
@@ -553,8 +751,12 @@ export default function AIChatbot() {
                     borderTopLeftRadius: m.sender === "bot" ? 4 : "14px",
                     px: 1.5,
                     py: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 0.75,
                   }}
                 >
+                  {m.pending && <CircularProgress size={14} thickness={5} />}
                   <Typography whiteSpace="pre-line" fontSize="0.88rem" lineHeight={1.6}>
                     {m.text}
                   </Typography>
@@ -564,42 +766,24 @@ export default function AIChatbot() {
             <div ref={scrollRef} />
           </Box>
 
-          {/* QUICK TOPIC CHIPS */}
           <Box sx={{ px: 1.25, pt: 1, pb: 0.5 }}>
             <Stack direction="row" spacing={1} sx={{ overflowX: "auto", pb: 0.5 }}>
               {QUICK_TOPICS.map((topic) => (
-                <Chip
-                  key={topic}
-                  label={topic}
-                  size="small"
-                  onClick={() => handleQuickTopic(topic)}
-                  icon={
-                    topic === "పంచాంగం" && panchanga.status === "loading" ? (
-                      <CircularProgress size={12} sx={{ ml: 0.5 }} />
-                    ) : undefined
-                  }
-                  sx={{ flexShrink: 0, fontWeight: 600 }}
-                />
+                <Chip key={topic} label={topic} size="small" onClick={() => handleQuickTopic(topic)} sx={{ flexShrink: 0, fontWeight: 600 }} />
               ))}
             </Stack>
           </Box>
 
-          {/* INPUT */}
           <Box sx={{ display: "flex", p: 1.25, gap: 0.75 }}>
             <TextField
               fullWidth
               size="small"
-              placeholder="ఉదా: గాయత్రి, తర్పణం, పంచాంగం..."
+              placeholder="ఉదా: గాయత్రి, భగవద్గీత, యాజ్ఞవల్క్య శతకం..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && sendMessage()}
             />
-            <Button
-              onClick={() => sendMessage()}
-              variant="contained"
-              aria-label="పంపండి"
-              sx={{ minWidth: 44, px: 1.5 }}
-            >
+            <Button onClick={() => sendMessage()} variant="contained" aria-label="పంపండి" sx={{ minWidth: 44, px: 1.5 }}>
               <SendIcon fontSize="small" />
             </Button>
           </Box>
