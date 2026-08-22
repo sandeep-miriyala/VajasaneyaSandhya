@@ -272,3 +272,35 @@
   color: var(--highlight) !important;
 }
 
+.yagnavalkya-article {
+  line-height: 1.8;
+}
+
+.yagnavalkya-article p {
+  margin: 0 0 12px;
+}
+
+.yagnavalkya-article-heading {
+  margin: 20px 0 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.yagnavalkya-article-quote {
+  margin: 12px 0;
+  padding: 10px 16px;
+  border-left: 3px solid currentColor;
+  font-style: italic;
+  opacity: 0.9;
+}
+
+.yagnavalkya-article ul,
+.yagnavalkya-article ol {
+  margin: 0 0 12px 20px;
+  padding: 0;
+}
+
+.yagnavalkya-article-closing {
+  margin-top: 16px;
+  text-align: center;
+}
