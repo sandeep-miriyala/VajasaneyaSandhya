@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Select,
@@ -92,18 +92,25 @@ const TELUGU_FONTS = [
   { label: "సురవరం (ఇటాలిక్)", value: "Suravaram-Italic", family: "Suravaram-Italic" },
 ];
 
+// Default font — must exactly match a `value` in TELUGU_FONTS above,
+// which in turn must match a real @font-face family name. Previously
+// this was "Gurajada" (no such font/option existed), so "Restore
+// Defaults" silently fell back to the browser default instead of
+// actually restoring anything.
+const DEFAULT_FONT = "Gurajada-Regular";
+const DEFAULT_SIZE = 1.0;
 
-// Device-wise min/max bounds
-function getDeviceBounds() {
+// Device-wise min/max bounds — now re-read on resize instead of once
+// at first render, so rotating a device or resizing the window doesn't
+// leave the clamp stuck at stale values.
+function computeDeviceBounds() {
   if (typeof window === "undefined") {
     return { min: 1.0, max: 2.0 };
   }
   const w = window.innerWidth;
   if (w < 960) {
-    // mobile + tablet
     return { min: 0.9, max: 1.8 };
   }
-  // desktop
   return { min: 1.0, max: 2.0 };
 }
 
@@ -115,8 +122,18 @@ export default function FontControlsTelugu({
   onApply,
 }: Props) {
   const [snackbarOpen, setSnackbarOpen] = React.useState(false);
+  const [snackbarMessage, setSnackbarMessage] = React.useState("సెట్టింగులు సేవ్ అయ్యాయి!");
+  const [bounds, setBounds] = useState(computeDeviceBounds);
 
-  const { min, max } = getDeviceBounds();
+  useEffect(() => {
+    const onResize = () => setBounds(computeDeviceBounds());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const { min, max } = bounds;
+  const atMin = fontSize <= min;
+  const atMax = fontSize >= max;
 
   const increase = () =>
     setFontSize((current) => +(Math.min(max, current + 0.2).toFixed(2)));
@@ -125,17 +142,16 @@ export default function FontControlsTelugu({
     setFontSize((current) => +(Math.max(min, current - 0.2).toFixed(2)));
 
   const restoreDefaults = () => {
-    const defaultSize = 1.0;
-    const defaultFont = "Gurajada";
-
-    setFontFamily(defaultFont);
-    setFontSize(defaultSize);
-    onApply(defaultFont, defaultSize);
+    setFontFamily(DEFAULT_FONT);
+    setFontSize(DEFAULT_SIZE);
+    onApply(DEFAULT_FONT, DEFAULT_SIZE);
+    setSnackbarMessage("డిఫాల్ట్ సెట్టింగులకు మార్చబడింది");
     setSnackbarOpen(true);
   };
 
   const saveFontSettings = () => {
     onApply(fontFamily, fontSize);
+    setSnackbarMessage("సెట్టింగులు సేవ్ అయ్యాయి!");
     setSnackbarOpen(true);
   };
 
@@ -186,25 +202,29 @@ export default function FontControlsTelugu({
           <IconButton
             size="small"
             onClick={decrease}
+            disabled={atMin}
+            aria-label="ఫాంట్ సైజ్ తగ్గించు"
             sx={{
               border: "1px solid #ccc",
-              width: 30,
-              height: 30,
+              width: 44,
+              height: 44,
               fontSize: "0.8rem",
             }}
           >
             అ
           </IconButton>
 
-          <Typography>{fontSize.toFixed(1)}</Typography>
+          <Typography aria-live="polite">{fontSize.toFixed(1)}</Typography>
 
           <IconButton
             size="small"
             onClick={increase}
+            disabled={atMax}
+            aria-label="ఫాంట్ సైజ్ పెంచు"
             sx={{
               border: "1px solid #ccc",
-              width: 30,
-              height: 30,
+              width: 44,
+              height: 44,
               fontSize: "1.2rem",
             }}
           >
@@ -249,7 +269,7 @@ export default function FontControlsTelugu({
         onClose={() => setSnackbarOpen(false)}
       >
         <Alert severity="success" variant="filled">
-          సెట్టింగులు సేవ్ అయ్యాయి!
+          {snackbarMessage}
         </Alert>
       </Snackbar>
     </>
