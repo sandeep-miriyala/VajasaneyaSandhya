@@ -88,12 +88,6 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport = {
-  themeColor: "#4f46e5",
-  width: "device-width",
-  initialScale: 1,
-};
-
 export default function RootLayout({
   children,
 }: {
@@ -106,11 +100,15 @@ export default function RootLayout({
           <SWRegister />
           <NavBar />
 
+          {/* Back at the top, right under NavBar — now safe to place here
+              since the component itself collapses to a single slim toggle
+              row by default and no longer fetches or renders a wall of
+              text on load. */}
+          <GlobalFontController />
+
           <main className="p-4 min-h-[70vh] telugu-content content-surface">
             {children}
           </main>
-
-          <GlobalFontController />
 
           <GoogleAnalytics />
           <Footer />
