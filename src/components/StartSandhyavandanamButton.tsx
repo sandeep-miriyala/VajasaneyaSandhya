@@ -6,7 +6,7 @@ import Image from "next/image";
 import {
   User, Sun, Sparkles, ArrowRight, Brain, ScrollText, BookOpen, Lock,
   MapPin, ListChecks, Search, MessageCircle, ChevronDown, Heart,
-  Mic, Download, Calendar, ShieldCheck, WifiOff, FileText,
+  Mic, Download, Calendar, ShieldCheck, WifiOff, FileText, ImageIcon,
 } from "lucide-react";
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
@@ -128,6 +128,12 @@ export default function StartSandhyavandanamButton({
       icon: ScrollText,
       text: "శతక పద్యాలు",
       onClick: () => router.push("/satakam"),
+    },
+    {
+      key: "daily-poster",
+      icon: ImageIcon,
+      text: "నేటి పోస్టర్",
+      onClick: () => router.push("/dailyposter"),
     },
   ];
 

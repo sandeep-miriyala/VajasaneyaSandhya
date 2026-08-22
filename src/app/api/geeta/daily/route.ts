@@ -22,13 +22,10 @@ async function readChapterFile(chapter: string): Promise<string | null> {
   try {
     return await fs.readFile(filePath, "utf-8");
   } catch {
-    return null; // chapter file not present yet — skip it
+    return null;
   }
 }
 
-/** Builds (and caches) a lightweight index of every available chapter's
- *  śloka count, so the daily rotation only needs to walk 12 small numbers
- *  instead of re-parsing every chapter on every request. */
 async function getChapterManifest(): Promise<ChapterManifestEntry[]> {
   const now = Date.now();
   if (manifestCache && manifestCache.expiresAt > now) {
@@ -58,9 +55,13 @@ async function getChapterManifest(): Promise<ChapterManifestEntry[]> {
   return entries;
 }
 
+function addDaysUTC(dayUTC: number, days: number): string {
+  return new Date(dayUTC + days * 86_400_000).toISOString().slice(0, 10);
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const dateParam = searchParams.get("date"); // optional YYYY-MM-DD override, for testing
+  const dateParam = searchParams.get("date");
 
   let targetDate: Date;
   if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
@@ -79,30 +80,38 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  // Days elapsed since EPOCH, at day granularity (UTC), then wrapped into
-  // the total śloka count across all available chapters. This is what
-  // gives "Chapter 1 → ... → end → Chapter 2 → ... → wraps after ch.12".
   const dayUTC = Date.UTC(
     targetDate.getUTCFullYear(),
     targetDate.getUTCMonth(),
     targetDate.getUTCDate()
   );
   const daysSinceEpoch = Math.floor((dayUTC - EPOCH.getTime()) / 86_400_000);
-  const globalIndex = ((daysSinceEpoch % totalSlokasAll) + totalSlokasAll) % totalSlokasAll;
+
+  // Cycle-relative position (0-based), NOT wrapped yet — used to detect
+  // whether "today" is genuinely the final day of the very first full
+  // cycle, vs. some later repeat of the cycle.
+  const cyclePosition = ((daysSinceEpoch % totalSlokasAll) + totalSlokasAll) % totalSlokasAll;
+  const cycleNumber = Math.floor((daysSinceEpoch - cyclePosition) / totalSlokasAll); // 0 = first pass through
 
   // Walk the manifest's cumulative śloka counts to find which chapter
-  // globalIndex lands in, and the 0-based śloka position within it.
-  let remaining = globalIndex;
+  // cyclePosition lands in, and the 0-based śloka position within it.
+  let remaining = cyclePosition;
   let targetChapter = manifest[0];
   let slokaZeroIdx = 0;
+  let chapterStartCycleIdx = 0; // cyclePosition value where this chapter's śloka 1 falls
 
-  for (const entry of manifest) {
-    if (remaining < entry.totalSlokas) {
-      targetChapter = entry;
-      slokaZeroIdx = remaining;
-      break;
+  {
+    let cursor = 0;
+    for (const entry of manifest) {
+      if (remaining < entry.totalSlokas) {
+        targetChapter = entry;
+        slokaZeroIdx = remaining;
+        chapterStartCycleIdx = cursor;
+        break;
+      }
+      remaining -= entry.totalSlokas;
+      cursor += entry.totalSlokas;
     }
-    remaining -= entry.totalSlokas;
   }
 
   const markdown = await readChapterFile(targetChapter.chapter);
@@ -123,10 +132,30 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  // ── Progress within the current chapter ──
+  const chapterSlokaPosition = slokaZeroIdx + 1; // 1-based "śloka N of chapter"
+  const chapterRemaining = targetChapter.totalSlokas - chapterSlokaPosition;
+  const isChapterLastDay = chapterRemaining === 0;
+
+  // Index of the next manifest entry (chapter after targetChapter), if any.
+  const targetIdx = manifest.findIndex((c) => c.chapter === targetChapter.chapter);
+  const nextChapterEntry = manifest[targetIdx + 1] ?? manifest[0]; // wraps to ch.1 if this is the last chapter
+
+  const nextChapterStartsInDays = chapterRemaining + 1; // days from "today" until next chapter's śloka 1
+  const nextChapterStartDate = addDaysUTC(dayUTC, nextChapterStartsInDays);
+
+  // ── Progress across the whole cycle ──
+  const daysCompletedInCycle = cyclePosition + 1; // including today
+  const daysRemainingInCycle = totalSlokasAll - daysCompletedInCycle;
+  const isCycleLastDay = daysRemainingInCycle === 0;
+  const cycleRestartDate = addDaysUTC(dayUTC, 1); // tomorrow always starts the next cycle's day 1 if today is last day
+
   return NextResponse.json({
     success: true,
     date: new Date(dayUTC).toISOString().slice(0, 10),
-    dayIndex: globalIndex,
+    dayIndex: cyclePosition,
+    cycleNumber, // 0 = first time through all chapters, 1 = second time, etc.
+
     chapter: targetChapter.chapter,
     chapterNumber: targetChapter.chapterNumber,
     chapterName: targetChapter.chapterName,
@@ -134,5 +163,23 @@ export async function GET(req: NextRequest) {
     totalChapters: manifest.length,
     totalSlokasAll,
     sloka,
+
+    progress: {
+      // current chapter
+      chapterSlokaPosition, // e.g. "śloka 12 of chapter"
+      chapterTotalSlokas: targetChapter.totalSlokas,
+      chapterRemaining, // slokas left in THIS chapter after today
+      isChapterLastDay, // true when today's śloka is the chapter's final one
+      nextChapterNumber: isChapterLastDay ? nextChapterEntry.chapterNumber : null,
+      nextChapterName: isChapterLastDay ? nextChapterEntry.chapterName : null,
+      nextChapterStartDate, // ISO date string — always computed, most useful when isChapterLastDay
+
+      // whole-cycle (all 12 chapters)
+      daysCompletedInCycle,
+      totalDaysInCycle: totalSlokasAll,
+      daysRemainingInCycle,
+      isCycleLastDay, // true when this is the very last śloka of the last chapter
+      cycleRestartDate, // date when Chapter 1 Śloka 1 begins again
+    },
   });
 }
