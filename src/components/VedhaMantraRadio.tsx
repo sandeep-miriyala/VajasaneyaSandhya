@@ -1,25 +1,5 @@
 'use client';
 
-/**
- * VedhaMantraRadio
- * ------------------------------------------------------------------
- * A "radio" style player for the Sandhyavandanam mantra recordings.
- *
- * Design intent (age range: ~10 to ~90, first-language Telugu):
- *  - One big, obvious play/pause button. No gestures, no swiping required.
- *  - Every control has a visible Telugu label — never icon-only — so
- *    nobody has to guess what a symbol means.
- *  - It behaves like a radio: once started it keeps going to the next
- *    mantra on its own, so someone can keep it playing in the
- *    background while they do their morning chores, cooking, etc.
- *  - It stays pinned to the bottom of the screen while people scroll
- *    and read the rest of the page, so listening never blocks
- *    anything else on the page.
- *  - The circular ring around the play button doubles as a sundial —
- *    it fills like a sun's arc across the sky as the mantra plays,
- *    echoing the "sandhya" (dawn / noon / dusk) theme of the page.
- * ------------------------------------------------------------------
- */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
