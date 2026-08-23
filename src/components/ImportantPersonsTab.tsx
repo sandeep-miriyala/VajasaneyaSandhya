@@ -213,7 +213,7 @@ export default function ImportantPersonsTab() {
         sx={{ maxWidth: 1080, mx: "auto" }}
       >
         {PERSONS.map((person, idx) => (
-          <Grid item xs={12} sm={6} key={person.id}>
+          <Grid size={{ xs: 12, sm: 6 }} key={person.id}>
             <Grow in timeout={400 + idx * 150}>
               <Box
                 sx={{
