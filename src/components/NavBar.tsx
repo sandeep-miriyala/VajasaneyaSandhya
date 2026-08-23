@@ -260,6 +260,7 @@ export default function NavBar() {
             icon={<CheckCircle size={18} />}
             open={dropdowns.developers}
             onToggle={() => toggleDropdown("developers")}
+            buttonTestId="nav-developers-menu-button"
           >
             {DEVELOPER_TABS.map((tab) => (
               <Link

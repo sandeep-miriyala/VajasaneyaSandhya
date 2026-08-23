@@ -15,6 +15,7 @@ const routes = [
   { path: "/pagestest", label: "వెబ్ పేజీ" },
   { path: "/chat", label: "chat" },
   { path: "/selftest", label: "E2E" },
+  { path: "/unittests", label: "యూనిట్ టెస్టులు" },
   { path: "/generalmantras/srishivarakshastotram", label: "శ్రీ శివ" },
   { path: "/ritualsMantras/Achamanam", label: "Achamanam" },
 ];

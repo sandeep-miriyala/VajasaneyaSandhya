@@ -11,7 +11,7 @@
     "grepInvert": null,
     "maxFailures": 0,
     "metadata": {
-      "actualWorkers": 4
+      "actualWorkers": 1
     },
     "preserveOutput": "always",
     "reporter": [
@@ -37,7 +37,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 4
+          "actualWorkers": 1
         },
         "id": "",
         "name": "",
@@ -73,7 +73,7 @@
         {
           "title": "Full module route coverage",
           "file": "all-modules.spec.ts",
-          "line": 22,
+          "line": 23,
           "column": 6,
           "specs": [
             {
@@ -92,12 +92,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2234,
+                      "duration": 3917,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:53:55.720Z",
+                      "startTime": "2026-08-23T17:15:52.469Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -107,7 +107,7 @@
               ],
               "id": "51290be374324717b45f-d54ff80e4dbc02d185f1",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -126,12 +126,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1776,
+                      "duration": 4100,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:53:58.082Z",
+                      "startTime": "2026-08-23T17:15:58.886Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -141,7 +141,7 @@
               ],
               "id": "51290be374324717b45f-f8fe98aa5ffa65a76ed2",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -160,12 +160,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2018,
+                      "duration": 4367,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:53:59.870Z",
+                      "startTime": "2026-08-23T17:16:02.995Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -175,7 +175,7 @@
               ],
               "id": "51290be374324717b45f-d08c638641ee360945ea",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -194,12 +194,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1411,
+                      "duration": 3879,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:01.901Z",
+                      "startTime": "2026-08-23T17:16:07.376Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -209,7 +209,7 @@
               ],
               "id": "51290be374324717b45f-2b10c23a518d86458004",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -228,12 +228,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1867,
+                      "duration": 3790,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:03.327Z",
+                      "startTime": "2026-08-23T17:16:11.269Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -243,7 +243,7 @@
               ],
               "id": "51290be374324717b45f-1a4b8115b2a9a94dfe6f",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -262,12 +262,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1816,
+                      "duration": 3702,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:05.205Z",
+                      "startTime": "2026-08-23T17:16:15.073Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -277,7 +277,7 @@
               ],
               "id": "51290be374324717b45f-403fe4da0bb79c71fbb8",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -296,12 +296,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1587,
+                      "duration": 3699,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:07.031Z",
+                      "startTime": "2026-08-23T17:16:18.787Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -311,7 +311,7 @@
               ],
               "id": "51290be374324717b45f-462b0a589fae9820ff61",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -330,12 +330,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1602,
+                      "duration": 3728,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:08.633Z",
+                      "startTime": "2026-08-23T17:16:22.498Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -345,7 +345,7 @@
               ],
               "id": "51290be374324717b45f-d5e2ec050429a3ddd23a",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -364,12 +364,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2138,
+                      "duration": 3885,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:10.245Z",
+                      "startTime": "2026-08-23T17:16:26.240Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -379,7 +379,7 @@
               ],
               "id": "51290be374324717b45f-22cfba883b2114062028",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -398,12 +398,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1610,
+                      "duration": 3964,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:12.395Z",
+                      "startTime": "2026-08-23T17:16:30.135Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -413,7 +413,7 @@
               ],
               "id": "51290be374324717b45f-cd488cc625f8fa026729",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -432,12 +432,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1501,
+                      "duration": 3815,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:14.018Z",
+                      "startTime": "2026-08-23T17:16:34.114Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -447,7 +447,7 @@
               ],
               "id": "51290be374324717b45f-7a4139b64a08f2c17924",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -466,12 +466,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1605,
+                      "duration": 4122,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:15.531Z",
+                      "startTime": "2026-08-23T17:16:37.942Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -481,7 +481,7 @@
               ],
               "id": "51290be374324717b45f-75139d5e32b64ebd87ca",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -500,12 +500,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1654,
+                      "duration": 3844,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:17.146Z",
+                      "startTime": "2026-08-23T17:16:42.077Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -515,7 +515,7 @@
               ],
               "id": "51290be374324717b45f-ff9f4a37a9b339ac8755",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -534,12 +534,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1605,
+                      "duration": 4374,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:18.812Z",
+                      "startTime": "2026-08-23T17:16:45.934Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -549,7 +549,41 @@
               ],
               "id": "51290be374324717b45f-deafaebc81cb05f54d80",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
+              "column": 9
+            },
+            {
+              "title": "should load /unittests",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4237,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-23T17:16:50.320Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "51290be374324717b45f-46f5e765103f988b9190",
+              "file": "all-modules.spec.ts",
+              "line": 25,
               "column": 9
             },
             {
@@ -568,12 +602,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2140,
+                      "duration": 4169,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:20.432Z",
+                      "startTime": "2026-08-23T17:16:54.568Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -583,7 +617,7 @@
               ],
               "id": "51290be374324717b45f-98fb92911748168d4b27",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             },
             {
@@ -602,12 +636,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1701,
+                      "duration": 4168,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-05-24T15:54:22.583Z",
+                      "startTime": "2026-08-23T17:16:58.752Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -617,1205 +651,19 @@
               ],
               "id": "51290be374324717b45f-4116104f2f1c0424398f",
               "file": "all-modules.spec.ts",
-              "line": 24,
+              "line": 25,
               "column": 9
             }
           ]
-        }
-      ]
-    },
-    {
-      "title": "pages.spec.ts",
-      "file": "pages.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "Home Page (/) - Main Dashboard",
-          "file": "pages.spec.ts",
-          "line": 8,
-          "column": 6,
-          "specs": [
-            {
-              "title": "should load home page successfully",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 978,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:53:55.762Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-ff1a34a9a520d0894d42",
-              "file": "pages.spec.ts",
-              "line": 9,
-              "column": 7
-            },
-            {
-              "title": "should display PanchangaCalendar component",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 2137,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:53:56.932Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-2841257e8b730ddb766a",
-              "file": "pages.spec.ts",
-              "line": 15,
-              "column": 7
-            },
-            {
-              "title": "should display TabsSection with agent option",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 746,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:53:59.081Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-002db3d7c544492ac0a3",
-              "file": "pages.spec.ts",
-              "line": 27,
-              "column": 7
-            },
-            {
-              "title": "should support theme toggle",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 1519,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:53:59.840Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-5fc1567784026e4d5a11",
-              "file": "pages.spec.ts",
-              "line": 36,
-              "column": 7
-            },
-            {
-              "title": "should have geolocation button",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 655,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:01.369Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-0a97c0c5c9fda9976954",
-              "file": "pages.spec.ts",
-              "line": 50,
-              "column": 7
-            }
-          ]
-        },
-        {
-          "title": "NavBar Navigation",
-          "file": "pages.spec.ts",
-          "line": 63,
-          "column": 6,
-          "specs": [
-            {
-              "title": "should display NavBar with logo",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 676,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:02.035Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-0b414f9da75ceb803499",
-              "file": "pages.spec.ts",
-              "line": 64,
-              "column": 7
-            },
-            {
-              "title": "should have main navigation links",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 598,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:02.721Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-1cf127d1b41848e32baf",
-              "file": "pages.spec.ts",
-              "line": 72,
-              "column": 7
-            },
-            {
-              "title": "should navigate to Pravarform page",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 842,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:03.330Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-ea221dcdd2ebe397dde9",
-              "file": "pages.spec.ts",
-              "line": 80,
-              "column": 7
-            },
-            {
-              "title": "should navigate to PracticeTracker page",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 662,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:04.182Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-30d1d66850a673866f9b",
-              "file": "pages.spec.ts",
-              "line": 91,
-              "column": 7
-            },
-            {
-              "title": "should have E2E Testing link",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 633,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:04.856Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-fd353d1658eb5a19663b",
-              "file": "pages.spec.ts",
-              "line": 102,
-              "column": 7
-            },
-            {
-              "title": "should navigate to E2E Test page",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 2296,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:05.501Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-8f0cadbf143f7c83b08a",
-              "file": "pages.spec.ts",
-              "line": 110,
-              "column": 7
-            }
-          ]
-        },
-        {
-          "title": "E2E Test Page (/selftest)",
-          "file": "pages.spec.ts",
-          "line": 127,
-          "column": 6,
-          "specs": [
-            {
-              "title": "should load E2E test page successfully",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 544,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:07.808Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-b8083e1a9177d9059b53",
-              "file": "pages.spec.ts",
-              "line": 128,
-              "column": 7
-            },
-            {
-              "title": "should display E2E test UI elements",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 541,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:08.363Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-acb1244f7e13e5ed5945",
-              "file": "pages.spec.ts",
-              "line": 134,
-              "column": 7
-            },
-            {
-              "title": "should render test results table structure",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 527,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:08.915Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-f5d6c5cbc5e8387bf7a4",
-              "file": "pages.spec.ts",
-              "line": 144,
-              "column": 7
-            },
-            {
-              "title": "should have proper accessibility attributes",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 533,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:09.453Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-be205ed5b7a0fcf5108b",
-              "file": "pages.spec.ts",
-              "line": 154,
-              "column": 7
-            }
-          ]
-        },
-        {
-          "title": "Rituals Pages Navigation",
-          "file": "pages.spec.ts",
-          "line": 167,
-          "column": 6,
-          "specs": [
-            {
-              "title": "should navigate to rituals section",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 1225,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:09.997Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-15463cc36cbbb556c473",
-              "file": "pages.spec.ts",
-              "line": 168,
-              "column": 7
-            },
-            {
-              "title": "should navigate to specific ritual page",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 1718,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:11.232Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-640eb9b4850a0ecc0fac",
-              "file": "pages.spec.ts",
-              "line": 179,
-              "column": 7
-            },
-            {
-              "title": "should have navigation buttons for rituals",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 541,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:12.960Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-502b93d6e6c9ccbc3b4a",
-              "file": "pages.spec.ts",
-              "line": 190,
-              "column": 7
-            }
-          ]
-        },
-        {
-          "title": "Quiz Page (/quiz)",
-          "file": "pages.spec.ts",
-          "line": 203,
-          "column": 6,
-          "specs": [
-            {
-              "title": "should load quiz page",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 1559,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:13.511Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-1d2f58312a9b398d9239",
-              "file": "pages.spec.ts",
-              "line": 204,
-              "column": 7
-            },
-            {
-              "title": "quiz page should be accessible",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 520,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:15.091Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-73800be49ed4b471e02e",
-              "file": "pages.spec.ts",
-              "line": 211,
-              "column": 7
-            }
-          ]
-        },
-        {
-          "title": "General Mantras Page (/generalmantras)",
-          "file": "pages.spec.ts",
-          "line": 222,
-          "column": 6,
-          "specs": [
-            {
-              "title": "should load general mantras",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 1529,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:15.627Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-099d2ff6709fae97aace",
-              "file": "pages.spec.ts",
-              "line": 223,
-              "column": 7
-            },
-            {
-              "title": "should navigate to specific mantra",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 550,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:17.166Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-518fd8ad6463c1f4b3cb",
-              "file": "pages.spec.ts",
-              "line": 231,
-              "column": 7
-            }
-          ]
-        },
-        {
-          "title": "Responsive Design - Mobile",
-          "file": "pages.spec.ts",
-          "line": 245,
-          "column": 6,
-          "specs": [
-            {
-              "title": "should render on mobile viewport",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 558,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:17.729Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-f6ffe7e0df3142576688",
-              "file": "pages.spec.ts",
-              "line": 251,
-              "column": 7
-            },
-            {
-              "title": "should have accessible mobile menu",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 1190,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:18.301Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-1845a6563c40b59fb32e",
-              "file": "pages.spec.ts",
-              "line": 259,
-              "column": 7
-            }
-          ]
-        },
-        {
-          "title": "Accessibility & Usability",
-          "file": "pages.spec.ts",
-          "line": 275,
-          "column": 6,
-          "specs": [
-            {
-              "title": "page should have proper title",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 543,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:19.506Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-d90837bcbd980e54663f",
-              "file": "pages.spec.ts",
-              "line": 276,
-              "column": 7
-            },
-            {
-              "title": "should have meta viewport tag",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 570,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:20.060Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-4fc7a7f40c1c8cee382b",
-              "file": "pages.spec.ts",
-              "line": 283,
-              "column": 7
-            },
-            {
-              "title": "should have proper color contrast",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 585,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:20.641Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "9bb6bb2ed574bebb3c58-e9c31416bec6fa94014d",
-              "file": "pages.spec.ts",
-              "line": 290,
-              "column": 7
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "ritual.e2e.spec.ts",
-      "file": "ritual.e2e.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "Ritual navigation buttons",
-          "file": "ritual.e2e.spec.ts",
-          "line": 3,
-          "column": 6,
-          "specs": [
-            {
-              "title": "Top NEXT button navigates to next ritual",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 2,
-                      "parallelIndex": 2,
-                      "status": "passed",
-                      "duration": 3302,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:53:55.728Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "e379de88aab5a717016a-b06509479b62c0167d21",
-              "file": "ritual.e2e.spec.ts",
-              "line": 4,
-              "column": 7
-            },
-            {
-              "title": "Top PREVIOUS button navigates back",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 2,
-                      "parallelIndex": 2,
-                      "status": "passed",
-                      "duration": 2321,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:53:59.155Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "e379de88aab5a717016a-cd39dbf60e9fbfd9cf71",
-              "file": "ritual.e2e.spec.ts",
-              "line": 14,
-              "column": 7
-            },
-            {
-              "title": "Bottom NEXT button navigates to next ritual",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 2,
-                      "parallelIndex": 2,
-                      "status": "passed",
-                      "duration": 2406,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:01.487Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "e379de88aab5a717016a-a519e7db71ea280994c1",
-              "file": "ritual.e2e.spec.ts",
-              "line": 24,
-              "column": 7
-            },
-            {
-              "title": "Bottom PREVIOUS button navigates back",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "",
-                  "projectName": "",
-                  "results": [
-                    {
-                      "workerIndex": 2,
-                      "parallelIndex": 2,
-                      "status": "passed",
-                      "duration": 2077,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-05-24T15:54:03.904Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "e379de88aab5a717016a-f7e0c8b7a050aeae0c15",
-              "file": "ritual.e2e.spec.ts",
-              "line": 34,
-              "column": 7
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "scenarios.spec.ts",
-      "file": "scenarios.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [
-        {
-          "title": "home-nav-desktop-main-your – డెస్క్‌టాప్ – MAIN + YOUR",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 60000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 3,
-                  "parallelIndex": 3,
-                  "status": "passed",
-                  "duration": 3654,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-05-24T15:53:55.749Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "228c869e2a0e583b8177-46fa1f5fffb7021fbd26",
-          "file": "scenarios.spec.ts",
-          "line": 42,
-          "column": 7
         }
       ]
     }
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-05-24T15:53:52.210Z",
-    "duration": 32347.887,
-    "expected": 48,
+    "startTime": "2026-08-23T17:15:48.321Z",
+    "duration": 74899.702,
+    "expected": 17,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

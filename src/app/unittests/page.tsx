@@ -28,7 +28,7 @@ export default function UnitTestsPage() {
   const totalCases = UNIT_TEST_MODULES.reduce((total, module) => total + module.cases.length, 0);
 
   return (
-    <main className="min-h-screen bg-[var(--bg-main)] px-4 py-8 text-[var(--text-main)] sm:px-6">
+    <main className="min-h-screen bg-[var(--bg-main)] px-4 py-8 text-[var(--text-main)] sm:px-6" data-testid="unit-tests-page">
       <div className="mx-auto max-w-4xl">
         <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -61,7 +61,7 @@ export default function UnitTestsPage() {
 
         <div className="space-y-4">
           {UNIT_TEST_MODULES.map((module) => (
-            <section key={module.file} className="rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5 shadow-sm">
+            <section key={module.file} className="rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5 shadow-sm" data-testid="unit-test-module">
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <h2 className="text-xl font-bold">{module.name}</h2>
                 <code className="rounded bg-[var(--bg-subtle)] px-2 py-1 text-xs text-[var(--text-muted)]">{module.file}</code>
