@@ -127,19 +127,20 @@ export default function NavBar() {
               className="rounded-md"
               style={{ width: "44px", height: "44px" }}
             />
-            <span className="font-black text-xl bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
+            <span className="font-black text-xl" style={{ color: "var(--nav-active-bg)" }}>
               వాజసనేయీ సంధ్యావందనం
             </span>
           </Link>
 
           <button
             onClick={() => setMode(mode === "dark" ? "light" : "dark")}
-            className="p-2 rounded-full border border-yellow-400/30"
+            className="p-2 rounded-full border"
+            style={{ borderColor: "color-mix(in srgb, var(--focus-ring) 30%, transparent)" }}
             aria-label="Toggle theme"
           >
             {mode === "dark"
-              ? <Sun  className="w-5 h-5 text-yellow-400" />
-              : <Moon className="w-5 h-5 text-yellow-400" />
+              ? <Sun  className="w-5 h-5" style={{ color: "var(--focus-ring)" }} />
+              : <Moon className="w-5 h-5" style={{ color: "var(--focus-ring)" }} />
             }
           </button>
         </div>

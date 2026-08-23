@@ -26,7 +26,7 @@ const ls = {
 
 // Same tokens as StartSandhyavandanamButton — keeping the accent
 // consistent across the page instead of amber-here / teal-there.
-const TEAL_800 = "#0F4C43";
+const TEAL_800 = "var(--nav-bg)";
 
 export default function HomePage() {
   const [location,   setLocation]   = useState<LocationData | null>(null);
@@ -105,7 +105,7 @@ export default function HomePage() {
           disabled={locLoading}
           aria-label="నా స్థానం తెలుసుకో"
           className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition disabled:opacity-50"
-          style={{ background: `${TEAL_800}0F`, border: `1px solid ${TEAL_800}55`, color: TEAL_800 }}
+          style={{ background: "color-mix(in srgb, var(--nav-bg) 6%, transparent)", border: "1px solid color-mix(in srgb, var(--nav-bg) 33%, transparent)", color: TEAL_800 }}
         >
           {locLoading ? "⏳ వస్తున్నాం..." : location ? "📍 మార్చు" : "📍 నా స్థానం"}
         </button>
@@ -122,7 +122,7 @@ export default function HomePage() {
       </div>
 
       {locError && (
-        <p className="mb-6 text-center text-xs" style={{ color: "#a3241a" }}>
+        <p className="mb-6 text-center text-xs" style={{ color: "var(--error)" }}>
           {locError}
         </p>
       )}

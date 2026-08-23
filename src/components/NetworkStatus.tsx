@@ -42,15 +42,15 @@ export default function NetworkStatus() {
       style={{
         top: "88px",
         left: "16px",
-        background: online ? "#e6f4ea" : "#fdecea",
+        background: online ? "var(--success-bg)" : "var(--error-bg)",
       }}
     >
       {online ? (
-        <WifiIcon sx={{ fontSize: 18, color: "#137333" }} />
+        <WifiIcon sx={{ fontSize: 18, color: "var(--success)" }} />
       ) : (
-        <WifiOffIcon sx={{ fontSize: 18, color: "#b71c1c" }} />
+        <WifiOffIcon sx={{ fontSize: 18, color: "var(--error)" }} />
       )}
-      <span style={{ color: online ? "#137333" : "#b71c1c" }}>
+      <span style={{ color: online ? "var(--success)" : "var(--error)" }}>
         {online ? "Online" : "Offline • Works Offline"}
       </span>
     </div>

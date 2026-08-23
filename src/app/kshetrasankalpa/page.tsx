@@ -31,12 +31,12 @@ import { buildSankalpaText, extractPanchangamSummary } from "@/lib/sankalpa/buil
 import { FAMOUS_PLACES, DEFAULT_FAMOUS_PLACE_ID } from "@/lib/sankalpa/famousPlaces";
 import KshetraSankalpa from "@/components/KshetraSankalpa";
 
-const TEAL = "#164E43";
-const TEAL_SOFT = "#2D6A5A";
-const GOLD = "#A66A2C";
-const CREAM = "#F7F3EA";
-const CREAM_CARD = "#FFFDF8";
-const BORDER = "#D9C8A3";
+const TEAL = "var(--nav-bg)";
+const TEAL_SOFT = "var(--link-hover)";
+const GOLD = "var(--focus-ring)";
+const CREAM = "var(--bg-main)";
+const CREAM_CARD = "var(--card-bg)";
+const BORDER = "var(--border-color)";
 
 interface Location {
   latitude: number;
@@ -113,12 +113,12 @@ function SankalpaResultView({
         <Chip
           icon={<PlaceRoundedIcon sx={{ fontSize: 18 }} />}
           label={location.placeName || `${location.latitude.toFixed(2)}, ${location.longitude.toFixed(2)}`}
-          sx={{ bgcolor: `${TEAL}12`, color: TEAL, fontWeight: 700, fontSize: "0.9rem", py: 2 }}
+          sx={{ bgcolor: "color-mix(in srgb, var(--nav-bg) 7%, transparent)", color: TEAL, fontWeight: 700, fontSize: "0.9rem", py: 2 }}
         />
         <Chip
           icon={<PublicRoundedIcon sx={{ fontSize: 18 }} />}
           label={region.region}
-          sx={{ bgcolor: `${GOLD}14`, color: GOLD, fontWeight: 700, fontSize: "0.9rem", py: 2 }}
+          sx={{ bgcolor: "color-mix(in srgb, var(--focus-ring) 8%, transparent)", color: GOLD, fontWeight: 700, fontSize: "0.9rem", py: 2 }}
         />
       </Box>
 
