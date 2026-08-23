@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Box, Button, Stack, Typography, IconButton } from "@mui/material";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
@@ -22,6 +22,11 @@ interface Props {
 
 export default function DailyPosterHub({ location }: Props) {
   const [choice, setChoice] = useState<Choice>(null);
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("type");
+    if (requested === "geeta" || requested === "panchanga") setChoice(requested);
+  }, []);
 
   if (choice === "geeta") {
     return (

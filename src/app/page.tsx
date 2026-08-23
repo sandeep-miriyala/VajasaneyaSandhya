@@ -2,9 +2,13 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
+import NextLink from 'next/link';
 import TabsSection from '@/components/TabsSection';
 import { Typography } from '@mui/material';
 import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
+import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
+import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
 import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
 import VedhaMantraRadio from "@/components/VedhaMantraRadio";
@@ -123,6 +127,61 @@ export default function HomePage() {
         </p>
       )}
       {!locError && <div className="mb-8" />}
+
+      {/* ── Daily essentials ── */}
+      <section aria-labelledby="daily-essentials-title" className="mb-8">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div>
+            <Typography
+              id="daily-essentials-title"
+              component="h2"
+              sx={{ color: TEAL_800, fontWeight: 800, fontSize: '1.2rem' }}
+            >
+              ఈరోజు ఆధ్యాత్మిక కేంద్రం
+            </Typography>
+            <p className="mt-0.5 text-sm text-gray-600">చదవండి, చూసి డౌన్‌లోడ్ చేసుకోండి</p>
+          </div>
+          <span aria-hidden="true" className="hidden text-2xl sm:block">✦</span>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <NextLink
+            href="/dailyposter?type=geeta"
+            className="group relative overflow-hidden rounded-2xl border border-emerald-900/15 bg-[#164E43] p-4 text-white no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:shadow-md"
+            aria-label="నేటి గీత శ్లోకం పోస్టర్ తెరవండి"
+          >
+            <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
+            <div className="relative flex items-center gap-3">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/15">
+                <MenuBookRoundedIcon />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-semibold text-emerald-100">నేటి శ్లోకం</span>
+                <span className="mt-0.5 block text-base font-extrabold">గీత పోస్టర్</span>
+              </span>
+              <ArrowForwardRoundedIcon className="transition-transform group-hover:translate-x-1" />
+            </div>
+          </NextLink>
+
+          <NextLink
+            href="/dailyposter?type=panchanga"
+            className="group relative overflow-hidden rounded-2xl border border-amber-800/20 bg-[#A66A2C] p-4 text-white no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:shadow-md"
+            aria-label="పంచాంగం పోస్టర్ తెరవండి"
+          >
+            <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
+            <div className="relative flex items-center gap-3">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/15">
+                <CalendarMonthRoundedIcon />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-semibold text-amber-100">నేటి పంచాంగం</span>
+                <span className="mt-0.5 block text-base font-extrabold">పంచాంగం పోస్టర్</span>
+              </span>
+              <ArrowForwardRoundedIcon className="transition-transform group-hover:translate-x-1" />
+            </div>
+          </NextLink>
+        </div>
+      </section>
 
       {/* ── ONE tabbed surface. The live panchangam (today/full) lives
           inside the "క్యాలెండర్" tab itself, so switching tabs never hides
