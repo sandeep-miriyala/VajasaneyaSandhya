@@ -23,19 +23,19 @@ import { useMemo, useState } from "react";
 import { calcForDate } from "@/components/PanchangaCard";
 
 const COLOR = {
-  bg: "#FFF8EC",
-  ink: "#241C15",
-  inkMuted: "#5B4636",
-  maroon: "#7A1F13",
-  maroonDeep: "#5C160D",
-  onMaroon: "#FFFFFF",
-  gold: "#B8860B",
-  goldSoft: "#F4E4BC",
-  good: "#1E6B3A",
-  goodBg: "#E7F3EA",
-  bad: "#A3241A",
-  badBg: "#FBE8E5",
-  divider: "#E4D9C6",
+  bg: "var(--bg-main)",
+  ink: "var(--text-main)",
+  inkMuted: "var(--text-muted)",
+  maroon: "var(--nav-bg)",
+  maroonDeep: "var(--link-hover)",
+  onMaroon: "var(--text-onNav)",
+  gold: "var(--focus-ring)",
+  goldSoft: "var(--warning-bg)",
+  good: "var(--success)",
+  goodBg: "var(--success-bg)",
+  bad: "var(--error)",
+  badBg: "var(--error-bg)",
+  divider: "var(--border-color)",
 };
 
 // ══════════════════════════════════════════════
@@ -372,15 +372,15 @@ JD = floor(365.25×(Y+4716)) + floor(30.6001×(M+1)) + D + B − 1524.5`,
           className="text-center mb-8 rounded-3xl p-8 sm:p-10"
           style={{ background: `linear-gradient(135deg, ${COLOR.maroon}, ${COLOR.maroonDeep})` }}
         >
-          <p className="text-sm" style={{ color: "#F3D9A6" }}>వాజసనేయీ సంధ్యావందనం</p>
+          <p className="text-sm" style={{ color: "var(--link)" }}>వాజసనేయీ సంధ్యావందనం</p>
           <h1 className="text-3xl sm:text-5xl font-black mt-2 text-white">పంచాంగం లెక్కింపు</h1>
-          <p className="text-base sm:text-lg mt-2" style={{ color: "#F3D9A6" }}>
+          <p className="text-base sm:text-lg mt-2" style={{ color: "var(--link)" }}>
             కాగితం మీద మీరే లెక్కించండి — నిజమైన యాప్ ఫలితంతో సరిపోల్చండి
           </p>
         </header>
 
         {/* ── INPUT PANEL ── */}
-        <div className="rounded-2xl border p-5 sm:p-6 mb-8" style={{ background: "#ffffff", borderColor: COLOR.divider }}>
+        <div className="rounded-2xl border p-5 sm:p-6 mb-8" style={{ background: "var(--card-bg)", borderColor: COLOR.divider }}>
           <h2 className="font-bold text-lg mb-4" style={{ color: COLOR.maroon }}>🧮 మీ తేదీ & ప్రదేశం</h2>
 
           <button
@@ -468,9 +468,9 @@ JD = floor(365.25×(Y+4716)) + floor(30.6001×(M+1)) + D + B − 1524.5`,
                 </div>
                 {s.handLive && handResult && (
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide mb-1" style={{ color: "#92400e" }}>🟡 మీ చేతి-లెక్క (సరళీకృతం)</p>
+                    <p className="text-xs font-bold uppercase tracking-wide mb-1" style={{ color: "var(--warning)" }}>🟡 మీ చేతి-లెక్క (సరళీకృతం)</p>
                     <div className="text-xs sm:text-sm rounded-lg p-3"
-                      style={{ background: "#FEF3C7", color: "#92400e", border: "1px solid #D97706" }}>{s.handLive(handResult)}</div>
+                      style={{ background: "var(--warning-bg)", color: "var(--warning)", border: "1px solid var(--focus-ring)" }}>{s.handLive(handResult)}</div>
                   </div>
                 )}
                 {s.realLive && realResult && (
