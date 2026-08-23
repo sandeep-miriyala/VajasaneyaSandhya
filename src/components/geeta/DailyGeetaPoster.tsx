@@ -161,14 +161,15 @@ export default function DailyGeetaPoster() {
       </Box>
 
       {/* ── Poster (always shown — today's śloka never gets hidden) ── */}
-      <GeetaPoster
-        ref={posterRef}
-        scriptureTitle={data.title}
-        chapterLabel={`అధ్యాయము ${data.chapterNumber}`}
-        chapterName={data.chapterName}
-        sloka={data.sloka}
-      />
-
+<GeetaPoster
+  ref={posterRef}
+  scriptureTitle={data.title}
+  chapterLabel={`అధ్యాయము ${data.chapterNumber}`}
+  chapterName={data.chapterName}
+  sloka={data.sloka}
+  sideImageSrc="/icons/geeta.png"
+  sideImageAlt="ప్రార్థన చేస్తున్న బాలుడు"
+/>
       <Box sx={{ textAlign: "center", mt: 2.5, mb: 3 }}>
         <Button
           variant="contained"
