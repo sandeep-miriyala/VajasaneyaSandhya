@@ -330,7 +330,7 @@ export default function ImportantPersonsTab() {
             fontStyle: "italic",
           }}
         >
-          (టెస్టింగ్ వెర్షన్ — మరిన్ని మహానుభావులు త్వరలో చేర్చబడతారు)
+     
         </Typography>
       </Fade>
 
