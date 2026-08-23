@@ -32,4 +32,14 @@ test.describe("Developer unit-test module", () => {
     await expect(page.getByRole("link", { name: "యూనిట్ టెస్టులు" })).toBeVisible();
     await expect(page.getByRole("link", { name: "E2E స్వీయ పరీక్ష" })).toBeVisible();
   });
+
+  test("shows the offline setup action in the mobile menu", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const offlineButton = page.getByRole("button", { name: "ఈ యాప్‌ను ఆఫ్‌లైన్ కోసం సిద్ధం చేయండి" });
+    await expect(offlineButton).toBeVisible();
+    await expect(offlineButton).toContainText("ఆఫ్‌లైన్");
+  });
 });

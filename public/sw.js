@@ -17,6 +17,22 @@ const PRECACHE = [
   "/icons/logo-512x512.png",
 ];
 
+const APP_ROUTES = [
+  "/dashboard",
+  "/dailyposter",
+  "/pravarform",
+  "/practicetracker",
+  "/quiz",
+  "/kshetrasankalpa",
+  "/panchangamu",
+  "/panchangamguide",
+  "/panchangcalcaution",
+  "/satakam",
+  "/dedication",
+  "/offline",
+  "/unittests",
+];
+
 /* INSTALL — new version వస్తే immediately activate */
 self.addEventListener("install", (event) => {
   self.skipWaiting(); // wait చేయకుండా immediately activate
@@ -48,6 +64,26 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "CACHE_APP") return;
+
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await Promise.all(
+        [...PRECACHE, ...APP_ROUTES].map(async (url) => {
+          try {
+            await cache.add(url);
+          } catch {
+            // One unavailable route must not cancel offline setup.
+          }
+        })
+      );
+      event.source?.postMessage({ type: "APP_CACHED" });
+    })()
+  );
+});
+
 /* FETCH */
 self.addEventListener("fetch", (event) => {
   const req = event.request;
@@ -66,9 +102,6 @@ self.addEventListener("fetch", (event) => {
     url.hostname.includes("googleapis.com") ||
     url.hostname.includes("gstatic.com")
   ) return;
-
-  /* Skip Next.js internals */
-  if (url.pathname.startsWith("/_next/")) return;
 
   /* Audio always network */
   if (req.destination === "audio" || url.pathname.endsWith(".mp3")) {

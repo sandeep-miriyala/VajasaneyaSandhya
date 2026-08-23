@@ -21,6 +21,7 @@ import {
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 import { useThemeMode } from "@/components/ThemeModeContext";
+import OfflineModeButton from "@/components/OfflineModeButton";
 
 /* ─────────────────────────────────────────
    CONFIG
@@ -296,6 +297,8 @@ export default function NavBar() {
             <span>అభిప్రాయం</span>
           </a>
 
+          <OfflineModeButton compact />
+
         </div>
 
         {/* ── Mobile Hamburger ── */}
@@ -342,6 +345,7 @@ export default function NavBar() {
                 <MessageCircle size={18} />
                 అభిప్రాయం
               </a>
+              <OfflineModeButton compact />
             </div>
           )}
 
