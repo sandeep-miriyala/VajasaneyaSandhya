@@ -1,4 +1,3 @@
-/* ── TabsSection.tsx ── */
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -31,7 +30,7 @@ import type { AgentResult } from '@/lib/agents/usePanchangaAgent';
 
 /* ================= TYPES ================= */
 
-type TabName = 'home' | 'calendar' | 'library' | 'people';
+type TabName = 'home' | 'library' | 'people';
 type CalendarView = 'today' | 'traditional';
 type LibraryItem = 'audio' | 'videos' | 'books' | 'wallpapers' | 'posters';
 type PeopleView = 'yagnavalkya' | 'important';
@@ -43,8 +42,6 @@ type Props = {
 
 export const MOBILE_TAB_BAR_HEIGHT = 64;
 
-// Same tokens as StartSandhyavandanamButton — one accent across the page
-// instead of amber here / teal there.
 const TEAL_800 = '#0F4C43';
 const TEAL_900 = '#0B3A33';
 
@@ -52,14 +49,13 @@ const TEAL_900 = '#0B3A33';
 
 const TABS: { key: TabName; label: string; icon: React.ReactNode }[] = [
   { key: 'home', label: 'ఆరంభం', icon: <FiHome /> },
-  { key: 'calendar', label: 'పంచాంగం', icon: <FiCalendar /> },
   { key: 'library', label: 'గ్రంథాలయం', icon: <FiBookOpen /> },
   { key: 'people', label: 'గురువులు', icon: <FaUserTie /> },
 ];
 
 const LIBRARY_ITEMS: { key: LibraryItem; label: string; desc: string; icon: React.ReactNode }[] = [
   { key: 'audio', label: 'ఆడియో', desc: 'మంత్రాలు, శ్లోకాలు వినండి', icon: <FiMusic size={20} /> },
-  { key: 'videos', label: 'వీడియోలు', desc: ' వీడియోలు చూడండి', icon: <FiVideo size={20} /> },
+  { key: 'videos', label: 'వీడియోలు', desc: 'వీడియోలు చూడండి', icon: <FiVideo size={20} /> },
   { key: 'books', label: 'పుస్తకాలు', desc: 'డౌన్‌లోడ్ చేసుకోండి', icon: <FiBookOpen size={20} /> },
   { key: 'wallpapers', label: 'వాల్‌పేపర్లు', desc: 'ఫోన్ కోసం చిత్రాలు', icon: <FiImage size={20} /> },
   { key: 'posters', label: 'క్యాలెండర్ పోస్టర్లు', desc: 'నెలవారీ పోస్టర్లు డౌన్‌లోడ్', icon: <FiGrid size={20} /> },
@@ -142,11 +138,10 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
 
   return (
     <section
-      className="mt-8 px-4 max-w-4xl mx-auto pb-40 sm:pb-20"
+      className="mt-4 sm:mt-8 px-3 sm:px-4 max-w-4xl mx-auto pb-20 sm:pb-12"
       style={{ ['--tabbar-h' as string]: `${MOBILE_TAB_BAR_HEIGHT}px` }}
     >
-
-      {/* ================= DESKTOP / TABLET TABS ================= */}
+      {/* DESKTOP TABS */}
       <div className="hidden sm:flex justify-center border-b mb-8" style={{ borderColor: `${TEAL_800}33` }}>
         {TABS.map((tab) => {
           const active = activeTab === tab.key;
@@ -166,65 +161,24 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
         })}
       </div>
 
-      {/* ================= HOME ================= */}
+      {/* HOME TAB */}
       {activeTab === 'home' && <StartSandhyavandanamButton showLogo agent={agent} />}
 
-      {/* ================= CALENDAR ================= */}
-      {activeTab === 'calendar' && (
-        <div>
-          <div
-            className="flex justify-center gap-1 mb-6 rounded-full p-1 max-w-md mx-auto"
-            style={{ background: `${TEAL_800}12` }}
-          >
-            {([
-              { id: 'today', label: 'ఈరోజు' },
-              { id: 'traditional', label: 'పూర్తి పంచాంగం' },
-            ] as const).map((t) => {
-              const active = calendarView === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setCalendarView(t.id)}
-                  aria-pressed={active}
-                  className="flex-1 rounded-full px-3 py-1.5 text-sm font-semibold transition"
-                  style={
-                    active
-                      ? { background: '#fff', color: TEAL_900, boxShadow: '0 1px 2px rgba(0,0,0,0.08)' }
-                      : { color: `${TEAL_800}aa` }
-                  }
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="rounded-2xl border overflow-hidden" style={{ borderColor: `${TEAL_800}22` }}>
-            {calendarView === 'traditional'
-              ? <PanchangaCalendar location={location} />
-              : <SandhyaBanner agent={agent} />
-            }
-          </div>
-        </div>
-      )}
-
-      {/* ================= LIBRARY: menu → drill-down ================= */}
+      {/* LIBRARY TAB */}
       {activeTab === 'library' && (
-        <div className="bg-slate-50 p-6 rounded-xl shadow">
+        <div className="bg-slate-50 p-4 sm:p-6 rounded-xl shadow">
           {!activeLibraryItem ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
               {LIBRARY_ITEMS.map((item) => (
                 <button
                   key={item.key}
                   onClick={() => setLibraryItem(item.key)}
-                  className="flex flex-col items-center gap-2 rounded-xl bg-white border border-slate-200 p-4 text-center transition"
+                  className="flex flex-col items-center gap-1.5 sm:gap-2 rounded-xl bg-white border border-slate-200 p-3 sm:p-4 text-center transition"
                   style={{ borderColor: 'rgba(36,28,21,0.08)' }}
-                  onMouseEnter={(e) => { e.currentTarget.style.borderColor = TEAL_800; e.currentTarget.style.background = `${TEAL_800}08`; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(36,28,21,0.08)'; e.currentTarget.style.background = '#fff'; }}
                 >
                   <span style={{ color: TEAL_800 }}>{item.icon}</span>
-                  <span className="font-bold text-sm text-slate-800">{item.label}</span>
-                  <span className="text-xs text-slate-500">{item.desc}</span>
+                  <span className="font-bold text-xs sm:text-sm text-slate-800">{item.label}</span>
+                  <span className="text-[11px] sm:text-xs text-slate-500">{item.desc}</span>
                 </button>
               ))}
             </div>
@@ -232,7 +186,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
             <>
               <button
                 onClick={() => setLibraryItem(null)}
-                className="mb-4 flex items-center gap-1 text-sm font-semibold"
+                className="mb-3 sm:mb-4 flex items-center gap-1 text-sm font-semibold"
                 style={{ color: TEAL_800 }}
               >
                 <FiChevronLeft /> గ్రంథాలయం
@@ -245,29 +199,29 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
 
               {libraryItem === 'posters' && (
                 <>
-                  <div className="flex gap-4 justify-center mb-6">
+                  <div className="flex gap-3 justify-center mb-5">
                     <button
                       onClick={() => setShowSlideshow(true)}
-                      className="flex items-center gap-2 px-4 py-2 text-white rounded"
+                      className="flex items-center gap-2 px-3.5 py-2 text-sm text-white rounded font-medium"
                       style={{ background: TEAL_800 }}
                     >
-                      <PlayArrowIcon /> Slide Show
+                      <PlayArrowIcon fontSize="small" /> Slide Show
                     </button>
                     <button
                       onClick={downloadAllAsZip}
                       disabled={isZipping}
-                      className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded disabled:opacity-60"
+                      className="flex items-center gap-2 px-3.5 py-2 text-sm bg-green-600 text-white rounded font-medium disabled:opacity-60"
                     >
-                      <DownloadIcon /> {isZipping ? 'తయారవుతోంది...' : 'Download All'}
+                      <DownloadIcon fontSize="small" /> {isZipping ? 'తయారవుతోంది...' : 'Download All'}
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
                     {CALENDAR_IMAGES.map((img) => (
-                      <figure key={img.src} className="bg-white rounded shadow">
-                        <img src={img.src} alt={img.label} />
-                        <figcaption className="flex justify-between p-2 text-sm">
-                          {img.label}
+                      <figure key={img.src} className="bg-white rounded shadow overflow-hidden">
+                        <img src={img.src} alt={img.label} className="w-full h-auto" />
+                        <figcaption className="flex justify-between items-center p-2.5 text-xs sm:text-sm">
+                          <span>{img.label}</span>
                           <a href={img.src} download aria-label={`${img.label} డౌన్‌లోడ్`}>
                             <DownloadIcon fontSize="small" />
                           </a>
@@ -282,11 +236,11 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
         </div>
       )}
 
-      {/* ================= PEOPLE ================= */}
+      {/* PEOPLE TAB */}
       {activeTab === 'people' && (
         <div>
           <div
-            className="flex justify-center gap-1 mb-6 rounded-full p-1 max-w-md mx-auto"
+            className="flex justify-center gap-1 mb-5 rounded-full p-1 max-w-md mx-auto"
             style={{ background: `${TEAL_800}12` }}
           >
             {PEOPLE_VIEWS.map((v) => {
@@ -296,7 +250,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
                   key={v.key}
                   onClick={() => setPeopleView(v.key)}
                   aria-pressed={active}
-                  className="flex-1 rounded-full px-3 py-1.5 text-sm font-semibold transition"
+                  className="flex-1 rounded-full px-3 py-1.5 text-xs sm:text-sm font-semibold transition"
                   style={
                     active
                       ? { background: '#fff', color: TEAL_900, boxShadow: '0 1px 2px rgba(0,0,0,0.08)' }
@@ -313,19 +267,14 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
         </div>
       )}
 
-      {/* ================= MOBILE BOTTOM TABS =================
-          Portaled to document.body so no ancestor's overflow/transform can
-          ever demote this from `fixed` to `absolute` (a common mobile-Safari
-          gotcha) — this is what was causing the bar to shift between tabs.
-          Rendered once, unconditionally, outside the tab-content blocks,
-          so it never unmounts/remounts on tab switch either. ================= */}
+      {/* MOBILE FIXED BOTTOM NAVIGATION BAR */}
       {createPortal(
         <div
-          className="fixed bottom-0 left-0 right-0 bg-white border-t shadow sm:hidden z-50 flex items-center"
+          className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-md sm:hidden z-50 flex items-center"
           style={{
             height: MOBILE_TAB_BAR_HEIGHT,
             borderColor: `${TEAL_800}22`,
-            paddingBottom: 'env(safe-area-inset-bottom)',
+            paddingBottom: 'env(safe-area-inset-bottom, 0px)',
           }}
         >
           <div className="flex justify-around w-full">
@@ -335,12 +284,12 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className="flex flex-col items-center text-xs gap-0.5"
-                  style={{ color: active ? TEAL_800 : 'rgba(36,28,21,0.45)', fontWeight: active ? 700 : 500 }}
+                  className="flex flex-col items-center text-[11px] gap-0.5 py-1 px-3"
+                  style={{ color: active ? TEAL_800 : 'rgba(36,28,21,0.5)', fontWeight: active ? 700 : 500 }}
                   aria-label={tab.label}
                   aria-current={active ? 'page' : undefined}
                 >
-                  <div className="text-lg">{tab.icon}</div>
+                  <div className="text-base">{tab.icon}</div>
                   {tab.label}
                 </button>
               );
@@ -350,17 +299,17 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
         document.body
       )}
 
-      {/* ================= SLIDESHOW (posters) ================= */}
+      {/* SLIDESHOW MODAL */}
       {showSlideshow && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-90 z-[60] flex flex-col items-center justify-center"
+          className="fixed inset-0 bg-black/90 z-[60] flex flex-col items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="పంచాంగం స్లైడ్ షో"
         >
           <button
             onClick={() => setCurrentSlide((s) => (s - 1 + CALENDAR_IMAGES.length) % CALENDAR_IMAGES.length)}
-            className="absolute left-4 text-white"
+            className="absolute left-2 sm:left-4 text-white p-2"
             aria-label="మునుపటి"
           >
             <ChevronLeftIcon fontSize="large" />
@@ -369,9 +318,9 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
           <img
             src={CALENDAR_IMAGES[currentSlide].src}
             alt={CALENDAR_IMAGES[currentSlide].label}
-            className="max-h-[80vh] max-w-full mb-4"
+            className="max-h-[75vh] max-w-full object-contain mb-3"
           />
-          <p className="text-white text-sm mb-2">{CALENDAR_IMAGES[currentSlide].label}</p>
+          <p className="text-white text-xs sm:text-sm mb-3">{CALENDAR_IMAGES[currentSlide].label}</p>
 
           <div className="flex gap-6 text-white">
             <button onClick={() => setIsPlaying((p) => !p)} aria-label={isPlaying ? 'పాజ్' : 'ప్లే'}>
@@ -384,7 +333,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
 
           <button
             onClick={() => setCurrentSlide((s) => (s + 1) % CALENDAR_IMAGES.length)}
-            className="absolute right-4 text-white"
+            className="absolute right-2 sm:right-4 text-white p-2"
             aria-label="తరువాతి"
           >
             <ChevronRightIcon fontSize="large" />
