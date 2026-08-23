@@ -389,30 +389,30 @@ export default function PravarForm() {
       {/* ── HEADER ── */}
       <div
         className="rounded-3xl px-6 pt-6 pb-5 mb-4"
-        style={{ background: "linear-gradient(135deg,#4e342e,#6d4c41)" }}
+        style={{ background: "linear-gradient(135deg, var(--nav-bg), var(--link-hover))" }}
         role="banner"
       >
-        <p className="text-amber-300/80 text-xs font-medium mb-1">
+          <p className="text-[var(--link)] text-xs font-medium mb-1">
           శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః
         </p>
         <h1 className="text-white font-bold text-2xl">ప్రవర వివరాలు</h1>
-        <p className="text-amber-200/70 text-sm mt-1">
+        <p className="text-[var(--link)] text-sm mt-1">
           మీ గోత్రం &amp; ప్రవర తెలుసుకోండి
         </p>
 
         <div aria-live="polite" aria-atomic="true">
           {mode === "single" && hasResult && (
-            <div className="mt-3 flex items-center gap-2 bg-green-800/40 rounded-2xl px-3 py-2">
+            <div className="mt-3 flex items-center gap-2 bg-[var(--success-bg)] rounded-2xl px-3 py-2">
               <CheckCircleOutlined fontSize="small" className="text-green-300 flex-shrink-0" aria-hidden="true" />
-              <p className="text-green-200 text-sm font-medium">
+              <p className="text-[var(--success)] text-sm font-medium">
                 {agent.result.name} గారి వివరాలు సిద్ధంగా ఉన్నాయి
               </p>
             </div>
           )}
           {mode === "family" && successCount > 0 && (
-            <div className="mt-3 flex items-center gap-2 bg-green-800/40 rounded-2xl px-3 py-2">
+            <div className="mt-3 flex items-center gap-2 bg-[var(--success-bg)] rounded-2xl px-3 py-2">
               <CheckCircleOutlined fontSize="small" className="text-green-300 flex-shrink-0" aria-hidden="true" />
-              <p className="text-green-200 text-sm font-medium">
+              <p className="text-[var(--success)] text-sm font-medium">
                 {successCount} మంది వివరాలు సిద్ధంగా ఉన్నాయి
               </p>
             </div>
@@ -421,7 +421,7 @@ export default function PravarForm() {
       </div>
 
       {/* ── MODE TOGGLE ── */}
-      <div className="flex gap-1 mb-4 bg-amber-50 rounded-2xl p-1" role="radiogroup" aria-label="ఒకరు లేదా కుటుంబం ఎంచుకోండి">
+      <div className="flex gap-1 mb-4 bg-[var(--bg-subtle)] rounded-2xl p-1" role="radiogroup" aria-label="ఒకరు లేదా కుటుంబం ఎంచుకోండి">
         <button
           type="button"
           role="radio"
@@ -451,11 +451,11 @@ export default function PravarForm() {
       {/* ══════════════════ SINGLE MODE (unchanged) ══════════════════ */}
       {mode === "single" && (
         <>
-          <p className="text-center text-[#5d4037] text-sm leading-relaxed px-2 mb-4">
+          <p className="text-center text-[var(--text-muted)] text-sm leading-relaxed px-2 mb-4">
             ఈ పేజీలో మీ పేరు మరియు గోత్రం నమోదు చేయండి. గణము ఆటోమేటిక్‌గా వస్తుంది.{" "}
-            <strong className="text-[#3e2723]">&ldquo;ప్రవర వివరాలు చూపించు&rdquo;</strong>{" "}
+            <strong className="text-[var(--text-main)]">&ldquo;ప్రవర వివరాలు చూపించు&rdquo;</strong>{" "}
             క్లిక్ చేసి వివరాలు చూడండి.{" "}
-            మీ డేటా పూర్తిగా <strong className="text-[#3e2723]">మీ బ్రౌజర్‌లోనే</strong> భద్రపరచబడుతుంది — మా సర్వర్‌లో ఎక్కడా నిల్వ చేయబడదు.{" "}
+            మీ డేటా పూర్తిగా <strong className="text-[var(--text-main)]">మీ బ్రౌజర్‌లోనే</strong> భద్రపరచబడుతుంది — మా సర్వర్‌లో ఎక్కడా నిల్వ చేయబడదు.{" "}
             కాపీ, TXT డౌన్‌లోడ్, ఆడియో వినికిడి, WhatsApp షేర్ వంటి సౌకర్యాలు అందుబాటులో ఉన్నాయి.
           </p>
 

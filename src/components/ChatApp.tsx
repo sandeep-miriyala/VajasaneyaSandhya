@@ -233,7 +233,7 @@ export default function ChatApp() {
       <button
         onClick={() => setOpen(o => !o)}
         aria-label={open ? "Chat మూసివేయి" : "కుటుంబ chat తెరవండి"}
-        style={{ position:"fixed", bottom:"80px", right:"20px", zIndex:10001, width:"52px", height:"52px", borderRadius:"50%", background:"#4e342e", border:"none", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 4px 16px rgba(78,52,46,.45)", transition:"transform .15s" }}
+        style={{ position:"fixed", bottom:"80px", right:"20px", zIndex:10001, width:"52px", height:"52px", borderRadius:"50%", background:"var(--nav-bg)", border:"none", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 4px 16px var(--shadow)", transition:"transform .15s" }}
         onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.1)")}
         onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
       >
@@ -242,20 +242,20 @@ export default function ChatApp() {
           : <ChatOutlinedIcon  sx={{ color:"#fde68a", fontSize:22 }} />
         }
         {!open && (
-          <span style={{ position:"absolute", top:"5px", right:"5px", width:"11px", height:"11px", borderRadius:"50%", background: unread ? "#ef4444" : "#22c55e", border:"2px solid #fff", transition:"background .3s" }}/>
+          <span style={{ position:"absolute", top:"5px", right:"5px", width:"11px", height:"11px", borderRadius:"50%", background: unread ? "var(--error)" : "var(--success)", border:"2px solid var(--text-onNav)", transition:"background .3s" }}/>
         )}
       </button>
 
       {/* ── Popup ── */}
       {open && (
-        <div className="chat-popup" style={{ position:"fixed", bottom:"144px", right:"16px", zIndex:10000, width:"min(360px,calc(100vw - 24px))", height:"min(540px,calc(100vh - 164px))", borderRadius:"20px", overflow:"hidden", boxShadow:"0 12px 40px rgba(0,0,0,.22)", display:"flex", flexDirection:"column", background:"#fdf6ee" }}>
+        <div className="chat-popup" style={{ position:"fixed", bottom:"144px", right:"16px", zIndex:10000, width:"min(360px,calc(100vw - 24px))", height:"min(540px,calc(100vh - 164px))", borderRadius:"20px", overflow:"hidden", boxShadow:"0 12px 40px var(--shadow)", display:"flex", flexDirection:"column", background:"var(--card-bg)" }}>
 
           {/* ══ JOIN VIEW ══ */}
           {view === "join" && (
             <div style={{ flex:1, display:"flex", flexDirection:"column", overflowY:"auto" }}>
 
               {/* Header */}
-              <div style={{ background:"#3e2723", padding:"16px 16px 14px", flexShrink:0, display:"flex", alignItems:"center", gap:10 }}>
+              <div style={{ background:"var(--nav-bg)", padding:"16px 16px 14px", flexShrink:0, display:"flex", alignItems:"center", gap:10 }}>
                 <GroupsOutlinedIcon sx={{ color:"#fde68a", fontSize:24 }} />
                 <div>
                   <p style={{ color:"#fde68a", fontSize:"15px", fontWeight:500, margin:0 }}>వాజసనేయీ సంధ్యావందనం</p>

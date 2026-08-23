@@ -213,6 +213,11 @@
   .bg-slate-100,
   .bg-slate-200 { background-color: var(--bg-subtle) !important; }
 
+  [class~="bg-[#164E43]"],
+  [class~="bg-[#4e342e]"] { background-color: var(--nav-bg) !important; }
+  [class~="bg-[#A66A2C]"],
+  [class~="bg-[#f5ede7]"] { background-color: var(--warning-bg) !important; }
+
   .text-white { color: var(--text-onNav) !important; }
   .text-gray-400,
   .text-gray-500,
@@ -243,6 +248,10 @@
   .text-slate-700,
   .text-slate-800,
   .text-gray-700 { color: var(--text-main) !important; }
+  [class~="text-[#4e342e]"],
+  [class~="text-[#3e2723]"],
+  [class~="text-[#5d4037]"] { color: var(--text-main) !important; }
+  [class~="text-[#8d6e63]"] { color: var(--text-muted) !important; }
 
   .border-gray-100,
   .border-gray-200,
