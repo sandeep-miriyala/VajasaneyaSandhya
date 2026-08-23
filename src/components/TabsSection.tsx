@@ -43,8 +43,8 @@ type Props = {
 
 export const MOBILE_TAB_BAR_HEIGHT = 64;
 
-const TEAL_800 = '#0F4C43';
-const TEAL_900 = '#0B3A33';
+const TEAL_800 = 'var(--nav-bg)';
+const TEAL_900 = 'var(--link-hover)';
 
 /* ================= TABS CONFIG ================= */
 
@@ -252,7 +252,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
       style={{ ['--tabbar-h' as string]: `${MOBILE_TAB_BAR_HEIGHT}px` }}
     >
       {/* DESKTOP TABS */}
-      <div className="hidden sm:flex justify-center border-b mb-8" style={{ borderColor: `${TEAL_800}33` }}>
+      <div className="hidden sm:flex justify-center border-b mb-8" style={{ borderColor: "var(--border-color)" }}>
         {TABS.map((tab) => {
           const active = activeTab === tab.key;
           return (
@@ -261,7 +261,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
               onClick={() => setActiveTab(tab.key)}
               className="px-4 py-2 font-bold flex gap-2 items-center transition-colors border-b-2"
               style={{
-                color: active ? TEAL_800 : 'rgba(36,28,21,0.5)',
+                color: active ? TEAL_800 : 'var(--text-muted)',
                 borderColor: active ? TEAL_800 : 'transparent',
               }}
             >
@@ -284,7 +284,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
                   key={item.key}
                   onClick={() => setLibraryItem(item.key)}
                   className="flex flex-col items-center gap-1.5 sm:gap-2 rounded-xl bg-white border border-slate-200 p-3 sm:p-4 text-center transition"
-                  style={{ borderColor: 'rgba(36,28,21,0.08)' }}
+                  style={{ borderColor: 'var(--border-subtle)' }}
                 >
                   <span style={{ color: TEAL_800 }}>{item.icon}</span>
                   <span className="font-bold text-xs sm:text-sm text-slate-800">{item.label}</span>
@@ -366,7 +366,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
         <div>
           <div
             className="flex justify-center gap-1 mb-5 rounded-full p-1 max-w-md mx-auto"
-            style={{ background: `${TEAL_800}12` }}
+            style={{ background: "color-mix(in srgb, var(--nav-bg) 7%, transparent)" }}
           >
             {PEOPLE_VIEWS.map((v) => {
               const active = peopleView === v.key;
@@ -378,7 +378,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
                   className="flex-1 rounded-full px-3 py-1.5 text-xs sm:text-sm font-semibold transition"
                   style={
                     active
-                      ? { background: '#fff', color: TEAL_900, boxShadow: '0 1px 2px rgba(0,0,0,0.08)' }
+                      ? { background: 'var(--card-bg)', color: TEAL_900, boxShadow: '0 1px 2px var(--shadow)' }
                       : { color: `${TEAL_800}aa` }
                   }
                 >
@@ -410,7 +410,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   className="flex flex-col items-center text-[11px] gap-0.5 py-1 px-3"
-                  style={{ color: active ? TEAL_800 : 'rgba(36,28,21,0.5)', fontWeight: active ? 700 : 500 }}
+                  style={{ color: active ? TEAL_800 : 'var(--text-muted)', fontWeight: active ? 700 : 500 }}
                   aria-label={tab.label}
                   aria-current={active ? 'page' : undefined}
                 >

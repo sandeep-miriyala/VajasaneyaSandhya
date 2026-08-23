@@ -147,7 +147,8 @@ export default function HomePage() {
         <div className="grid gap-3 sm:grid-cols-2">
           <NextLink
             href="/dailyposter?type=geeta"
-            className="group relative overflow-hidden rounded-2xl border border-emerald-900/15 bg-[#164E43] p-4 text-white no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:shadow-md"
+            className="group relative overflow-hidden rounded-2xl border p-4 text-white no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:shadow-md"
+            style={{ background: "var(--nav-bg)", borderColor: "color-mix(in srgb, var(--text-onNav) 18%, transparent)" }}
             aria-label="నేటి గీత శ్లోకం పోస్టర్ తెరవండి"
           >
             <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
@@ -156,7 +157,7 @@ export default function HomePage() {
                 <MenuBookRoundedIcon />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-xs font-semibold text-emerald-100">నేటి శ్లోకం</span>
+                <span className="block text-xs font-semibold" style={{ color: "var(--link)" }}>నేటి శ్లోకం</span>
                 <span className="mt-0.5 block text-base font-extrabold">గీత పోస్టర్</span>
               </span>
               <ArrowForwardRoundedIcon className="transition-transform group-hover:translate-x-1" />
@@ -165,7 +166,8 @@ export default function HomePage() {
 
           <NextLink
             href="/dailyposter?type=panchanga"
-            className="group relative overflow-hidden rounded-2xl border border-amber-800/20 bg-[#A66A2C] p-4 text-white no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:shadow-md"
+            className="group relative overflow-hidden rounded-2xl border p-4 text-white no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:shadow-md"
+            style={{ background: "var(--focus-ring)", borderColor: "color-mix(in srgb, var(--nav-active-fg) 22%, transparent)" }}
             aria-label="పంచాంగం పోస్టర్ తెరవండి"
           >
             <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
@@ -174,7 +176,7 @@ export default function HomePage() {
                 <CalendarMonthRoundedIcon />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-xs font-semibold text-amber-100">నేటి పంచాంగం</span>
+                <span className="block text-xs font-semibold" style={{ color: "var(--nav-active-fg)" }}>నేటి పంచాంగం</span>
                 <span className="mt-0.5 block text-base font-extrabold">పంచాంగం పోస్టర్</span>
               </span>
               <ArrowForwardRoundedIcon className="transition-transform group-hover:translate-x-1" />
