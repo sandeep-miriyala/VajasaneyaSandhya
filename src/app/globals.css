@@ -189,9 +189,29 @@
 
   .bg-blue-600,
   .bg-indigo-700,
-  .bg-purple-700 {
+  .bg-purple-700,
+  .bg-blue-500,
+  .bg-purple-600 {
     background-color: var(--nav-bg) !important;
   }
+
+  .bg-green-50,
+  .bg-green-100 { background-color: var(--success-bg) !important; }
+  .bg-red-50,
+  .bg-red-100 { background-color: var(--error-bg) !important; }
+  .bg-amber-50,
+  .bg-amber-100,
+  .bg-orange-50,
+  .bg-orange-100,
+  .bg-yellow-100 { background-color: var(--warning-bg) !important; }
+
+  .bg-gray-900,
+  .bg-slate-800,
+  .bg-slate-900 { background-color: var(--nav-bg) !important; }
+  .bg-gray-200,
+  .bg-gray-300,
+  .bg-slate-100,
+  .bg-slate-200 { background-color: var(--bg-subtle) !important; }
 
   .text-white { color: var(--text-onNav) !important; }
   .text-gray-400,
@@ -204,11 +224,25 @@
   .text-blue-900,
   .text-indigo-700,
   .text-indigo-800,
-  .text-indigo-900 { color: var(--link) !important; }
+  .text-indigo-900,
+  .text-purple-700,
+  .text-purple-800 { color: var(--link) !important; }
+  .text-green-600,
+  .text-green-700,
+  .text-green-800 { color: var(--success) !important; }
+  .text-red-600,
+  .text-red-700,
+  .text-red-800 { color: var(--error) !important; }
   .text-yellow-500,
   .text-amber-500,
   .text-amber-600,
-  .text-amber-800 { color: var(--focus-ring) !important; }
+  .text-amber-800,
+  .text-orange-600,
+  .text-orange-800 { color: var(--focus-ring) !important; }
+  .text-slate-600,
+  .text-slate-700,
+  .text-slate-800,
+  .text-gray-700 { color: var(--text-main) !important; }
 
   .border-gray-100,
   .border-gray-200,

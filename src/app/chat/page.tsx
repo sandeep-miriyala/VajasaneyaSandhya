@@ -16,19 +16,19 @@ export default function ChatPage() {
   return (
     <div
       className="min-h-screen flex items-center justify-center"
-      style={{ background: "#fdf6ee" }}
+      style={{ background: "var(--bg-main)" }}
     >
       <div className="text-center px-4">
         
-        <h1 className="text-xl font-bold text-[#3e2723] mb-2">
+        <h1 className="text-xl font-bold text-[var(--text-main)] mb-2">
           వాజసనేయీ సంధ్యావందనం - చాట్ పేజీ  
         </h1>
-        <p className="text-sm text-[#8d6e63] mb-6">
+        <p className="text-sm text-[var(--text-muted)] mb-6">
           కుడి వైపు కింద chat icon click చేయండి.
         </p>
         <div
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
-          style={{ background: "#4e342e", color: "#fde68a" }}
+          style={{ background: "var(--nav-bg)", color: "var(--text-onNav)" }}
         >
           <span>→</span> కుడి వైపు కింద చూడండి.
         </div>

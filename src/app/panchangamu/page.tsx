@@ -83,7 +83,7 @@ export default function PanchangamuPage() {
           <Box
             sx={{
               textAlign: "center",
-              border: "1px solid #e0e0e0",
+              border: "1px solid var(--border-color)",
               borderRadius: 2,
               p: 3,
               my: 3,

@@ -159,7 +159,7 @@ const audioList: string[] = useMemo(() => {
 
         {/* MATCH COUNT */}
         {finalSearch && (
-          <Typography sx={{ color: matchCount > 0 ? "gray" : "red", px: 2 }}>
+          <Typography sx={{ color: matchCount > 0 ? "var(--text-muted)" : "var(--error)", px: 2 }}>
             {matchCount > 0
               ? `"${finalSearch}" సరిపోలికలు: ${matchCount}`
               : `""${finalSearch}" కోసం ఫలితం లేదు`}

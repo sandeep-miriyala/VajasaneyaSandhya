@@ -108,7 +108,7 @@ export default function Kshetra() {
     >
       <section
         style={{
-          background: "#fff7e6",
+          background: "var(--bg-main)",
           minHeight: "100vh",
           display: "flex",
           justifyContent: "center",
@@ -124,7 +124,7 @@ export default function Kshetra() {
             fontSize: "2.4rem",
             fontWeight: 900,
             textAlign: "center",
-            color: "#b71c1c",
+            color: "var(--highlight)",
             marginBottom: "1.5rem",
           }}
         >
@@ -139,13 +139,13 @@ export default function Kshetra() {
             zIndex: 40,
             padding: "1rem",
             backdropFilter: "blur(8px)",
-            background: "rgba(255,248,225,0.75)",
+            background: "color-mix(in srgb, var(--bg-main) 75%, transparent)",
             borderRadius: 12,
             marginBottom: "1rem",
             display: "flex",
             flexDirection: "column",
             gap: "0.8rem",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+            boxShadow: "0 4px 12px var(--shadow)",
           }}
         >
           {/* Search */}
@@ -158,7 +158,7 @@ export default function Kshetra() {
           >
             <FiSearch
               size={18}
-              style={{ position: "absolute", left: 10, color: "#b71c1c" }}
+              style={{ position: "absolute", left: 10, color: "var(--highlight)" }}
             />
             <input
               type="search"
