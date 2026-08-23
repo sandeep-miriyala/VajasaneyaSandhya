@@ -35,7 +35,7 @@ const PERSONS: Person[] = [
     title: "సూర్యోపాసకులు",
     quote: "నిత్యం సూర్యోపాసనయే నిజమైన ఆరాధన.",
     bio: "నిత్యం సూర్యోపాసన చేస్తూ, వేద సంప్రదాయాన్ని కాపాడుతూ, అనేకమందికి సంధ్యావందన, గాయత్రీ మంత్రోపదేశం చేసిన గురుతుల్యులు.",
-    image: "/icons/srikara.jpeg",
+    image: "/icons/srikaramu.jpeg",
   },
   {
     id: "kuchi-srihari",
