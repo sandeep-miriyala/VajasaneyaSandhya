@@ -806,7 +806,6 @@ function PanchangaPopup({dt,onClose,location}:{dt:Date;onClose:()=>void;location
               {isUgadi&&<div className="mt-2 inline-flex items-center gap-1 bg-yellow-400 rounded-full px-3 py-1"><span className="text-xs font-black text-yellow-900">🌸 ఉగాది!</span></div>}
             </div>
             <div className="flex gap-2 ml-2">
-              <button onClick={()=>downloadWhatsApp(dt,location)} aria-label="పంచాంగం షేర్ చేయండి" className="bg-white/20 hover:bg-white/30 rounded-full px-4 h-10 flex items-center justify-center text-white font-bold text-sm">పంచాంగం షేర్ చేయండి</button>
               <button onClick={onClose} className="bg-white/20 hover:bg-white/30 rounded-full w-10 h-10 flex items-center justify-center text-white font-bold text-lg">✕</button>
             </div>
           </div>
@@ -841,7 +840,7 @@ function PanchangaPopup({dt,onClose,location}:{dt:Date;onClose:()=>void;location
 // ══════════════════════════════════════════════
 // TODAY TAB
 // ══════════════════════════════════════════════
-function TodayView({location,onSelectDate}:{location:LocationProp;onSelectDate:(d:Date)=>void}){
+function TodayView({location}:{location:LocationProp}){
   const now=new Date(),p=calcForDate(now,location?.lat,location?.lng);
   const pancha=[
     {label:"తిథి",value:p.tithi,sub:p.tithiEnd,bg:"bg-amber-50 border-amber-200",lc:"text-amber-800",vc:"text-amber-900"},
@@ -927,10 +926,7 @@ function TodayView({location,onSelectDate}:{location:LocationProp;onSelectDate:(
         </div>
       </div>
       <div className="px-4 mt-5">
-        <button onClick={()=>downloadWhatsApp(now,location)} className="w-full bg-green-600 text-white font-black py-4 rounded-2xl text-base active:scale-95 transition-transform">పంచాంగం షేర్ చేయండి</button>
-      </div>
-      <div className="px-4 mt-3">
-        <button onClick={()=>onSelectDate(now)} className="w-full border-2 border-amber-400 text-amber-700 font-black py-3 rounded-2xl text-base active:scale-95 transition-transform">పూర్తి వివరాలు చూడండి →</button>
+        <button onClick={()=>downloadPoster(now,location)} className="w-full bg-gray-800 text-white font-black py-4 rounded-2xl text-base active:scale-95 transition-transform">పోస్టర్ డౌన్‌లోడ్</button>
       </div>
     </div>
   );
@@ -1025,7 +1021,7 @@ export default function PanchangaCalendar({location,agentMode=false}:{location?:
         <button onClick={()=>setTab("today")} className={`flex-1 py-3 text-base font-black transition-colors ${tab==="today"?"text-amber-700 border-b-2 border-amber-600":"text-gray-500"}`}>☀️ ఈరోజు</button>
         <button onClick={()=>setTab("cal")} className={`flex-1 py-3 text-base font-black transition-colors ${tab==="cal"?"text-amber-700 border-b-2 border-amber-600":"text-gray-500"}`}>📅 క్యాలెండర్</button>
       </div>
-      {tab==="today"&&<TodayView location={location??null} onSelectDate={(d)=>setSel(d)}/>}
+      {tab==="today"&&<TodayView location={location??null}/>}
       {tab==="cal"&&<CalendarView year={year} month={month} onSelect={(d)=>setSel(d)} selected={selected} location={location??null} onMonthChange={goMonth}/>}
       <div className="text-center text-xs text-gray-400 py-3 border-t border-gray-100">శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః  &nbsp;|&nbsp; * AI generated — DrikPanchang తో verify చేయండి</div>
       {selected&&<PanchangaPopup dt={selected} onClose={()=>setSel(null)} location={location??null}/>}
