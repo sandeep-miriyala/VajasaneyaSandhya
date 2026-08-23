@@ -5,6 +5,7 @@ import { Box, Button, Stack, Typography, IconButton } from "@mui/material";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
+import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
 import DailyGeetaPoster from "@/components/geeta/DailyGeetaPoster";
 import PanchangaCalendar from "@/components/PanchangaCard";
@@ -22,6 +23,11 @@ interface Props {
 
 export default function DailyPosterHub({ location }: Props) {
   const [choice, setChoice] = useState<Choice>(null);
+
+  const shareTodayPoster = () => {
+    const message = `నేటి పోస్టర్ చూడండి:\n${window.location.origin}/dailyposter`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+  };
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("type");
@@ -115,6 +121,23 @@ export default function DailyPosterHub({ location }: Props) {
           }}
         >
           పంచాంగం పోస్టర్
+        </Button>
+
+        <Button
+          size="large"
+          variant="text"
+          startIcon={<WhatsAppIcon />}
+          onClick={shareTodayPoster}
+          aria-label="నేటి పోస్టర్‌ను WhatsApp లో పంపండి"
+          sx={{
+            color: "#16803c",
+            fontWeight: 700,
+            textTransform: "none",
+            borderRadius: "12px",
+            "&:hover": { background: "rgba(37,211,102,0.08)" },
+          }}
+        >
+          నేటి పోస్టర్ WhatsApp లో పంపండి
         </Button>
       </Stack>
     </Box>

@@ -230,7 +230,7 @@ export function usePanchangaAgent(location: LocationProp): AgentResult {
     } catch (e) {
       setResult(prev => ({ ...prev, status: "error", error: String(e), lastRun: new Date() }));
     }
-  }, [location]);
+  }, [location?.lat, location?.lng, location?.city]);
 
   useEffect(() => {
     run();
