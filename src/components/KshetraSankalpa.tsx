@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { FiSearch, FiX, FiShare2 } from "react-icons/fi";
+import { YuktAIWrapper } from "@yuktishaalaa/yuktai";
 
 type Section = {
   key: string;
@@ -94,17 +95,28 @@ export default function Kshetra() {
   };
 
   return (
-    <section
-      style={{
-        background: "#fff7e6",
-        minHeight: "100vh",
-        display: "flex",
-        justifyContent: "center",
-        padding: "1.5rem",
-        fontFamily: "'Noto Serif Telugu', serif",
+    <YuktAIWrapper
+      position="right"
+      showRag={false}
+      showAgent={false}
+      config={{
+        enabled: true,
+        autoFix: true,
+        showPreferencePanel: true,
+        showAuditBadge: false,
       }}
-        data-testid="kshetra-sankalpa-form"
     >
+      <section
+        style={{
+          background: "#fff7e6",
+          minHeight: "100vh",
+          display: "flex",
+          justifyContent: "center",
+          padding: "1.5rem",
+          fontFamily: "'Noto Serif Telugu', serif",
+        }}
+          data-testid="kshetra-sankalpa-form"
+      >
       <div style={{ width: "100%", maxWidth: 900 }}>
         {/* ------------------ HEADER ------------------ */}
         <h1
@@ -200,7 +212,14 @@ export default function Kshetra() {
         </div>
 
         {/* ------------------ CONTENT LIST ------------------ */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gap: "1.2rem",
+            alignItems: "start",
+          }}
+        >
           {displayedSections.length === 0 ? (
             <p
               style={{
@@ -276,7 +295,8 @@ export default function Kshetra() {
           </button>
         )}
       </div>
-    </section>
+      </section>
+    </YuktAIWrapper>
   );
 }
 // Note: The SECTIONS data remains unchanged and is not included here for brevity.

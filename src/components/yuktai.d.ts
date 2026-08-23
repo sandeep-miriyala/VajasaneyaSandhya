@@ -18,6 +18,8 @@ declare module "@yuktishaalaa/yuktai" {
     reduceMotion?: boolean;
     autoFix?: boolean;
     fontSizeMultiplier?: number;
+    showPreferencePanel?: boolean;
+    showAuditBadge?: boolean;
   }
 
   export interface A11yReport {
