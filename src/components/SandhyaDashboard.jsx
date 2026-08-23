@@ -64,7 +64,7 @@ function scheduleNotif(label,timeStr,minutesBefore) {
 function SunCard({ sunTimes, location, onLocate, loading }) {
   return (
     <div className="rounded-3xl overflow-hidden shadow-xl"
-      style={{ background:"linear-gradient(135deg,#1a0533 0%,#3d1c6e 40%,#c2410c 100%)" }}>
+      style={{ background:"linear-gradient(135deg, var(--nav-bg) 0%, var(--link) 40%, var(--focus-ring) 100%)" }}>
       <div className="px-6 pt-6 pb-4">
         <div className="flex items-center justify-between mb-4">
           <div>
@@ -157,9 +157,9 @@ function HeatmapCard({ log }) {
   const days=getLast84Days(), weeks=[];
   for(let i=0;i<days.length;i+=7) weeks.push(days.slice(i,i+7));
   const getColor=d=>{
-    const entry=log[toKey(d)]; if(!entry) return "#f3f4f6";
+    const entry=log[toKey(d)]; if(!entry) return "var(--bg-subtle)";
     const count=Object.values(entry).filter(Boolean).length;
-    return count>=3?"#16a34a":count===2?"#4ade80":count===1?"#bbf7d0":"#f3f4f6";
+    return count>=3?"var(--success)":count===2?"color-mix(in srgb, var(--success) 70%, var(--success-bg))":count===1?"color-mix(in srgb, var(--success) 35%, var(--success-bg))":"var(--bg-subtle)";
   };
   const t=toKey(today());
   return (

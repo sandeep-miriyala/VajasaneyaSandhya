@@ -10,10 +10,10 @@ import React, { useEffect, useState } from "react";
 import type { AgentResult } from "@/lib/agents/usePanchangaAgent";
 
 const SPECIAL_DAY_CONFIG = {
-  ekadasi:  { bg: "#1b5e20", accent: "#a5d6a7", label: "ఏకాదశి",  sub: "ఉపవాసం & విష్ణు పూజ శుభకరం" },
-  pournami: { bg: "#0d47a1", accent: "#90caf9", label: "పౌర్ణమి", sub: "చంద్రుడు పూర్ణంగా ఉన్నాడు" },
-  amavasya: { bg: "#212121", accent: "#9e9e9e", label: "అమావాస్య", sub: "పితృ తర్పణానికి శుభదినం" },
-  ugadi:    { bg: "#e65100", accent: "#ffcc80", label: "ఉగాది!",   sub: "తెలుగు నూతన సంవత్సర శుభాకాంక్షలు" },
+  ekadasi:  { bg: "var(--success-bg)", accent: "var(--success)", label: "ఏకాదశి",  sub: "ఉపవాసం & విష్ణు పూజ శుభకరం" },
+  pournami: { bg: "var(--link)", accent: "var(--text-onNav)", label: "పౌర్ణమి", sub: "చంద్రుడు పూర్ణంగా ఉన్నాడు" },
+  amavasya: { bg: "var(--nav-bg)", accent: "var(--text-muted)", label: "అమావాస్య", sub: "పితృ తర్పణానికి శుభదినం" },
+  ugadi:    { bg: "var(--focus-ring)", accent: "var(--nav-active-fg)", label: "ఉగాది!",   sub: "తెలుగు నూతన సంవత్సర శుభాకాంక్షలు" },
 };
 
 function Row({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -38,7 +38,7 @@ function Section({ title }: { title: string }) {
 
 function MinutesLeft({ minutes }: { minutes: number }) {
   return (
-    <span className="font-mono font-black text-lg" style={{ color: minutes <= 10 ? "#ffb74d" : "#ffffff" }}>
+    <span className="font-mono font-black text-lg" style={{ color: minutes <= 10 ? "var(--warning)" : "var(--text-onNav)" }}>
       {minutes}
     </span>
   );
@@ -56,7 +56,7 @@ export default function SandhyaBanner({ agent }: { agent: AgentResult }) {
 
   if (agent.status === "loading") {
     return (
-      <div className="w-full animate-pulse bg-[#3e2723] px-4 py-3 rounded-2xl" aria-hidden="true">
+      <div className="w-full animate-pulse bg-[var(--nav-bg)] px-4 py-3 rounded-2xl" aria-hidden="true">
         <div className="h-3 bg-white/10 rounded w-48 mb-2" />
         <div className="h-2.5 bg-white/10 rounded w-64" />
       </div>
@@ -100,7 +100,7 @@ export default function SandhyaBanner({ agent }: { agent: AgentResult }) {
       {/* Sandhya active banner */}
       {agent.displayMode === "sandhya_active" && (
         <div className="w-full px-4 py-2.5 flex items-center gap-3"
-          style={{ background: "linear-gradient(135deg,#4e342e,#6d4c41)" }}>
+          style={{ background: "linear-gradient(135deg, var(--nav-bg), var(--link-hover))" }}>
           <div className="flex-1 min-w-0">
             <div className="flex items-baseline gap-2">
               <span className="text-white font-bold text-sm">{agent.label} సంధ్యావందనం</span>
@@ -120,7 +120,7 @@ export default function SandhyaBanner({ agent }: { agent: AgentResult }) {
       {/* Waiting mode */}
       {(agent.displayMode === "waiting" || agent.displayMode === "countdown") && (
         <div className="w-full px-4 py-2 flex items-center gap-3"
-          style={{ background: "#3e2723" }}>
+          style={{ background: "var(--nav-bg)" }}>
           <div className="flex-1 min-w-0">
             <div className="text-amber-200/80 text-xs">{agent.tithi} · {agent.vara} · {agent.nakshatra}</div>
             <div className="text-amber-200/50 text-xs mt-0.5">{agent.nextWindow}</div>
@@ -132,7 +132,7 @@ export default function SandhyaBanner({ agent }: { agent: AgentResult }) {
       )}
 
       {/* ── HEADER ── */}
-      <div className="px-4 pt-4 pb-3" style={{ background: "#4e342e" }}>
+      <div className="px-4 pt-4 pb-3" style={{ background: "var(--nav-bg)" }}>
         <p className="text-amber-300/70 text-xs mb-0.5">శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః</p>
         <div className="flex items-start justify-between">
           <div>
