@@ -3,6 +3,7 @@
 import React, { forwardRef } from "react";
 import { Box, Typography } from "@mui/material";
 import type { GeetaSloka } from "@/types/geeta";
+
 const PALETTE = {
   bg: "#F3ECDD",
   card: "#FFFDF8",
@@ -20,22 +21,34 @@ const TELUGU_FONT = "'Dhurgathi', serif";
 
 interface Props {
   scriptureTitle: string;
-  chapterLabel: string;
+  chapterLabel: string; // e.g. "ప్రథమాధ్యాయః" — used with sloka number in the compact header
   chapterName?: string;
   author?: string;
   sloka: GeetaSloka;
-  /**
-   * Fixed pixel width for html2canvas capture (poster download / ZIP / PDF).
-   * When omitted, the poster is fully responsive (100% of its container) —
-   * used for normal on-screen display so it never overflows a mobile
-   * viewport.
-   */
   fixedWidth?: number;
+  /**
+   * Small maharishi portrait/icon shown above the title. Point this at a
+   * real asset in /public (e.g. "/maharshi-icon.png"). If omitted, no
+   * image renders — the header still looks correct without one.
+   */
+  maharshiImageSrc?: string;
 }
 
 const GeetaPoster = forwardRef<HTMLDivElement, Props>(
-  ({ scriptureTitle, chapterLabel, chapterName, author, sloka, fixedWidth }, ref) => {
-    const textLines = sloka.text.split("\n").filter(Boolean);
+  (
+    { scriptureTitle, chapterLabel, chapterName, author, sloka, fixedWidth, maharshiImageSrc },
+    ref
+  ) => {
+    // Joined into one continuous line with a middle-dot separator between
+    // pādas, instead of stacking each pāda on its own line. Still allows
+    // natural word-wrap on narrow widths — a literal unbroken single line
+    // would overflow on mobile-width posters.
+    const shlokaLine = sloka.text
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .join("  ·  ");
+
     const hasBhavam = Boolean(sloka.bhavam?.trim());
     const hasExplanation = Boolean(sloka.explanation?.trim());
 
@@ -80,7 +93,27 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
               textAlign: "center",
             }}
           >
-            {/* Header block */}
+            {/* Small maharishi image, if provided */}
+            {maharshiImageSrc && (
+              <Box
+                component="img"
+                src={maharshiImageSrc}
+                alt=""
+                aria-hidden="true"
+                sx={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: "50%",
+                  objectFit: "cover",
+                  border: `1.5px solid ${PALETTE.goldSoft}`,
+                  mx: "auto",
+                  mb: 1.25,
+                  display: "block",
+                }}
+              />
+            )}
+
+            {/* Header — scripture title, then "chapterLabel śloka N" combined */}
             <Typography
               sx={{
                 fontFamily: TELUGU_FONT,
@@ -100,11 +133,12 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
                 fontFamily: TELUGU_FONT,
                 fontWeight: 700,
                 color: PALETTE.gold,
-                fontSize: { xs: "0.85rem", sm: "0.95rem" },
+                fontSize: { xs: "0.9rem", sm: "1rem" },
                 letterSpacing: "0.02em",
+                mb: chapterName ? 0.25 : 0,
               }}
             >
-              {chapterLabel}
+              {chapterLabel} శ్లోకం {sloka.number}
             </Typography>
 
             {chapterName && (
@@ -113,7 +147,6 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
                   fontFamily: TELUGU_FONT,
                   color: PALETTE.textSoft,
                   fontSize: { xs: "0.78rem", sm: "0.88rem" },
-                  mt: 0.25,
                   overflowWrap: "break-word",
                 }}
               >
@@ -121,7 +154,7 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
               </Typography>
             )}
 
-            {/* Divider with center ornament */}
+            {/* Divider ornament */}
             <Box
               sx={{
                 display: "flex",
@@ -144,116 +177,66 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
               <Box sx={{ flex: 1, height: "1px", bgcolor: PALETTE.divider, maxWidth: 90 }} />
             </Box>
 
-            {/* Shloka number badge */}
-            <Box
+            {/* ═══ ŚLOKA — one continuous line ═══ */}
+            <Typography
               sx={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 0.75,
-                bgcolor: "rgba(166,106,44,0.08)",
-                border: `1px solid ${PALETTE.goldSoft}`,
-                borderRadius: "999px",
-                px: 2,
-                py: 0.5,
-                mb: { xs: 2, sm: 2.5 },
+                fontFamily: TELUGU_FONT,
+                fontWeight: 600,
+                color: PALETTE.text,
+                fontSize: { xs: "1rem", sm: "1.15rem" },
+                lineHeight: { xs: 1.85, sm: 2 },
+                overflowWrap: "break-word",
+                wordBreak: "break-word",
+                mb: hasBhavam || hasExplanation ? 2.5 : 0.5,
               }}
             >
-              <Typography
-                sx={{
-                  fontFamily: TELUGU_FONT,
-                  fontWeight: 700,
-                  color: PALETTE.gold,
-                  fontSize: { xs: "0.82rem", sm: "0.9rem" },
-                }}
-              >
-                శ్లోకం {sloka.number}
-              </Typography>
-            </Box>
+              {shlokaLine}
+            </Typography>
 
-            {/* Verse text — the visual centerpiece */}
-            <Box sx={{ mb: hasBhavam || hasExplanation ? 2.75 : 0.5 }}>
-              {textLines.map((line, i) => (
-                <Typography
-                  key={i}
-                  sx={{
-                    fontFamily: TELUGU_FONT,
-                    fontWeight: 500,
-                    color: PALETTE.text,
-                    fontSize: { xs: "1rem", sm: "1.15rem" },
-                    lineHeight: { xs: 1.85, sm: 2 },
-                    overflowWrap: "break-word",
-                    wordBreak: "break-word",
-                  }}
-                >
-                  {line}
-                </Typography>
-              ))}
-            </Box>
-
+            {/* ═══ BHĀVAM — inline "భావము:" prefix, own paragraph ═══ */}
             {(hasBhavam || hasExplanation) && (
-              <Box
-                sx={{
-                  textAlign: "left",
-                  bgcolor: "rgba(22,78,67,0.035)",
-                  borderRadius: "12px",
-                  border: `1px solid ${PALETTE.divider}`,
-                  p: { xs: 1.75, sm: 2.25 },
-                }}
-              >
+              <Box sx={{ textAlign: "left" }}>
                 {hasBhavam && (
-                  <Box sx={{ mb: hasExplanation ? 1.75 : 0 }}>
-                    <Typography
-                      sx={{
-                        fontWeight: 700,
-                        color: PALETTE.gold,
-                        fontSize: "0.78rem",
-                        letterSpacing: "0.03em",
-                        mb: 0.5,
-                      }}
+                  <Typography
+                    sx={{
+                      fontFamily: TELUGU_FONT,
+                      color: PALETTE.text,
+                      fontSize: { xs: "0.9rem", sm: "0.98rem" },
+                      lineHeight: { xs: 1.75, sm: 1.85 },
+                      overflowWrap: "break-word",
+                      wordBreak: "break-word",
+                      mb: hasExplanation ? 1.5 : 0,
+                    }}
+                  >
+                    <Box
+                      component="span"
+                      sx={{ fontWeight: 700, color: PALETTE.gold }}
                     >
-                      భావము
-                    </Typography>
-                    <Typography
-                      sx={{
-                        fontFamily: TELUGU_FONT,
-                        color: PALETTE.text,
-                        fontSize: { xs: "0.86rem", sm: "0.94rem" },
-                        lineHeight: { xs: 1.7, sm: 1.8 },
-                        overflowWrap: "break-word",
-                        wordBreak: "break-word",
-                      }}
-                    >
-                      {sloka.bhavam}
-                    </Typography>
-                  </Box>
+                      భావము:{" "}
+                    </Box>
+                    {sloka.bhavam}
+                  </Typography>
                 )}
 
                 {hasExplanation && (
-                  <Box>
-                    <Typography
-                      sx={{
-                        fontWeight: 700,
-                        color: PALETTE.gold,
-                        fontSize: "0.78rem",
-                        letterSpacing: "0.03em",
-                        mb: 0.5,
-                      }}
+                  <Typography
+                    sx={{
+                      fontFamily: TELUGU_FONT,
+                      color: PALETTE.text,
+                      fontSize: { xs: "0.9rem", sm: "0.98rem" },
+                      lineHeight: { xs: 1.75, sm: 1.85 },
+                      overflowWrap: "break-word",
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    <Box
+                      component="span"
+                      sx={{ fontWeight: 700, color: PALETTE.gold }}
                     >
-                      వివరణ
-                    </Typography>
-                    <Typography
-                      sx={{
-                        fontFamily: TELUGU_FONT,
-                        color: PALETTE.text,
-                        fontSize: { xs: "0.86rem", sm: "0.94rem" },
-                        lineHeight: { xs: 1.7, sm: 1.8 },
-                        overflowWrap: "break-word",
-                        wordBreak: "break-word",
-                      }}
-                    >
-                      {sloka.explanation}
-                    </Typography>
-                  </Box>
+                      వివరణ:{" "}
+                    </Box>
+                    {sloka.explanation}
+                  </Typography>
                 )}
               </Box>
             )}
