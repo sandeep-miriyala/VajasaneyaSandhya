@@ -806,8 +806,7 @@ function PanchangaPopup({dt,onClose,location}:{dt:Date;onClose:()=>void;location
               {isUgadi&&<div className="mt-2 inline-flex items-center gap-1 bg-yellow-400 rounded-full px-3 py-1"><span className="text-xs font-black text-yellow-900">🌸 ఉగాది!</span></div>}
             </div>
             <div className="flex gap-2 ml-2">
-              <button onClick={()=>downloadWhatsApp(dt,location)} className="bg-white/20 hover:bg-white/30 rounded-full w-10 h-10 flex items-center justify-center text-white font-bold">💬</button>
-              <button onClick={()=>downloadPoster(dt,location)} className="bg-white/20 hover:bg-white/30 rounded-full w-10 h-10 flex items-center justify-center text-white font-bold">🖼️</button>
+              <button onClick={()=>downloadWhatsApp(dt,location)} aria-label="పంచాంగం షేర్ చేయండి" className="bg-white/20 hover:bg-white/30 rounded-full px-4 h-10 flex items-center justify-center text-white font-bold text-sm">పంచాంగం షేర్ చేయండి</button>
               <button onClick={onClose} className="bg-white/20 hover:bg-white/30 rounded-full w-10 h-10 flex items-center justify-center text-white font-bold text-lg">✕</button>
             </div>
           </div>
@@ -927,9 +926,8 @@ function TodayView({location,onSelectDate}:{location:LocationProp;onSelectDate:(
           ))}
         </div>
       </div>
-      <div className="flex gap-3 px-4 mt-5">
-        <button onClick={()=>downloadWhatsApp(now,location)} className="flex-1 bg-green-600 text-white font-black py-4 rounded-2xl text-base active:scale-95 transition-transform">💬 WhatsApp పంపండి</button>
-        <button onClick={()=>downloadPoster(now,location)} className="flex-1 bg-gray-800 text-white font-black py-4 rounded-2xl text-base active:scale-95 transition-transform">🖼️ పోస్టర్</button>
+      <div className="px-4 mt-5">
+        <button onClick={()=>downloadWhatsApp(now,location)} className="w-full bg-green-600 text-white font-black py-4 rounded-2xl text-base active:scale-95 transition-transform">పంచాంగం షేర్ చేయండి</button>
       </div>
       <div className="px-4 mt-3">
         <button onClick={()=>onSelectDate(now)} className="w-full border-2 border-amber-400 text-amber-700 font-black py-3 rounded-2xl text-base active:scale-95 transition-transform">పూర్తి వివరాలు చూడండి →</button>
