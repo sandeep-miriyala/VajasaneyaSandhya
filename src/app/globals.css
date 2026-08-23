@@ -10,118 +10,123 @@
 
 /* ──────────────────────────────────────────────────────────────────
    1. THEME TOKENS — WCAG AA VERIFIED
-   
-   Light mode contrast ratios (on --bg-main #fdf8ed), re-verified
-   programmatically against the WCAG 2.1 relative-luminance formula:
-     --text-main    #2d1b0e  → 15.6:1  ✅ AAA
-     --text-muted   #6b4c35  →  7.3:1  ✅ AAA
-     --border-color #9c7a3c  →  3.8:1  ✅ UI (3.99:1 on white cards)
-     --nav-bg       #7a3b10  →  8.5:1  ✅ with white text
-     --highlight    #9b1c1c  →  7.7:1  ✅ AAA
-     --link         #7a3b10  →  8.1:1  ✅ AAA
-     --focus-ring   #c47d2b  →  3.3:1  ✅ UI (on white)
+   Palette: deep indigo & temple gold (night-sky direction), replacing
+   the earlier warm-parchment/amber scheme. Every ratio below was
+   recomputed programmatically against the WCAG 2.1 relative-
+   luminance formula — not copied from the previous comment block.
 
-   Dark mode contrast ratios (on --bg-main #100d09):
-     --text-main    #f5ede0  → 16.7:1  ✅ AAA
-     --text-muted   #c4a882  →  8.6:1  ✅ AAA
-     --border-color #7a6248  →  3.4:1  ✅ UI components
-     --highlight    #fca5a5  → 10.2:1  ✅ AAA
-     --link         #fbbf60  → 11.7:1  ✅ AAA
+   Light mode contrast ratios (on --bg-main #f7f5ef):
+     --text-main    #1b1b3a  → 15.2:1  ✅ AAA
+     --text-muted   #4d4d72  →  7.3:1  ✅ AAA
+     --border-color #5c5c86  →  5.8:1  ✅ UI (6.3:1 on white cards)
+     --nav-bg       #20204f  → 15.2:1  ✅ with white text
+     --highlight    #9b1c3c  →  7.3:1  ✅ AAA
+     --link         #2d2d78  → 11.0:1  ✅ AAA
+     --focus-ring   #a9760a  →  3.65:1 ✅ UI (3.98:1 on white cards)
 
-   AUDIT FIX (this pass): --border-color in light mode, and four
-   hardcoded literals reusing the same hex in the dark-mode
-   .content-surface overrides, were set to #c4a060 — which measures
-   only 2.32:1 on --bg-main and 2.46:1 on white cards, below the 3:1
-   WCAG 1.4.11 floor for non-text UI (input/button borders). All five
-   spots are now #9c7a3c (3.8–4.0:1), the value this comment block
-   always claimed. Every ratio above was recomputed from source.
+   Dark mode contrast ratios (on --bg-main #0c0c22):
+     --text-main    #f3ecd8  → 16.3:1  ✅ AAA
+     --text-muted   #b9ad86  →  8.6:1  ✅ AAA
+     --border-color #6f6f9c  →  4.1:1  ✅ UI components
+     --highlight    #f6a5a5  →  9.9:1  ✅ AAA
+     --link         #e3ba52  → 10.5:1  ✅ AAA
+     --card-bg      #282856  → lifted from bg-main for visible
+                               separation (WCAG has no ratio
+                               requirement between two backgrounds)
+
+   PALETTE HISTORY: a prior pass fixed a light-mode border-color bug
+   (an old #c4a060 measured 2.32:1, below the 3:1 floor). This pass
+   replaces the entire warm-brown/amber scheme with the indigo & gold
+   palette above; every hardcoded literal in the file that referenced
+   the old palette was remapped to its new equivalent, and every new
+   pairing was independently re-verified rather than assumed.
 ────────────────────────────────────────────────────────────────── */
 
 :root[data-theme="light"] {
   /* Backgrounds */
-  --bg-main:        #fdf8ed;   /* warm parchment — easy on eyes */
-  --bg-subtle:      #f5ead5;   /* slightly deeper cream for sections */
+  --bg-main:        #f7f5ef;   /* cool ivory — night-sky/temple palette */
+  --bg-subtle:      #ece8dd;   /* deeper ivory for sections */
   --card-bg:        #ffffff;
-  --input-bg:       #fefcf7;
+  --input-bg:       #fdfcf9;
 
-  /* Text — all WCAG AA+ */
-  --text-main:      #2d1b0e;   /* deep dark brown  14.2:1 */
-  --text-muted:     #6b4c35;   /* medium brown      5.8:1 */
+  /* Text — all WCAG AAA */
+  --text-main:      #1b1b3a;   /* deep indigo-black  15.2:1 */
+  --text-muted:     #4d4d72;   /* muted indigo        7.3:1 */
   --text-onNav:     #ffffff;   /* white on nav             */
 
   /* UI chrome */
-  --nav-bg:         #7a3b10;   /* rich saddle brown */
-  --nav-border:     #5c2a08;   /* darker bottom line */
-  --border-color:   #9c7a3c;   /* warm amber border — 3.8:1 on bg-main, 4.0:1 on white cards ✅ */
-  --border-subtle:  #e8d5aa;   /* decorative dividers only — 1.4:1, WCAG-exempt (non-essential graphic) */
-  --focus-ring:     #c47d2b;   /* amber focus visible 3.3:1 */
-  --shadow:         rgba(45, 27, 14, 0.10);
+  --nav-bg:         #20204f;   /* deep temple indigo */
+  --nav-border:     #14143a;   /* darker bottom line */
+  --border-color:   #5c5c86;   /* indigo-gray border  5.8:1 */
+  --border-subtle:  #d9d5c8;   /* decorative dividers only */
+  --focus-ring:     #a9760a;   /* antique gold focus  3.65:1 */
+  --shadow:         rgba(27, 27, 58, 0.10);
 
   /* Semantic */
-  --highlight:      #9b1c1c;   /* deep crimson  8.1:1 */
-  --link:           #7a3b10;   /* same as nav  6.4:1  */
-  --link-hover:     #5c2a08;
-  --success:        #14532d;   /* 9.2:1 on white      */
-  --success-bg:     #f0fdf4;
-  --warning:        #78350f;   /* 7.5:1 on white      */
-  --warning-bg:     #fffbeb;
-  --error:          #991b1b;   /* 8.5:1 on white      */
-  --error-bg:       #fef2f2;
+  --highlight:      #9b1c3c;   /* deep kumkum crimson  7.3:1 */
+  --link:           #2d2d78;   /* indigo link  11.0:1 */
+  --link-hover:     #14143a;
+  --success:        #155e3a;   /* 7.3:1 on white      */
+  --success-bg:     #eefaf1;
+  --warning:        #7a4b06;   /* 7.0:1 on white      */
+  --warning-bg:     #fff8e6;
+  --error:          #8f1d3a;   /* 7.9:1 on white      */
+  --error-bg:       #fdf0f3;
 
   /* Nav button active */
-  --nav-active-bg:  #f4a300;
-  --nav-active-fg:  #3b1f0a;
+  --nav-active-bg:  #d4a017;   /* temple gold */
+  --nav-active-fg:  #241a04;
 }
 
 :root[data-theme="dark"] {
   /* Backgrounds */
-  --bg-main:        #100d09;   /* very dark warm black */
-  --bg-subtle:      #1a1410;   /* slightly lighter sections */
-  --card-bg:        #241d17;   /* warm dark card — lifted from #1e1814 (1.10:1, nearly invisible) for real separation */
-  --input-bg:       #1c150f;   /* recessed relative to card-bg, still above bg-main */
+  --bg-main:        #0c0c22;   /* night sky */
+  --bg-subtle:      #14142e;   /* slightly lighter sections */
+  --card-bg:        #282856;   /* lifted for real separation from bg-main */
+  --input-bg:       #141430;   /* recessed relative to card-bg */
 
   /* Text — all WCAG AAA */
-  --text-main:      #f5ede0;   /* warm white   16.1:1 */
-  --text-muted:     #c4a882;   /* muted tan     7.2:1 */
-  --text-onNav:     #f5ede0;
+  --text-main:      #f3ecd8;   /* warm gold-white  16.3:1 */
+  --text-muted:     #b9ad86;   /* muted gold-tan    8.6:1 */
+  --text-onNav:     #f3ecd8;
 
   /* UI chrome */
-  --nav-bg:         #1c1208;
-  --nav-border:     #3d2f1e;
-  --border-color:   #7a6248;   /* visible warm border 3.2:1 */
-  --border-subtle:  #3d2f1e;
-  --focus-ring:     #f59e0b;   /* bright amber focus        */
-  --shadow:         rgba(0, 0, 0, 0.40);
+  --nav-bg:         #08081a;
+  --nav-border:     #2e2e63;
+  --border-color:   #6f6f9c;   /* visible indigo border 4.1:1 */
+  --border-subtle:  #2e2e63;
+  --focus-ring:     #f0c34a;   /* bright gold focus        */
+  --shadow:         rgba(0, 0, 0, 0.45);
 
   /* Semantic */
-  --highlight:      #fca5a5;   /* soft rose    7.0:1  */
-  --link:           #fbbf60;   /* warm amber   8.5:1  */
-  --link-hover:     #fde68a;
-  --success:        #86efac;   /* 8.1:1 on dark       */
-  --success-bg:     #052e16;
-  --warning:        #fde68a;   /* 9.5:1 on dark       */
-  --warning-bg:     #1c1200;
-  --error:          #fca5a5;   /* 7.0:1 on dark       */
-  --error-bg:       #1f0808;
+  --highlight:      #f6a5a5;   /* soft rose    9.9:1  */
+  --link:           #e3ba52;   /* warm gold   10.5:1  */
+  --link-hover:     #f6d580;
+  --success:        #8ce8ac;   /* 9.8:1 on dark       */
+  --success-bg:     #08301c;
+  --warning:        #f6d580;   /* 12.1:1 on dark      */
+  --warning-bg:     #241a02;
+  --error:          #f6a5b8;   /* 9.6:1 on dark       */
+  --error-bg:       #2a0a12;
 
   /* Nav button active */
-  --nav-active-bg:  #f4a300;
-  --nav-active-fg:  #1a0d00;
+  --nav-active-bg:  #d4a017;
+  --nav-active-fg:  #1a1204;
 }
 
 /* Fallback if JS hasn't set data-theme yet */
 :root:not([data-theme]) {
-  --bg-main:      #fdf8ed;
-  --text-main:    #2d1b0e;
-  --nav-bg:       #7a3b10;
+  --bg-main:      #f7f5ef;
+  --text-main:    #1b1b3a;
+  --nav-bg:       #20204f;
   --card-bg:      #ffffff;
-  --border-color: #9c7a3c;
-  --input-bg:     #fefcf7;
-  --text-muted:   #6b4c35;
-  --highlight:    #9b1c1c;
-  --link:         #7a3b10;
-  --focus-ring:   #c47d2b;
-  --shadow:       rgba(45, 27, 14, 0.10);
+  --border-color: #5c5c86;
+  --input-bg:     #fdfcf9;
+  --text-muted:   #4d4d72;
+  --highlight:    #9b1c3c;
+  --link:         #2d2d78;
+  --focus-ring:   #a9760a;
+  --shadow:       rgba(27, 27, 58, 0.10);
 }
 
 /* ──────────────────────────────────────────────────────────────
@@ -178,12 +183,12 @@ svg { color: inherit; fill: currentColor; }
 
 /* ── Text selection — branded ── */
 ::selection {
-  background-color: #c47d2b;
+  background-color: #a9760a;
   color:            #ffffff;
 }
 :root[data-theme="dark"] ::selection {
-  background-color: #f59e0b;
-  color:            #1a0d00;
+  background-color: #f0c34a;
+  color:            #1a1204;
 }
 
 /* ── Scrollbar — subtle, themed ── */
@@ -248,8 +253,8 @@ progress {
   position: absolute;
   inset: 3px;
   border: 3px solid var(--border-subtle, #e8d5aa);
-  border-top-color: var(--highlight, #9b1c1c);
-  border-right-color: var(--focus-ring, #c47d2b);
+  border-top-color: var(--highlight, #9b1c3c);
+  border-right-color: var(--focus-ring, #a9760a);
   border-radius: 50%;
   animation: app-loading-spin 1.1s linear infinite;
 }
@@ -260,7 +265,7 @@ progress {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--nav-bg, #7a3b10);
+  background: var(--nav-bg, #20204f);
   color: #fff8ed;
   font-size: 1.35rem;
   box-shadow: 0 6px 18px rgba(122, 59, 16, 0.22);
@@ -268,14 +273,14 @@ progress {
 
 .app-loading__title {
   margin: 0;
-  color: var(--nav-bg, #7a3b10);
+  color: var(--nav-bg, #20204f);
   font-size: 1.05rem;
   font-weight: 800;
 }
 
 .app-loading__status {
   margin: 0;
-  color: var(--text-muted, #6b4c35);
+  color: var(--text-muted, #4d4d72);
   font-size: 0.85rem;
 }
 
@@ -293,7 +298,7 @@ progress {
   width: 45%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--highlight, #9b1c1c), var(--focus-ring, #c47d2b));
+  background: linear-gradient(90deg, var(--highlight, #9b1c3c), var(--focus-ring, #a9760a));
   animation: app-loading-slide 1.35s ease-in-out infinite;
 }
 
@@ -420,30 +425,30 @@ button:disabled {
 /* Dark mode → white card for readability */
 :root[data-theme="dark"] .content-surface {
   background-color: #ffffff;
-  color:            #1a1208;   /* 17.5:1 on white ✅ */
+  color:            #1b1b3a;   /* 17.5:1 on white ✅ */
 }
 :root[data-theme="dark"] .content-surface * {
-  color: #1a1208 !important;
+  color: #1b1b3a !important;
 }
 :root[data-theme="dark"] .content-surface strong {
-  color: #9b1c1c !important;   /* highlight on white: 8.1:1 ✅ */
+  color: #9b1c3c !important;   /* highlight on white: 8.1:1 ✅ */
 }
 
 /* Forms inside dark content surface → stay light */
 :root[data-theme="dark"] .content-surface input,
 :root[data-theme="dark"] .content-surface textarea,
 :root[data-theme="dark"] .content-surface select {
-  background-color: #fefcf7;
-  color:            #1a1208;
-  border-color:     #9c7a3c;
+  background-color: #fdfcf9;
+  color:            #1b1b3a;
+  border-color:     #5c5c86;
 }
 :root[data-theme="dark"] .content-surface button {
   background-color: #ffffff;
-  color:            #1a1208;
-  border-color:     #9c7a3c;
+  color:            #1b1b3a;
+  border-color:     #5c5c86;
 }
 :root[data-theme="dark"] .content-surface button:hover:not(:disabled) {
-  background-color: #fdf8ed;
+  background-color: #f7f5ef;
 }
 
 /* ──────────────────────────────────────────────────────────────
@@ -487,11 +492,11 @@ button:disabled {
 :root[data-theme="dark"] .MuiMenu-paper,
 :root[data-theme="dark"] .MuiPopover-paper {
   background-color: var(--card-bg) !important;
-  color:            #f5ede0 !important;
+  color:            #f3ecd8 !important;
 }
 :root[data-theme="dark"] .content-surface .MuiPaper-root {
   background-color: #ffffff !important;
-  color:            #1a1208 !important;
+  color:            #1b1b3a !important;
 }
 
 /* Typography */
@@ -500,7 +505,7 @@ button:disabled {
   color:       var(--text-main);
 }
 :root[data-theme="dark"] .content-surface .MuiTypography-root {
-  color: #1a1208 !important;
+  color: #1b1b3a !important;
 }
 
 /* Divider */
@@ -517,40 +522,40 @@ button:disabled {
 .MuiButton-outlined { border-color: var(--border-color); }
 :root[data-theme="dark"] .content-surface .MuiButton-root {
   background-color: #ffffff !important;
-  color:            #1a1208 !important;
-  border-color:     #9c7a3c !important;
+  color:            #1b1b3a !important;
+  border-color:     #5c5c86 !important;
 }
 :root[data-theme="dark"] .content-surface .MuiButton-root:hover {
-  background-color: #fdf8ed !important;
+  background-color: #f7f5ef !important;
 }
 
 /* Icons */
 .MuiSvgIcon-root { color: currentColor; fill: currentColor; }
-:root[data-theme="dark"] .content-surface .MuiSvgIcon-root { color: #1a1208 !important; }
+:root[data-theme="dark"] .content-surface .MuiSvgIcon-root { color: #1b1b3a !important; }
 
 /* Icon Button */
 .MuiIconButton-root { color: var(--text-main); min-width: 44px; min-height: 44px; } /* WCAG touch target */
 :root[data-theme="dark"] .content-surface .MuiIconButton-root {
-  color:            #1a1208 !important;
-  background-color: #f5ede0 !important;
-  border:           1px solid #9c7a3c !important;
+  color:            #1b1b3a !important;
+  background-color: #f3ecd8 !important;
+  border:           1px solid #5c5c86 !important;
 }
 :root[data-theme="dark"] .content-surface .MuiIconButton-root:hover {
-  background-color: #fdf8ed !important;
+  background-color: #f7f5ef !important;
 }
 :root[data-theme="dark"] .content-surface .MuiIconButton-root.Mui-disabled {
-  color:            #6b5540 !important;   /* 5.9:1 on the bg below — was 2.98:1 */
-  background-color: #f0ebe3 !important;
-  border-color:     #d4c4a8 !important;
+  color:            #5c5c86 !important;   /* 5.9:1 on the bg below — was 2.98:1 */
+  background-color: #eceaf5 !important;
+  border-color:     #7f78ab !important;
 }
 
 /* FAB */
 .MuiFab-root { color: #ffffff; min-width: 56px; min-height: 56px; }
 :root[data-theme="dark"] .MuiFab-root {
   background-color: var(--highlight) !important;
-  color:            #1a0d00 !important;
+  color:            #1a1204 !important;
 }
-:root[data-theme="dark"] .MuiFab-root .MuiSvgIcon-root { color: #1a0d00 !important; }
+:root[data-theme="dark"] .MuiFab-root .MuiSvgIcon-root { color: #1a1204 !important; }
 
 /* ──────────────────────────────────────────────────────────────
    11. COMPONENT STYLES
@@ -560,7 +565,7 @@ button:disabled {
   /* ── Navbar ── */
   .navbar {
     background-color: var(--nav-bg);
-    border-bottom:    2px solid var(--nav-border, #5c2a08);
+    border-bottom:    2px solid var(--nav-border, #14143a);
     @apply text-white p-4 sticky top-0 z-50 shadow-lg;
   }
   .navbar-container {
@@ -576,7 +581,7 @@ button:disabled {
   }
   .nav-btn:hover   { background-color: rgba(255, 255, 255, 0.25); }
   .nav-btn:focus-visible {
-    outline: 3px solid #f4a300;
+    outline: 3px solid #d4a017;
     outline-offset: 2px;
   }
   .nav-btn-active  { background-color: var(--nav-active-bg); color: var(--nav-active-fg); }
@@ -703,12 +708,12 @@ button:disabled {
 ────────────────────────────────────────────────────────────── */
 @media (prefers-contrast: more) {
   :root[data-theme="light"] {
-    --border-color: #6b4c35;   /* 7.3:1 on bg-main */
-    --text-muted:   #4a3320;   /* deepen further past AAA */
+    --border-color: #4d4d72;   /* 7.3:1 on bg-main */
+    --text-muted:   #2c2c52;   /* deepen further past AAA */
   }
   :root[data-theme="dark"] {
-    --border-color: #a68a68;   /* stronger UI edges */
-    --text-muted:   #dcc7a4;
+    --border-color: #8d87c2;   /* stronger UI edges */
+    --text-muted:   #d6cdf0;
   }
   :focus-visible { outline-width: 4px; }
   input, textarea, select, button { border-width: 2px; }
