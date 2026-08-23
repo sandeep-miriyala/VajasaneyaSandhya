@@ -167,7 +167,7 @@ export default function DailyGeetaPoster() {
   chapterLabel={`అధ్యాయము ${data.chapterNumber}`}
   chapterName={data.chapterName}
   sloka={data.sloka}
-  sideImageSrc="/icons/geeta.png"
+  sideImageSrc="/icons/geeta.jpg"
   sideImageAlt="ప్రార్థన చేస్తున్న బాలుడు"
 />
       <Box sx={{ textAlign: "center", mt: 2.5, mb: 3 }}>
