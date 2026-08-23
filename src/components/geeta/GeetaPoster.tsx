@@ -271,6 +271,9 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
                   width: { xs: "100%", sm: "38%" },
                   flexShrink: 0,
                   position: "relative",
+                  minHeight: { xs: 150, sm: 300 },
+                  aspectRatio: { xs: "16 / 7", sm: "auto" },
+                  overflow: "hidden",
                 }}
               >
                 <Box
@@ -280,8 +283,9 @@ const GeetaPoster = forwardRef<HTMLDivElement, Props>(
                   onError={() => setImgFailed(true)}
                   sx={{
                     width: "100%",
-                    height: { xs: 180, sm: "100%" },
+                    height: "100%",
                     objectFit: "cover",
+                    objectPosition: "28% center",
                     display: "block",
                   }}
                 />
