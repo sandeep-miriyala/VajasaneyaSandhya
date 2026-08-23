@@ -10,13 +10,13 @@
    ========================================================= */
 
 :root[data-theme="dark"] .kshetra-section {
-  background: var(--bg-main, #0c0c22);
-  color: var(--text-main, #f3ecd8);
+  background: var(--bg-main);
+  color: var(--text-main);
 }
 
 :root[data-theme="dark"] .kshetra-container {
-  background: var(--card-bg, #282856);
-  box-shadow: inset 0 0 22px rgba(240, 195, 74, 0.08);
+  background: var(--card-bg);
+  box-shadow: inset 0 0 22px color-mix(in srgb, var(--focus-ring) 8%, transparent);
 }
 
 /* ---------------------------------------------------------
@@ -24,7 +24,7 @@
 --------------------------------------------------------- */
 
 :root[data-theme="dark"] .kshetra-main-title {
-  color: #e3ba52;   /* temple gold — 10.5:1 on bg-main */
+  color: var(--link);
   text-shadow: none;
 }
 
@@ -33,34 +33,34 @@
 --------------------------------------------------------- */
 
 :root[data-theme="dark"] .search-wrapper {
-  background: var(--input-bg, #141430);
-  border-color: #f0c34a;   /* gold — 10.8:1 UI contrast */
+  background: var(--input-bg);
+  border-color: var(--focus-ring);
 }
 
 :root[data-theme="dark"] .search-icon {
-  color: #f0c34a;
+  color: var(--focus-ring);
 }
 
 :root[data-theme="dark"] .kshetra-search {
-  color: #f3ecd8;
+  color: var(--text-main);
 }
 
 :root[data-theme="dark"] .kshetra-search::placeholder {
-  color: #b9ad86;   /* 8.0:1 on input-bg, not the old #aaa guess */
+  color: var(--text-muted);
 }
 
 :root[data-theme="dark"] .clear-btn {
-  color: #f6a5a5;   /* rose — reads as "clear/remove", 9.3:1 on input-bg */
+  color: var(--highlight);
 }
 
 :root[data-theme="dark"] .clear-btn:hover {
-  background: #2a0a12;   /* matches --error-bg dark token */
+  background: var(--error-bg);
 }
 
 :root[data-theme="dark"] .kshetra-select {
-  background: var(--input-bg, #141430);
-  color: #f3ecd8;
-  border-color: #f0c34a;
+  background: var(--input-bg);
+  color: var(--text-main);
+  border-color: var(--focus-ring);
 }
 
 /* ---------------------------------------------------------
@@ -68,7 +68,7 @@
 --------------------------------------------------------- */
 
 :root[data-theme="dark"] .kshetra-list::-webkit-scrollbar-thumb {
-  background: #f0c34a;
+  background: var(--focus-ring);
 }
 
 /* ---------------------------------------------------------
@@ -76,19 +76,19 @@
 --------------------------------------------------------- */
 
 :root[data-theme="dark"] .kshetra-item {
-  background: var(--card-bg, #282856);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  background: var(--card-bg);
+  box-shadow: 0 4px 12px var(--shadow);
 }
 
 :root[data-theme="dark"] .kshetra-item:hover {
-  background: #443e54;   /* card-bg blended 14% toward gold — 8.6:1 text, 6.1:1 border */
-  border-color: #f0c34a;
-  box-shadow: 0 7px 18px rgba(240, 195, 74, 0.30);
+  background: color-mix(in srgb, var(--card-bg) 86%, var(--focus-ring));
+  border-color: var(--focus-ring);
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--focus-ring) 30%, transparent);
 }
 
 :root[data-theme="dark"] .kshetra-item.selected {
-  background: #443e54;
-  border-color: #f0c34a;
+  background: color-mix(in srgb, var(--card-bg) 86%, var(--focus-ring));
+  border-color: var(--focus-ring);
 }
 
 /* ---------------------------------------------------------
@@ -96,11 +96,11 @@
 --------------------------------------------------------- */
 
 :root[data-theme="dark"] .kshetra-subtitle {
-  color: #e3ba52;   /* 7.5:1 on card-bg */
+  color: var(--link);
 }
 
 :root[data-theme="dark"] .kshetra-text {
-  color: #f3ecd8;
+  color: var(--text-main);
 }
 
 /* ---------------------------------------------------------
@@ -108,7 +108,7 @@
 --------------------------------------------------------- */
 
 :root[data-theme="dark"] .kshetra-no-results {
-  color: #f6a5a5;   /* rose reads as an empty/attention state, distinct from gold accents */
+  color: var(--highlight);
 }
 
 /* ---------------------------------------------------------

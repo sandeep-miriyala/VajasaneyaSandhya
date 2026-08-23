@@ -23,13 +23,13 @@
 --------------------------------------------------------- */
 
 .shadow-lg {
-  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.15),
-              0 4px 6px -4px rgba(0,0,0,0.1);
+  box-shadow: 0 10px 15px -3px var(--shadow),
+              0 4px 6px -4px var(--shadow);
 }
 
 /* Dark mode softer shadow */
 :root[data-theme="dark"] .shadow-lg {
-  box-shadow: 0 8px 20px rgba(255,255,255,0.08);
+  box-shadow: 0 8px 20px var(--shadow);
 }
 
 /* ---------------------------------------------------------
@@ -41,7 +41,7 @@
 }
 
 .text-gray-500 {
-  color: rgba(127,127,127,0.85);
+  color: var(--text-muted);
 }
 
 .bg-[#fff8e1] {
@@ -53,11 +53,11 @@
 }
 
 .bg-yellow-600 {
-  background-color: #f4a300;
+  background-color: var(--nav-active-bg);
 }
 
 .border-yellow-600 {
-  border-color: #f4a300;
+  border-color: var(--nav-active-bg);
 }
 
 /* ---------------------------------------------------------
@@ -115,8 +115,8 @@
 }
 
 .focus\:ring-2:focus {
-  box-shadow: 0 0 0 2px rgba(244,163,0,0.6);
-  border-color: #f4a300;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus-ring) 60%, transparent);
+  border-color: var(--focus-ring);
 }
 
 /* ---------------------------------------------------------

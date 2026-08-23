@@ -172,6 +172,49 @@
   border-color: var(--border-color);
 }
 
+/* Common utility aliases keep legacy pages on the same WCAG-tested palette. */
+@layer utilities {
+  .bg-white,
+  [class~="bg-[#fffaf3]"],
+  [class~="bg-[#fffbf5]"] {
+    background-color: var(--card-bg) !important;
+  }
+
+  .bg-yellow-50,
+  .bg-gray-50,
+  .bg-gray-100,
+  [class~="bg-[#fff8e1]"] {
+    background-color: var(--bg-subtle) !important;
+  }
+
+  .bg-blue-600,
+  .bg-indigo-700,
+  .bg-purple-700 {
+    background-color: var(--nav-bg) !important;
+  }
+
+  .text-white { color: var(--text-onNav) !important; }
+  .text-gray-400,
+  .text-gray-500,
+  .text-gray-600,
+  .text-gray-800 { color: var(--text-muted) !important; }
+  .text-blue-600,
+  .text-blue-700,
+  .text-blue-800,
+  .text-blue-900,
+  .text-indigo-700,
+  .text-indigo-800,
+  .text-indigo-900 { color: var(--link) !important; }
+  .text-yellow-500,
+  .text-amber-500,
+  .text-amber-600,
+  .text-amber-800 { color: var(--focus-ring) !important; }
+
+  .border-gray-100,
+  .border-gray-200,
+  .border-gray-300 { border-color: var(--border-color) !important; }
+}
+
 /* Transparent structural containers */
 div, section, main, article, header, footer, aside, nav,
 form, fieldset, table, thead, tbody, tfoot, tr, td, th,

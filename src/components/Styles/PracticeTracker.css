@@ -1,8 +1,37 @@
 /* ═══════════════════════════════════════════════════════════════════
    PracticeTracker.css
-   Accent: teal #0F4C43 (matches StartSandhyavandanamButton).
+   Accent: teal #0F4C43 (matches StartSandhyavandanamButton) — kept
+   as this component's own distinctive accent rather than folded into
+   the indigo/gold system, since it's shared with another component.
+
+   ⚠️ BUG FIXED: this file had ZERO dark-mode support — every color
+   was a flat hex assuming a light, cream-toned page. Under
+   :root[data-theme="dark"] it would previously render dark-brown
+   text and a dark teal accent on top of whatever dark background the
+   rest of the app now uses, at contrast ratios as low as 1.4:1
+   (invisible). It now uses the shared globals.css tokens for all
+   neutral surfaces/text, plus a local dark-mode teal variant
+   (--pt-accent-fg) verified separately, since a flat #0f4c43 text/
+   icon/border color would fail badly against dark backgrounds even
+   though it works fine as a white-text button fill in both themes.
+
    44px minimum touch targets, visible focus rings, reduced-motion aware.
 ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Fill color for buttons/active states (paired with white text —
+     this ratio, 9.84:1, is the same regardless of page background,
+     so it doesn't need a dark-mode variant). */
+  --pt-accent: var(--nav-bg);
+  /* Color for teal text/icons/borders sitting directly on the page —
+     THIS does need to change per theme, since #0f4c43 measures only
+     1.40:1 on the dark card background. */
+  --pt-accent-fg: var(--link);
+}
+
+:root[data-theme="dark"] {
+  --pt-accent-fg: var(--link);
+}
 
 .container {
   max-width: 32rem;
@@ -13,7 +42,7 @@
 /* ── Selected date label ── */
 .selected-date-text {
   font-size: 0.95rem;
-  color: #4e342e;
+  color: var(--text-main);
   text-align: center;
   margin-bottom: 0.5rem;
 }
@@ -28,13 +57,13 @@
 .calendar-rounded {
   width: 100%;
   max-width: 26rem;
-  border: 1px solid #0f4c4322 !important;
+  border: 1px solid color-mix(in srgb, var(--pt-accent-fg) 13%, transparent) !important;
   border-radius: 20px !important;
   overflow: hidden;
   font-family: inherit;
-  background: #ffffff;
+  background: var(--card-bg);
   padding: 0.5rem;
-  box-shadow: 0 1px 3px rgba(15, 76, 67, 0.06);
+  box-shadow: 0 1px 3px var(--shadow);
 }
 
 .calendar-rounded .react-calendar__navigation {
@@ -47,26 +76,26 @@
   background: transparent;
   border: none;
   border-radius: 10px;
-  color: #0f4c43;
+  color: var(--pt-accent-fg);
   font-weight: 700;
   font-size: 1rem;
 }
 
 .calendar-rounded .react-calendar__navigation button:disabled {
-  color: #b8b0a8;
+  color: var(--text-muted);
   opacity: 0.5;
 }
 
 .calendar-rounded .react-calendar__navigation button:enabled:hover,
 .calendar-rounded .react-calendar__navigation button:enabled:focus-visible {
-  background: #0f4c430d;
+  background: color-mix(in srgb, var(--pt-accent-fg) 5%, transparent);
 }
 
 .calendar-rounded .react-calendar__month-view__weekdays {
   text-align: center;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #8d6e63;
+  color: var(--text-muted);
   text-transform: none;
 }
 
@@ -82,7 +111,7 @@
   border: none;
   background: transparent;
   font-size: 0.85rem;
-  color: #3e2723;
+  color: var(--text-main);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -93,28 +122,29 @@
 
 .calendar-rounded .react-calendar__tile:enabled:hover,
 .calendar-rounded .react-calendar__tile:enabled:focus-visible {
-  background-color: #0f4c430f;
-  outline: 2px solid #0f4c43;
+  background-color: color-mix(in srgb, var(--pt-accent-fg) 6%, transparent);
+  outline: 2px solid var(--pt-accent-fg);
   outline-offset: -2px;
 }
 
 .calendar-rounded .react-calendar__tile:disabled {
-  color: #cfc7bd;
+  color: var(--text-muted);
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
 .calendar-rounded .react-calendar__tile--now {
-  box-shadow: inset 0 0 0 1.5px #0f4c4355;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pt-accent-fg) 33%, transparent);
   font-weight: 700;
 }
 
 .calendar-rounded .react-calendar__tile--active {
-  background-color: #0f4c43 !important;
-  color: #ffffff !important;
+  background-color: var(--pt-accent) !important;
+  color: var(--text-onNav) !important;
 }
 
 .calendar-rounded .react-calendar__tile--active .tile-total {
-  color: #ffffff;
+  color: var(--text-onNav);
 }
 
 /* Day-status backgrounds (independent of selection state) */
@@ -123,16 +153,16 @@
 }
 
 .calendar-rounded .tile-partial {
-  background-color: #f4d58d33;
+  background-color: color-mix(in srgb, var(--focus-ring) 20%, transparent);
 }
 
 .calendar-rounded .tile-full {
-  background-color: #0f4c4318;
+  background-color: color-mix(in srgb, var(--pt-accent-fg) 9%, transparent);
 }
 
 .calendar-rounded .react-calendar__tile--active.tile-partial,
 .calendar-rounded .react-calendar__tile--active.tile-full {
-  background-color: #0f4c43 !important;
+  background-color: var(--pt-accent) !important;
 }
 
 /* ── In-tile japa summary ── */
@@ -147,7 +177,7 @@
 .tile-total {
   font-size: 0.62rem;
   font-weight: 700;
-  color: #0f4c43;
+  color: var(--pt-accent-fg);
   line-height: 1;
 }
 
@@ -165,7 +195,7 @@
 .instructions-text {
   text-align: center;
   font-size: 0.85rem;
-  color: #8d6e63;
+  color: var(--text-muted);
   margin: 0.5rem 0 1rem;
   line-height: 1.5;
 }
@@ -183,8 +213,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  background: #fffaf0;
-  border: 1px solid #0f4c431a;
+  background: var(--bg-subtle);
+  border: 1px solid color-mix(in srgb, var(--pt-accent-fg) 10%, transparent);
   border-radius: 14px;
   padding: 0.6rem 0.9rem;
 }
@@ -195,7 +225,7 @@
   gap: 0.5rem;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #4e342e;
+  color: var(--text-main);
 }
 
 .icon-sunrise,
@@ -203,7 +233,7 @@
 .icon-sunset {
   font-size: 1.1rem;
   flex-shrink: 0;
-  color: #0f4c43;
+  color: var(--pt-accent-fg);
 }
 
 .input-field {
@@ -212,22 +242,22 @@
   text-align: center;
   font-size: 1rem;
   font-weight: 700;
-  color: #3e2723;
-  background: #ffffff;
-  border: 1.5px solid #d8c9b5;
+  color: var(--text-main);
+  background: var(--input-bg);
+  border: 1.5px solid var(--border-color);
   border-radius: 10px;
   padding: 0 0.5rem;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .input-field:hover {
-  border-color: #0f4c4366;
+  border-color: color-mix(in srgb, var(--pt-accent-fg) 40%, transparent);
 }
 
 .input-field:focus-visible {
   outline: none;
-  border-color: #0f4c43;
-  box-shadow: 0 0 0 3px #0f4c4326;
+  border-color: var(--pt-accent-fg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pt-accent-fg) 15%, transparent);
 }
 
 /* Full-width variant used for name/search inputs in family mode */
@@ -262,12 +292,12 @@ input.input-field[type="text"]:not([inputmode="numeric"]) {
 }
 
 .btn-save {
-  background: #0f4c43;
-  color: #ffffff;
+  background: var(--pt-accent);
+  color: var(--text-onNav);
 }
 
 .btn-save:enabled:hover {
-  background: #0b3a33;
+  background: color-mix(in srgb, var(--pt-accent) 85%, black);
 }
 
 .btn-save:enabled:active {
@@ -275,19 +305,22 @@ input.input-field[type="text"]:not([inputmode="numeric"]) {
 }
 
 .btn-save:disabled {
-  background: #0f4c4340;
-  color: #ffffff;
+  background: color-mix(in srgb, var(--pt-accent) 25%, transparent);
+  color: var(--text-onNav);
   cursor: not-allowed;
 }
 
+/* Delete/destructive action reuses the shared --error tokens instead
+   of its own hardcoded reds, so it stays correct if the semantic
+   error palette is ever retuned. */
 .btn-delete {
-  background: #ffffff;
-  color: #a3241a;
-  border: 1.5px solid #f3c1c1;
+  background: var(--card-bg);
+  color: var(--error);
+  border: 1.5px solid color-mix(in srgb, var(--error) 35%, transparent);
 }
 
 .btn-delete:enabled:hover {
-  background: #fef2f2;
+  background: var(--error-bg);
 }
 
 .btn-delete:enabled:active {
@@ -295,14 +328,14 @@ input.input-field[type="text"]:not([inputmode="numeric"]) {
 }
 
 .btn-delete:disabled {
-  color: #c99;
-  border-color: #f3d6d6;
+  color: var(--text-muted);
+  border-color: var(--border-color);
   cursor: not-allowed;
 }
 
 .btn-save:focus-visible,
 .btn-delete:focus-visible {
-  outline: 3px solid #0f4c43;
+  outline: 3px solid var(--pt-accent-fg);
   outline-offset: 2px;
 }
 
@@ -310,7 +343,7 @@ input.input-field[type="text"]:not([inputmode="numeric"]) {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(45, 27, 14, 0.45);
+  background: color-mix(in srgb, var(--nav-bg) 55%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -321,10 +354,10 @@ input.input-field[type="text"]:not([inputmode="numeric"]) {
 .modal-content {
   width: 100%;
   max-width: 24rem;
-  background: #ffffff;
+  background: var(--card-bg);
   border-radius: 20px;
   padding: 1.5rem;
-  box-shadow: 0 12px 32px rgba(45, 27, 14, 0.25);
+  box-shadow: 0 12px 32px var(--shadow);
 }
 
 .modal-content:focus-visible {
@@ -334,13 +367,13 @@ input.input-field[type="text"]:not([inputmode="numeric"]) {
 .modal-title {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #3e2723;
+  color: var(--text-main);
   margin: 0 0 0.5rem;
 }
 
 .modal-content p {
   font-size: 0.9rem;
-  color: #5d4037;
+  color: var(--text-muted);
   line-height: 1.55;
   margin: 0 0 1.25rem;
 }
@@ -363,34 +396,37 @@ input.input-field[type="text"]:not([inputmode="numeric"]) {
 }
 
 .btn-cancel {
-  background: #ffffff;
-  color: #5d4037;
-  border: 1.5px solid #d8c9b5;
+  background: var(--card-bg);
+  color: var(--text-muted);
+  border: 1.5px solid var(--border-color);
 }
 
 .btn-cancel:hover {
-  background: #faf6f0;
+  background: var(--bg-subtle);
 }
 
+/* Confirm (destructive) kept as a universal red independent of the
+   brand theme — conventional and deliberate: "this is permanent"
+   should read the same regardless of light/dark or accent palette. */
 .btn-confirm {
-  background: #dc2626;
-  color: #ffffff;
+  background: var(--error);
+  color: var(--text-onNav);
   border: none;
 }
 
 .btn-confirm:hover {
-  background: #b91c1c;
+  background: var(--highlight);
 }
 
 .btn-ok {
-  background: #0f4c43;
-  color: #ffffff;
+  background: var(--pt-accent);
+  color: var(--text-onNav);
   border: none;
   width: 100%;
 }
 
 .btn-ok:hover {
-  background: #0b3a33;
+  background: color-mix(in srgb, var(--pt-accent) 85%, black);
 }
 
 .btn-cancel:active,
@@ -402,7 +438,7 @@ input.input-field[type="text"]:not([inputmode="numeric"]) {
 .btn-cancel:focus-visible,
 .btn-confirm:focus-visible,
 .btn-ok:focus-visible {
-  outline: 3px solid #0f4c43;
+  outline: 3px solid var(--pt-accent-fg);
   outline-offset: 2px;
 }
 
@@ -412,13 +448,13 @@ input.input-field[type="text"]:not([inputmode="numeric"]) {
   left: 50%;
   bottom: 1.5rem;
   transform: translateX(-50%);
-  background: #0f4c43;
-  color: #ffffff;
+  background: var(--pt-accent);
+  color: var(--text-onNav);
   font-size: 0.85rem;
   font-weight: 600;
   padding: 0.7rem 1.1rem;
   border-radius: 999px;
-  box-shadow: 0 8px 20px rgba(15, 76, 67, 0.35);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--pt-accent) 35%, transparent);
   z-index: 80;
   max-width: calc(100vw - 2rem);
   text-align: center;

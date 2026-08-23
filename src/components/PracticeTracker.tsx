@@ -167,41 +167,41 @@ function PanchangamCard({
   return (
     <div
       className="mb-4 rounded-2xl border p-4 flex items-center gap-3"
-      style={{ borderColor: "#0F4C4333", background: "#0F4C430A" }}
+      style={{ borderColor: "color-mix(in srgb, var(--link) 20%, transparent)", background: "color-mix(in srgb, var(--link) 6%, transparent)" }}
     >
       <div
         className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-        style={{ background: "#0F4C4318" }}
+        style={{ background: "color-mix(in srgb, var(--link) 10%, transparent)" }}
         aria-hidden="true"
       >
-        <FiSun style={{ color: "#0F4C43" }} />
+        <FiSun style={{ color: "var(--link)" }} />
       </div>
       <div className="min-w-0">
-        <p className="text-sm font-bold" style={{ color: "#0F4C43" }}>
+        <p className="text-sm font-bold" style={{ color: "var(--link)" }}>
           {isToday ? "ఇవాళ పంచాంగం" : selectedLabel}
         </p>
 
         {dateSpecificAgent ? (
           dateSpecificAgent.isRahuKaal ? (
-            <p className="text-xs" style={{ color: "#a3241a" }}>
+            <p className="text-xs" style={{ color: "var(--error)" }}>
               రాహుకాలం జరుగుతోంది{dateSpecificAgent.rahuKaal ? ` (${dateSpecificAgent.rahuKaal})` : ""}
             </p>
           ) : dateSpecificAgent.status === "success" && dateSpecificAgent.sandhyaType ? (
-            <p className="text-xs" style={{ color: "#0F4C43aa" }}>
+            <p className="text-xs" style={{ color: "var(--text-muted)" }}>
               {dateSpecificAgent.label} సంధ్య
               {isToday && dateSpecificAgent.displayMode === "sandhya_active" && dateSpecificAgent.minutesLeft > 0
                 ? ` · ${dateSpecificAgent.minutesLeft} నిమిషాలు మిగిలి ఉన్నాయి`
                 : ""}
             </p>
           ) : (
-            <p className="text-xs" style={{ color: "#0F4C43aa" }}>
+            <p className="text-xs" style={{ color: "var(--text-muted)" }}>
               సాధన పూర్తయ్యాక కింద లెక్క నమోదు చేయండి
             </p>
           )
         ) : (
           // Honest fallback instead of silently showing today's data for
           // a different selected date.
-          <p className="text-xs" style={{ color: "#0F4C43aa" }}>
+          <p className="text-xs" style={{ color: "var(--text-muted)" }}>
             ఈ తేదీ కోసం పంచాంగ వివరాలు అందుబాటులో లేవు — పైన కనిపించేది ప్రస్తుత సమయానికి సంబంధించినది మాత్రమే.
           </p>
         )}

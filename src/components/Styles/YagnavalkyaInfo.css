@@ -1,44 +1,38 @@
 /* ---------------------------------------------------------
-   THEME VARIABLES (LIGHT MODE DEFAULT)
+   THEME: uses the shared tokens from globals.css directly —
+   --bg-main, --text-main, --highlight, --card-bg, --shadow,
+   --focus-ring, --text-muted, --mantra-font.
+
+   ⚠️ BUG FIXED: this file used to declare its OWN :root block
+   with --bg / --text / --card-bg / --card-shadow / --section-
+   border. --card-bg is the *same name* globals.css already
+   uses — a second `:root { --card-bg: ... }` doesn't stay
+   scoped to this section, it silently overwrites the global
+   token for the *entire page* (navbar dropdowns, buttons,
+   every other component), because both rules target :root at
+   equal specificity and the one loaded later wins. Removing
+   the duplicate block and pointing straight at the shared
+   tokens fixes that leak and deletes an unnecessary second
+   theme system to maintain.
 --------------------------------------------------------- */
-:root {
-  --bg: #fff8e1;
-  --text: #4e342e;
-  --highlight: #b71c1c;
-
-  --card-bg: #ffffff;
-  --card-shadow: rgba(55, 65, 81, 0.15);
-
-  --section-border: #b71c1c;
-
-  /* ✅ DEFAULT TELUGU FONT */
-  --font-main: "Gurajada", serif;
-
-  --trans: 0.3s ease;
-}
-
-/* ---------------------------------------------------------
-   DARK MODE (uses your existing system)
---------------------------------------------------------- */
-:root[data-theme="dark"] {
-  --bg: #1e1e1f;
-  --text: #e8e8e8;
-  --highlight: #ff6b6b;
-
-  --card-bg: #2a2a2d;
-  --card-shadow: rgba(255, 255, 255, 0.08);
-
-  --section-border: #ff6b6b;
-}
 
 /* ---------------------------------------------------------
    MAIN SECTION WRAPPER
+   NOTE: `font-family` isn't set here on purpose — globals.css
+   section 5 already forces `font-family: var(--mantra-font)
+   !important` on every element site-wide, so a local
+   `--font-main` (previously "Gurajada", missing the "-Regular"
+   suffix the @font-face actually registers) was both redundant
+   and silently wrong. Removed rather than fixed in place.
 --------------------------------------------------------- */
 .yagnavalkya-section {
-  background-color: var(--bg);
+  background-color: var(--bg-main);
   padding: 3rem 1rem;
-  font-family: var(--font-main);
-  transition: background-color var(--trans);
+  transition: background-color var(--trans, 0.3s ease);
+}
+
+:root {
+  --trans: 0.3s ease;
 }
 
 @media (min-width: 640px) {
@@ -62,9 +56,8 @@
   max-width: 80rem;
   margin: 0 auto;
   text-align: center;
-  color: var(--text);
-  font-family: var(--font-main);
-  transition: color var(--trans);
+  color: var(--text-main);
+  transition: color var(--trans, 0.3s ease);
 }
 
 /* ---------------------------------------------------------
@@ -104,7 +97,7 @@
   font-size: 1.125rem;
   line-height: 1.5;
   cursor: default;
-  transition: color var(--trans);
+  transition: color var(--trans, 0.3s ease);
 }
 
 .yagnavalkya-shloka-text:hover,
@@ -123,8 +116,8 @@
   background-color: var(--card-bg);
   border-radius: 0.5rem;
   padding: 1.5rem 2rem;
-  box-shadow: 0 8px 24px var(--card-shadow);
-  transition: background-color var(--trans), box-shadow var(--trans);
+  box-shadow: 0 8px 24px var(--shadow);
+  transition: background-color var(--trans, 0.3s ease), box-shadow var(--trans, 0.3s ease);
 }
 
 .yagnavalkya-meaning-heading {
@@ -137,6 +130,7 @@
 .yagnavalkya-meaning-text {
   font-size: 1.125rem;
   line-height: 1.7;
+  color: var(--text-main);
 }
 
 /* ---------------------------------------------------------
@@ -163,6 +157,10 @@
 
 /* ---------------------------------------------------------
    ACCORDION SECTIONS
+   Divider uses --focus-ring (gold) rather than --highlight
+   (rose) — keeps decorative/navigational accents gold and
+   reserves rose for hover/attention states, matching the
+   convention already used in kshetra-dark.css.
 --------------------------------------------------------- */
 .yagnavalkya-main-sections {
   margin-top: 3rem;
@@ -176,13 +174,13 @@
 .yagnavalkya-section-heading {
   font-size: 1.5rem;
   font-weight: 700;
-  border-bottom: 3px solid var(--section-border);
+  border-bottom: 3px solid var(--focus-ring);
   padding-bottom: 0.5rem;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  transition: color var(--trans), border-color var(--trans);
+  transition: color var(--trans, 0.3s ease), border-color var(--trans, 0.3s ease);
 }
 
 .yagnavalkya-section-heading:hover,
@@ -201,7 +199,7 @@
 .yagnavalkya-section-content {
   font-size: 1.125rem;
   line-height: 1.6;
-  color: var(--text);
+  color: var(--text-main);
   overflow: hidden;
   max-height: 0;
   padding: 0;
@@ -215,59 +213,52 @@
   margin-top: 1rem;
 }
 
-/* Optional mono note (keep system font) */
+/* Optional mono note (keep system font — deliberately not
+   forced to --mantra-font, so leave the !important cascade
+   as-is via .yagnavalkya-font-mono's own font-family) */
 .yagnavalkya-font-mono {
   font-family: monospace;
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--text-muted);
 }
+
 /* =========================================================
-   🌗 DARK MODE VISIBILITY FIX (IMPORTANT)
+   🌗 DARK MODE — now just inherits from globals.css tokens.
+   No local overrides needed; kept these rules only where they
+   do real work (forcing color through descendant combinators
+   that might otherwise be overridden by more specific rules
+   elsewhere in the app).
    ========================================================= */
 
-/* Ensure ALL text inside section respects theme */
 .yagnavalkya-section,
 .yagnavalkya-section * {
-  color: var(--text);
+  color: var(--text-main);
 }
 
-/* Meaning box children */
 .yagnavalkya-meaning *,
 .yagnavalkya-section-content *,
 .yagnavalkya-support-text *,
 .yagnavalkya-intro * {
-  color: var(--text);
+  color: var(--text-main);
 }
 
-/* Dark mode card clarity */
 :root[data-theme="dark"] .yagnavalkya-meaning {
   background-color: var(--card-bg);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 8px 24px var(--shadow);
 }
 
-/* Accordion content in dark mode */
-:root[data-theme="dark"] .yagnavalkya-section-content {
-  color: var(--text);
-}
-
-/* Hover clarity in dark */
 :root[data-theme="dark"] .yagnavalkya-shloka-text:hover {
   color: var(--highlight);
-}/* =========================================================
-   🔧 FIX: Meaning text visibility (DARK MODE)
-   ========================================================= */
+}
 
-/* Ensure meaning text always follows theme */
 .yagnavalkya-meaning-text {
-  color: var(--text);
+  color: var(--text-main);
 }
 
-/* Dark mode explicit override */
 :root[data-theme="dark"] .content-surface .yagnavalkya-meaning-text {
-  color: var(--text) !important;
+  color: var(--text-main) !important;
 }
 
-/* Strong tags inside meaning */
 :root[data-theme="dark"] .content-surface .yagnavalkya-meaning-text strong {
   color: var(--highlight) !important;
 }

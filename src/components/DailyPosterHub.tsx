@@ -76,7 +76,7 @@ export default function DailyPosterHub({ location }: Props) {
       }}
     >
       <Typography
-        sx={{ fontWeight: 800, fontSize: "1.3rem", mb: 1, color: "#164E43" }}
+        sx={{ fontWeight: 800, fontSize: "1.3rem", mb: 1, color: "var(--highlight)" }}
       >
         ఏది కావాలో ఎంచుకోండి
       </Typography>
@@ -97,7 +97,7 @@ export default function DailyPosterHub({ location }: Props) {
             textTransform: "none",
             fontWeight: 700,
             borderRadius: "16px",
-            background: "linear-gradient(135deg, #2D6A5A, #164E43)",
+            background: "linear-gradient(135deg, var(--link), var(--nav-bg))",
           }}
         >
           నేటి గీత శ్లోకం పోస్టర్
@@ -115,9 +115,12 @@ export default function DailyPosterHub({ location }: Props) {
             textTransform: "none",
             fontWeight: 700,
             borderRadius: "16px",
-            borderColor: "#A66A2C",
-            color: "#A66A2C",
-            "&:hover": { borderColor: "#8A5A2B", background: "rgba(166,106,44,0.06)" },
+            borderColor: "var(--focus-ring)",
+            color: "var(--focus-ring)",
+            "&:hover": {
+              borderColor: "var(--link-hover)",
+              background: "var(--warning-bg)",
+            },
           }}
         >
           పంచాంగం పోస్టర్
@@ -130,11 +133,11 @@ export default function DailyPosterHub({ location }: Props) {
           onClick={shareTodayPoster}
           aria-label="నేటి పోస్టర్‌ను WhatsApp లో పంపండి"
           sx={{
-            color: "#16803c",
+            color: "var(--success)",
             fontWeight: 700,
             textTransform: "none",
             borderRadius: "12px",
-            "&:hover": { background: "rgba(37,211,102,0.08)" },
+            "&:hover": { background: "var(--success-bg)" },
           }}
         >
           నేటి పోస్టర్ WhatsApp లో పంపండి

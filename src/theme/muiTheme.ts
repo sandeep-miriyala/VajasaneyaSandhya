@@ -6,21 +6,19 @@ const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#8d6e63',
+      main: '#20204f',
     },
     secondary: {
-      main: '#f9a825',
+      main: '#d4a017',
     },
     background: {
-      default: '#fff8e1',
+      default: '#f7f5ef',
       paper: '#ffffff',
     },
   },
   typography: {
     fontFamily: [
-      'Inter',
-      'Noto Sans Telugu',
-      'Ramabhadra',
+      'Gurajada-Regular',
       'sans-serif',
     ].join(','),
   },
