@@ -49,10 +49,10 @@ interface DailyGeetaData {
   progress: DailyProgress;
 }
 
-const TEAL = "#164E43";
-const TEAL_SOFT = "#2D6A5A";
-const GOLD = "#A66A2C";
-const BORDER = "#D6C7A8";
+const TEAL = "var(--nav-bg)";
+const TEAL_SOFT = "var(--link)";
+const GOLD = "var(--focus-ring)";
+const BORDER = "var(--border-color)";
 
 function formatTeluguDate(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("te-IN", {
@@ -194,7 +194,7 @@ export default function DailyGeetaPoster() {
           borderRadius: "14px",
           p: 2.5,
           mb: 2,
-          bgcolor: "#FFFDF8",
+          bgcolor: "var(--card-bg)",
         }}
       >
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", mb: 1 }}>
@@ -213,7 +213,7 @@ export default function DailyGeetaPoster() {
             height: 8,
             borderRadius: 4,
             mb: 1.5,
-            bgcolor: "rgba(166,106,44,0.12)",
+            bgcolor: "color-mix(in srgb, var(--focus-ring) 12%, transparent)",
             "& .MuiLinearProgress-bar": { bgcolor: TEAL, borderRadius: 4 },
           }}
         />
@@ -221,7 +221,7 @@ export default function DailyGeetaPoster() {
         {progress.isChapterLastDay ? (
           <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
             <CheckCircleRoundedIcon sx={{ color: TEAL, fontSize: 20, mt: 0.2 }} />
-            <Typography sx={{ fontSize: "0.85rem", color: "#24332F" }}>
+            <Typography sx={{ fontSize: "0.85rem", color: "var(--text-main)" }}>
               ఈ రోజుతో <strong>అధ్యాయము {data.chapterNumber}</strong> పూర్తవుతుంది! రేపు (
               <strong>{formatTeluguDate(progress.nextChapterStartDate)}</strong>) నుండి{" "}
               <strong>
@@ -232,7 +232,7 @@ export default function DailyGeetaPoster() {
             </Typography>
           </Box>
         ) : (
-          <Typography sx={{ fontSize: "0.85rem", color: "#5B6963" }}>
+          <Typography sx={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
             ఈ అధ్యాయంలో ఇంకా <strong>{progress.chapterRemaining}</strong> శ్లోకాలు మిగిలి ఉన్నాయి.
             తదుపరి అధ్యాయము{" "}
             <strong>{formatTeluguDate(progress.nextChapterStartDate)}</strong> నాడు ప్రారంభం అవుతుంది.
@@ -246,7 +246,7 @@ export default function DailyGeetaPoster() {
           border: `1px solid ${BORDER}`,
           borderRadius: "14px",
           p: 2.5,
-          bgcolor: progress.isCycleLastDay ? "rgba(166,106,44,0.06)" : "#FFFDF8",
+          bgcolor: progress.isCycleLastDay ? "color-mix(in srgb, var(--focus-ring) 6%, transparent)" : "var(--card-bg)",
         }}
       >
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", mb: 1 }}>
@@ -265,7 +265,7 @@ export default function DailyGeetaPoster() {
             height: 8,
             borderRadius: 4,
             mb: 1.5,
-            bgcolor: "rgba(166,106,44,0.12)",
+            bgcolor: "color-mix(in srgb, var(--focus-ring) 12%, transparent)",
             "& .MuiLinearProgress-bar": { bgcolor: GOLD, borderRadius: 4 },
           }}
         />
