@@ -153,9 +153,9 @@ const EMPTY: AgentResult = {
   varjyam: "", amritakalam: "", durmuhurtam: "",
   isRahuKaal: false, rahuKaal: "", yamaGanda: "", guliKaal: "",
   specialDay: null, displayMode: "waiting" as DisplayMode,
-  calendarMonth: new Date().getMonth(),
-  calendarYear:  new Date().getFullYear(),
-  status: "loading", lastRun: new Date(),
+  calendarMonth: 0,
+  calendarYear:  1970,
+  status: "loading", lastRun: new Date(0),
 };
 
 // ─── The Agent ────────────────────────────────────────────────────────────────

@@ -28,18 +28,8 @@ interface DailyGeetaSummary {
 const TEAL = "#0F4C43";
 
 export default function GlobalFontController() {
-  const [fontFamily, setFontFamily] = useState<string>(() => {
-    if (typeof window === "undefined") return DEFAULT_FONT;
-    const saved = localStorage.getItem("mantraFontFamily");
-    return saved && isKnownFont(saved) ? saved : DEFAULT_FONT;
-  });
-
-  const [fontSize, setFontSize] = useState<number>(() => {
-    if (typeof window === "undefined") return DEFAULT_SIZE;
-    const saved = localStorage.getItem("mantraFontSize");
-    const parsed = saved ? parseFloat(saved) : NaN;
-    return Number.isFinite(parsed) ? parsed : DEFAULT_SIZE;
-  });
+  const [fontFamily, setFontFamily] = useState<string>(DEFAULT_FONT);
+  const [fontSize, setFontSize] = useState<number>(DEFAULT_SIZE);
 
   const debounceRef = useRef<number | null>(null);
 
@@ -88,6 +78,15 @@ export default function GlobalFontController() {
     const root = document.documentElement;
     root.style.setProperty("--mantra-font", family);
     root.style.setProperty("--mantra-size", `${size}rem`);
+  }, []);
+
+  useEffect(() => {
+    const savedFamily = localStorage.getItem("mantraFontFamily");
+    const savedSize = localStorage.getItem("mantraFontSize");
+    const parsedSize = savedSize ? parseFloat(savedSize) : NaN;
+
+    if (savedFamily && isKnownFont(savedFamily)) setFontFamily(savedFamily);
+    if (Number.isFinite(parsedSize)) setFontSize(parsedSize);
   }, []);
 
   useEffect(() => {
