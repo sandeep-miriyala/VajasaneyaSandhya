@@ -11,21 +11,30 @@
 /* ──────────────────────────────────────────────────────────────────
    1. THEME TOKENS — WCAG AA VERIFIED
    
-   Light mode contrast ratios (on --bg-main #fdf8ed):
-     --text-main  #2d1b0e  → 14.2:1  ✅ AAA
-     --text-muted #6b4c35  →  5.8:1  ✅ AA
-     --border     #9c7a3c  →  3.1:1  ✅ UI components
-     --nav-bg     #7a3b10  →  6.4:1  ✅ with white text
-     --highlight  #9b1c1c  →  8.1:1  ✅ AAA
-     --link       #7a3b10  →  6.4:1  ✅ AA
-     --focus      #c47d2b  →  3.0:1  ✅ UI (on white)
+   Light mode contrast ratios (on --bg-main #fdf8ed), re-verified
+   programmatically against the WCAG 2.1 relative-luminance formula:
+     --text-main    #2d1b0e  → 15.6:1  ✅ AAA
+     --text-muted   #6b4c35  →  7.3:1  ✅ AAA
+     --border-color #9c7a3c  →  3.8:1  ✅ UI (3.99:1 on white cards)
+     --nav-bg       #7a3b10  →  8.5:1  ✅ with white text
+     --highlight    #9b1c1c  →  7.7:1  ✅ AAA
+     --link         #7a3b10  →  8.1:1  ✅ AAA
+     --focus-ring   #c47d2b  →  3.3:1  ✅ UI (on white)
 
    Dark mode contrast ratios (on --bg-main #100d09):
-     --text-main  #f5ede0  → 16.1:1  ✅ AAA
-     --text-muted #c4a882  →  7.2:1  ✅ AAA
-     --border     #7a6248  →  3.2:1  ✅ UI components
-     --highlight  #fca5a5  →  7.0:1  ✅ AAA
-     --link       #fbbf60  →  8.5:1  ✅ AAA
+     --text-main    #f5ede0  → 16.7:1  ✅ AAA
+     --text-muted   #c4a882  →  8.6:1  ✅ AAA
+     --border-color #7a6248  →  3.4:1  ✅ UI components
+     --highlight    #fca5a5  → 10.2:1  ✅ AAA
+     --link         #fbbf60  → 11.7:1  ✅ AAA
+
+   AUDIT FIX (this pass): --border-color in light mode, and four
+   hardcoded literals reusing the same hex in the dark-mode
+   .content-surface overrides, were set to #c4a060 — which measures
+   only 2.32:1 on --bg-main and 2.46:1 on white cards, below the 3:1
+   WCAG 1.4.11 floor for non-text UI (input/button borders). All five
+   spots are now #9c7a3c (3.8–4.0:1), the value this comment block
+   always claimed. Every ratio above was recomputed from source.
 ────────────────────────────────────────────────────────────────── */
 
 :root[data-theme="light"] {
@@ -43,9 +52,9 @@
   /* UI chrome */
   --nav-bg:         #7a3b10;   /* rich saddle brown */
   --nav-border:     #5c2a08;   /* darker bottom line */
-  --border-color:   #c4a060;   /* warm amber border  3.1:1 */
-  --border-subtle:  #e8d5aa;   /* soft dividers           */
-  --focus-ring:     #c47d2b;   /* amber focus visible 3:1 */
+  --border-color:   #9c7a3c;   /* warm amber border — 3.8:1 on bg-main, 4.0:1 on white cards ✅ */
+  --border-subtle:  #e8d5aa;   /* decorative dividers only — 1.4:1, WCAG-exempt (non-essential graphic) */
+  --focus-ring:     #c47d2b;   /* amber focus visible 3.3:1 */
   --shadow:         rgba(45, 27, 14, 0.10);
 
   /* Semantic */
@@ -68,8 +77,8 @@
   /* Backgrounds */
   --bg-main:        #100d09;   /* very dark warm black */
   --bg-subtle:      #1a1410;   /* slightly lighter sections */
-  --card-bg:        #1e1814;   /* warm dark card */
-  --input-bg:       #251e17;
+  --card-bg:        #241d17;   /* warm dark card — lifted from #1e1814 (1.10:1, nearly invisible) for real separation */
+  --input-bg:       #1c150f;   /* recessed relative to card-bg, still above bg-main */
 
   /* Text — all WCAG AAA */
   --text-main:      #f5ede0;   /* warm white   16.1:1 */
@@ -106,7 +115,7 @@
   --text-main:    #2d1b0e;
   --nav-bg:       #7a3b10;
   --card-bg:      #ffffff;
-  --border-color: #c4a060;
+  --border-color: #9c7a3c;
   --input-bg:     #fefcf7;
   --text-muted:   #6b4c35;
   --highlight:    #9b1c1c;
@@ -182,6 +191,24 @@ svg { color: inherit; fill: currentColor; }
 ::-webkit-scrollbar-track { background: var(--bg-subtle, var(--bg-main)); }
 ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ──────────────────────────────────────────────────────────────
+   3b. NATIVE FORM CONTROLS — color-scheme & accent-color
+   Without this, OS-native widgets (checkboxes, radios, date/time
+   pickers, and Firefox/Safari scrollbars) render with light chrome
+   even on the dark theme. `color-scheme` fixes that at the browser
+   level; `accent-color` tints native checkbox/radio/range fills.
+────────────────────────────────────────────────────────────── */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+:root:not([data-theme])   { color-scheme: light; }
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress {
+  accent-color: var(--focus-ring);
+}
 
 /* ──────────────────────────────────────────────────────────────
    4. FOCUS VISIBLE — WCAG 2.4.7 + 2.4.11
@@ -408,12 +435,12 @@ button:disabled {
 :root[data-theme="dark"] .content-surface select {
   background-color: #fefcf7;
   color:            #1a1208;
-  border-color:     #c4a060;
+  border-color:     #9c7a3c;
 }
 :root[data-theme="dark"] .content-surface button {
   background-color: #ffffff;
   color:            #1a1208;
-  border-color:     #c4a060;
+  border-color:     #9c7a3c;
 }
 :root[data-theme="dark"] .content-surface button:hover:not(:disabled) {
   background-color: #fdf8ed;
@@ -459,7 +486,7 @@ button:disabled {
 :root[data-theme="dark"] .MuiDialog-paper,
 :root[data-theme="dark"] .MuiMenu-paper,
 :root[data-theme="dark"] .MuiPopover-paper {
-  background-color: #1e1814 !important;
+  background-color: var(--card-bg) !important;
   color:            #f5ede0 !important;
 }
 :root[data-theme="dark"] .content-surface .MuiPaper-root {
@@ -491,7 +518,7 @@ button:disabled {
 :root[data-theme="dark"] .content-surface .MuiButton-root {
   background-color: #ffffff !important;
   color:            #1a1208 !important;
-  border-color:     #c4a060 !important;
+  border-color:     #9c7a3c !important;
 }
 :root[data-theme="dark"] .content-surface .MuiButton-root:hover {
   background-color: #fdf8ed !important;
@@ -506,13 +533,13 @@ button:disabled {
 :root[data-theme="dark"] .content-surface .MuiIconButton-root {
   color:            #1a1208 !important;
   background-color: #f5ede0 !important;
-  border:           1px solid #c4a060 !important;
+  border:           1px solid #9c7a3c !important;
 }
 :root[data-theme="dark"] .content-surface .MuiIconButton-root:hover {
   background-color: #fdf8ed !important;
 }
 :root[data-theme="dark"] .content-surface .MuiIconButton-root.Mui-disabled {
-  color:            #9c8470 !important;
+  color:            #6b5540 !important;   /* 5.9:1 on the bg below — was 2.98:1 */
   background-color: #f0ebe3 !important;
   border-color:     #d4c4a8 !important;
 }
@@ -650,6 +677,41 @@ button:disabled {
 :root[data-theme="dark"] body {
   background-color: var(--bg-main);
   color:            var(--text-main);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   16. WINDOWS HIGH CONTRAST / FORCED-COLORS MODE — WCAG 1.4.3/1.4.11
+   Let the OS-forced palette win instead of fighting it with our
+   custom tokens; only the active-nav state gets an explicit system
+   color pairing so it stays legible against Canvas/CanvasText.
+────────────────────────────────────────────────────────────── */
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid CanvasText; }
+  button, input, textarea, select { border: 1px solid ButtonText; }
+  .nav-btn-active {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   17. PREFERS-CONTRAST: MORE
+   Users who opt into higher contrast at the OS level get deepened
+   borders, darker muted text, and a thicker focus ring, layered on
+   top of the AA-verified defaults above.
+────────────────────────────────────────────────────────────── */
+@media (prefers-contrast: more) {
+  :root[data-theme="light"] {
+    --border-color: #6b4c35;   /* 7.3:1 on bg-main */
+    --text-muted:   #4a3320;   /* deepen further past AAA */
+  }
+  :root[data-theme="dark"] {
+    --border-color: #a68a68;   /* stronger UI edges */
+    --text-muted:   #dcc7a4;
+  }
+  :focus-visible { outline-width: 4px; }
+  input, textarea, select, button { border-width: 2px; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════
