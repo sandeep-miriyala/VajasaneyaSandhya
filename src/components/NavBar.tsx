@@ -42,14 +42,19 @@ const LEARNING_TABS = [
   { key: "daily-poster", label: "నేటి పోస్టర్", href: "/dailyposter", icon: ImageIcon },
 ];
 
+const DEVELOPER_TABS = [
+  { key: "unit-tests", label: "యూనిట్ టెస్టులు", href: "/unittests", icon: CheckCircle },
+  { key: "e2e-tests", label: "E2E స్వీయ పరీక్ష", href: "/selftest", icon: CheckCircle },
+];
+
 const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
 
 /* ─────────────────────────────────────────
    TYPES
 ───────────────────────────────────────── */
 
-type DropdownKey  = "your" | "rituals" | "general" | "learning";
-type MobileView   = "main" | "your" | "rituals" | "general" | "learning";
+type DropdownKey  = "your" | "rituals" | "general" | "learning" | "developers";
+type MobileView   = "main" | "your" | "rituals" | "general" | "learning" | "developers";
 
 /* ─────────────────────────────────────────
    COMPONENT
@@ -72,6 +77,7 @@ export default function NavBar() {
     rituals: false,
     general: false,
     learning: false,
+    developers: false,
   });
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -79,7 +85,7 @@ export default function NavBar() {
   /* ── Outside-click: close all dropdowns ── */
   const handleClickOutside = useCallback((e: MouseEvent) => {
     if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-      setDropdowns({ your: false, rituals: false, general: false, learning: false });
+      setDropdowns({ your: false, rituals: false, general: false, learning: false, developers: false });
     }
   }, []);
 
@@ -96,12 +102,13 @@ export default function NavBar() {
         rituals:  key === "rituals"  ? !prev.rituals  : false,
         general:  key === "general"  ? !prev.general  : false,
         learning: key === "learning" ? !prev.learning : false,
+        developers: key === "developers" ? !prev.developers : false,
       })),
     []
   );
 
   const closeAllDropdowns = () =>
-    setDropdowns({ your: false, rituals: false, general: false, learning: false });
+    setDropdowns({ your: false, rituals: false, general: false, learning: false, developers: false });
 
   const closeMobileMenu = () => {
     setMobileOpen(false);
@@ -248,6 +255,25 @@ export default function NavBar() {
             ))}
           </DesktopDropdown>
 
+          <DesktopDropdown
+            label="డెవలపర్లు"
+            icon={<CheckCircle size={18} />}
+            open={dropdowns.developers}
+            onToggle={() => toggleDropdown("developers")}
+          >
+            {DEVELOPER_TABS.map((tab) => (
+              <Link
+                key={tab.key}
+                href={tab.href}
+                onClick={closeAllDropdowns}
+                className="dropdown-link p-3 flex items-center gap-2"
+              >
+                <tab.icon size={16} />
+                {tab.label}
+              </Link>
+            ))}
+          </DesktopDropdown>
+
           {/* E2E Testing 
           <Link
             href="/selftest"
@@ -295,13 +321,13 @@ export default function NavBar() {
                 ఆరంభం
               </Link>
 
-              {(["your", "rituals", "general", "learning"] as const).map((view) => (
+              {(["your", "rituals", "general", "learning", "developers"] as const).map((view) => (
                 <button
                   key={view}
                   className="mobile-menu-item p-4 w-full text-left"
                   onClick={() => setMobileView(view)}
                 >
-                  {{ your: "మీవి", rituals: "సంధ్యావందనం", general: "సాధారణ మంత్రాలు", learning: "నేర్చుకోండి" }[view]} →
+                  {{ your: "మీవి", rituals: "సంధ్యావందనం", general: "సాధారణ మంత్రాలు", learning: "నేర్చుకోండి", developers: "డెవలపర్లు" }[view]} →
                 </button>
               ))}
              
@@ -372,6 +398,22 @@ export default function NavBar() {
           {mobileView === "learning" && (
             <MobileSubView title="నేర్చుకోండి" onBack={() => setMobileView("main")}>
               {LEARNING_TABS.map((tab) => (
+                <Link
+                  key={tab.key}
+                  href={tab.href}
+                  onClick={closeMobileMenu}
+                  className="mobile-menu-item p-4 border-b flex items-center gap-2"
+                >
+                  <tab.icon size={16} />
+                  {tab.label}
+                </Link>
+              ))}
+            </MobileSubView>
+          )}
+
+          {mobileView === "developers" && (
+            <MobileSubView title="డెవలపర్లు" onBack={() => setMobileView("main")}>
+              {DEVELOPER_TABS.map((tab) => (
                 <Link
                   key={tab.key}
                   href={tab.href}
