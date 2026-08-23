@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   applicationName: APP_NAME,
 
   title: {
-    default: `${APP_NAME} | Vājasaneyī Sandhyāvandanam`,
+    default: `${APP_NAME} | వాజసనేయీ సంధ్యావందనం`,
     template: `%s | ${APP_NAME}`,
   },
 
