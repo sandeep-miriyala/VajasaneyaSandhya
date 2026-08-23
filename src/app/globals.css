@@ -191,19 +191,29 @@
   .bg-indigo-700,
   .bg-purple-700,
   .bg-blue-500,
-  .bg-purple-600 {
+  .bg-purple-600,
+  .bg-blue-700 { 
     background-color: var(--nav-bg) !important;
   }
 
   .bg-green-50,
   .bg-green-100 { background-color: var(--success-bg) !important; }
+  .bg-green-500,
+  .bg-green-600,
+  .bg-emerald-600 { background-color: var(--success) !important; }
   .bg-red-50,
   .bg-red-100 { background-color: var(--error-bg) !important; }
+  .bg-red-600,
+  .bg-red-700,
+  .bg-red-800 { background-color: var(--error) !important; }
   .bg-amber-50,
   .bg-amber-100,
   .bg-orange-50,
   .bg-orange-100,
   .bg-yellow-100 { background-color: var(--warning-bg) !important; }
+  .bg-yellow-400,
+  .bg-amber-400,
+  .bg-orange-400 { background-color: var(--focus-ring) !important; }
 
   .bg-gray-900,
   .bg-slate-800,
@@ -234,7 +244,8 @@
   .text-purple-800 { color: var(--link) !important; }
   .text-green-600,
   .text-green-700,
-  .text-green-800 { color: var(--success) !important; }
+  .text-green-800,
+  .text-green-900 { color: var(--success) !important; }
   .text-red-600,
   .text-red-700,
   .text-red-800 { color: var(--error) !important; }
@@ -242,8 +253,11 @@
   .text-amber-500,
   .text-amber-600,
   .text-amber-800,
+  .text-amber-900,
   .text-orange-600,
-  .text-orange-800 { color: var(--focus-ring) !important; }
+  .text-orange-800,
+  .text-orange-900,
+  .text-yellow-900 { color: var(--focus-ring) !important; }
   .text-slate-600,
   .text-slate-700,
   .text-slate-800,

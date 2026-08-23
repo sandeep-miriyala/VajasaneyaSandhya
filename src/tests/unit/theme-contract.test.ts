@@ -46,6 +46,9 @@ describe("shared theme contract", () => {
     expect(globalsCss).toContain("background-color: var(--error-bg) !important");
     expect(globalsCss).toContain(".text-green-600");
     expect(globalsCss).toContain(".text-red-600");
+    expect(globalsCss).toContain(".bg-green-500");
+    expect(globalsCss).toContain(".bg-blue-700");
+    expect(globalsCss).toContain(".bg-yellow-400");
   });
 
   it("keeps PWA chrome aligned with the navigation surface", () => {
