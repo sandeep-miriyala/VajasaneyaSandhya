@@ -618,8 +618,20 @@ button:disabled {
 }
 
 /* Buttons */
-.MuiButton-root   { color: var(--text-main) !important; }
-.MuiButton-outlined { border-color: var(--border-color); }
+.MuiButton-root { min-height: 44px; text-transform: none; }
+.MuiButton-contained {
+  background-color: var(--nav-bg) !important;
+  color: var(--text-onNav) !important;
+}
+.MuiButton-contained:hover:not(:disabled) {
+  background-color: var(--link-hover) !important;
+}
+.MuiButton-outlined {
+  background-color: transparent !important;
+  border-color: var(--link) !important;
+  color: var(--link) !important;
+}
+.MuiButton-text { color: var(--link) !important; }
 :root[data-theme="dark"] .content-surface .MuiButton-root {
   background-color: #ffffff !important;
   color:            #1b1b3a !important;

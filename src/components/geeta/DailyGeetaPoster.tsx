@@ -50,7 +50,6 @@ interface DailyGeetaData {
 }
 
 const TEAL = "var(--nav-bg)";
-const TEAL_SOFT = "var(--link)";
 const GOLD = "var(--focus-ring)";
 const BORDER = "var(--border-color)";
 
@@ -180,7 +179,7 @@ export default function DailyGeetaPoster() {
           sx={{
             textTransform: "none",
             fontWeight: 700,
-            background: `linear-gradient(135deg, ${TEAL_SOFT}, ${TEAL})`,
+            background: "var(--nav-bg)",
           }}
         >
           {downloading ? "తయారవుతోంది..." : "పోస్టర్ డౌన్‌లోడ్"}
