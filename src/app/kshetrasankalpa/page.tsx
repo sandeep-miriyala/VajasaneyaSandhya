@@ -22,6 +22,8 @@ import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import PlaceRoundedIcon from "@mui/icons-material/PlaceRounded";
 import PublicRoundedIcon from "@mui/icons-material/PublicRounded";
 import TempleHinduRoundedIcon from "@mui/icons-material/TempleHinduRounded";
+import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
+import InfoRoundedIcon from "@mui/icons-material/InfoRounded";
 
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
 import { detectRegionByCoordinates, DvipaEntry } from "@/lib/sankalpa/dvipaMapping";
@@ -54,7 +56,7 @@ function detectBrowserTimezone(): string {
 }
 
 /* =========================================================
-   Shared display block — used identically by both tabs.
+   Sankalpa Result View (Large print for seniors)
 ========================================================= */
 function SankalpaResultView({
   location,
@@ -72,15 +74,15 @@ function SankalpaResultView({
   if (agentStatus === "loading" || agentStatus === undefined) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
-        <CircularProgress size={28} sx={{ color: TEAL }} />
+        <CircularProgress size={32} sx={{ color: TEAL }} />
       </Box>
     );
   }
 
   if (agentStatus === "error") {
     return (
-      <Alert severity="error" sx={{ mb: 2 }}>
-        పంచాంగం లోడ్ చేయడంలో సమస్య వచ్చింది. దయచేసి కొద్దిసేపు తర్వాత మళ్ళీ ప్రయత్నించండి.
+      <Alert severity="error" sx={{ mb: 2, fontSize: "1rem" }}>
+        పంచాంగం వివరాలు లోడ్ అవ్వలేదు. కొద్దిసేపు ఆగి మళ్లీ చూడండి.
       </Alert>
     );
   }
@@ -94,7 +96,7 @@ function SankalpaResultView({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // clipboard unavailable — non-critical
+      // clipboard fail safe
     }
   };
 
@@ -109,14 +111,14 @@ function SankalpaResultView({
     <>
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 2.5, flexWrap: "wrap" }}>
         <Chip
-          icon={<PlaceRoundedIcon sx={{ fontSize: 16 }} />}
+          icon={<PlaceRoundedIcon sx={{ fontSize: 18 }} />}
           label={location.placeName || `${location.latitude.toFixed(2)}, ${location.longitude.toFixed(2)}`}
-          sx={{ bgcolor: `${TEAL}12`, color: TEAL, fontWeight: 700 }}
+          sx={{ bgcolor: `${TEAL}12`, color: TEAL, fontWeight: 700, fontSize: "0.9rem", py: 2 }}
         />
         <Chip
-          icon={<PublicRoundedIcon sx={{ fontSize: 16 }} />}
+          icon={<PublicRoundedIcon sx={{ fontSize: 18 }} />}
           label={region.region}
-          sx={{ bgcolor: `${GOLD}14`, color: GOLD, fontWeight: 700 }}
+          sx={{ bgcolor: `${GOLD}14`, color: GOLD, fontWeight: 700, fontSize: "0.9rem", py: 2 }}
         />
       </Box>
 
@@ -126,34 +128,37 @@ function SankalpaResultView({
           .map(([label, value]) => (
             <Box
               key={label}
-              sx={{ bgcolor: CREAM_CARD, border: `1px solid ${BORDER}`, borderRadius: "12px", px: 2, py: 1.25 }}
+              sx={{ bgcolor: CREAM_CARD, border: `1.5px solid ${BORDER}`, borderRadius: "12px", px: 2, py: 1.5, textAlign: "center" }}
             >
-              <Typography sx={{ fontSize: "0.75rem", color: "text.secondary" }}>{label}</Typography>
-              <Typography sx={{ fontWeight: 700, color: TEAL }}>{value}</Typography>
+              <Typography sx={{ fontSize: "0.85rem", color: "text.secondary" }}>{label}</Typography>
+              <Typography sx={{ fontWeight: 800, color: TEAL, fontSize: "1.05rem" }}>{value}</Typography>
             </Box>
           ))}
       </Box>
 
-      <Box sx={{ bgcolor: CREAM_CARD, border: `1.5px solid ${BORDER}`, borderRadius: "16px", p: { xs: 2.5, sm: 3.5 } }}>
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
-          <Typography sx={{ fontWeight: 700, color: GOLD, fontSize: "0.85rem" }}>సంకల్ప వాక్యం</Typography>
+      <Box sx={{ bgcolor: CREAM_CARD, border: `2px solid ${BORDER}`, borderRadius: "16px", p: { xs: 2.5, sm: 3.5 } }}>
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+          <Typography sx={{ fontWeight: 800, color: GOLD, fontSize: "1rem" }}>సంకల్ప వాక్యం (పఠించండి)</Typography>
           <Button
-            size="small"
-            startIcon={<ContentCopyRoundedIcon sx={{ fontSize: 15 }} />}
+            size="medium"
+            variant="outlined"
+            startIcon={<ContentCopyRoundedIcon />}
             onClick={handleCopy}
-            sx={{ textTransform: "none", fontSize: "0.78rem" }}
+            sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.85rem", borderColor: TEAL, color: TEAL }}
           >
             {copied ? "కాపీ అయ్యింది!" : "కాపీ చేయండి"}
           </Button>
         </Box>
-        <Typography sx={{ fontSize: "1rem", lineHeight: 2.1, color: "text.primary" }}>{sankalpaText}</Typography>
+        <Typography sx={{ fontSize: "1.15rem", lineHeight: 2.2, color: "text.primary", fontWeight: 500 }}>
+          {sankalpaText}
+        </Typography>
       </Box>
     </>
   );
 }
 
 /* =========================================================
-   TAB 1 — Dynamic (geolocation-based)
+   TAB 1 — Dynamic (మీ ఊరి సంకల్పం)
 ========================================================= */
 function DynamicSankalpaTab() {
   const [location, setLocation] = useState<Location | null>(null);
@@ -172,7 +177,7 @@ function DynamicSankalpaTab() {
         setLocStatus("granted");
       }
     } catch {
-      // ignore corrupt storage
+      // ignore
     }
   }, []);
 
@@ -193,9 +198,7 @@ function DynamicSankalpaTab() {
         setLocStatus("granted");
         try {
           localStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(loc));
-        } catch {
-          // ignore
-        }
+        } catch {}
       },
       () => setLocStatus("denied")
     );
@@ -206,11 +209,11 @@ function DynamicSankalpaTab() {
     const lng = parseFloat(manualLng);
 
     if (Number.isNaN(lat) || lat < -90 || lat > 90) {
-      setManualError("సరైన అక్షాంశం (latitude) ఇవ్వండి, -90 నుండి 90 మధ్య.");
+      setManualError("సరైన అక్షాంశం (Latitude) ఇవ్వండి.");
       return;
     }
     if (Number.isNaN(lng) || lng < -180 || lng > 180) {
-      setManualError("సరైన రేఖాంశం (longitude) ఇవ్వండి, -180 నుండి 180 మధ్య.");
+      setManualError("సరైన రేఖాంశం (Longitude) ఇవ్వండి.");
       return;
     }
 
@@ -226,9 +229,7 @@ function DynamicSankalpaTab() {
     setManualMode(false);
     try {
       localStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(loc));
-    } catch {
-      // ignore
-    }
+    } catch {}
   };
 
   const changeLocation = () => {
@@ -236,12 +237,9 @@ function DynamicSankalpaTab() {
     setLocStatus("idle");
     try {
       localStorage.removeItem(LOCATION_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
+    } catch {}
   };
 
-  // ASSUMPTION: usePanchangaAgent(location) — adjust once real signature confirmed.
   const agent = usePanchangaAgent(
     location ? { lat: location.latitude, lng: location.longitude, city: location.placeName } : null
   );
@@ -250,35 +248,51 @@ function DynamicSankalpaTab() {
 
   return (
     <Box>
+      {/* Inline guide for seniors */}
+      <Box sx={{ bgcolor: `${TEAL}0F`, border: `1.5px solid ${TEAL}`, borderRadius: "12px", p: 2, mb: 3 }}>
+        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
+          <HelpOutlineRoundedIcon sx={{ color: TEAL }} />
+          <Typography sx={{ fontWeight: 800, color: TEAL, fontSize: "1rem" }}>
+            ఇది ఎలా ఉపయోగించాలి?
+          </Typography>
+        </Stack>
+        <Typography sx={{ fontSize: "0.92rem", color: "text.primary", lineHeight: 1.7 }}>
+          1. కింద ఉన్న <b>"నా ప్రదేశం ఉపయోగించండి"</b> పచ్చ బటన్ నొక్కండి.<br />
+          2. ఫోన్ స్క్రీన్‌పై 'Allow' లేదా 'సమ్మతమే' అని అడిగితే ఓకే చేయండి.<br />
+          3. మీ ఊరికి సరిపోయే సంకల్పం మరియు తిథి, నక్షత్రాలు ఇక్కడే కనిపిస్తాయి.
+        </Typography>
+      </Box>
+
       {!location && locStatus !== "loading" && (
         <Box sx={{ bgcolor: CREAM_CARD, border: `1.5px solid ${BORDER}`, borderRadius: "16px", p: { xs: 3, sm: 4 }, textAlign: "center" }}>
-          <Typography sx={{ fontSize: "0.95rem", color: "text.secondary", mb: 3 }}>
-            సంకల్పం రూపొందించడానికి మీ లొకేషన్ అవసరం.
+          <Typography sx={{ fontSize: "1rem", fontWeight: 600, color: "text.secondary", mb: 3 }}>
+            మీరు ఉన్న చోటును బట్టి సంకల్పం సిద్ధం చేయడానికి కింద నొక్కండి:
           </Typography>
 
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} justifyContent="center">
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={2} justifyContent="center">
             <Button
               variant="contained"
+              size="large"
               startIcon={<MyLocationRoundedIcon />}
               onClick={requestGeolocation}
-              sx={{ textTransform: "none", fontWeight: 700, bgcolor: TEAL, "&:hover": { bgcolor: TEAL_SOFT } }}
+              sx={{ textTransform: "none", fontWeight: 800, fontSize: "1rem", py: 1.5, bgcolor: TEAL, "&:hover": { bgcolor: TEAL_SOFT } }}
             >
-              నా లొకేషన్ ఉపయోగించండి
+              నా ప్రదేశం ఉపయోగించండి
             </Button>
             <Button
               variant="outlined"
+              size="large"
               startIcon={<EditLocationAltRoundedIcon />}
               onClick={() => setManualMode(true)}
               sx={{ textTransform: "none", fontWeight: 700, borderColor: GOLD, color: GOLD }}
             >
-              లొకేషన్ మాన్యువల్‌గా ఇవ్వండి
+              ఊరి పేరు టైప్ చేస్తారా?
             </Button>
           </Stack>
 
           {locStatus === "denied" && (
-            <Alert severity="warning" sx={{ mt: 2.5, textAlign: "left" }}>
-              లొకేషన్ అనుమతి లభించలేదు. దయచేసి మాన్యువల్‌గా ఇవ్వండి, లేదా బ్రౌజర్ సెట్టింగ్‌లలో లొకేషన్
-              అనుమతించండి.
+            <Alert severity="warning" sx={{ mt: 3, textAlign: "left", fontSize: "0.95rem" }}>
+              ఫోన్ లొకేషన్ వివరాలు లభించలేదు. దయచేసి పక్కన ఉన్న "ఊరి పేరు టైప్ చేస్తారా?" బటన్ నొక్కి వివరాలు ఇవ్వండి.
             </Alert>
           )}
 
@@ -287,11 +301,11 @@ function DynamicSankalpaTab() {
               <Divider sx={{ mb: 2.5 }} />
               <Stack spacing={2}>
                 <TextField
-                  label="ఊరు పేరు (ఐచ్ఛికం)"
-                  size="small"
+                  label="మీ ఊరి పేరు"
+                  size="medium"
                   value={manualPlace}
                   onChange={(e) => setManualPlace(e.target.value)}
-                  placeholder="ఉదా: San Jose, CA"
+                  placeholder="ఉదా: తెనాలి, విజయవాడ..."
                 />
                 <Stack direction="row" spacing={2}>
                   <TextField
@@ -316,10 +330,10 @@ function DynamicSankalpaTab() {
 
                 <Stack direction="row" spacing={1.5}>
                   <Button variant="contained" onClick={handleManualSubmit} sx={{ textTransform: "none", fontWeight: 700, bgcolor: TEAL }}>
-                    నిర్ధారించండి
+                    సంకల్పం చూడండి
                   </Button>
                   <Button variant="text" onClick={() => setManualMode(false)} sx={{ textTransform: "none" }}>
-                    రద్దు చేయండి
+                    వద్దు
                   </Button>
                 </Stack>
               </Stack>
@@ -329,16 +343,17 @@ function DynamicSankalpaTab() {
       )}
 
       {locStatus === "loading" && (
-        <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-          <CircularProgress sx={{ color: TEAL }} />
+        <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", py: 6 }}>
+          <CircularProgress sx={{ color: TEAL, mb: 2 }} />
+          <Typography sx={{ fontWeight: 600, color: TEAL }}>మీ ఊరి వివరాలు సేకరిస్తున్నాము...</Typography>
         </Box>
       )}
 
       {location && region && (
         <>
-          <Box sx={{ textAlign: "right", mb: 1 }}>
-            <Button size="small" onClick={changeLocation} sx={{ textTransform: "none", fontSize: "0.78rem" }}>
-              లొకేషన్ మార్చండి
+          <Box sx={{ textAlign: "right", mb: 1.5 }}>
+            <Button size="small" variant="outlined" onClick={changeLocation} sx={{ textTransform: "none", fontSize: "0.85rem", borderColor: BORDER }}>
+              వేరే ఊరు మార్చండి
             </Button>
           </Box>
           <SankalpaResultView location={location} region={region} agentStatus={agentStatus} agent={agent} />
@@ -349,7 +364,7 @@ function DynamicSankalpaTab() {
 }
 
 /* =========================================================
-   TAB 2 — Standard (pick from a short list of famous places)
+   TAB 2 — Standard (పుణ్యక్షేత్రాలు)
 ========================================================= */
 function StandardSankalpaTab() {
   const [selectedId, setSelectedId] = useState(DEFAULT_FAMOUS_PLACE_ID);
@@ -362,16 +377,25 @@ function StandardSankalpaTab() {
     placeName: place.name,
   };
 
-  // ASSUMPTION: usePanchangaAgent(location) — same signature as dynamic tab.
   const agent = usePanchangaAgent({ lat: location.latitude, lng: location.longitude, city: location.placeName });
   const agentStatus = (agent as { status?: string } | undefined)?.status;
   const region = detectRegionByCoordinates(location.latitude, location.longitude);
 
   return (
     <Box>
-      <Typography sx={{ fontSize: "0.9rem", color: "text.secondary", textAlign: "center", mb: 2 }}>
-        ఒక ప్రసిద్ధ క్షేత్రాన్ని ఎంచుకోండి — లొకేషన్ అనుమతి అవసరం లేదు.
-      </Typography>
+      {/* Inline guide for seniors */}
+      <Box sx={{ bgcolor: `${GOLD}12`, border: `1.5px solid ${GOLD}`, borderRadius: "12px", p: 2, mb: 3 }}>
+        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
+          <HelpOutlineRoundedIcon sx={{ color: GOLD }} />
+          <Typography sx={{ fontWeight: 800, color: GOLD, fontSize: "1rem" }}>
+            ఇది ఎలా ఉపయోగించాలి?
+          </Typography>
+        </Stack>
+        <Typography sx={{ fontSize: "0.92rem", color: "text.primary", lineHeight: 1.7 }}>
+          1. కింద ఉన్న పుణ్యక్షేత్రాల పేర్లలో ఒకదాన్ని ఎంచుకోండి (నొక్కండి).<br />
+          2. ఆ క్షేత్రానికి సంబంధించిన సంకల్పం వెంటనే కింద కనిపిస్తుంది.
+        </Typography>
+      </Box>
 
       <Box sx={{ display: "flex", justifyContent: "center", mb: 3 }}>
         <ToggleButtonGroup
@@ -380,15 +404,20 @@ function StandardSankalpaTab() {
           onChange={(_, val) => val && setSelectedId(val)}
           sx={{
             bgcolor: CREAM_CARD,
-            border: `1px solid ${BORDER}`,
-            borderRadius: "999px",
-            p: 0.5,
+            border: `1.5px solid ${BORDER}`,
+            borderRadius: "16px",
+            p: 0.8,
+            flexWrap: "wrap",
+            gap: 1,
+            justifyContent: "center",
             "& .MuiToggleButton-root": {
               textTransform: "none",
-              fontWeight: 700,
-              border: "none",
-              borderRadius: "999px !important",
-              px: 2.25,
+              fontWeight: 800,
+              fontSize: "0.95rem",
+              border: `1px solid ${BORDER} !important`,
+              borderRadius: "10px !important",
+              px: 2.5,
+              py: 1,
               "&.Mui-selected": { bgcolor: TEAL, color: "#fff", "&:hover": { bgcolor: TEAL_SOFT } },
             },
           }}
@@ -407,7 +436,31 @@ function StandardSankalpaTab() {
 }
 
 /* =========================================================
-   Page — Tabs wrapper
+   TAB 3 — Kshetra Guide Box Wrapper
+========================================================= */
+function KshetraSankalpaTabWrapper() {
+  return (
+    <Box>
+      <Box sx={{ bgcolor: `${TEAL}0F`, border: `1.5px solid ${TEAL}`, borderRadius: "12px", p: 2, mb: 3 }}>
+        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
+          <HelpOutlineRoundedIcon sx={{ color: TEAL }} />
+          <Typography sx={{ fontWeight: 800, color: TEAL, fontSize: "1rem" }}>
+            ఇది ఎలా ఉపయోగించాలి?
+          </Typography>
+        </Stack>
+        <Typography sx={{ fontSize: "0.92rem", color: "text.primary", lineHeight: 1.7 }}>
+          1. కింద ఉన్న జాబితా నుండి మీకు కావలసిన పుణ్యక్షేత్రం నొక్కండి.<br />
+          2. ఆ క్షేత్రం యొక్క పూజా సంకల్పం మీకు కనిపిస్తుంది.<br />
+          3. పక్కవారికి పంపడానికి 'వాట్సాప్ (WhatsApp)' బటన్ ఉపయోగించవచ్చు.
+        </Typography>
+      </Box>
+      <KshetraSankalpa />
+    </Box>
+  );
+}
+
+/* =========================================================
+   Main Page Component
 ========================================================= */
 export default function SankalpamPage() {
   const [mounted, setMounted] = useState(false);
@@ -417,85 +470,65 @@ export default function SankalpamPage() {
     setMounted(true);
   }, []);
 
-  const tabGuide = [
-    {
-      title: "డైనమిక్ సంకల్పం ఎలా వాడాలి?",
-      steps: "1. ‘నా లొకేషన్ ఉపయోగించండి’ నొక్కండి.  2. అనుమతి ఇవ్వండి.  3. మీ ప్రదేశానికి సరిపోయే సంకల్పాన్ని కాపీ చేయండి.",
-    },
-    {
-      title: "సాధారణ సంకల్పం ఎలా వాడాలి?",
-      steps: "1. ప్రసిద్ధ క్షేత్రాన్ని ఎంచుకోండి.  2. ఆ క్షేత్రానికి సంబంధించిన సంకల్పాన్ని చదవండి.  3. ‘కాపీ చేయండి’ నొక్కి ఉపయోగించండి.",
-    },
-    {
-      title: "క్షేత్ర సంకల్పం ఎలా వాడాలి?",
-      steps: "1. క్షేత్రాన్ని శోధించండి లేదా జాబితా నుంచి ఎంచుకోండి.  2. సంకల్ప పాఠాన్ని చదవండి.  3. పంచుకోండి బటన్‌తో పాఠాన్ని పంపండి.",
-    },
-  ][tab];
-
   return (
-    <Box sx={{ bgcolor: CREAM, minHeight: "100vh", py: { xs: 4, sm: 6 }, px: { xs: 2, sm: 3 } }}>
+    <Box sx={{ bgcolor: CREAM, minHeight: "100vh", py: { xs: 3, sm: 5 }, px: { xs: 2, sm: 3 } }}>
       {!mounted ? (
-        <Box
-          aria-busy="true"
-          sx={{ minHeight: "70vh", display: "flex", alignItems: "center", justifyContent: "center" }}
-        >
+        <Box aria-busy="true" sx={{ minHeight: "70vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <CircularProgress aria-label="లోడ్ అవుతోంది" sx={{ color: TEAL }} />
         </Box>
       ) : (
-      <Box sx={{ maxWidth: 680, mx: "auto" }}>
-        <Box sx={{ textAlign: "center", mb: 3 }}>
-          <Typography sx={{ fontWeight: 800, color: TEAL, fontSize: { xs: "1.5rem", sm: "1.8rem" }, mb: 1 }}>
-            సంకల్పం
-          </Typography>
-          <Typography sx={{ fontSize: "0.95rem", color: "text.secondary", lineHeight: 1.7 }}>
-            మీ లొకేషన్ ఆధారంగా సరైన ద్వీపము, తిథి, నక్షత్రంతో సంకల్ప వాక్యం
-          </Typography>
+        <Box sx={{ maxWidth: 680, mx: "auto" }}>
+          <Box sx={{ textAlign: "center", mb: 3 }}>
+            <Typography sx={{ fontWeight: 900, color: TEAL, fontSize: { xs: "1.6rem", sm: "2rem" }, mb: 0.5 }}>
+              సంకల్పం చూసే విధానం
+            </Typography>
+            <Typography sx={{ fontSize: "1rem", color: "text.secondary", fontWeight: 500 }}>
+              పూజలు, వ్రతాల సమయంలో చెప్పవలసిన సంకల్ప వాక్యం
+            </Typography>
+          </Box>
+
+          <Tabs
+            value={tab}
+            onChange={(_, v) => setTab(v)}
+            variant="fullWidth"
+            sx={{
+              mb: 3,
+              bgcolor: CREAM_CARD,
+              borderRadius: "14px",
+              border: `2px solid ${BORDER}`,
+              minHeight: 52,
+              "& .MuiTab-root": { textTransform: "none", fontWeight: 800, fontSize: { xs: "0.95rem", sm: "1.05rem" }, minHeight: 52 },
+              "& .Mui-selected": { color: `${TEAL} !important`, bgcolor: `${TEAL}0A` },
+              "& .MuiTabs-indicator": { backgroundColor: TEAL, height: 3 },
+            }}
+          >
+            <Tab icon={<MyLocationRoundedIcon sx={{ fontSize: 20 }} />} iconPosition="start" label="మీ ఊరి సంకల్పం" />
+            <Tab icon={<TempleHinduRoundedIcon sx={{ fontSize: 20 }} />} iconPosition="start" label="పుణ్యక్షేత్రాలు" />
+            <Tab icon={<PlaceRoundedIcon sx={{ fontSize: 20 }} />} iconPosition="start" label="క్షేత్రాల జాబితా" />
+          </Tabs>
+
+          {tab === 0 && <DynamicSankalpaTab />}
+          {tab === 1 && <StandardSankalpaTab />}
+          {tab === 2 && <KshetraSankalpaTabWrapper />}
+
+          <Alert
+            icon={<InfoRoundedIcon sx={{ color: GOLD, fontSize: 24 }} />}
+            severity="info"
+            sx={{
+              mt: 4,
+              bgcolor: `${GOLD}10`,
+              color: "text.primary",
+              border: `1.5px solid ${BORDER}`,
+              borderRadius: "14px",
+              "& .MuiAlert-message": { fontSize: "0.92rem", lineHeight: 1.7 },
+            }}
+          >
+            <Typography sx={{ fontWeight: 800, color: GOLD, fontSize: "0.95rem", mb: 0.3 }}>
+              ముఖ్య గమనిక:
+            </Typography>
+            మీ ఇంట్లో పూజలు చేసేటప్పుడు మీ పంతులుగారు (ఆచార్యులు) చెప్పే విధానాన్ని లేదా మీ కుటుంబ సాంప్రదాయాన్ని కూడా అనుసరించగలరు.
+          </Alert>
         </Box>
-
-        <Tabs
-          value={tab}
-          onChange={(_, v) => setTab(v)}
-          variant="fullWidth"
-          sx={{
-            mb: 3,
-            bgcolor: CREAM_CARD,
-            borderRadius: "12px",
-            border: `1px solid ${BORDER}`,
-            minHeight: 48,
-            overflowX: "auto",
-            "& .MuiTab-root": { textTransform: "none", fontWeight: 700, minHeight: 48 },
-            "& .Mui-selected": { color: `${TEAL} !important` },
-            "& .MuiTabs-indicator": { backgroundColor: TEAL },
-          }}
-        >
-          <Tab icon={<MyLocationRoundedIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="డైనమిక్" />
-          <Tab icon={<TempleHinduRoundedIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="సాధారణ" />
-          <Tab icon={<PlaceRoundedIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="క్షేత్రాలు" />
-        </Tabs>
-
-        <Box
-          role="note"
-          sx={{
-            mb: 3,
-            px: { xs: 2, sm: 2.5 },
-            py: 1.5,
-            borderLeft: `4px solid ${GOLD}`,
-            borderRadius: "0 10px 10px 0",
-            bgcolor: `${GOLD}0D`,
-          }}
-        >
-          <Typography sx={{ color: TEAL, fontWeight: 800, fontSize: "0.9rem", mb: 0.35 }}>
-            {tabGuide.title}
-          </Typography>
-          <Typography sx={{ color: "text.secondary", fontSize: "0.82rem", lineHeight: 1.7 }}>
-            {tabGuide.steps}
-          </Typography>
-        </Box>
-
-        {tab === 0 && <DynamicSankalpaTab />}
-        {tab === 1 && <StandardSankalpaTab />}
-        {tab === 2 && <KshetraSankalpa />}
-      </Box>
       )}
     </Box>
   );
