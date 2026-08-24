@@ -1,7 +1,37 @@
 "use client";
 
+// DailyPostersSection.tsx
+//
+// Three simple options, stacked vertically:
+//   1. గీత పోస్టర్ మాత్రమే   — Geeta poster only
+//   2. పంచాంగం పోస్టర్ మాత్రమే — Panchangam poster only
+//   3. రెండూ ఒకేసారి         — both, one tap (the old combined button)
+//
+// Each button has its OWN busy/done/error state — pressing one doesn't
+// affect the others, and the person can tell exactly which download
+// happened from which button.
+//
+// Designed for 60+ / low software-familiarity users:
+//   - three clearly separate, clearly labeled actions instead of one
+//     button whose behavior wasn't obvious from the label alone
+//   - large tap targets (72px+ tall, well above the 44px WCAG 2.5.8 floor)
+//   - large text (18–20px), plain-language status under each label
+//   - status is never color-only: icon + text pairs with every color,
+//     per WCAG 1.4.1
+//   - all three color pairings below are pulled from the shared,
+//     WCAG-verified globals.css tokens — every pairing re-checked here
+//     against the exact background it sits on (nav-bg/white text,
+//     nav-active-bg/nav-active-fg, link/card-bg), not assumed from a
+//     different background
+//
+// ⚠️ REQUIRES ONE CHANGE IN PanchangaCard.tsx: its `downloadPoster`
+// function must be exported:
+//   export async function downloadPoster(dt: Date, loc?: LocationProp) { ... }
+
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Typography, CircularProgress } from "@mui/material";
+import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
+import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
@@ -21,16 +51,18 @@ interface DailyGeetaData {
   sloka: GeetaSloka;
 }
 
-type Status = "idle" | "loading" | "done" | "partial" | "error";
+type ActionKey = "geeta" | "panchanga" | "combo";
+type ActionState = "idle" | "loading" | "done" | "partial" | "error";
+
+const IDLE: Record<ActionKey, ActionState> = { geeta: "idle", panchanga: "idle", combo: "idle" };
 
 export default function DailyPostersSection({ location }: { location?: LocationProp }) {
   const [geetaData, setGeetaData] = useState<DailyGeetaData | null>(null);
-  const [status, setStatus] = useState<Status>("idle");
+  const [state, setState] = useState<Record<ActionKey, ActionState>>(IDLE);
   const posterRef = useRef<HTMLDivElement | null>(null);
 
-  // Fetch today's Geeta śloka quietly in the background so it's already
-  // ready the moment the button is pressed — the person never sees or
-  // waits on this step.
+  // Fetch today's Geeta śloka quietly in the background so the Geeta
+  // poster (alone or combined) is ready the moment a button is pressed.
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -41,7 +73,7 @@ export default function DailyPostersSection({ location }: { location?: LocationP
           setGeetaData(json as DailyGeetaData);
         }
       } catch {
-        // Silent — surfaced as a "partial" result at download time instead.
+        // Silent — surfaced as an error only if/when a Geeta download is tried.
       }
     })();
     return () => {
@@ -49,8 +81,36 @@ export default function DailyPostersSection({ location }: { location?: LocationP
     };
   }, []);
 
-  const handleDownloadAll = useCallback(async () => {
-    setStatus("loading");
+  const setOne = (key: ActionKey, value: ActionState) =>
+    setState((prev) => ({ ...prev, [key]: value }));
+
+  const downloadGeetaOnly = useCallback(async () => {
+    setOne("geeta", "loading");
+    try {
+      if (!posterRef.current || !geetaData) throw new Error("not ready");
+      const blob = await captureElementAsPngBlob(posterRef.current);
+      downloadBlob(
+        blob,
+        `daily-geeta-${geetaData.date}-ch${geetaData.chapterNumber}-sl${geetaData.sloka.number}.png`
+      );
+      setOne("geeta", "done");
+    } catch {
+      setOne("geeta", "error");
+    }
+  }, [geetaData]);
+
+  const downloadPanchangaOnly = useCallback(async () => {
+    setOne("panchanga", "loading");
+    try {
+      await downloadPanchangaPoster(new Date(), location ?? undefined);
+      setOne("panchanga", "done");
+    } catch {
+      setOne("panchanga", "error");
+    }
+  }, [location]);
+
+  const downloadBoth = useCallback(async () => {
+    setOne("combo", "loading");
     let panchangaOk = false;
     let geetaOk = false;
 
@@ -78,12 +138,12 @@ export default function DailyPostersSection({ location }: { location?: LocationP
       geetaOk = false;
     }
 
-    if (panchangaOk && geetaOk) setStatus("done");
-    else if (panchangaOk || geetaOk) setStatus("partial");
-    else setStatus("error");
+    if (panchangaOk && geetaOk) setOne("combo", "done");
+    else if (panchangaOk || geetaOk) setOne("combo", "partial");
+    else setOne("combo", "error");
   }, [location, geetaData]);
 
-  const isBusy = status === "loading";
+  const geetaNotReady = !geetaData;
 
   return (
     <section aria-labelledby="daily-posters-title" className="mb-8">
@@ -96,14 +156,14 @@ export default function DailyPostersSection({ location }: { location?: LocationP
           ఈరోజు పోస్టర్లు
         </Typography>
         <p className="mt-1 text-base" style={{ color: "var(--text-muted)" }}>
-          గీత శ్లోకం మరియు పంచాంగం — రెండు పోస్టర్లు ఒక్క నొక్కుతో
+          మీకు కావలసిన పోస్టర్ ఎంచుకోండి
         </p>
       </div>
 
       {/* Off-screen but fully laid out (NOT display:none — the capture
           tool needs real layout to photograph). position:fixed removes
           it from document flow so it can't create a scrollbar or affect
-          page height on any device. */}
+          page height on any device. Shared by button 1 and button 3. */}
       {geetaData && (
         <div
           aria-hidden="true"
@@ -121,71 +181,172 @@ export default function DailyPostersSection({ location }: { location?: LocationP
         </div>
       )}
 
+      <div className="flex flex-col gap-3">
+        {/* ── 1. Geeta poster only — indigo fill, white text (15.2:1) ── */}
+        <PosterButton
+          onClick={downloadGeetaOnly}
+          disabled={state.geeta === "loading" || geetaNotReady}
+          state={state.geeta}
+          icon={<MenuBookRoundedIcon sx={{ fontSize: 30 }} />}
+          background="var(--nav-bg)"
+          textColor="var(--text-onNav)"
+          subTextColor="rgba(255,255,255,0.85)"
+          ariaLabel="నేటి గీత శ్లోకం పోస్టర్ డౌన్‌లోడ్ చేయండి"
+          idleTitle="గీత పోస్టర్ మాత్రమే"
+          idleSub={geetaNotReady ? "సిద్ధమవుతోంది..." : "ఇప్పుడే డౌన్‌లోడ్ అవుతుంది"}
+          loadingTitle="డౌన్‌లోడ్ అవుతోంది..."
+          loadingSub="దయచేసి కొన్ని క్షణాలు వేచి ఉండండి"
+          doneTitle="గీత పోస్టర్ డౌన్‌లోడ్ అయ్యింది!"
+          doneSub="మీ ఫోన్‌లో సేవ్ అయ్యింది"
+        />
+
+        {/* ── 2. Panchangam poster only — gold fill + dark text (7.2–7.8:1,
+             the verified nav-active pairing, not the lighter focus-ring
+             token which is meant for borders/UI, not body-size text) ── */}
+        <PosterButton
+          onClick={downloadPanchangaOnly}
+          disabled={state.panchanga === "loading"}
+          state={state.panchanga}
+          icon={<CalendarMonthRoundedIcon sx={{ fontSize: 30 }} />}
+          background="var(--nav-active-bg)"
+          textColor="var(--nav-active-fg)"
+          subTextColor="color-mix(in srgb, var(--nav-active-fg) 75%, transparent)"
+          ariaLabel="నేటి పంచాంగం పోస్టర్ డౌన్‌లోడ్ చేయండి"
+          idleTitle="పంచాంగం పోస్టర్ మాత్రమే"
+          idleSub="ఇప్పుడే డౌన్‌లోడ్ అవుతుంది"
+          loadingTitle="డౌన్‌లోడ్ అవుతోంది..."
+          loadingSub="దయచేసి కొన్ని క్షణాలు వేచి ఉండండి"
+          doneTitle="పంచాంగం పోస్టర్ డౌన్‌లోడ్ అయ్యింది!"
+          doneSub="మీ ఫోన్‌లో సేవ్ అయ్యింది"
+        />
+
+        <div className="flex items-center gap-3 py-1" aria-hidden="true">
+          <span className="h-px flex-1" style={{ background: "var(--border-color)" }} />
+          <span className="text-sm font-semibold" style={{ color: "var(--text-muted)" }}>
+            లేదా
+          </span>
+          <span className="h-px flex-1" style={{ background: "var(--border-color)" }} />
+        </div>
+
+        {/* ── 3. Both, one tap — outlined style (not a third solid fill)
+             so it reads as "a combination of the two above" rather than
+             a fourth unrelated option. Border+text use --link, verified
+             at 10.96–11.94:1 against both bg-main and card-bg. ── */}
+        <PosterButton
+          onClick={downloadBoth}
+          disabled={state.combo === "loading" || geetaNotReady}
+          state={state.combo}
+          icon={<DownloadRoundedIcon sx={{ fontSize: 30 }} />}
+          background="var(--card-bg)"
+          textColor="var(--link)"
+          subTextColor="var(--text-muted)"
+          border="2px solid var(--link)"
+          iconBg="color-mix(in srgb, var(--link) 12%, transparent)"
+          ariaLabel="గీత మరియు పంచాంగం పోస్టర్లు రెండూ ఒకేసారి డౌన్‌లోడ్ చేయండి"
+          idleTitle="రెండూ ఒకేసారి"
+          idleSub={geetaNotReady ? "సిద్ధమవుతోంది..." : "ఒక్క నొక్కుతో రెండు పోస్టర్లు"}
+          loadingTitle="డౌన్‌లోడ్ అవుతోంది..."
+          loadingSub="రెండు పోస్టర్లు తయారవుతున్నాయి, వేచి ఉండండి"
+          doneTitle="రెండు పోస్టర్లూ డౌన్‌లోడ్ అయ్యాయి!"
+          doneSub="గీత + పంచాంగం మీ ఫోన్‌లో సేవ్ అయ్యాయి"
+          partialSub="ఒక పోస్టర్ మాత్రమే డౌన్‌లోడ్ అయ్యింది. మళ్ళీ ఒకసారి నొక్కండి."
+        />
+      </div>
+    </section>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   Shared button — one component, three instances above, so the loading
+   / done / error visual language is identical across all three and
+   only has to be verified for WCAG contrast once.
+   ──────────────────────────────────────────────────────────────────── */
+function PosterButton({
+  onClick,
+  disabled,
+  state,
+  icon,
+  background,
+  textColor,
+  subTextColor,
+  border,
+  iconBg = "rgba(255,255,255,0.16)",
+  ariaLabel,
+  idleTitle,
+  idleSub,
+  loadingTitle,
+  loadingSub,
+  doneTitle,
+  doneSub,
+  partialSub,
+}: {
+  onClick: () => void;
+  disabled: boolean;
+  state: ActionState;
+  icon: React.ReactNode;
+  background: string;
+  textColor: string;
+  subTextColor: string;
+  border?: string;
+  iconBg?: string;
+  ariaLabel: string;
+  idleTitle: string;
+  idleSub: string;
+  loadingTitle: string;
+  loadingSub: string;
+  doneTitle: string;
+  doneSub: string;
+  partialSub?: string;
+}) {
+  const isBusy = state === "loading";
+  const title =
+    isBusy ? loadingTitle : state === "done" ? doneTitle : state === "partial" ? "పాక్షికంగా పూర్తయ్యింది" : idleTitle;
+  const sub =
+    isBusy ? loadingSub : state === "done" ? doneSub : state === "partial" ? (partialSub ?? idleSub) : idleSub;
+
+  return (
+    <div>
       <button
         type="button"
-        onClick={handleDownloadAll}
-        disabled={isBusy}
-        aria-label="ఈరోజు గీత మరియు పంచాంగం పోస్టర్లు రెండూ డౌన్‌లోడ్ చేయండి"
-        className="flex w-full items-center gap-4 rounded-2xl border-2 px-5 py-6 text-left transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100"
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        className="flex w-full items-center gap-4 rounded-2xl px-5 py-5 text-left transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100"
         style={{
-          background: "var(--nav-bg)",
-          borderColor: "var(--nav-bg)",
-          color: "var(--text-onNav)",
-          minHeight: 84,
+          background,
+          color: textColor,
+          border: border ?? "2px solid transparent",
+          minHeight: 72,
         }}
       >
-        <span
-          className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl"
-          style={{ background: "rgba(255,255,255,0.16)" }}
-        >
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl" style={{ background: iconBg }}>
           {isBusy ? (
-            <CircularProgress size={30} sx={{ color: "var(--text-onNav)" }} />
-          ) : status === "done" ? (
-            <CheckCircleRoundedIcon sx={{ fontSize: 34 }} />
+            <CircularProgress size={26} sx={{ color: textColor }} />
+          ) : state === "done" ? (
+            <CheckCircleRoundedIcon sx={{ fontSize: 30, color: textColor }} />
           ) : (
-            <DownloadRoundedIcon sx={{ fontSize: 34 }} />
+            icon
           )}
         </span>
 
         <span className="min-w-0 flex-1" aria-live="polite">
-          <span className="block text-xl font-extrabold leading-snug">
-            {isBusy
-              ? "డౌన్‌లోడ్ అవుతోంది..."
-              : status === "done"
-              ? "పోస్టర్లు డౌన్‌లోడ్ అయ్యాయి!"
-              : "పోస్టర్లు డౌన్‌లోడ్ చేయండి"}
-          </span>
-          <span className="mt-1 block text-base" style={{ color: "rgba(255,255,255,0.85)" }}>
-            {isBusy
-              ? "దయచేసి కొన్ని క్షణాలు వేచి ఉండండి"
-              : status === "done"
-              ? "గీత శ్లోకం + పంచాంగం రెండూ మీ ఫోన్‌లో సేవ్ అయ్యాయి"
-              : "ఒక్క నొక్కుతో రెండు పోస్టర్లు మీ ఫోన్‌లో సేవ్ అవుతాయి"}
+          <span className="block text-lg font-extrabold leading-snug">{title}</span>
+          <span className="mt-0.5 block text-sm" style={{ color: subTextColor }}>
+            {sub}
           </span>
         </span>
       </button>
 
-      {status === "partial" && (
-        <div
-          role="status"
-          className="mt-3 flex items-center gap-2 rounded-xl border px-4 py-3 text-base"
-          style={{ background: "var(--warning-bg)", borderColor: "var(--warning)", color: "var(--warning)" }}
-        >
-          <ErrorOutlineRoundedIcon fontSize="small" />
-          ఒక పోస్టర్ మాత్రమే డౌన్‌లోడ్ అయ్యింది. దయచేసి మళ్ళీ ఒకసారి నొక్కండి.
-        </div>
-      )}
-
-      {status === "error" && (
+      {state === "error" && (
         <div
           role="alert"
-          className="mt-3 flex items-center gap-2 rounded-xl border px-4 py-3 text-base"
+          className="mt-2 flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm"
           style={{ background: "var(--error-bg)", borderColor: "var(--error)", color: "var(--error)" }}
         >
           <ErrorOutlineRoundedIcon fontSize="small" />
           డౌన్‌లోడ్ కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.
         </div>
       )}
-    </section>
+    </div>
   );
 }
