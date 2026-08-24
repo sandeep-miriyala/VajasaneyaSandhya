@@ -96,8 +96,8 @@ export const TELUGU_FONTS = [
 // too, instead of redefining its own copies. Fixes the earlier drift where
 // the parent's "first load" default and this component's "reset" default
 // silently disagreed.
-export const DEFAULT_FONT = "Gurajada-Regular";
-export const DEFAULT_SIZE = 1.0;
+export const DEFAULT_FONT = "Suranna Regular";
+export const DEFAULT_SIZE = 1.1;
 
 /** True if `value` matches a real, currently-available font option.
  *  Guards against MUI's Select rendering blank when a value saved to
