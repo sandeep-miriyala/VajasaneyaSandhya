@@ -23,8 +23,6 @@ const ls = {
   },
 };
 
-// Same tokens as StartSandhyavandanamButton — keeping the accent
-// consistent across the page instead of amber-here / teal-there.
 const TEAL_800 = "var(--nav-bg)";
 
 export default function HomePage() {
@@ -60,8 +58,6 @@ export default function HomePage() {
       },
       (err) => {
         setLocLoading(false);
-        // Previously failed silently — button just reset with no feedback,
-        // so a denied permission looked like a broken button.
         setLocError(
           err.code === err.PERMISSION_DENIED
             ? "లొకేషన్ అనుమతి నిరాకరించారు — బ్రౌజర్ సెట్టింగ్స్‌లో అనుమతించండి"
@@ -72,9 +68,6 @@ export default function HomePage() {
   }, []);
 
   const agent = usePanchangaAgent(location);
-
-  // Time-of-day suggestion for the radio — see useVedhaMantraRadioAgent.ts
-  // for what this does and doesn't know yet (no real sunrise/sunset).
   const radioSuggestion = useVedhaMantraRadioAgent(location);
 
   return (
@@ -119,8 +112,6 @@ export default function HomePage() {
           </span>
         )}
 
-        {/* restored: without `inline`, this can wrap onto its own line
-            and reopen the two-line status-row problem from earlier */}
         <SandhyaWeatherPill location={location}  />
       </div>
 
@@ -131,16 +122,22 @@ export default function HomePage() {
       )}
       {!locError && <div className="mb-8" />}
 
-      {/* ── Daily posters — one button, both downloads. ── */}
-      <DailyPostersSection location={location} />
+      {/* ── Daily posters — collapsible ── */}
+      <section aria-labelledby="posters-section-title" className="mb-6">
+        <ShowHideSection
+          id="daily-posters"
+          closedLabel="🖼️ నేటి పోస్టర్లు చూడండి"
+          openLabel="🖼️ పోస్టర్లు దాచు"
+          defaultOpen={false}
+          align="center"
+        >
+          <div className="mt-3">
+            <DailyPostersSection location={location} />
+          </div>
+        </ShowHideSection>
+      </section>
 
-      {/* ── వేద మంత్ర రేడియో — moved here, right after the posters.
-          Collapsed by default behind a small radio-icon trigger (same
-          ShowHideSection pattern MantraRenderer already uses for its
-          audio/video toggles), so it doesn't push the tabs/panchangam
-          further down the page for people who don't want it open.
-          The agent's time-of-day suggestion shows next to the trigger
-          label so people know WHY it's suggesting this right now. ── */}
+      {/* ── వేద మంత్ర రేడియో — collapsible ── */}
       <section aria-labelledby="radio-section-title" className="mb-8">
         <ShowHideSection
           id="vedha-mantra-radio"
@@ -155,9 +152,7 @@ export default function HomePage() {
         </ShowHideSection>
       </section>
 
-      {/* ── ONE tabbed surface. The live panchangam (today/full) lives
-          inside the "క్యాలెండర్" tab itself, so switching tabs never hides
-          the panchangam the user was just viewing. ── */}
+      {/* ── Main Tabbed Content Surface ── */}
       <TabsSection agent={agent} location={location} />
 
     </main>
