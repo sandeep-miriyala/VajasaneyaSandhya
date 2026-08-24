@@ -42,12 +42,12 @@ const LEARNING_TABS = [
   { key: "శతకాలమాల", label: "శతకాలమాల ", href: "/satakam", icon: GraduationCap },
   { key: "daily-poster", label: "నేటి పోస్టర్", href: "/dailyposter", icon: ImageIcon },
 ];
-
+/* ─────────────────────────────────────────
 const DEVELOPER_TABS = [
   { key: "unit-tests", label: "యూనిట్ టెస్టులు", href: "/unittests", icon: CheckCircle },
   { key: "e2e-tests", label: "E2E స్వీయ పరీక్ష", href: "/selftest", icon: CheckCircle },
 ];
-
+───────────────────────────────────────── */
 const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
 
 /* ─────────────────────────────────────────
