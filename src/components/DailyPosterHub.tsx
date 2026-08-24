@@ -33,6 +33,7 @@ export default function DailyPosterHub({ location }: Props) {
     const requested = new URLSearchParams(window.location.search).get("type");
     if (requested === "geeta" || requested === "panchanga") setChoice(requested);
   }, []);
+  
 
   if (choice === "geeta") {
     return (

@@ -513,7 +513,7 @@ const PRAYER_LINES = [
   "ఓం శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః | కణ్వ కాత్యాయనాది మహర్షిభ్యో నమః ||",
 ];
 
-async function downloadPoster(dt:Date,loc?:LocationProp){
+export  async function downloadPoster(dt:Date,loc?:LocationProp){
   await loadTeluguFont();
   const p=calcForDate(dt,loc?.lat,loc?.lng);
   const ugadi=findUgadi(dt.getFullYear()),isUgadi=dt.toDateString()===ugadi.toDateString();
