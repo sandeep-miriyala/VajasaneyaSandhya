@@ -43,16 +43,18 @@
 ────────────────────────────────────────────────────────────────── */
 
 :root[data-theme="light"] {
+  color-scheme: light;
+
   /* Backgrounds */
   --bg-main:        #f7f5ef;   /* cool ivory — night-sky/temple palette */
   --bg-subtle:      #ece8dd;   /* deeper ivory for sections */
-  --card-bg:        #ffffff;
+  --card-bg:        #fff;
   --input-bg:       #fdfcf9;
 
   /* Text — all WCAG AAA */
   --text-main:      #1b1b3a;   /* deep indigo-black  15.2:1 */
   --text-muted:     #4d4d72;   /* muted indigo        7.3:1 */
-  --text-onNav:     #ffffff;   /* white on nav             */
+  --text-onNav:     #fff;   /* white on nav             */
 
   /* UI chrome */
   --nav-bg:         #20204f;   /* deep temple indigo */
@@ -60,7 +62,7 @@
   --border-color:   #5c5c86;   /* indigo-gray border  5.8:1 */
   --border-subtle:  #d9d5c8;   /* decorative dividers only */
   --focus-ring:     #a9760a;   /* antique gold focus  3.65:1 */
-  --shadow:         rgba(27, 27, 58, 0.10);
+  --shadow:         rgb(27, 27, 58, 0.10);
 
   /* Semantic */
   --highlight:      #9b1c3c;   /* deep kumkum crimson  7.3:1 */
@@ -79,6 +81,8 @@
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
+
   /* Backgrounds */
   --bg-main:        #0c0c22;   /* night sky */
   --bg-subtle:      #14142e;   /* slightly lighter sections */
@@ -96,7 +100,7 @@
   --border-color:   #6f6f9c;   /* visible indigo border 4.1:1 */
   --border-subtle:  #2e2e63;
   --focus-ring:     #f0c34a;   /* bright gold focus        */
-  --shadow:         rgba(0, 0, 0, 0.45);
+  --shadow:         rgb(0, 0, 0, 0.45);
 
   /* Semantic */
   --highlight:      #f6a5a5;   /* soft rose    9.9:1  */
@@ -116,17 +120,19 @@
 
 /* Fallback if JS hasn't set data-theme yet */
 :root:not([data-theme]) {
+  color-scheme: light;
+
   --bg-main:      #f7f5ef;
   --text-main:    #1b1b3a;
   --nav-bg:       #20204f;
-  --card-bg:      #ffffff;
+  --card-bg:      #fff;
   --border-color: #5c5c86;
   --input-bg:     #fdfcf9;
   --text-muted:   #4d4d72;
   --highlight:    #9b1c3c;
   --link:         #2d2d78;
   --focus-ring:   #a9760a;
-  --shadow:       rgba(27, 27, 58, 0.10);
+  --shadow:       rgb(27, 27, 58, 0.10);
 }
 
 /* ──────────────────────────────────────────────────────────────
@@ -141,8 +147,11 @@
 }
 
 @media (max-width: 400px)  { :root { --mantra-size-multiplier: 0.82; } }
+
 @media (max-width: 600px)  { :root { --mantra-size-multiplier: 0.92; } }
+
 @media (min-width: 1200px) { :root { --mantra-size-multiplier: 1.05; } }
+
 @media (min-width: 1600px) { :root { --mantra-size-multiplier: 1.08; } }
 
 /* ──────────────────────────────────────────────────────────────
@@ -188,11 +197,20 @@ ul, ol, li, p, span, label {
 
 svg { color: inherit; fill: currentColor; }
 
+/* ── Native checkbox/radio/range tint — matches the focus-ring accent ── */
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress {
+  accent-color: var(--focus-ring);
+}
+
 /* ── Text selection — branded ── */
 ::selection {
   background-color: #a9760a;
-  color:            #ffffff;
+  color:            #fff;
 }
+
 :root[data-theme="dark"] ::selection {
   background-color: #f0c34a;
   color:            #1a1204;
@@ -205,24 +223,6 @@ svg { color: inherit; fill: currentColor; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
 /* ──────────────────────────────────────────────────────────────
-   3b. NATIVE FORM CONTROLS — color-scheme & accent-color
-   Without this, OS-native widgets (checkboxes, radios, date/time
-   pickers, and Firefox/Safari scrollbars) render with light chrome
-   even on the dark theme. `color-scheme` fixes that at the browser
-   level; `accent-color` tints native checkbox/radio/range fills.
-────────────────────────────────────────────────────────────── */
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"]  { color-scheme: dark; }
-:root:not([data-theme])   { color-scheme: light; }
-
-input[type="checkbox"],
-input[type="radio"],
-input[type="range"],
-progress {
-  accent-color: var(--focus-ring);
-}
-
-/* ──────────────────────────────────────────────────────────────
    4. FOCUS VISIBLE — WCAG 2.4.7 + 2.4.11
    Keyboard-only focus ring. Never removed, only styled.
 ────────────────────────────────────────────────────────────── */
@@ -231,6 +231,7 @@ progress {
   outline-offset: 3px;
   border-radius:  4px;
 }
+
 /* Remove outline for mouse users only */
 :focus:not(:focus-visible) { outline: none; }
 
@@ -275,7 +276,7 @@ progress {
   background: var(--nav-bg, #20204f);
   color: #fff8ed;
   font-size: 1.35rem;
-  box-shadow: 0 6px 18px rgba(122, 59, 16, 0.22);
+  box-shadow: 0 6px 18px rgb(122, 59, 16, 0.22);
 }
 
 .app-loading__title {
@@ -321,7 +322,7 @@ progress {
 /* ──────────────────────────────────────────────────────────────
    5. FONT PROPAGATION  (excludes .navbar-wrapper)
 ────────────────────────────────────────────────────────────── */
-*:not(.navbar-wrapper):not(.navbar-wrapper *) {
+*:not(.navbar-wrapper, .navbar-wrapper *) {
   font-family: var(--mantra-font) !important;
   font-size:   calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
 }
@@ -342,6 +343,7 @@ a {
   text-decoration-thickness: 1px;
   transition:      color 0.15s, text-decoration-color 0.15s;
 }
+
 a:hover {
   color:                    var(--link-hover);
   text-decoration-thickness: 2px;
@@ -370,7 +372,7 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   border-color: var(--focus-ring);
-  box-shadow:   0 0 0 3px rgba(196, 125, 43, 0.25);
+  box-shadow:   0 0 0 3px rgb(196, 125, 43, 0.25);
   outline:      none;
 }
 
@@ -383,7 +385,7 @@ select:focus-visible {
 input:-webkit-autofill,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
-  -webkit-box-shadow:      0 0 0 1000px var(--input-bg) inset !important;
+  box-shadow:      0 0 0 1000px var(--input-bg) inset !important;
   -webkit-text-fill-color: var(--text-main) !important;
 }
 
@@ -431,12 +433,14 @@ button:disabled {
 
 /* Dark mode → white card for readability */
 :root[data-theme="dark"] .content-surface {
-  background-color: #ffffff;
+  background-color: #fff;
   color:            #1b1b3a;   /* 17.5:1 on white ✅ */
 }
+
 :root[data-theme="dark"] .content-surface * {
   color: #1b1b3a !important;
 }
+
 :root[data-theme="dark"] .content-surface strong {
   color: #9b1c3c !important;   /* highlight on white: 8.1:1 ✅ */
 }
@@ -449,11 +453,13 @@ button:disabled {
   color:            #1b1b3a;
   border-color:     #5c5c86;
 }
+
 :root[data-theme="dark"] .content-surface button {
-  background-color: #ffffff;
+  background-color: #fff;
   color:            #1b1b3a;
   border-color:     #5c5c86;
 }
+
 :root[data-theme="dark"] .content-surface button:hover:not(:disabled) {
   background-color: #f7f5ef;
 }
@@ -468,6 +474,7 @@ button:disabled {
   border-radius:    8px;
   padding:          0.75rem 1rem;
 }
+
 .surface-warning {
   background-color: var(--warning-bg);
   color:            var(--warning);
@@ -475,6 +482,7 @@ button:disabled {
   border-radius:    8px;
   padding:          0.75rem 1rem;
 }
+
 .surface-error {
   background-color: var(--error-bg);
   color:            var(--error);
@@ -494,6 +502,7 @@ button:disabled {
   background-color: var(--card-bg) !important;
   color:            var(--text-main) !important;
 }
+
 :root[data-theme="dark"] .MuiPaper-root,
 :root[data-theme="dark"] .MuiDialog-paper,
 :root[data-theme="dark"] .MuiMenu-paper,
@@ -501,8 +510,9 @@ button:disabled {
   background-color: var(--card-bg) !important;
   color:            #f3ecd8 !important;
 }
+
 :root[data-theme="dark"] .content-surface .MuiPaper-root {
-  background-color: #ffffff !important;
+  background-color: #fff !important;
   color:            #1b1b3a !important;
 }
 
@@ -511,6 +521,7 @@ button:disabled {
   font-family: var(--mantra-font) !important;
   color:       var(--text-main);
 }
+
 :root[data-theme="dark"] .content-surface .MuiTypography-root {
   color: #1b1b3a !important;
 }
@@ -527,11 +538,13 @@ button:disabled {
 /* Buttons */
 .MuiButton-root   { color: var(--text-main) !important; }
 .MuiButton-outlined { border-color: var(--border-color); }
+
 :root[data-theme="dark"] .content-surface .MuiButton-root {
-  background-color: #ffffff !important;
+  background-color: #fff !important;
   color:            #1b1b3a !important;
   border-color:     #5c5c86 !important;
 }
+
 :root[data-theme="dark"] .content-surface .MuiButton-root:hover {
   background-color: #f7f5ef !important;
 }
@@ -547,9 +560,11 @@ button:disabled {
   background-color: #f3ecd8 !important;
   border:           1px solid #5c5c86 !important;
 }
+
 :root[data-theme="dark"] .content-surface .MuiIconButton-root:hover {
   background-color: #f7f5ef !important;
 }
+
 :root[data-theme="dark"] .content-surface .MuiIconButton-root.Mui-disabled {
   color:            #5c5c86 !important;   /* 5.9:1 on the bg below — was 2.98:1 */
   background-color: #eceaf5 !important;
@@ -557,7 +572,8 @@ button:disabled {
 }
 
 /* FAB */
-.MuiFab-root { color: #ffffff; min-width: 56px; min-height: 56px; }
+.MuiFab-root { color: #fff; min-width: 56px; min-height: 56px; }
+
 :root[data-theme="dark"] .MuiFab-root {
   background-color: var(--highlight) !important;
   color:            #1a1204 !important;
@@ -568,13 +584,14 @@ button:disabled {
    11. COMPONENT STYLES
 ────────────────────────────────────────────────────────────── */
 @layer components {
-
   /* ── Navbar ── */
   .navbar {
     background-color: var(--nav-bg);
     border-bottom:    2px solid var(--nav-border, #14143a);
+
     @apply text-white p-4 sticky top-0 z-50 shadow-lg;
   }
+
   .navbar-container {
     @apply container mx-auto flex justify-between items-center;
   }
@@ -582,11 +599,13 @@ button:disabled {
 
   .nav-btn {
     color:            var(--text-onNav);
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgb(255, 255, 255, 0.12);
     min-height:       44px;            /* WCAG touch target */
+
     @apply flex items-center gap-1 px-3 py-1 rounded-lg font-medium transition-all;
   }
-  .nav-btn:hover   { background-color: rgba(255, 255, 255, 0.25); }
+  .nav-btn:hover   { background-color: rgb(255, 255, 255, 0.25); }
+
   .nav-btn:focus-visible {
     outline: 3px solid #d4a017;
     outline-offset: 2px;
@@ -599,17 +618,22 @@ button:disabled {
     color:            var(--text-main);
     border:           1.5px solid var(--border-color);
     box-shadow:       0 8px 24px var(--shadow);
+
     @apply absolute right-0 mt-2 w-56 rounded-xl py-2 z-50 max-h-80 overflow-y-auto;
   }
+
   .dropdown-link {
     color:  var(--text-main);
+
     @apply block px-4 py-2 font-medium transition-colors;
+
     min-height: 44px;
     display:    flex;
     align-items: center;
   }
+
   .dropdown-link:hover {
-    background-color: rgba(196, 125, 43, 0.15);
+    background-color: rgb(196, 125, 43, 0.15);
     color:            var(--link);
   }
 
@@ -619,12 +643,15 @@ button:disabled {
     color:            var(--text-main);
     border:           1.5px solid var(--border-color);
     box-shadow:       0 8px 32px var(--shadow);
+
     @apply fixed top-16 right-4 px-6 py-4 rounded-xl z-50 max-w-sm;
   }
 
   /* ── Mantra line ── */
   .mantra-line { font-size: 1em; line-height: 1.8; }
+
   @media (max-width: 600px)  { .mantra-line { font-size: 0.95em; } }
+
   @media (min-width: 900px)  { .mantra-line { font-size: 1.05em; } }
 }
 
@@ -637,12 +664,14 @@ button:disabled {
     color:            var(--text-main);
     border-top:       1px solid var(--border-color);
   }
+
   .mobile-menu-item {
-    background-color: rgba(196, 125, 43, 0.06);
+    background-color: rgb(196, 125, 43, 0.06);
     min-height: 52px;    /* comfortable touch target */
+
     @apply flex items-center gap-3 px-4 py-3 mb-2 rounded-xl border shadow-sm transition-all;
   }
-  .mobile-menu-item:hover { background-color: rgba(196, 125, 43, 0.18); }
+  .mobile-menu-item:hover { background-color: rgb(196, 125, 43, 0.18); }
   .mobile-menu-scroll { @apply max-h-[55vh] overflow-y-auto pr-1; }
 }
 
@@ -663,18 +692,21 @@ button:disabled {
 ────────────────────────────────────────────────────────────── */
 @media print {
   body {
-    background: #ffffff !important;
-    color:      #000000 !important;
+    background: #fff !important;
+    color:      #000 !important;
     font-size:  12pt;
   }
+
   .navbar, .mobile-menu, .install-app-popup, button, nav {
     display: none !important;
   }
+
   .content-surface, main {
     background: transparent !important;
-    color:      #000000 !important;
+    color:      #000 !important;
     box-shadow: none !important;
   }
+
   a[href]::after {
     content: " (" attr(href) ")";
     font-size: 0.8em;
@@ -686,6 +718,7 @@ button:disabled {
    15. DARK MODE SAFETY NET  (must stay last)
 ────────────────────────────────────────────────────────────── */
 :root[data-theme="dark"] * { color: inherit; }
+
 :root[data-theme="dark"] body {
   background-color: var(--bg-main);
   color:            var(--text-main);
@@ -700,6 +733,7 @@ button:disabled {
 @media (forced-colors: active) {
   :focus-visible { outline: 3px solid CanvasText; }
   button, input, textarea, select { border: 1px solid ButtonText; }
+
   .nav-btn-active {
     forced-color-adjust: none;
     background-color: Highlight;
@@ -718,6 +752,7 @@ button:disabled {
     --border-color: #4d4d72;   /* 7.3:1 on bg-main */
     --text-muted:   #2c2c52;   /* deepen further past AAA */
   }
+
   :root[data-theme="dark"] {
     --border-color: #8d87c2;   /* stronger UI edges */
     --text-muted:   #d6cdf0;
@@ -733,84 +768,119 @@ button:disabled {
 ═══════════════════════════════════════════════════════════════════ */
 
 /* ── Telugu core ── */
-@font-face { font-family:"NTR-Regular";       src:url("/Fonts/NTR-Regular.ttf")          format("truetype"); font-display:swap; }
-@font-face { font-family:"Gurajada-Regular";  src:url("/Fonts/Gurajada-Regular.ttf")      format("truetype"); font-display:swap; }
-@font-face { font-family:"Veturi";            src:url("/Fonts/Veturi.ttf")                format("truetype"); font-display:swap; }
-@font-face { font-family:"Sirivennela";       src:url("/Fonts/Sirivennela.ttf")           format("truetype"); font-display:swap; }
-@font-face { font-family:"RamaneeyaWin";      src:url("/Fonts/RamaneeyaWin.ttf")          format("truetype"); font-display:swap; }
-@font-face { font-family:"Ramaraja-Regular";  src:url("/Fonts/Ramaraja-Regular.ttf")      format("truetype"); font-display:swap; }
-@font-face { font-family:"RaviPrakash";       src:url("/Fonts/RaviPrakash.ttf")           format("truetype"); font-display:swap; }
-@font-face { font-family:"TANA";              src:url("/Fonts/TANA.ttf")                  format("truetype"); font-display:swap; }
-@font-face { font-family:"TenaliRamakrishna-Regular"; src:url("/Fonts/TenaliRamakrishna-Regular.ttf") format("truetype"); font-display:swap; }
-@font-face { font-family:"TimmanaRegular";    src:url("/Fonts/TimmanaRegular.ttf")        format("truetype"); font-display:swap; }
-@font-face { font-family:"Ponnala-Regular";   src:url("/Fonts/Ponnala-Regular.ttf")       format("truetype"); font-display:swap; }
+@font-face { font-family:NTR-Regular;       src:url("/Fonts/NTR-Regular.ttf")          format("truetype"); font-display:swap; }
+
+@font-face { font-family:Gurajada-Regular;  src:url("/Fonts/Gurajada-Regular.ttf")      format("truetype"); font-display:swap; }
+
+@font-face { font-family:Veturi;            src:url("/Fonts/Veturi.ttf")                format("truetype"); font-display:swap; }
+
+@font-face { font-family:Sirivennela;       src:url("/Fonts/Sirivennela.ttf")           format("truetype"); font-display:swap; }
+
+@font-face { font-family:RamaneeyaWin;      src:url("/Fonts/RamaneeyaWin.ttf")          format("truetype"); font-display:swap; }
+
+@font-face { font-family:Ramaraja-Regular;  src:url("/Fonts/Ramaraja-Regular.ttf")      format("truetype"); font-display:swap; }
+
+@font-face { font-family:RaviPrakash;       src:url("/Fonts/RaviPrakash.ttf")           format("truetype"); font-display:swap; }
+
+@font-face { font-family:TANA;              src:url("/Fonts/TANA.ttf")                  format("truetype"); font-display:swap; }
+
+@font-face { font-family:TenaliRamakrishna-Regular; src:url("/Fonts/TenaliRamakrishna-Regular.ttf") format("truetype"); font-display:swap; }
+
+@font-face { font-family:TimmanaRegular;    src:url("/Fonts/TimmanaRegular.ttf")        format("truetype"); font-display:swap; }
+
+@font-face { font-family:Ponnala-Regular;   src:url("/Fonts/Ponnala-Regular.ttf")       format("truetype"); font-display:swap; }
 
 /* ── Chathura family ── */
-@font-face { font-family:"Chathura-Thin";      src:url("/Fonts/Chathura-Thin.ttf")      format("truetype"); font-weight:200; font-display:swap; }
-@font-face { font-family:"Chathura-Light";     src:url("/Fonts/Chathura-Light.ttf")     format("truetype"); font-weight:300; font-display:swap; }
-@font-face { font-family:"Chathura-Regular";   src:url("/Fonts/Chathura-Regular.ttf")   format("truetype"); font-weight:400; font-display:swap; }
-@font-face { font-family:"Chathura-Bold";      src:url("/Fonts/Chathura-Bold.ttf")      format("truetype"); font-weight:700; font-display:swap; }
-@font-face { font-family:"Chathura-ExtraBold"; src:url("/Fonts/Chathura-ExtraBold.ttf") format("truetype"); font-weight:800; font-display:swap; }
+@font-face { font-family:Chathura-Thin;      src:url("/Fonts/Chathura-Thin.ttf")      format("truetype"); font-weight:200; font-display:swap; }
+
+@font-face { font-family:Chathura-Light;     src:url("/Fonts/Chathura-Light.ttf")     format("truetype"); font-weight:300; font-display:swap; }
+
+@font-face { font-family:Chathura-Regular;   src:url("/Fonts/Chathura-Regular.ttf")   format("truetype"); font-weight:400; font-display:swap; }
+
+@font-face { font-family:Chathura-Bold;      src:url("/Fonts/Chathura-Bold.ttf")      format("truetype"); font-weight:700; font-display:swap; }
+
+@font-face { font-family:Chathura-ExtraBold; src:url("/Fonts/Chathura-ExtraBold.ttf") format("truetype"); font-weight:800; font-display:swap; }
 
 /* ── Annamayya family ── */
-@font-face { font-family:"Annamayya";            src:url("/Fonts/Annamayya.otf")            format("opentype"); font-display:swap; }
-@font-face { font-family:"AnnamayyaBold";        src:url("/Fonts/AnnamayyaBold.otf")        format("opentype"); font-weight:700; font-display:swap; }
-@font-face { font-family:"AnnamayyaItalic";      src:url("/Fonts/AnnamayyaItalic.otf")      format("opentype"); font-style:italic; font-display:swap; }
-@font-face { font-family:"AnnamayyaBoldItalic";  src:url("/Fonts/AnnamayyaBoldItalic.otf")  format("opentype"); font-weight:700; font-style:italic; font-display:swap; }
+@font-face { font-family:Annamayya;            src:url("/Fonts/Annamayya.otf")            format("opentype"); font-display:swap; }
+
+@font-face { font-family:AnnamayyaBold;        src:url("/Fonts/AnnamayyaBold.otf")        format("opentype"); font-weight:700; font-display:swap; }
+
+@font-face { font-family:AnnamayyaItalic;      src:url("/Fonts/AnnamayyaItalic.otf")      format("opentype"); font-style:italic; font-display:swap; }
+
+@font-face { font-family:AnnamayyaBoldItalic;  src:url("/Fonts/AnnamayyaBoldItalic.otf")  format("opentype"); font-weight:700; font-style:italic; font-display:swap; }
 
 /* ── Dhurjati ── */
-@font-face { font-family:"Dhurjati";        src:url("/Fonts/Dhurjati.otf")        format("opentype"); font-display:swap; }
-@font-face { font-family:"Dhurjati-Italic"; src:url("/Fonts/Dhurjati-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
+@font-face { font-family:Dhurjati;        src:url("/Fonts/Dhurjati.otf")        format("opentype"); font-display:swap; }
+
+@font-face { font-family:Dhurjati-Italic; src:url("/Fonts/Dhurjati-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
 
 /* ── Gidugu ── */
-@font-face { font-family:"Gidugu";        src:url("/Fonts/Gidugu.otf")        format("opentype"); font-display:swap; }
-@font-face { font-family:"Gidugu-Italic"; src:url("/Fonts/Gidugu-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
+@font-face { font-family:Gidugu;        src:url("/Fonts/Gidugu.otf")        format("opentype"); font-display:swap; }
+
+@font-face { font-family:Gidugu-Italic; src:url("/Fonts/Gidugu-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
 
 /* ── JIMS ── */
-@font-face { font-family:"JIMS";       src:url("/Fonts/JIMS.otf")       format("opentype"); font-display:swap; }
-@font-face { font-family:"JIMSItalic"; src:url("/Fonts/JIMSItalic.otf") format("opentype"); font-style:italic; font-display:swap; }
+@font-face { font-family:JIMS;       src:url("/Fonts/JIMS.otf")       format("opentype"); font-display:swap; }
+
+@font-face { font-family:JIMSItalic; src:url("/Fonts/JIMSItalic.otf") format("opentype"); font-style:italic; font-display:swap; }
 
 /* ── KanakaDurga ── */
-@font-face { font-family:"KanakaDurga";        src:url("/Fonts/KanakaDurga.otf")        format("opentype"); font-display:swap; }
-@font-face { font-family:"KanakaDurga-Italic"; src:url("/Fonts/KanakaDurga-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
+@font-face { font-family:KanakaDurga;        src:url("/Fonts/KanakaDurga.otf")        format("opentype"); font-display:swap; }
+
+@font-face { font-family:KanakaDurga-Italic; src:url("/Fonts/KanakaDurga-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
 
 /* ── Mandali family ── */
-@font-face { font-family:"Mandali-Regular";    src:url("/Fonts/Mandali-Regular.otf")     format("opentype"); font-display:swap; }
-@font-face { font-family:"Mandali-Bold";       src:url("/Fonts/Mandali-Bold.otf")        format("opentype"); font-weight:700; font-display:swap; }
-@font-face { font-family:"Mandali-Italic";     src:url("/Fonts/Mandali-Italic.otf")      format("opentype"); font-style:italic; font-display:swap; }
+@font-face { font-family:Mandali-Regular;    src:url("/Fonts/Mandali-Regular.otf")     format("opentype"); font-display:swap; }
+
+@font-face { font-family:Mandali-Bold;       src:url("/Fonts/Mandali-Bold.otf")        format("opentype"); font-weight:700; font-display:swap; }
+
+@font-face { font-family:Mandali-Italic;     src:url("/Fonts/Mandali-Italic.otf")      format("opentype"); font-style:italic; font-display:swap; }
+
 @font-face { font-family:"Mandali-Bold Italic"; src:url("/Fonts/Mandali-Bold Italic.otf") format("opentype"); font-weight:700; font-style:italic; font-display:swap; }
 
 /* ── NATS ── */
-@font-face { font-family:"NATS";        src:url("/Fonts/NATS.otf")        format("opentype"); font-display:swap; }
-@font-face { font-family:"NATS-Italic"; src:url("/Fonts/NATS-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
+@font-face { font-family:NATS;        src:url("/Fonts/NATS.otf")        format("opentype"); font-display:swap; }
+
+@font-face { font-family:NATS-Italic; src:url("/Fonts/NATS-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
 
 /* ── Nandakam ── */
-@font-face { font-family:"Nandakam";        src:url("/Fonts/Nandakam.otf")        format("opentype"); font-display:swap; }
-@font-face { font-family:"Nandakam-Italic"; src:url("/Fonts/Nandakam-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
+@font-face { font-family:Nandakam;        src:url("/Fonts/Nandakam.otf")        format("opentype"); font-display:swap; }
+
+@font-face { font-family:Nandakam-Italic; src:url("/Fonts/Nandakam-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
 
 /* ── Purushothamaa ── */
-@font-face { font-family:"Purushothamaa";        src:url("/Fonts/Purushothamaa.otf")        format("opentype"); font-display:swap; }
-@font-face { font-family:"Purushothamaa-Italic"; src:url("/Fonts/Purushothamaa-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
+@font-face { font-family:Purushothamaa;        src:url("/Fonts/Purushothamaa.otf")        format("opentype"); font-display:swap; }
+
+@font-face { font-family:Purushothamaa-Italic; src:url("/Fonts/Purushothamaa-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
 
 /* ── Ramabhadra ── */
-@font-face { font-family:"Ramabhadra";        src:url("/Fonts/Ramabhadra.otf")        format("opentype"); font-display:swap; }
-@font-face { font-family:"Ramabhadra-Italic"; src:url("/Fonts/Ramabhadra-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
+@font-face { font-family:Ramabhadra;        src:url("/Fonts/Ramabhadra.otf")        format("opentype"); font-display:swap; }
+
+@font-face { font-family:Ramabhadra-Italic; src:url("/Fonts/Ramabhadra-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
 
 /* ── Sree Krushnadevaraya ── */
 @font-face { font-family:"Sree Krushnadevaraya";        src:url("/Fonts/Sree Krushnadevaraya.otf")        format("opentype"); font-display:swap; }
+
 @font-face { font-family:"Sree Krushnadevaraya-Italic"; src:url("/Fonts/Sree Krushnadevaraya-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
 
 /* ── Suranna family ── */
 @font-face { font-family:"Suranna Regular";    src:url("/Fonts/Suranna Regular.otf")     format("opentype"); font-display:swap; }
+
 @font-face { font-family:"Suranna Bold";       src:url("/Fonts/Suranna Bold.otf")        format("opentype"); font-weight:700; font-display:swap; }
-@font-face { font-family:"Suranna-Italic";     src:url("/Fonts/Suranna-Italic.otf")      format("opentype"); font-style:italic; font-display:swap; }
+
+@font-face { font-family:Suranna-Italic;     src:url("/Fonts/Suranna-Italic.otf")      format("opentype"); font-style:italic; font-display:swap; }
+
 @font-face { font-family:"Suranna Bold Italic"; src:url("/Fonts/Suranna Bold Italic.otf") format("opentype"); font-weight:700; font-style:italic; font-display:swap; }
 
 /* ── Suravaram ── */
-@font-face { font-family:"Suravaram";        src:url("/Fonts/Suravaram.otf")        format("opentype"); font-display:swap; }
-@font-face { font-family:"Suravaram-Italic"; src:url("/Fonts/Suravaram-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
+@font-face { font-family:Suravaram;        src:url("/Fonts/Suravaram.otf")        format("opentype"); font-display:swap; }
+
+@font-face { font-family:Suravaram-Italic; src:url("/Fonts/Suravaram-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
 
 /* ── Single-file fonts ── */
-@font-face { font-family:"LakkiReddy";      src:url("/Fonts/LakkiReddy.ttf")       format("truetype"); font-display:swap; }
-@font-face { font-family:"Peddana-Regular"; src:url("/Fonts/Peddana-Regular.ttf")  format("truetype"); font-display:swap; }
+@font-face { font-family:LakkiReddy;      src:url("/Fonts/LakkiReddy.ttf")       format("truetype"); font-display:swap; }
+
+@font-face { font-family:Peddana-Regular; src:url("/Fonts/Peddana-Regular.ttf")  format("truetype"); font-display:swap; }
+
 @font-face { font-family:"Potti Sreeramulu"; src:url("/Fonts/Potti Sreeramulu.otf") format("opentype"); font-display:swap; }

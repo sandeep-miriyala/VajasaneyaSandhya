@@ -1,8 +1,174 @@
 .page {
   display: grid;
   grid-template-rows: 20px 1fr 20px;
+  place-items: center center;
+  width: 100%;
+  min-height: 100svh;
+  padding: 80px;
+  gap: 64px;
+  font-family: var(--mantra-font);
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  box-sizing: border-box;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  grid-row-start: 2;
+}
+
+.main ol {
+  font-family: var(--mantra-font);
+  padding-left: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+  list-style-position: inside;
+}
+
+.main li:not(:last-of-type) {
+  margin-bottom: 8px;
+}
+
+.main code {
+  font-family: inherit;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+}
+
+.ctas {
+  display: flex;
+  gap: 16px;
+}
+
+.ctas a {
+  appearance: none;
+  border-radius: 128px;
+  height: 48px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  cursor: pointer;
+  display: flex;
   align-items: center;
-  justify-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+a.primary {
+  background: var(--nav-bg);
+  color: var(--text-onNav);
+  gap: 8px;
+}
+
+a.secondary {
+  border-color: var(--border-color);
+  color: var(--text-main);
+  min-width: 158px;
+}
+
+.footer {
+  grid-row-start: 3;
+  display: flex;
+  gap: 24px;
+}
+
+.footer a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.footer img {
+  flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.primary:hover {
+    /* FIXED — was `background: var(--link-hover)`, which is #f6d580
+       (bright gold) in dark mode. --text-onNav in dark mode is #f3ecd8,
+       a near-white cream — cream text on bright gold measures 1.21:1,
+       nowhere near the 4.5:1 floor, so hovering the primary button in
+       dark mode made its label nearly unreadable. --link-hover is meant
+       for text links against the page background, not as a button fill;
+       darkening/lightening the button's own --nav-bg is the correct
+       hover treatment for a filled button and keeps --text-onNav's
+       contrast intact in both themes. */
+    background: color-mix(in srgb, var(--nav-bg) 85%, var(--text-onNav) 15%);
+  }
+
+  a.secondary:hover {
+    background: var(--bg-subtle);
+    border-color: var(--text-muted);
+  }
+
+  .footer a:hover {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 32px;
+    padding-bottom: 80px;
+  }
+
+  .main {
+    align-items: center;
+  }
+
+  .main ol {
+    text-align: center;
+  }
+
+  .ctas {
+    flex-direction: column;
+  }
+
+  .ctas a {
+    font-size: 14px;
+    height: 40px;
+    padding: 0 16px;
+  }
+
+  a.secondary {
+    min-width: auto;
+  }
+
+  .footer {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* REMOVED: `:global([data-theme="dark"]) .logo { filter: invert(); }`
+   This is leftover from the default create-next-app starter template,
+   where the demo logo is pure black and inverting it turns it pure
+   white for dark mode — a trick that only works for a true black/white
+   mark. If `.logo` now points at your actual branded logo (indigo/gold,
+   not black), an unconditional invert() will shift its hues to their
+   photographic negative (indigo → yellow-green, gold → blue) instead of
+   producing a clean light-mode variant. If you do have a two-color
+   (light/dark) version of the logo, swap the asset via <picture>/srcset
+   keyed on prefers-color-scheme instead of filtering it; if the logo is
+   genuinely a plain black/white mark, this rule can be restored as-is. */.page {
+  display: grid;
+  grid-template-rows: 20px 1fr 20px;
+  place-items: center center;
   width: 100%;
   min-height: 100svh;
   padding: 80px;
