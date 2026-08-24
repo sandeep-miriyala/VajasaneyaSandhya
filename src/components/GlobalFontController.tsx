@@ -33,8 +33,6 @@ export default function GlobalFontController() {
 
   const debounceRef = useRef<number | null>(null);
 
-  // Whole panel — nothing inside it renders or fetches until the user
-  // explicitly opens it, so page load never shows a half-ready card.
   const [panelOpen, setPanelOpen] = useState(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [dailyRetry, setDailyRetry] = useState(0);
@@ -45,8 +43,6 @@ export default function GlobalFontController() {
   const [dailyExpanded, setDailyExpanded] = useState(true);
   const [fontPanelExpanded, setFontPanelExpanded] = useState(false);
 
-  // Fetch only fires the first time the user opens the panel — not on
-  // page load, not in the background.
   useEffect(() => {
     if (!panelOpen || hasLoadedOnce) return;
 
@@ -91,7 +87,6 @@ export default function GlobalFontController() {
 
   useEffect(() => {
     applyFontSettings(fontFamily, fontSize);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -115,9 +110,8 @@ export default function GlobalFontController() {
   };
 
   return (
-    <Box sx={{ maxWidth: 900, mx: "auto", px: 2, pt: 2, pb: 1.5 }}>
-      {/* Single entry point — closed by default, nothing fetches or
-          renders until the user taps this. */}
+    <Box sx={{ maxWidth: 900, mx: "auto", px: 2, pt: 1, pb: 1.5 }}>
+      {/* Trigger Button */}
       <Box
         component="button"
         type="button"
@@ -131,21 +125,21 @@ export default function GlobalFontController() {
           gap: 1,
           width: "100%",
           px: 2.5,
-          py: 1.5,
+          py: 1.25,
           border: "1px solid",
           borderColor: "divider",
           borderRadius: "16px",
           bgcolor: panelOpen ? `${TEAL}08` : "background.paper",
           cursor: "pointer",
           fontFamily: "inherit",
-          transition: "background-color 0.2s",
-          "&:hover": { bgcolor: `${TEAL}08` },
+          transition: "all 0.2s ease-in-out",
+          "&:hover": { bgcolor: `${TEAL}0D`, borderColor: TEAL },
           "&:focus-visible": { outline: `2px solid ${TEAL}`, outlineOffset: -2 },
         }}
       >
         <TuneRoundedIcon sx={{ fontSize: 18, color: TEAL }} aria-hidden="true" />
         <Typography variant="body2" sx={{ fontWeight: 700, color: TEAL }}>
-          నేటి శ్లోకం & పఠన సెట్టింగ్‌లు
+          📖 నేటి గీతా శ్లోకం & ⚙️ ఫాంట్ సెట్టింగ్‌లు
         </Typography>
         <ExpandMoreRoundedIcon
           fontSize="small"
@@ -168,14 +162,14 @@ export default function GlobalFontController() {
             borderColor: "divider",
             bgcolor: "background.paper",
             overflow: "hidden",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
           }}
         >
           {/* Śānti mantra */}
           <Box
             sx={{
               px: 2.5,
-              py: 2,
+              py: 1.75,
               textAlign: "center",
               bgcolor: `${TEAL}08`,
               borderBottom: "1px solid",
@@ -191,7 +185,7 @@ export default function GlobalFontController() {
                 color: "text.secondary",
               }}
             >
-              ఓం పూర్ణమదః పూర్ణమిదం ।పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ ।పూర్ణమే వావశిష్యతే ॥
+              ఓం పూర్ణమదః పూర్ణమిదం । పూర్ణాత్ పూర్ణముదచ్యతే । పూర్ణస్య పూర్ణమాదాయ । పూర్ణమే వావశిష్యతే ॥
             </Typography>
           </Box>
 
@@ -334,7 +328,7 @@ export default function GlobalFontController() {
               "&:focus-visible": { outline: `2px solid ${TEAL}`, outlineOffset: -2 },
             }}
           >
-            <TextFieldsRoundedIcon sx={{ fontSize: 18, color: "text.secondary" }} aria-hidden="true" />
+            <TextFieldsRoundedIcon sx={{ fontSize: 18, color: TEAL }} aria-hidden="true" />
             <Typography variant="body2" sx={{ fontWeight: 700, color: "text.primary" }}>
               ఫాంట్ సెట్టింగ్స్
             </Typography>
