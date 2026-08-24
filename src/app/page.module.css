@@ -95,7 +95,16 @@ a.secondary {
 
 @media (hover: hover) and (pointer: fine) {
   a.primary:hover {
-    background: var(--link-hover);
+    /* FIXED — was `background: var(--link-hover)`, which is #f6d580
+       (bright gold) in dark mode. --text-onNav in dark mode is #f3ecd8,
+       a near-white cream — cream text on bright gold measures 1.21:1,
+       nowhere near the 4.5:1 floor, so hovering the primary button in
+       dark mode made its label nearly unreadable. --link-hover is meant
+       for text links against the page background, not as a button fill;
+       darkening/lightening the button's own --nav-bg is the correct
+       hover treatment for a filled button and keeps --text-onNav's
+       contrast intact in both themes. */
+    background: color-mix(in srgb, var(--nav-bg) 85%, var(--text-onNav) 15%);
   }
 
   a.secondary:hover {
@@ -143,8 +152,4 @@ a.secondary {
     align-items: center;
     justify-content: center;
   }
-}
-
-:global([data-theme="dark"]) .logo {
-  filter: invert();
 }
