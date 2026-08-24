@@ -32,10 +32,11 @@ const MAIN_TABS = [
 ];
 
 const YOUR_TABS = [
-  { key: "pravarform",       label: "ప్రవర",          href: "/pravarform",        icon: BookOpen },
+  { key: "pravarform",      label: "ప్రవర",          href: "/pravarform",        icon: BookOpen },
   { key: "practicetracker",  label: "అనుష్ఠానం",      href: "/practicetracker",   icon: Clock    },
   { key: "kshetrasankalpa",  label: "క్షేత్ర సంకల్పం", href: "/kshetrasankalpa",   icon: Clock    },
-  { key: "QUIZ",             label: "పరీక్ష",          href: "/quiz",              icon: Sun      }];
+  { key: "QUIZ",             label: "పరీక్ష",          href: "/quiz",              icon: Sun      },
+];
 
 const LEARNING_TABS = [
   { key: "panchangam-guide", label: "పంచాంగం లెక్కింపు", href: "/panchangamguide", icon: GraduationCap },
@@ -235,7 +236,7 @@ export default function NavBar() {
             ))}
           </DesktopDropdown>
 
-          {/* నేర్చుకోండి (Learning) dropdown — కొత్తది, పెరుగుతుంది */}
+          {/* నేర్చుకోండి (Learning) dropdown */}
           <DesktopDropdown
             label="నేర్చుకోండి"
             icon={<GraduationCap size={18} />}
@@ -276,16 +277,6 @@ export default function NavBar() {
             ))}
           </DesktopDropdown>
 
-          {/* E2E Testing 
-          <Link
-            href="/selftest"
-            className={`nav-btn flex items-center gap-2 ${pathname === "/selftest" ? "nav-btn-active" : ""}`}
-            data-testid="e2e-nav-link"
-          >
-            <CheckCircle size={18} />
-            <span>E2E పరీక్ష</span>
-          </Link>*/}
-
           {/* అభిప్రాయం (Feedback) */}
           <a
             href={FEEDBACK_HREF}
@@ -313,39 +304,44 @@ export default function NavBar() {
       </div>
 
       {/* ══════════════════════════════════
-          MOBILE MENU
+          MOBILE MENU (COMPACT)
       ══════════════════════════════════ */}
       {mobileOpen && (
-        <div className="md:hidden mobile-menu">
+        <div className="md:hidden mobile-menu max-h-[75vh] overflow-y-auto">
 
           {/* Main view */}
           {mobileView === "main" && (
-            <div className="p-6 space-y-4">
-              <Link href="/" onClick={closeMobileMenu} className="mobile-menu-item p-4">
+            <div className="p-3 space-y-1">
+              <Link href="/" onClick={closeMobileMenu} className="mobile-menu-item py-2.5 px-3 block rounded-md">
                 ఆరంభం
               </Link>
 
               {(["your", "rituals", "general", "learning", "developers"] as const).map((view) => (
                 <button
                   key={view}
-                  className="mobile-menu-item p-4 w-full text-left"
+                  className="mobile-menu-item py-2.5 px-3 w-full text-left flex justify-between items-center rounded-md"
                   onClick={() => setMobileView(view)}
                 >
-                  {{ your: "మీవి", rituals: "సంధ్యావందనం", general: "సాధారణ మంత్రాలు", learning: "నేర్చుకోండి", developers: "డెవలపర్లు" }[view]} →
+                  <span>
+                    {{ your: "మీవి", rituals: "సంధ్యావందనం", general: "సాధారణ మంత్రాలు", learning: "నేర్చుకోండి", developers: "డెవలపర్లు" }[view]}
+                  </span>
+                  <span className="text-xs text-gray-400">→</span>
                 </button>
               ))}
-             
+              
               <a
                 href={FEEDBACK_HREF}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={closeMobileMenu}
-                className="mobile-menu-item p-4 flex items-center gap-2"
+                className="mobile-menu-item py-2.5 px-3 flex items-center gap-2 rounded-md"
               >
                 <MessageCircle size={18} />
-                అభిప్రాయం
+                <span>అభిప్రాయం</span>
               </a>
-              <OfflineModeButton compact />
+              <div className="pt-2">
+                <OfflineModeButton compact />
+              </div>
             </div>
           )}
 
@@ -357,10 +353,10 @@ export default function NavBar() {
                   key={tab.key}
                   href={tab.href}
                   onClick={closeMobileMenu}
-                  className="mobile-menu-item p-4 border-b flex items-center gap-2"
+                  className="mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md"
                 >
                   <tab.icon size={16} />
-                  {tab.label}
+                  <span>{tab.label}</span>
                 </Link>
               ))}
             </MobileSubView>
@@ -374,10 +370,10 @@ export default function NavBar() {
                   key={k}
                   href={`/ritualsMantras/${k}`}
                   onClick={closeMobileMenu}
-                  className="mobile-menu-item p-4 border-b flex items-center gap-2"
+                  className="mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md"
                 >
                   <BookOpen size={16} />
-                  {ritualsMantras[k]?.title}
+                  <span>{ritualsMantras[k]?.title}</span>
                 </Link>
               ))}
             </MobileSubView>
@@ -391,7 +387,7 @@ export default function NavBar() {
                   key={k}
                   href={`/generalmantras/${k}`}
                   onClick={closeMobileMenu}
-                  className="mobile-menu-item p-4 border-b"
+                  className="mobile-menu-item py-2.5 px-3 border-b block rounded-md"
                 >
                   {shuklaYajurveda[k].title}
                 </Link>
@@ -399,7 +395,7 @@ export default function NavBar() {
             </MobileSubView>
           )}
 
-          {/* నేర్చుకోండి sub-view — కొత్తది, పెరుగుతుంది */}
+          {/* నేర్చుకోండి sub-view */}
           {mobileView === "learning" && (
             <MobileSubView title="నేర్చుకోండి" onBack={() => setMobileView("main")}>
               {LEARNING_TABS.map((tab) => (
@@ -407,15 +403,16 @@ export default function NavBar() {
                   key={tab.key}
                   href={tab.href}
                   onClick={closeMobileMenu}
-                  className="mobile-menu-item p-4 border-b flex items-center gap-2"
+                  className="mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md"
                 >
                   <tab.icon size={16} />
-                  {tab.label}
+                  <span>{tab.label}</span>
                 </Link>
               ))}
             </MobileSubView>
           )}
 
+          {/* డెవలపర్లు sub-view */}
           {mobileView === "developers" && (
             <MobileSubView title="డెవలపర్లు" onBack={() => setMobileView("main")}>
               {DEVELOPER_TABS.map((tab) => (
@@ -423,10 +420,10 @@ export default function NavBar() {
                   key={tab.key}
                   href={tab.href}
                   onClick={closeMobileMenu}
-                  className="mobile-menu-item p-4 border-b flex items-center gap-2"
+                  className="mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md"
                 >
                   <tab.icon size={16} />
-                  {tab.label}
+                  <span>{tab.label}</span>
                 </Link>
               ))}
             </MobileSubView>
@@ -481,7 +478,7 @@ function DesktopDropdown({
   );
 }
 
-/** Mobile sub-view with back button */
+/** Mobile sub-view with compact back button */
 function MobileSubView({
   onBack,
   children,
@@ -491,11 +488,11 @@ function MobileSubView({
   children: React.ReactNode;
 }) {
   return (
-    <div className="p-6 max-h-screen overflow-y-auto">
-      <button className="mobile-menu-item p-4 mb-4" onClick={onBack}>
+    <div className="p-3">
+      <button className="mobile-menu-item py-2 px-3 mb-2 font-medium text-sm flex items-center gap-1 text-gray-500 hover:text-gray-800 dark:hover:text-white" onClick={onBack}>
         ← వెనక్కి
       </button>
-      {children}
+      <div className="space-y-1">{children}</div>
     </div>
   );
 }
