@@ -9,6 +9,8 @@ import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
 import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
 import VedhaMantraRadio from "@/components/VedhaMantraRadio";
 import DailyPostersSection from "@/components/DailyPostersSection";
+import ShowHideSection from "@/components/ShowHideSection";
+import { useVedhaMantraRadioAgent } from "@/lib/agents/useVedhaMantraRadioAgent";
 
 type LocationData = { lat: number; lng: number; city?: string };
 const LOCATION_KEY = "vsv_location";
@@ -71,6 +73,10 @@ export default function HomePage() {
 
   const agent = usePanchangaAgent(location);
 
+  // Time-of-day suggestion for the radio — see useVedhaMantraRadioAgent.ts
+  // for what this does and doesn't know yet (no real sunrise/sunset).
+  const radioSuggestion = useVedhaMantraRadioAgent(location);
+
   return (
     <main
       role="main"
@@ -124,10 +130,35 @@ export default function HomePage() {
         </p>
       )}
       {!locError && <div className="mb-8" />}
-      <DailyPostersSection location={location} />
-      <TabsSection agent={agent} location={location} />
 
-      <VedhaMantraRadio />
+      {/* ── Daily posters — one button, both downloads. ── */}
+      <DailyPostersSection location={location} />
+
+      {/* ── వేద మంత్ర రేడియో — moved here, right after the posters.
+          Collapsed by default behind a small radio-icon trigger (same
+          ShowHideSection pattern MantraRenderer already uses for its
+          audio/video toggles), so it doesn't push the tabs/panchangam
+          further down the page for people who don't want it open.
+          The agent's time-of-day suggestion shows next to the trigger
+          label so people know WHY it's suggesting this right now. ── */}
+      <section aria-labelledby="radio-section-title" className="mb-8">
+        <ShowHideSection
+          id="vedha-mantra-radio"
+          closedLabel={`📻 వేద మంత్ర రేడియో ప్రారంభించండి · ${radioSuggestion.icon} ${radioSuggestion.label}`}
+          openLabel="📻 రేడియో దాచు"
+          defaultOpen={false}
+          align="center"
+        >
+          <div className="mt-3">
+            <VedhaMantraRadio />
+          </div>
+        </ShowHideSection>
+      </section>
+
+      {/* ── ONE tabbed surface. The live panchangam (today/full) lives
+          inside the "క్యాలెండర్" tab itself, so switching tabs never hides
+          the panchangam the user was just viewing. ── */}
+      <TabsSection agent={agent} location={location} />
 
     </main>
   );
