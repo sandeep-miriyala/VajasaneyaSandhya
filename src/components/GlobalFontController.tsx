@@ -33,7 +33,8 @@ export default function GlobalFontController() {
 
   const debounceRef = useRef<number | null>(null);
 
-  const [panelOpen, setPanelOpen] = useState(false);
+  // Set all panels to open by default
+  const [panelOpen, setPanelOpen] = useState(true);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [dailyRetry, setDailyRetry] = useState(0);
 
@@ -41,7 +42,7 @@ export default function GlobalFontController() {
   const [dailyLoading, setDailyLoading] = useState(false);
   const [dailyError, setDailyError] = useState(false);
   const [dailyExpanded, setDailyExpanded] = useState(true);
-  const [fontPanelExpanded, setFontPanelExpanded] = useState(false);
+  const [fontPanelExpanded, setFontPanelExpanded] = useState(true);
 
   useEffect(() => {
     if (!panelOpen || hasLoadedOnce) return;
@@ -67,7 +68,7 @@ export default function GlobalFontController() {
     return () => {
       cancelled = true;
     };
-  }, [panelOpen, dailyRetry]);
+  }, [panelOpen, dailyRetry, hasLoadedOnce]);
 
   const applyFontSettings = useCallback((family: string, size: number) => {
     if (typeof document === "undefined") return;
