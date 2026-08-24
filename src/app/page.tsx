@@ -122,7 +122,7 @@ export default function HomePage() {
       )}
       {!locError && <div className="mb-8" />}
 
-      {/* ── Daily posters — Expanded by default ── */}
+      {/* ── Daily posters — Open by default ── */}
       <section aria-labelledby="posters-section-title" className="mb-6">
         <ShowHideSection
           id="daily-posters"
@@ -137,13 +137,13 @@ export default function HomePage() {
         </ShowHideSection>
       </section>
 
-      {/* ── వేద మంత్ర రేడియో — Expanded by default ── */}
+      {/* ── వేద మంత్ర రేడియో — Closed by default ── */}
       <section aria-labelledby="radio-section-title" className="mb-8">
         <ShowHideSection
           id="vedha-mantra-radio"
           closedLabel={`📻 శ్రవణ వేదిక – వేద మంత్రాలు· ${radioSuggestion.icon} ${radioSuggestion.label}`}
           openLabel="📻 శ్రవణ వేదిక దాచు"
-          defaultOpen={true}
+          defaultOpen={false}
           align="center"
         >
           <div className="mt-3">

@@ -33,7 +33,7 @@ export default function GlobalFontController() {
 
   const debounceRef = useRef<number | null>(null);
 
-  // Set all panels to open by default
+  // Panels expanded by default
   const [panelOpen, setPanelOpen] = useState(true);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [dailyRetry, setDailyRetry] = useState(0);
@@ -49,17 +49,23 @@ export default function GlobalFontController() {
 
     let cancelled = false;
     setDailyLoading(true);
-    setHasLoadedOnce(true);
+    setDailyError(false);
 
     fetch("/api/geeta/daily")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("HTTP error " + res.status);
+        return res.json();
+      })
       .then((json) => {
         if (cancelled) return;
         if (!json.success) throw new Error(json.error || "failed");
         setDaily({ chapterNumber: json.chapterNumber, sloka: json.sloka });
+        setHasLoadedOnce(true); // Only mark true on success
       })
       .catch(() => {
-        if (!cancelled) setDailyError(true);
+        if (!cancelled) {
+          setDailyError(true);
+        }
       })
       .finally(() => {
         if (!cancelled) setDailyLoading(false);
@@ -285,8 +291,7 @@ export default function GlobalFontController() {
                 type="button"
                 onClick={() => {
                   setDailyError(false);
-                  setHasLoadedOnce(false);
-                  setDailyRetry((value) => value + 1);
+                  setDailyRetry((v) => v + 1);
                 }}
                 sx={{
                   border: "1px solid",
