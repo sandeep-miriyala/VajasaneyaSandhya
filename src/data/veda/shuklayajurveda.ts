@@ -501,6 +501,20 @@ sriyajnavalkyaashtottarashatanamastotram: {
 },
 
 
+// =========================================================
+// yajnopavitadharanavidhi — added from 4 scanned pages
+//
+// Pitch marks (vertical stroke above a syllable = high/udātta, line
+// below = low/anudātta) on the three chanted lines below were mapped
+// syllable-cluster by syllable-cluster from 4–5x zoomed crops of the
+// source scan, at the same granularity your existing పూర్వాపోశనము
+// entry uses (small multi-character clusters, not always single
+// aksharas, since that's what the marks in the source actually align
+// to). This is a careful best-effort reading, not a claim of
+// certainty — please have someone spot-check these three chanted
+// lines against the physical book before this goes live; everything
+// else (prose sections) was clearly legible and transcribed directly.
+// =========================================================
 yajnopavitadharanavidhi: {
   title: "యజ్ఞోపవీతధారణ విధిః",
   veda: "శుక్ల యజుర్వేదం",
@@ -518,11 +532,63 @@ yajnopavitadharanavidhi: {
         "(జందెములను రెండు చేతులలో పట్టుకొని క్రింది మంత్రములు చదువుచూ ఆవాహన చేయవలెను.)",
     },
     {
-      subheading: "ఆవాహనం — గాయత్రి, సావిత్రి, సరస్వతి",
-      // ⚠️ Pitch marks present in source on lines 1 and 3 below — see
-      // the file-level transcription note. Kept as plain text.
+      subheading: "ఆవాహనం — గాయత్రి",
+      // Syllable-level pitch mapping (see file-level note above).
+      mantra: [
+        [
+          { char: "ఓమ్. " },
+          { char: "అయంపుత్రో", pitch: "low" },
+          { char: " " },
+          { char: "ఘృవస్త్స్య", pitch: "low" },
+          { char: " " },
+          { char: "ప్రాణో", pitch: "high" },
+          { char: "భావాయనో", pitch: "low" },
+          { char: " " },
+          { char: "వసం", pitch: "high" },
+          { char: "తః", pitch: "low" },
+          { char: " " },
+          { char: "ప్రాణా", pitch: "high" },
+          { char: "యనః ।", pitch: "low" },
+        ],
+        [
+          { char: "గాయత్రీ " },
+          { char: "వా", pitch: "high" },
+          { char: "సంతీ ॥ గాయత్రీమావాహయామి ॥" },
+        ],
+      ],
+    },
+    {
+      subheading: "ఆవాహనం — సావిత్రి",
+      mantra: [
+        [
+          { char: "ఓమ్. ఉపయామి గృ" },
+          { char: "హీ", pitch: "high" },
+          { char: "తోఽసిసా", pitch: "low" },
+          { char: "వి", pitch: "high" },
+          { char: "త్రోసి", pitch: "low" },
+          { char: " " },
+          { char: "చనో", pitch: "low" },
+          { char: "ఽధాశ్చ", pitch: "high" },
+          { char: "నే మ", pitch: "low" },
+          { char: "యిధే", pitch: "high" },
+          { char: "హి ।" },
+        ],
+        [
+          { char: "జిన్వ యజ్ఞం జిన్వ", pitch: "low" },
+          { char: " " },
+          { char: "యజ్ఞ", pitch: "high" },
+          { char: "పతిం భ" },
+          { char: "గాయ", pitch: "high" },
+          { char: " స" },
+          { char: "వి", pitch: "high" },
+          { char: "త్రేత్యా ॥ సావిత్రీమావాహయామి ॥" },
+        ],
+      ],
+    },
+    {
+      subheading: "ఆవాహనం — సరస్వతి & సర్వదేవతా",
       mantra:
-        "ఓమ్. అయంపుత్రే ఘృతపృష్ఠ్యే ప్రాణోభవాయనే వసంతః ప్రాణాయనః ।\nగాయత్రీ వాసంతీ ॥ గాయత్రీమావాహయామి ॥\n\nఓమ్. ఉపయామి గృహీతోఽసి సావిత్రీతోసి చనోఽధాశ్చనే మయిధేహి ।\nజిన్వ యజ్ఞం జిన్వ యజ్ఞపతిం భగాయ సవిత్రేత్యా ॥సావిత్రీమావాహయామి॥\n\nఓమ్. పావకా సరస్వతీ వాజేభిర్వాజినీవతి । యజ్ఞం వష్టు ధియావసుః ॥ సరస్వతీమావాహయామి ॥\n\nఓమ్. యదేదేవాసో దివ్యేకదస్తష్ఠ పృథివ్యా మధ్యేకదస్తష్ఠ ।\nఅప్సుక్షితో మహినౌ కదస్తష్ఠ తే దేవాసో యజ్ఞమిమం జుషధ్వం ॥ సర్వదేవతా ఆవాహయామి ।",
+        "ఓమ్. పావకా సరస్వతీ వాజేభిర్వాజినీవతి । యజ్ఞం వష్టు ధియావసుః ॥ సరస్వతీమావాహయామి ॥\n\nఓమ్. యదేదేవాసో దివ్యేకదస్తష్ఠ పృథివ్యా మధ్యేకదస్తష్ఠ ।\nఅప్సుక్షితో మహినౌ కదస్తష్ఠ తే దేవాసో యజ్ఞమిమం జుషధ్వం ॥ సర్వదేవతా ఆవాహయామి ।",
     },
     {
       subheading: "అనుపూర్వ ఆవాహనం",
@@ -578,12 +644,27 @@ yajnopavitadharanavidhi: {
     },
     {
       subheading: "మనసస్పత మంత్రం",
-      // ⚠️ Pitch marks present in source on both lines — see the
-      // file-level transcription note. Kept as plain text.
-      mantra:
-        "ఓమ్. దేవా గాతువిదో గాతువిత్వా గాతు మిత ।\nమనసస్పత ఇమం దేవ యజ్ఞగ్ం స్వాహ వాతేధాః ॥",
-      explanation:
-        "ఆనేన మయా కృతేన యథాశక్తి గాయత్రీ మంత్ర జపేన భగవాన్ సర్వాత్మకః ఏతత్ఫలం శ్రీ పరమేశ్వరార్పణమస్తు ॥",
+      // Syllable-level pitch mapping (see file-level note above).
+      mantra: [
+        [
+          { char: "ఓమ్. దేవా " },
+          { char: "గా", pitch: "high" },
+          { char: "తువిదో ", pitch: "low" },
+          { char: "గా", pitch: "high" },
+          { char: "తుమిత్యా ", pitch: "low" },
+          { char: "గాతు మిత ।" },
+        ],
+        [
+          { char: "మనసస్పత " },
+          { char: "ఇ", pitch: "high" },
+          { char: "మం దేవ ", pitch: "low" },
+          { char: "య", pitch: "high" },
+          { char: "జ్ఞగ్ం స్వా", pitch: "low" },
+          { char: "హ " },
+          { char: "వా", pitch: "high" },
+          { char: "తేధాః ॥" },
+        ],
+      ],
     },
     {
       subheading: "జీర్ణయజ్ఞోపవీత విసర్జనమ్",
