@@ -141,8 +141,8 @@ export default function HomePage() {
       <section aria-labelledby="radio-section-title" className="mb-8">
         <ShowHideSection
           id="vedha-mantra-radio"
-          closedLabel={`📻 వేద మంత్ర రేడియో ప్రారంభించండి · ${radioSuggestion.icon} ${radioSuggestion.label}`}
-          openLabel="📻 రేడియో దాచు"
+          closedLabel={`📻 శ్రవణ వేదిక – వేద మంత్రాలు· ${radioSuggestion.icon} ${radioSuggestion.label}`}
+          openLabel="📻 శ్రవణ వేదిక దాచు"
           defaultOpen={false}
           align="center"
         >
