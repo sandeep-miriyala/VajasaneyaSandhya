@@ -118,20 +118,17 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
   // Dasami, Phalguna Shukla Panchami) — Kartika Shukla Dvadashi used
   // here specifically as requested.
   const dvadashi = useMemo(() => findNextTithi(["ద్వాదశి"], location), [location]);
-  // FIXED — this used to just check the generic `dvadashi` above
-  // against masa/paksha, which only matched Kartika Shukla during the
-  // ~30 days right before it (since the generic scan finds whichever
-  // Dvadashi comes next, any month/paksha, within a 35-day window).
-  // That meant the Jayanti notice was invisible "now onwards," only
-  // appearing right before the date. This is now a SEPARATE search
-  // with the masa+paksha filter applied INSIDE the scan itself, and a
-  // 400-day window — guarantees finding (and showing a correct
-  // days-away countdown for) Yajnavalkya Jayanti year-round, regardless
-  // of what today's date happens to be.
+  // CORRECTED — was searching for ద్వాదశి (Dvadashi), per the original
+  // request citing Wikipedia's "some regions believe Dvadashi." Turns
+  // out this wasn't a calculation bug at all — the Andhra Pradesh
+  // tradition (confirmed directly by the user, and matching an earlier
+  // web search noting "Shukla Paksha Dasami in Kartik month... noted
+  // for Andhra Pradesh") observes Kartika Shukla DASHAMI specifically.
+  // Wrong search target, not a broken date computation.
   const yajnavalkyaJayanti = useMemo(
     () =>
       findNextTithi(
-        ["ద్వాదశి"],
+        ["దశమి"],
         location,
         400,
         (p) => !!p.masa?.includes("కార్తీక") && !!p.paksha?.includes("శుక్ల")
@@ -142,7 +139,7 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
   const isShravanaShuklaPurnima =
     !!purnima && purnima.masa?.includes("శ్రావణ") && purnima.paksha?.includes("శుక్ల");
 
-  const isKartikaShuklaDvadashi = !!yajnavalkyaJayanti;
+  const isKartikaShuklaDashami = !!yajnavalkyaJayanti;
 
   // FIXED — same bug as Yajnavalkya Jayanti: this used to check the
   // generic `saptami` (next Saptami within 35 days, any weekday), so it
@@ -203,7 +200,7 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
             this app is built around the sage himself (వాజసనేయీ). Styled
             distinctly (gold border, not the shared amber) so it reads
             as the one special occasion among the routine tithi list. */}
-        {isKartikaShuklaDvadashi && yajnavalkyaJayanti && (
+        {isKartikaShuklaDashami && yajnavalkyaJayanti && (
           <div
             style={{
               background: "color-mix(in srgb, var(--nav-active-bg) 12%, transparent)",
