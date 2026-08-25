@@ -4,10 +4,9 @@ import React, { useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  ArrowLeft,
-  ArrowRight,
   Music,
   BookOpen} from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon } from '@yuktishaalaa/yuktai';
 import { FaPrayingHands, FaBookmark } from 'react-icons/fa';
 import { RitualData } from '@/data/ritualsMantras';
 import MantraRenderer from '@/components/MantraRenderer';
@@ -127,9 +126,11 @@ const GLOBAL_TEST_IMAGE = "/icons/logo.jpg";
           {prevSlug ? (
             <Link
               href={`/ritualsMantras/${prevSlug}`}
-              className="p-2 rounded-full bg-indigo-700 text-white"
+              className="p-2 rounded-full"
+              style={{ background: 'var(--nav-bg)', color: 'var(--text-onNav)' }}
+              aria-label="మునుపటి మంత్రం"
             >
-              <ArrowLeft size={20} />
+              <ChevronLeftIcon size={20} />
             </Link>
           ) : <span />}
 
@@ -153,9 +154,11 @@ const GLOBAL_TEST_IMAGE = "/icons/logo.jpg";
           {nextSlug ? (
             <Link
               href={`/ritualsMantras/${nextSlug}`}
-              className="p-2 rounded-full bg-indigo-700 text-white"
+              className="p-2 rounded-full"
+              style={{ background: 'var(--nav-bg)', color: 'var(--text-onNav)' }}
+              aria-label="తరువాతి మంత్రం"
             >
-              <ArrowRight size={20} />
+              <ChevronRightIcon size={20} />
             </Link>
           ) : <span />}
         </div>
@@ -269,18 +272,22 @@ const GLOBAL_TEST_IMAGE = "/icons/logo.jpg";
         {prevSlug ? (
           <Link
             href={`/ritualsMantras/${prevSlug}`}
-            className="p-3 rounded-full bg-indigo-700 text-white"
+            className="p-3 rounded-full"
+            style={{ background: 'var(--nav-bg)', color: 'var(--text-onNav)' }}
+            aria-label="మునుపటి మంత్రం"
           >
-            <ArrowLeft size={22} />
+            <ChevronLeftIcon size={22} />
           </Link>
         ) : <span />}
 
         {nextSlug ? (
           <Link
             href={`/ritualsMantras/${nextSlug}`}
-            className="p-3 rounded-full bg-indigo-700 text-white"
+            className="p-3 rounded-full"
+            style={{ background: 'var(--nav-bg)', color: 'var(--text-onNav)' }}
+            aria-label="తరువాతి మంత్రం"
           >
-            <ArrowRight size={22} />
+            <ChevronRightIcon size={22} />
           </Link>
         ) : <span />}
       </div>
