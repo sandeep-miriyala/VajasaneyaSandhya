@@ -321,10 +321,24 @@ progress {
 
 /* ──────────────────────────────────────────────────────────────
    5. FONT PROPAGATION  (excludes .navbar-wrapper)
+   ⚠️ FIXED: font-size and font-family used to be forced together in
+   one !important rule covering every element, including every MUI
+   <Typography>. Since !important always beats a plain sx rule
+   regardless of specificity, that silently overrode EVERY
+   Typography's intended font-size sitewide — confirmed in
+   SwaramalaRadio.tsx, where its deliberately-sized labels (0.78rem
+   button captions, 1.6rem track title, the voice-name ellipsis box)
+   were all being forced to one uniform size instead. Font-family
+   stays forced everywhere (that IS the actual goal — consistent
+   Telugu rendering). Font-size is now scoped OFF .MuiTypography-root
+   so component-level sx={{ fontSize: ... }} works as authored.
 ────────────────────────────────────────────────────────────── */
 *:not(.navbar-wrapper, .navbar-wrapper *) {
   font-family: var(--mantra-font) !important;
-  font-size:   calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
+}
+
+*:not(.navbar-wrapper, .navbar-wrapper *, .MuiTypography-root, .MuiTypography-root *) {
+  font-size: calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
 }
 
 /* Kill stray inline font overrides */
@@ -579,6 +593,52 @@ button:disabled {
   color:            #1a1204 !important;
 }
 :root[data-theme="dark"] .MuiFab-root .MuiSvgIcon-root { color: #1a1204 !important; }
+
+/* Alert — was completely unstyled for dark mode; MUI's default Alert
+   is light-surface-only, so this would previously render as a bright
+   white box regardless of theme. */
+.MuiAlert-root {
+  background-color: var(--card-bg) !important;
+  color:            var(--text-main) !important;
+}
+.MuiAlert-icon,
+.MuiAlert-message {
+  color: inherit !important;
+}
+.MuiAlert-standardSuccess { background-color: var(--success-bg) !important; color: var(--success) !important; }
+.MuiAlert-standardWarning { background-color: var(--warning-bg) !important; color: var(--warning) !important; }
+.MuiAlert-standardError   { background-color: var(--error-bg)   !important; color: var(--error)   !important; }
+
+/* Backdrop (Modal/Dialog/Drawer scrim) — same neutral tint already
+   used in PracticeTracker's modal-backdrop, applied globally so
+   every MUI modal gets it instead of just that one component. */
+.MuiBackdrop-root {
+  background-color: rgba(12, 12, 34, 0.55) !important;
+}
+
+/* LinearProgress — default MUI blue doesn't match either theme */
+.MuiLinearProgress-root { background-color: var(--border-subtle) !important; }
+.MuiLinearProgress-bar  { background-color: var(--focus-ring)    !important; }
+
+/* Tabs / Tab */
+.MuiTab-root {
+  color: var(--text-muted) !important;
+  font-family: var(--mantra-font) !important;
+}
+.MuiTab-root.Mui-selected { color: var(--nav-bg) !important; }
+:root[data-theme="dark"] .MuiTab-root.Mui-selected { color: var(--link) !important; }
+.MuiTabs-indicator { background-color: var(--focus-ring) !important; }
+
+/* ToggleButton */
+.MuiToggleButton-root {
+  color:            var(--text-main) !important;
+  border-color:     var(--border-color) !important;
+  background-color: var(--card-bg) !important;
+}
+.MuiToggleButton-root.Mui-selected {
+  background-color: var(--nav-active-bg) !important;
+  color:             var(--nav-active-fg) !important;
+}
 
 /* ──────────────────────────────────────────────────────────────
    11. COMPONENT STYLES
@@ -884,8 +944,3 @@ button:disabled {
 @font-face { font-family:Peddana-Regular; src:url("/Fonts/Peddana-Regular.ttf")  format("truetype"); font-display:swap; }
 
 @font-face { font-family:"Potti Sreeramulu"; src:url("/Fonts/Potti Sreeramulu.otf") format("opentype"); font-display:swap; }
-
-*:not(.navbar-wrapper):not(.navbar-wrapper *) {
-  font-family: var(--mantra-font) !important;
-  font-size:   calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
-}
