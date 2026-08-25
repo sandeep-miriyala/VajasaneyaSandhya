@@ -10,6 +10,7 @@ import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
 import DailyPostersSection from "@/components/DailyPostersSection";
 import ShowHideSection from "@/components/ShowHideSection";
 import TodayPanchangamSummary from "@/components/TodayPanchangamSummary";
+import UpcomingPurnimaNotice from "@/components/UpcomingPurnimaNotice";
 import LandingRadioHub from "@/components/LandingRadioHub";
 import { useVedhaMantraRadioAgent } from "@/lib/agents/useVedhaMantraRadioAgent";
 
@@ -133,6 +134,10 @@ export default function HomePage() {
         </p>
       )}
       {!locError && <div className="mb-6" />}
+
+      {/* ── Upcoming Purnima reminder — heads up about wearing a new
+          sacred thread, with a direct link to the ritual page. ── */}
+      <UpcomingPurnimaNotice location={location} />
 
       {/* ── 1. TODAY'S PANCHANGAM — now collapsible via ShowHideSection,
           same as posters/radio below. Open by default since this is
