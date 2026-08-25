@@ -15,7 +15,8 @@ import {
   MessageCircle,
   CheckCircle,
   GraduationCap,
-  ImageIcon
+  ImageIcon,
+  Calendar,
 } from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
@@ -26,7 +27,6 @@ import OfflineModeButton from "@/components/OfflineModeButton";
 /* ─────────────────────────────────────────
    CONFIG
 ───────────────────────────────────────── */
-
 const MAIN_TABS = [
   { key: "aarambham", label: "ఆరంభం", href: "/", icon: Sun },
 ];
@@ -38,8 +38,19 @@ const YOUR_TABS = [
   { key: "QUIZ",             label: "పరీక్ష",          href: "/quiz",              icon: Sun      },
 ];
 
+/* పంచాంగము — previously defined but never rendered anywhere (dead
+   code). Now wired into both the desktop dropdown and mobile sub-view
+   below. "పంచాంగం లెక్కింపు" lives here only — removed the duplicate
+   copy that was also sitting in LEARNING_TABS, since a menu item
+   appearing twice under two different labels is confusing, not
+   generous. */
+const PANCHANGAM_TABS = [
+  { key: "panchangam-today",  label: "ఈరోజు పంచాంగం",     href: "/panchangamu",                icon: Calendar     },
+  { key: "panchangam-guide",  label: "పంచాంగం లెక్కింపు",  href: "/panchangamguide",            icon: GraduationCap },
+  { key: "panchangam-poster", label: "పంచాంగం పోస్టర్",    href: "/dailyposter?type=panchanga", icon: ImageIcon    },
+];
+
 const LEARNING_TABS = [
-  { key: "panchangam-guide", label: "పంచాంగం లెక్కింపు", href: "/panchangamguide", icon: GraduationCap },
   { key: "శతకాలమాల", label: "శతకాలమాల ", href: "/satakam", icon: GraduationCap },
   { key: "daily-poster", label: "నేటి పోస్టర్", href: "/dailyposter", icon: ImageIcon },
 ];
@@ -55,8 +66,17 @@ const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
    TYPES
 ───────────────────────────────────────── */
 
-type DropdownKey  = "your" | "rituals" | "general" | "learning" | "developers";
-type MobileView   = "main" | "your" | "rituals" | "general" | "learning" | "developers";
+type DropdownKey  = "your" | "panchangam" | "rituals" | "general" | "learning" | "developers";
+type MobileView   = "main" | "your" | "panchangam" | "rituals" | "general" | "learning" | "developers";
+
+const ALL_CLOSED: Record<DropdownKey, boolean> = {
+  your: false,
+  panchangam: false,
+  rituals: false,
+  general: false,
+  learning: false,
+  developers: false,
+};
 
 /* ─────────────────────────────────────────
    COMPONENT
@@ -74,52 +94,70 @@ export default function NavBar() {
   const [mobileView, setMobileView] = useState<MobileView>("main");
 
   // Desktop dropdown state
-  const [dropdowns, setDropdowns] = useState<Record<DropdownKey, boolean>>({
-    your: false,
-    rituals: false,
-    general: false,
-    learning: false,
-    developers: false,
-  });
+  const [dropdowns, setDropdowns] = useState<Record<DropdownKey, boolean>>(ALL_CLOSED);
 
   const containerRef = useRef<HTMLDivElement>(null);
 
   /* ── Outside-click: close all dropdowns ── */
   const handleClickOutside = useCallback((e: MouseEvent) => {
     if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-      setDropdowns({ your: false, rituals: false, general: false, learning: false, developers: false });
+      setDropdowns(ALL_CLOSED);
     }
+  }, []);
+
+  /* ── Escape key: close whichever menu is open — desktop dropdown
+     first, then the mobile drawer. A "world-class" menu is keyboard-
+     operable, not just clickable; this was entirely missing before. ── */
+  const handleEscape = useCallback((e: KeyboardEvent) => {
+    if (e.key !== "Escape") return;
+    setDropdowns((prev) => {
+      const anyOpen = Object.values(prev).some(Boolean);
+      return anyOpen ? ALL_CLOSED : prev;
+    });
+    setMobileOpen(false);
+    setMobileView("main");
   }, []);
 
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [handleClickOutside]);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [handleClickOutside, handleEscape]);
 
   /* ── Helpers ── */
   const toggleDropdown = useCallback(
     (key: DropdownKey) =>
-      setDropdowns((prev) => ({
-        your:     key === "your"     ? !prev.your     : false,
-        rituals:  key === "rituals"  ? !prev.rituals  : false,
-        general:  key === "general"  ? !prev.general  : false,
-        learning: key === "learning" ? !prev.learning : false,
-        developers: key === "developers" ? !prev.developers : false,
-      })),
+      setDropdowns((prev) => {
+        const next = { ...ALL_CLOSED };
+        next[key] = !prev[key];
+        return next;
+      }),
     []
   );
 
-  const closeAllDropdowns = () =>
-    setDropdowns({ your: false, rituals: false, general: false, learning: false, developers: false });
+  const closeAllDropdowns = () => setDropdowns(ALL_CLOSED);
 
   const closeMobileMenu = () => {
     setMobileOpen(false);
     setMobileView("main");
   };
 
-  /* ─────────────────────────────────────────
-     RENDER
-  ───────────────────────────────────────── */
+  /** True if the current path matches this href, or (for query-string
+      hrefs like /dailyposter?type=panchanga) at least the same path. */
+  const isActiveHref = (href: string) => {
+    const path = href.split("?")[0];
+    return pathname === path;
+  };
+
+  /** True if the current path matches ANY item in a tab group — used
+      to highlight a dropdown's own trigger button when you're already
+      on one of its child pages, so people can see where they are
+      without having to open the dropdown first. */
+  const groupIsActive = (tabs: { href: string }[]) => tabs.some((t) => isActiveHref(t.href));
+
   return (
     <nav className="navbar">
       <div className="navbar-container" ref={containerRef}>
@@ -145,7 +183,7 @@ export default function NavBar() {
             onClick={() => setMode(mode === "dark" ? "light" : "dark")}
             className="p-2 rounded-full border"
             style={{ borderColor: "color-mix(in srgb, var(--focus-ring) 30%, transparent)" }}
-            aria-label="Toggle theme"
+            aria-label={mode === "dark" ? "లైట్ మోడ్‌కు మార్చండి" : "డార్క్ మోడ్‌కు మార్చండి"}
           >
             {mode === "dark"
               ? <Sun  className="w-5 h-5" style={{ color: "var(--focus-ring)" }} />
@@ -166,11 +204,36 @@ export default function NavBar() {
               href={tab.href}
               data-testid={tab.key === "aarambham" ? "nav-main-aarambham" : undefined}
               className={`nav-btn ${pathname === tab.href ? "nav-btn-active" : ""}`}
+              aria-current={pathname === tab.href ? "page" : undefined}
             >
               <tab.icon size={18} />
               <span>{tab.label}</span>
             </Link>
           ))}
+
+          {/* పంచాంగం dropdown — placed right after the main tab since
+             this is a core daily-use feature, not a secondary one. */}
+          <DesktopDropdown
+            label="పంచాంగం"
+            icon={<Calendar size={18} />}
+            open={dropdowns.panchangam}
+            onToggle={() => toggleDropdown("panchangam")}
+            active={groupIsActive(PANCHANGAM_TABS)}
+            buttonTestId="nav-panchangam-menu-button"
+          >
+            {PANCHANGAM_TABS.map((tab) => (
+              <Link
+                key={tab.key}
+                href={tab.href}
+                onClick={closeAllDropdowns}
+                className="dropdown-link p-3 flex items-center gap-2"
+                aria-current={isActiveHref(tab.href) ? "page" : undefined}
+              >
+                <tab.icon size={16} />
+                {tab.label}
+              </Link>
+            ))}
+          </DesktopDropdown>
 
           {/* మీవి (Your) dropdown */}
           <DesktopDropdown
@@ -178,6 +241,7 @@ export default function NavBar() {
             icon={<User size={18} />}
             open={dropdowns.your}
             onToggle={() => toggleDropdown("your")}
+            active={groupIsActive(YOUR_TABS)}
             buttonTestId="nav-your-menu-button"
           >
             {YOUR_TABS.map((tab) => (
@@ -187,6 +251,7 @@ export default function NavBar() {
                 onClick={closeAllDropdowns}
                 data-testid={tab.key === "pravarform" ? "nav-your-pravarform" : undefined}
                 className="dropdown-link p-3 flex items-center gap-2"
+                aria-current={isActiveHref(tab.href) ? "page" : undefined}
               >
                 <tab.icon size={16} />
                 {tab.label}
@@ -200,6 +265,7 @@ export default function NavBar() {
             icon={<Menu size={18} />}
             open={dropdowns.rituals}
             onToggle={() => toggleDropdown("rituals")}
+            active={pathname.startsWith("/ritualsMantras")}
             scrollable
           >
             {ritualKeys.map((k) => (
@@ -221,6 +287,7 @@ export default function NavBar() {
             icon={<BookOpen size={18} />}
             open={dropdowns.general}
             onToggle={() => toggleDropdown("general")}
+            active={pathname.startsWith("/generalmantras")}
             scrollable
           >
             {generalKeys.map((k) => (
@@ -242,6 +309,7 @@ export default function NavBar() {
             icon={<GraduationCap size={18} />}
             open={dropdowns.learning}
             onToggle={() => toggleDropdown("learning")}
+            active={groupIsActive(LEARNING_TABS)}
             buttonTestId="nav-learning-menu-button"
           >
             {LEARNING_TABS.map((tab) => (
@@ -250,6 +318,7 @@ export default function NavBar() {
                 href={tab.href}
                 onClick={closeAllDropdowns}
                 className="dropdown-link p-3 flex items-center gap-2"
+                aria-current={isActiveHref(tab.href) ? "page" : undefined}
               >
                 <tab.icon size={16} />
                 {tab.label}
@@ -262,6 +331,7 @@ export default function NavBar() {
             icon={<CheckCircle size={18} />}
             open={dropdowns.developers}
             onToggle={() => toggleDropdown("developers")}
+            active={groupIsActive(DEVELOPER_TABS)}
             buttonTestId="nav-developers-menu-button"
           >
             {DEVELOPER_TABS.map((tab) => (
@@ -270,6 +340,7 @@ export default function NavBar() {
                 href={tab.href}
                 onClick={closeAllDropdowns}
                 className="dropdown-link p-3 flex items-center gap-2"
+                aria-current={isActiveHref(tab.href) ? "page" : undefined}
               >
                 <tab.icon size={16} />
                 {tab.label}
@@ -296,7 +367,8 @@ export default function NavBar() {
         <button
           className="md:hidden p-2"
           onClick={() => { setMobileOpen(!mobileOpen); setMobileView("main"); }}
-          aria-label="Open menu"
+          aria-label={mobileOpen ? "మెనూ మూసివేయండి" : "మెనూ తెరవండి"}
+          aria-expanded={mobileOpen}
         >
           <Menu className="w-6 h-6" />
         </button>
@@ -316,19 +388,26 @@ export default function NavBar() {
                 ఆరంభం
               </Link>
 
-              {(["your", "rituals", "general", "learning", "developers"] as const).map((view) => (
+              {(["panchangam", "your", "rituals", "general", "learning", "developers"] as const).map((view) => (
                 <button
                   key={view}
                   className="mobile-menu-item py-2.5 px-3 w-full text-left flex justify-between items-center rounded-md"
                   onClick={() => setMobileView(view)}
                 >
                   <span>
-                    {{ your: "మీవి", rituals: "సంధ్యావందనం", general: "సాధారణ మంత్రాలు", learning: "నేర్చుకోండి", developers: "డెవలపర్లు" }[view]}
+                    {{
+                      panchangam: "పంచాంగం",
+                      your: "మీవి",
+                      rituals: "సంధ్యావందనం",
+                      general: "సాధారణ మంత్రాలు",
+                      learning: "నేర్చుకోండి",
+                      developers: "డెవలపర్లు",
+                    }[view]}
                   </span>
                   <span className="text-xs text-gray-400">→</span>
                 </button>
               ))}
-              
+
               <a
                 href={FEEDBACK_HREF}
                 target="_blank"
@@ -343,6 +422,23 @@ export default function NavBar() {
                 <OfflineModeButton compact />
               </div>
             </div>
+          )}
+
+          {/* పంచాంగం sub-view */}
+          {mobileView === "panchangam" && (
+            <MobileSubView title="పంచాంగం" onBack={() => setMobileView("main")}>
+              {PANCHANGAM_TABS.map((tab) => (
+                <Link
+                  key={tab.key}
+                  href={tab.href}
+                  onClick={closeMobileMenu}
+                  className="mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md"
+                >
+                  <tab.icon size={16} />
+                  <span>{tab.label}</span>
+                </Link>
+              ))}
+            </MobileSubView>
           )}
 
           {/* మీవి sub-view */}
@@ -439,12 +535,16 @@ export default function NavBar() {
    SUB-COMPONENTS
 ───────────────────────────────────────── */
 
-/** Desktop dropdown wrapper */
+/** Desktop dropdown wrapper — now with real ARIA semantics
+    (aria-haspopup/aria-expanded) and an `active` flag so the trigger
+    itself can be highlighted when you're on one of its child pages,
+    not just when the dropdown happens to be open. */
 function DesktopDropdown({
   label,
   icon,
   open,
   onToggle,
+  active = false,
   scrollable = false,
   buttonTestId,
   children,
@@ -453,6 +553,7 @@ function DesktopDropdown({
   icon: React.ReactNode;
   open: boolean;
   onToggle: () => void;
+  active?: boolean;
   scrollable?: boolean;
   buttonTestId?: string;
   children: React.ReactNode;
@@ -461,16 +562,18 @@ function DesktopDropdown({
     <div className="relative">
       <button
         data-testid={buttonTestId}
-        className="nav-btn flex items-center gap-1"
+        className={`nav-btn flex items-center gap-1 ${active ? "nav-btn-active" : ""}`}
         onClick={onToggle}
+        aria-haspopup="menu"
+        aria-expanded={open}
       >
         {icon}
         <span>{label}</span>
-        <ChevronDown size={16} />
+        <ChevronDown size={16} style={{ transform: open ? "rotate(180deg)" : undefined, transition: "transform 0.15s" }} />
       </button>
 
       {open && (
-        <div className={`dropdown-menu ${scrollable ? "max-h-80 overflow-y-auto" : ""}`}>
+        <div role="menu" className={`dropdown-menu ${scrollable ? "max-h-80 overflow-y-auto" : ""}`}>
           {children}
         </div>
       )}

@@ -1,33 +1,40 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePanchang } from "@/components/usePanchang";
-import PanchangList from "@/components/PanchangList";
+import { calcForDate } from "@/components/PanchangaCard";
 
 import {
   Container,
   Paper,
   Typography,
   Box,
-  Button,
-  CircularProgress,
+  IconButton,
 } from "@mui/material";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 
 export default function PanchangamuPage() {
-  /* ---------------- Mount Guard ---------------- */
+  /* ---------------- Mount Guard ----------------
+     Kept — still needed, but for a different reason than before.
+     calcForDate(new Date()) depends on the actual clock, and a
+     server-rendered "now" can differ from the browser's "now" by a
+     few milliseconds (or more, across a timezone-misconfigured
+     server), which React flags as a hydration mismatch. Waiting for
+     mount avoids that; it's no longer about loading/error at all. */
   const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  useEffect(() => setMounted(true), []);
 
   /* ---------------- Date State ---------------- */
   const [selectedDate, setSelectedDate] = useState(new Date());
 
-  const { panchangData, loading, error, refetch } =
-    usePanchang(selectedDate);
+  const changeDay = (delta: number) => {
+    setSelectedDate((d) => {
+      const next = new Date(d);
+      next.setDate(next.getDate() + delta);
+      return next;
+    });
+  };
 
-  /* ---------------- SSR SAFE ---------------- */
   if (!mounted) {
     return (
       <Container maxWidth="md" sx={{ mt: 4 }}>
@@ -35,84 +42,115 @@ export default function PanchangamuPage() {
           <Typography variant="h4" gutterBottom>
             📅 పంచాంగము
           </Typography>
-
-          <Box sx={{ mt: 6 }}>
-            <CircularProgress />
-            <Typography sx={{ mt: 2 }}>
-              పంచాంగం సిద్ధమవుతోంది...
-            </Typography>
-          </Box>
         </Paper>
       </Container>
     );
   }
 
-  /* ---------------- CLIENT RENDER ---------------- */
+  /* ---------------- CLIENT RENDER ----------------
+     No loading/error branches — calcForDate returns synchronously,
+     so `p` below is always ready the moment this renders. */
+  const p = calcForDate(selectedDate);
+
+  const rows: { label: string; value: string; sub?: string }[] = [
+    { label: "వారం", value: p.vara },
+    { label: "సంవత్సరం", value: `శ్రీ ${p.samvatsara} నామ సంవత్సరం` },
+    { label: "అయనం / ఋతువు", value: `${p.ayana}, ${p.ritu} ఋతువు` },
+    { label: "మాసం / పక్షం", value: `${p.masa} మాసము, ${p.paksha}` },
+    { label: "తిథి", value: `${p.tithi} — ${p.tithiEnd}`, sub: `తదుపరి: ${p.tithiNext}` },
+    { label: "నక్షత్రం", value: `${p.nak} — ${p.nakEnd}`, sub: `తదుపరి: ${p.nakNext}` },
+    { label: "యోగం", value: p.yoga, sub: `తదుపరి: ${p.yogaNext}` },
+    { label: "కరణం", value: `${p.karana} → ${p.karana2}` },
+    { label: "సూర్యరాశి", value: p.sunRashi },
+    { label: "చంద్రరాశి", value: p.moonRashi },
+    { label: "సూర్యోదయం", value: p.sunrise },
+    { label: "సూర్యాస్తమయం", value: p.sunset },
+    { label: "వర్జ్యము", value: p.varjyam },
+    { label: "అమృతకాలం", value: p.amritakalam },
+    { label: "దుర్ముహూర్తం", value: p.durmuhurtam },
+  ];
+
+  const kaalas = [
+    { label: "రాహుకాలము", value: p.rahuKaal },
+    { label: "యమగండము", value: p.yamaGanda },
+    { label: "గుళికకాలము", value: p.guliKaal },
+  ];
+
   return (
     <Container maxWidth="md" sx={{ mt: 4 }}>
       <Paper elevation={3} sx={{ p: 4 }}>
         {/* Title */}
-        <Typography
-          variant="h4"
-          align="center"
-          gutterBottom
-          sx={{ fontWeight: "bold" }}
-        >
+        <Typography variant="h4" align="center" gutterBottom sx={{ fontWeight: "bold" }}>
           📅 పంచాంగము
         </Typography>
 
-        {/* Loading */}
-        {loading && (
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              py: 6,
-            }}
-          >
-            <CircularProgress />
-            <Typography sx={{ mt: 2 }}>
-              పంచాంగం లెక్కించబడుతోంది...
-            </Typography>
-          </Box>
-        )}
+        {/* Date navigation */}
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 2, mb: 3 }}>
+          <IconButton onClick={() => changeDay(-1)} aria-label="ముందు రోజు">
+            <ChevronLeftIcon />
+          </IconButton>
+          <Typography sx={{ fontWeight: 700, minWidth: 220, textAlign: "center" }}>
+            {selectedDate.toLocaleDateString("te-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+          </Typography>
+          <IconButton onClick={() => changeDay(1)} aria-label="తరువాతి రోజు">
+            <ChevronRightIcon />
+          </IconButton>
+        </Box>
 
-        {/* Error */}
-        {error && (
-          <Box
-            sx={{
-              textAlign: "center",
-              border: "1px solid var(--border-color)",
-              borderRadius: 2,
-              p: 3,
-              my: 3,
-            }}
-          >
-            <Typography variant="h6" color="error" gutterBottom>
-              ❌ పంచాంగం లోడ్ కాలేదు
-            </Typography>
-
-            <Typography sx={{ mb: 2 }}>{error}</Typography>
-
-            <Button
-              variant="contained"
-              color="error"
-              onClick={refetch}
+        {/* Panchang rows */}
+        <Box sx={{ display: "flex", flexDirection: "column" }}>
+          {rows.map((r, i) => (
+            <Box
+              key={i}
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
+                py: 1.4,
+                borderBottom: i < rows.length - 1 ? "1px solid var(--border-subtle)" : "none",
+              }}
             >
-              మళ్లీ ప్రయత్నించండి
-            </Button>
-          </Box>
-        )}
+              <Typography sx={{ color: "var(--text-muted)", fontWeight: 600, width: 140, flexShrink: 0 }}>
+                {r.label}
+              </Typography>
+              <Box sx={{ textAlign: "right" }}>
+                <Typography sx={{ color: "var(--text-main)", fontWeight: 700 }}>{r.value}</Typography>
+                {r.sub && (
+                  <Typography sx={{ color: "var(--link)", fontSize: "0.78rem", mt: 0.3 }}>{r.sub}</Typography>
+                )}
+              </Box>
+            </Box>
+          ))}
+        </Box>
 
-        {/* Panchang */}
-        {!loading && !error && panchangData && (
-          <PanchangList
-            panchangData={panchangData}
-            onDateChange={setSelectedDate}
-            currentDate={selectedDate}
-          />
-        )}
+        {/* అశుభ కాలాలు */}
+        <Typography sx={{ mt: 3, mb: 1, fontWeight: 700, fontSize: "0.78rem", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+          అశుభ కాలాలు
+        </Typography>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+          {kaalas.map((k, i) => (
+            <Box
+              key={i}
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                borderRadius: 2,
+                px: 2,
+                py: 1.4,
+                border: "1px solid var(--error)",
+                background: "var(--error-bg)",
+              }}
+            >
+              <Typography sx={{ color: "var(--error)", fontWeight: 700, fontSize: "0.9rem" }}>{k.label}</Typography>
+              <Typography sx={{ color: "var(--error)", fontWeight: 600, fontSize: "0.9rem" }}>{k.value}</Typography>
+            </Box>
+          ))}
+        </Box>
+
+        <Typography align="center" sx={{ mt: 3, fontSize: "0.75rem", color: "var(--text-muted)" }}>
+          * AI generated — DrikPanchang తో verify చేయండి
+        </Typography>
       </Paper>
     </Container>
   );
