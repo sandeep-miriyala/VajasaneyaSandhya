@@ -139,7 +139,23 @@ export default function HomePage() {
       {/* ── Upcoming tithi notices — పూర్ణిమ, అమావాస్య, ఏకాదశి, దశమి,
           సప్తమి. Jandhyam text on Purnima only shows for శ్రావణ+శుక్ల;
           Amavasya always links to the తర్పణం ritual. ── */}
-      <UpcomingTithiNotices location={location} />
+      {/* ── Upcoming tithi notices — పూర్ణిమ, అమావాస్య, ఏకాదశి, దశమి,
+          సప్తమి and more. యాజ్ఞవల్క్య మహర్షి జయంతి pinned at top when
+          active. Same collapsible pattern as posters/radio/panchangam
+          below. ── */}
+      <section aria-labelledby="tithi-section-title" className="mb-6">
+        <ShowHideSection
+          id="tithi-notices"
+          closedLabel="📅 రాబోయే ముఖ్యమైన తిథులు చూడండి"
+          openLabel="📅 తిథుల వివరాలు దాచు"
+          defaultOpen={true}
+          align="center"
+        >
+          <div className="mt-3">
+            <UpcomingTithiNotices location={location} />
+          </div>
+        </ShowHideSection>
+      </section>
 
       {/* ── Sandhya reminder — always visible, no hidden dropdown.
           Moved out of the top status row (was overflowing/getting cut

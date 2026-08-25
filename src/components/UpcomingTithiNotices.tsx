@@ -38,6 +38,22 @@ interface TithiHit {
   paksha: string;
 }
 
+// calcForDate's tithi field can be a COMPOUND string when the tithi
+// changes partway through the day, e.g. "నవమి రా. 11:37 వరకు తరువాత
+// దశమి" (Navami until 11:37pm, then Dashami). A naive .includes() check
+// against the whole string risks matching whichever tithi is mentioned
+// SECOND — one that only begins later that day — instead of the actual
+// primary/sunrise tithi the calendar day is traditionally named after.
+// This is very likely why a Dashami→Dvadashi (or similar) transition
+// day could get miscounted. Only the portion before "తరువాత" is used
+// for matching, so a search for ద్వాదశి can't accidentally match a day
+// whose primary tithi is really దశమి just because ద్వాదశి is mentioned
+// as what comes later that same day.
+function primaryTithi(tithiStr: string): string {
+  const idx = tithiStr.indexOf("తరువాత");
+  return idx === -1 ? tithiStr : tithiStr.slice(0, idx);
+}
+
 function findNextTithi(
   matchStrings: string[],
   location: LocationProp | undefined,
@@ -50,7 +66,8 @@ function findNextTithi(
     d.setDate(d.getDate() + i);
     try {
       const p: any = calcForDate(d, location?.lat, location?.lng);
-      if (p.tithi && matchStrings.some((m) => p.tithi.includes(m)) && (!filter || filter(p, d))) {
+      const primary = p.tithi ? primaryTithi(p.tithi) : "";
+      if (primary && matchStrings.some((m) => primary.includes(m)) && (!filter || filter(p, d))) {
         return { date: d, daysAway: i, masa: p.masa, paksha: p.paksha };
       }
     } catch {
@@ -158,18 +175,47 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
   });
 
   return (
-    <section aria-labelledby="tithi-notice-title" className="mb-6">
-      <div
-        style={{
-          background: "var(--warning-bg)",
-          border: "1px solid var(--warning)",
-          borderRadius: 16,
-          padding: "1rem 1.25rem",
-        }}
+    <div
+      style={{
+        background: "var(--warning-bg)",
+        border: "1px solid var(--warning)",
+        borderRadius: 16,
+        padding: "1rem 1.25rem",
+      }}
       >
         <h2 id="tithi-notice-title" style={{ color: "var(--warning)", fontWeight: 800, margin: "0 0 .7rem", fontSize: "0.95rem" }}>
           📅 రాబోయే ముఖ్యమైన తిథులు
         </h2>
+
+        {/* యోగీశ్వర శ్రీ శ్రీ యాజ్ఞవల్క్య మహర్షి జయంతి — always pinned
+            at the TOP of the panel, above the regular tithi rows, since
+            this app is built around the sage himself (వాజసనేయీ). Styled
+            distinctly (gold border, not the shared amber) so it reads
+            as the one special occasion among the routine tithi list. */}
+        {isKartikaShuklaDvadashi && yajnavalkyaJayanti && (
+          <div
+            style={{
+              background: "color-mix(in srgb, var(--nav-active-bg) 12%, transparent)",
+              border: "1.5px solid var(--nav-active-bg)",
+              borderRadius: 12,
+              padding: ".75rem 1rem",
+              margin: "0 0 1rem",
+            }}
+          >
+            <p style={{ color: "var(--text-main)", margin: 0, lineHeight: 1.65, fontSize: ".9rem" }}>
+              🙏 <strong>యోగీశ్వర శ్రీ శ్రీ యాజ్ఞవల్క్య మహర్షి జయంతి</strong> — కార్తీక · శుక్ల పక్షం ద్వాదశి (
+              {dateLabel(yajnavalkyaJayanti.date)} · {whenLabel(yajnavalkyaJayanti.daysAway)}). ఈ శుక్ల యజుర్వేద
+              ప్రవర్తకుడైన మహర్షి 108 నామాలను స్మరించండి —{" "}
+              <Link
+                href="/generalmantras/sriyajnavalkyaashtottarashatanamastotram"
+                style={{ color: "var(--link)", fontWeight: 700, textDecorationLine: "underline", textUnderlineOffset: "3px" }}
+              >
+                శ్రీ యాజ్ఞవల్క్య అష్టోత్తర శతనామస్తోత్రం
+              </Link>{" "}
+              చూడండి.
+            </p>
+          </div>
+        )}
 
         <div className="flex flex-col gap-2">
           {sortedRows.map((r) =>
@@ -249,33 +295,6 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
             ☀️ ఆదివారం, సప్తమి కలిసి వచ్చే విశేషమైన రోజు ({dateLabel(suryaSaptami.date)} · {whenLabel(suryaSaptami.daysAway)}) — సూర్య భగవానుని పూజకు, సూర్యనమస్కారాలకు మంచి రోజు.
           </p>
         )}
-
-        {/* కార్తీక శుక్ల ద్వాదశి — యోగీశ్వర శ్రీ శ్రీ యాజ్ఞవల్క్య మహర్షి
-            జయంతి. ఈ యాప్ ఆధారపడిన శుక్ల యజుర్వేద ప్రవర్తకుడైన మహర్షికి
-            108 నామాలు స్మరించడం జయంతి రోజు ఆచరించే సాంప్రదాయం. */}
-        {isKartikaShuklaDvadashi && yajnavalkyaJayanti && (
-          <p
-            style={{
-              color: "var(--text-main)",
-              margin: ".75rem 0 0",
-              lineHeight: 1.65,
-              fontSize: ".88rem",
-              borderTop: "1px solid var(--warning)",
-              paddingTop: ".6rem",
-            }}
-          >
-            🙏 కార్తీక · శుక్ల పక్షం ద్వాదశి ({dateLabel(yajnavalkyaJayanti.date)} · {whenLabel(yajnavalkyaJayanti.daysAway)}) — యోగీశ్వర శ్రీ శ్రీ యాజ్ఞవల్క్య మహర్షి జయంతి. ఈ శుక్ల యజుర్వేద
-            ప్రవర్తకుడైన మహర్షి 108 నామాలను స్మరించండి —{" "}
-            <Link
-              href="/generalmantras/sriyajnavalkyaashtottarashatanamastotram"
-              style={{ color: "var(--link)", fontWeight: 700, textDecorationLine: "underline", textUnderlineOffset: "3px" }}
-            >
-              శ్రీ యాజ్ఞవల్క్య అష్టోత్తర శతనామస్తోత్రం
-            </Link>{" "}
-            చూడండి.
-          </p>
-        )}
-      </div>
-    </section>
+    </div>
   );
 }
