@@ -10,6 +10,7 @@ import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
 import VedhaMantraRadio from "@/components/VedhaMantraRadio";
 import DailyPostersSection from "@/components/DailyPostersSection";
 import ShowHideSection from "@/components/ShowHideSection";
+import TodayPanchangamSummary from "@/components/TodayPanchangamSummary";
 import { useVedhaMantraRadioAgent } from "@/lib/agents/useVedhaMantraRadioAgent";
 
 type LocationData = { lat: number; lng: number; city?: string };
@@ -120,9 +121,17 @@ export default function HomePage() {
           {locError}
         </p>
       )}
-      {!locError && <div className="mb-8" />}
+      {!locError && <div className="mb-6" />}
 
-      {/* ── Daily posters — Open by default ── */}
+      {/* ── 1. TODAY'S PANCHANGAM — short, always visible, no click
+          required. This is the thing most people open the app to
+          check first, so it shouldn't cost a tap to see. Full detail
+          (యోగం/కరణం/రాశులు/calendar) stays in the "క్యాలెండర్" tab
+          below — this card just answers "is today auspicious, and
+          when's sunrise/rāhukālam" at a glance. ── */}
+      <TodayPanchangamSummary location={location} />
+
+      {/* ── 2. Daily posters — open by default ── */}
       <section aria-labelledby="posters-section-title" className="mb-6">
         <ShowHideSection
           id="daily-posters"
@@ -137,13 +146,16 @@ export default function HomePage() {
         </ShowHideSection>
       </section>
 
-      {/* ── వేద మంత్ర రేడియో — Closed by default ── */}
+      {/* ── 3. వేద మంత్ర రేడియో — ALSO open by default now, per "all
+          at once" — previously collapsed, which meant most people
+          never discovered it existed. Time-of-day agent suggestion
+          still shows in the label for context. ── */}
       <section aria-labelledby="radio-section-title" className="mb-8">
         <ShowHideSection
           id="vedha-mantra-radio"
-          closedLabel={`📻 శ్రవణ వేదిక – వేద మంత్రాలు· ${radioSuggestion.icon} ${radioSuggestion.label}`}
+          closedLabel={`📻 శ్రవణ వేదిక – వేద మంత్రాలు · ${radioSuggestion.icon} ${radioSuggestion.label}`}
           openLabel="📻 శ్రవణ వేదిక దాచు"
-          defaultOpen={false}
+          defaultOpen={true}
           align="center"
         >
           <div className="mt-3">
@@ -152,7 +164,8 @@ export default function HomePage() {
         </ShowHideSection>
       </section>
 
-      {/* ── Main Tabbed Content Surface ── */}
+      {/* ── 4. Full tabbed surface — deeper detail for anyone who
+          wants it (full panchangam, calendar, library, people). ── */}
       <TabsSection agent={agent} location={location} />
 
     </main>
