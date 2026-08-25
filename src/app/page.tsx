@@ -7,11 +7,11 @@ import { Typography } from '@mui/material';
 import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
 import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
-import SandhyaReminderButton from "@/components/SandhyaReminderButton";
+import SandhyaReminderCard from "@/components/SandhyaReminderCard";
 import DailyPostersSection from "@/components/DailyPostersSection";
 import ShowHideSection from "@/components/ShowHideSection";
 import TodayPanchangamSummary from "@/components/TodayPanchangamSummary";
-import UpcomingPurnimaNotice from "@/components/UpcomingPurnimaNotice";
+import UpcomingTithiNotices from "@/components/UpcomingTithiNotices";
 import LandingRadioHub from "@/components/LandingRadioHub";
 import { useVedhaMantraRadioAgent } from "@/lib/agents/useVedhaMantraRadioAgent";
 
@@ -127,7 +127,6 @@ export default function HomePage() {
         )}
 
         <SandhyaWeatherPill location={location}  />
-        <SandhyaReminderButton location={location} />
       </div>
 
       {locError && (
@@ -137,9 +136,16 @@ export default function HomePage() {
       )}
       {!locError && <div className="mb-6" />}
 
-      {/* ── Upcoming Purnima reminder — heads up about wearing a new
-          sacred thread, with a direct link to the ritual page. ── */}
-      <UpcomingPurnimaNotice location={location} />
+      {/* ── Upcoming tithi notices — పూర్ణిమ, అమావాస్య, ఏకాదశి, దశమి,
+          సప్తమి. Jandhyam text on Purnima only shows for శ్రావణ+శుక్ల;
+          Amavasya always links to the తర్పణం ritual. ── */}
+      <UpcomingTithiNotices location={location} />
+
+      {/* ── Sandhya reminder — always visible, no hidden dropdown.
+          Moved out of the top status row (was overflowing/getting cut
+          off on narrow phones once a 4th item was crammed in) into its
+          own full-width card, matching TodayPanchangamSummary's pattern. ── */}
+      <SandhyaReminderCard location={location} />
 
       {/* ── 1. TODAY'S PANCHANGAM — now collapsible via ShowHideSection,
           same as posters/radio below. Open by default since this is
