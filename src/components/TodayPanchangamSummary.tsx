@@ -73,7 +73,7 @@ export default function TodayPanchangamSummary({ location }: { location?: Locati
         </div>
 
         <p style={{ color: "var(--text-muted)", fontSize: ".72rem", margin: ".7rem 0 0", textAlign: "center" }}>
-          పూర్తి వివరాలు — యోగం, కరణం, వర్జ్యము, రాశులు — కింద “క్యాలెండర్” ట్యాబ్‌లో చూడండి.
+          పూర్తి వివరాలు — యోగం, కరణం, వర్జ్యము, రాశులు — కింద “క్యాలెండర్” ట్యాబ్‌లో చూడండి 👇
         </p>
     </div>
   );

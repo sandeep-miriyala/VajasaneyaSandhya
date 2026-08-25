@@ -1,25 +1,5 @@
 "use client";
 
-// SandhyaReminderCard.tsx
-//
-// REDESIGNED from a small pill-button-with-hidden-dropdown into a
-// plain, always-visible card — same reasoning as the earlier menu-
-// simplification discussion: 60+/low-tech-literacy users need things
-// visible and obvious, not hidden behind a click they have to think
-// to discover. A dropdown someone has to find and tap first is worse
-// UX for this audience than a card that's just... there.
-//
-// "Off by default" now means what it should: the underlying reminder
-// PREFERENCE defaults to off (no toggle pre-enabled) — not that the
-// controls themselves are hidden from view.
-//
-// Timing: real sunrise/sunset (srH/ssH from calcForDate), 15 minutes
-// before ప్రాతః/మాధ్యాహ్నిక/సాయంత్ర. Falls back to fixed clock hours
-// only if sun data isn't available.
-//
-// ⚠️ Same limitation as before: browser Notification API + in-page
-// timer, not a true background push notification — fires reliably
-// while the app is open/recently open, not from a fully closed browser.
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { calcForDate } from "@/components/PanchangaCard";
@@ -136,18 +116,17 @@ export default function SandhyaReminderCard({ location }: { location?: LocationP
   );
 
   return (
-    <section aria-labelledby="reminder-card-title" className="mb-6">
-      <div
-        className="content-surface"
-        style={{
-          borderRadius: 20,
-          padding: "1.1rem 1.25rem",
-          boxShadow: "0 4px 16px var(--shadow)",
-          border: "1px solid var(--border-color)",
-        }}
-      >
-        <h2 id="reminder-card-title" style={{ color: "var(--nav-bg)", fontWeight: 800, fontSize: "1.05rem", margin: "0 0 .3rem" }}>
-          🔔 సంధ్యావందన గుర్తు
+    <div
+      className="content-surface"
+      style={{
+        borderRadius: 20,
+        padding: "1.1rem 1.25rem",
+        boxShadow: "0 4px 16px var(--shadow)",
+        border: "1px solid var(--border-color)",
+      }}
+    >
+      <h2 id="reminder-card-title" style={{ color: "var(--nav-bg)", fontWeight: 800, fontSize: "1.05rem", margin: "0 0 .3rem" }}>
+        🔔 సంధ్యావందన గుర్తు
         </h2>
         <p style={{ color: "var(--text-muted)", fontSize: ".85rem", margin: "0 0 1rem" }}>
           సమయానికి {REMINDER_LEAD_MIN} నిమిషాల ముందు మీకు గుర్తు చేస్తాము — కావాలంటే ఆన్ చేయండి
@@ -206,7 +185,6 @@ export default function SandhyaReminderCard({ location }: { location?: LocationP
             </button>
           ))}
         </div>
-      </div>
-    </section>
+    </div>
   );
 }

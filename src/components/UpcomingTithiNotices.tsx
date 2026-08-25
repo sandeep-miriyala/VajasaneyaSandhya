@@ -60,7 +60,18 @@ function findNextTithi(
   scanDays = 35,
   filter?: (p: { masa: string; paksha: string }, date: Date) => boolean
 ): TithiHit | null {
+  // FIXED — `new Date()` carries the EXACT current time (e.g. 3:47pm),
+  // and the old code just shifted the date forward day by day while
+  // keeping that same time-of-day for every future date checked. Since
+  // tithis run ~19–26 hours and don't align with clock time, checking
+  // an arbitrary carried-over moment instead of a fixed reference point
+  // can genuinely misattribute which tithi "owns" a given calendar day
+  // — this is very likely why a ద్వాదశి search could land on a దశమి
+  // day. Normalizing every scanned date to noon removes that
+  // dependency on what time the page happened to load.
   const today = new Date();
+  today.setHours(12, 0, 0, 0);
+
   for (let i = 0; i < scanDays; i++) {
     const d = new Date(today);
     d.setDate(d.getDate() + i);
@@ -222,7 +233,7 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
             r.hit ? (
               <div key={r.label} className="flex items-center justify-between" style={{ fontSize: ".88rem" }}>
                 <span style={{ color: "var(--text-main)" }}>
-                  {r.icon} {r.label} ({r.hit.paksha})
+                  {r.icon} {r.hit.masa} · {r.hit.paksha} {r.label}
                 </span>
                 <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>
                   {dateLabel(r.hit.date)} · {whenLabel(r.hit.daysAway)}

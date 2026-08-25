@@ -106,6 +106,9 @@ export default function HomePage() {
         <Typography component="p" variant="body1" className="mt-2 text-gray-600">
           సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
         </Typography>
+        <p style={{ color: "var(--text-muted)", fontSize: ".85rem", margin: ".5rem 0 0" }}>
+          యోగీశ్వర శ్రీ యాజ్ఞవల్క్య మహర్షి బోధించిన శుక్ల యజుర్వేద సంప్రదాయం — తెలుగులో, ఆఫ్‌లైన్‌లో కూడా.
+        </p>
       </header>
 
       {/* ── Status row ── */}
@@ -137,9 +140,6 @@ export default function HomePage() {
       {!locError && <div className="mb-6" />}
 
       {/* ── Upcoming tithi notices — పూర్ణిమ, అమావాస్య, ఏకాదశి, దశమి,
-          సప్తమి. Jandhyam text on Purnima only shows for శ్రావణ+శుక్ల;
-          Amavasya always links to the తర్పణం ritual. ── */}
-      {/* ── Upcoming tithi notices — పూర్ణిమ, అమావాస్య, ఏకాదశి, దశమి,
           సప్తమి and more. యాజ్ఞవల్క్య మహర్షి జయంతి pinned at top when
           active. Same collapsible pattern as posters/radio/panchangam
           below. ── */}
@@ -157,11 +157,24 @@ export default function HomePage() {
         </ShowHideSection>
       </section>
 
-      {/* ── Sandhya reminder — always visible, no hidden dropdown.
-          Moved out of the top status row (was overflowing/getting cut
-          off on narrow phones once a 4th item was crammed in) into its
-          own full-width card, matching TodayPanchangamSummary's pattern. ── */}
-      <SandhyaReminderCard location={location} />
+      {/* ── Sandhya reminder — now collapsible too, same ShowHideSection
+          pattern as every other section. Content itself stays "always
+          visible, no hidden dropdown" once opened (big plain ఆన్/ఆఫ్
+          toggles, not a small switch) — only the outer section collapses,
+          the elder-friendly redesign inside is untouched. ── */}
+      <section aria-labelledby="reminder-section-title" className="mb-6">
+        <ShowHideSection
+          id="sandhya-reminder"
+          closedLabel="🔔 సంధ్యావందన గుర్తు చూడండి"
+          openLabel="🔔 గుర్తు దాచు"
+          defaultOpen={true}
+          align="center"
+        >
+          <div className="mt-3">
+            <SandhyaReminderCard location={location} />
+          </div>
+        </ShowHideSection>
+      </section>
 
       {/* ── 1. TODAY'S PANCHANGAM — now collapsible via ShowHideSection,
           same as posters/radio below. Open by default since this is

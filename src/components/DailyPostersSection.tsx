@@ -147,18 +147,18 @@ export default function DailyPostersSection({ location }: { location?: LocationP
 
   return (
     <section aria-labelledby="daily-posters-title" className="mb-8">
-      <div className="mb-4">
-  <Typography
-    id="daily-posters-title"
-    component="h2"
-    sx={{ color: "var(--nav-bg)", fontWeight: 800, fontSize: "1.4rem" }}
-  >
-    శ్రీ యాజ్ఞవల్క్య గీతా సందేశం & నేటి పంచాంగం
-  </Typography>
-  <p className="mt-1 text-base" style={{ color: "var(--text-muted)" }}>
-    ప్రతిరోజూ శ్రీ యాజ్ఞవల్క్య గీతా శ్లోకాలు మరియు పంచాంగ విశేషాలతో కూడిన పవిత్ర పోస్టర్లను డౌన్‌లోడ్ చేసుకోండి
-  </p>
-</div>
+      <div className="mb-3">
+        <Typography
+          id="daily-posters-title"
+          component="h2"
+          sx={{ color: "var(--nav-bg)", fontWeight: 800, fontSize: "1.3rem" }}
+        >
+          ఈరోజు పోస్టర్లు
+        </Typography>
+        <p className="mt-1 text-base" style={{ color: "var(--text-muted)" }}>
+          మీకు కావలసిన పోస్టర్ ఎంచుకోండి
+        </p>
+      </div>
 
       {/* Off-screen but fully laid out (NOT display:none — the capture
           tool needs real layout to photograph). position:fixed removes
