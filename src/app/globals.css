@@ -884,3 +884,8 @@ button:disabled {
 @font-face { font-family:Peddana-Regular; src:url("/Fonts/Peddana-Regular.ttf")  format("truetype"); font-display:swap; }
 
 @font-face { font-family:"Potti Sreeramulu"; src:url("/Fonts/Potti Sreeramulu.otf") format("opentype"); font-display:swap; }
+
+*:not(.navbar-wrapper):not(.navbar-wrapper *) {
+  font-family: var(--mantra-font) !important;
+  font-size:   calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
+}

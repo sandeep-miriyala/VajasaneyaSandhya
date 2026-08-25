@@ -276,9 +276,9 @@ export default function NavBar() {
             ))}
           </DesktopDropdown>
 
-          {/* సాధారణ మంత్రాలు dropdown */}
+          {/* శ్లోకాలు dropdown */}
           <DesktopDropdown
-            label="సాధారణ మంత్రాలు"
+            label="శ్లోకాలు"
             icon={<BookOpen size={18} />}
             open={dropdowns.general}
             onToggle={() => toggleDropdown("general")}
@@ -373,7 +373,7 @@ export default function NavBar() {
                       panchangam: "పంచాంగం",
                       your: "మీవి",
                       rituals: "సంధ్యావందనం",
-                      general: "సాధారణ మంత్రాలు",
+                      general: "శ్లోకాలు",
                       learning: "నేర్చుకోండి"
                     }[view]}
                   </span>
@@ -448,9 +448,9 @@ export default function NavBar() {
             </MobileSubView>
           )}
 
-          {/* సాధారణ మంత్రాలు sub-view */}
+          {/* శ్లోకాలు sub-view */}
           {mobileView === "general" && (
-            <MobileSubView title="సాధారణ మంత్రాలు" onBack={() => setMobileView("main")}>
+            <MobileSubView title="శ్లోకాలు" onBack={() => setMobileView("main")}>
               {generalKeys.map((k) => (
                 <Link
                   key={k}
@@ -480,9 +480,6 @@ export default function NavBar() {
               ))}
             </MobileSubView>
           )}
-
-        
-
         </div>
       )}
     </nav>
