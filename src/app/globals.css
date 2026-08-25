@@ -701,7 +701,23 @@ button:disabled {
     border:           1.5px solid var(--border-color);
     box-shadow:       0 8px 24px var(--shadow);
 
-    @apply absolute right-0 mt-2 w-56 rounded-xl py-2 z-50 max-h-80 overflow-y-auto;
+    /* FIXED — was `right-0`, which anchors the menu's RIGHT edge to its
+       (usually much narrower) trigger button's right edge. Since the
+       menu is 224px wide (w-56) and most buttons are far narrower than
+       that, the menu ballooned out to the LEFT past its own trigger and
+       covered whichever buttons happened to sit before it — this is
+       exactly the "opens under the wrong menu" look in the screenshots.
+       left-0 anchors the menu's LEFT edge to the trigger's left edge
+       instead, so it extends rightward and stays visually attached to
+       the button that opened it. */
+    @apply absolute left-0 mt-2 w-56 rounded-xl py-2 z-50 max-h-80 overflow-y-auto;
+  }
+
+  /* For dropdowns close to the right edge of the nav bar, left-0 would
+     push the menu off-screen instead. Use this variant on those
+     specific triggers (see DesktopDropdown's `align="right"` prop). */
+  .dropdown-menu--right-aligned {
+    @apply left-auto right-0;
   }
 
   .dropdown-link {

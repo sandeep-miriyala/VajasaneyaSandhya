@@ -55,6 +55,10 @@ const LEARNING_TABS = [
   { key: "daily-poster", label: "నేటి పోస్టర్", href: "/dailyposter", icon: ImageIcon },
 ];
 
+const DEVELOPER_TABS = [
+  { key: "unit-tests", label: "యూనిట్ టెస్టులు", href: "/unittests", icon: CheckCircle },
+  { key: "e2e-tests", label: "E2E స్వీయ పరీక్ష", href: "/selftest", icon: CheckCircle },
+];
 
 const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
 
@@ -62,15 +66,16 @@ const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
    TYPES
 ───────────────────────────────────────── */
 
-type DropdownKey  = "your" | "panchangam" | "rituals" | "general" | "learning" ;
-type MobileView   = "main" | "your" | "panchangam" | "rituals" | "general" | "learning" ;
+type DropdownKey  = "your" | "panchangam" | "rituals" | "general" | "learning" | "developers";
+type MobileView   = "main" | "your" | "panchangam" | "rituals" | "general" | "learning" | "developers";
 
 const ALL_CLOSED: Record<DropdownKey, boolean> = {
   your: false,
   panchangam: false,
   rituals: false,
   general: false,
-  learning: false
+  learning: false,
+  developers: false,
 };
 
 /* ─────────────────────────────────────────
@@ -305,6 +310,7 @@ export default function NavBar() {
             open={dropdowns.learning}
             onToggle={() => toggleDropdown("learning")}
             active={groupIsActive(LEARNING_TABS)}
+            align="right"
             buttonTestId="nav-learning-menu-button"
           >
             {LEARNING_TABS.map((tab) => (
@@ -321,6 +327,28 @@ export default function NavBar() {
             ))}
           </DesktopDropdown>
 
+          <DesktopDropdown
+            label="డెవలపర్లు"
+            icon={<CheckCircle size={18} />}
+            open={dropdowns.developers}
+            onToggle={() => toggleDropdown("developers")}
+            active={groupIsActive(DEVELOPER_TABS)}
+            align="right"
+            buttonTestId="nav-developers-menu-button"
+          >
+            {DEVELOPER_TABS.map((tab) => (
+              <Link
+                key={tab.key}
+                href={tab.href}
+                onClick={closeAllDropdowns}
+                className="dropdown-link p-3"
+                aria-current={isActiveHref(tab.href) ? "page" : undefined}
+              >
+                <tab.icon size={16} />
+                {tab.label}
+              </Link>
+            ))}
+          </DesktopDropdown>
 
           {/* అభిప్రాయం (Feedback) */}
           <a
@@ -362,7 +390,7 @@ export default function NavBar() {
                 ఆరంభం
               </Link>
 
-              {(["panchangam", "your", "rituals", "general", "learning"] as const).map((view) => (
+              {(["panchangam", "your", "rituals", "general", "learning", "developers"] as const).map((view) => (
                 <button
                   key={view}
                   className="mobile-menu-item py-2.5 px-3 w-full text-left flex justify-between items-center rounded-md"
@@ -374,7 +402,8 @@ export default function NavBar() {
                       your: "మీవి",
                       rituals: "సంధ్యావందనం",
                       general: "సాధారణ మంత్రాలు",
-                      learning: "నేర్చుకోండి"
+                      learning: "నేర్చుకోండి",
+                      developers: "డెవలపర్లు",
                     }[view]}
                   </span>
                   <span className="text-xs text-gray-400">→</span>
@@ -481,7 +510,22 @@ export default function NavBar() {
             </MobileSubView>
           )}
 
-         
+          {/* డెవలపర్లు sub-view */}
+          {mobileView === "developers" && (
+            <MobileSubView title="డెవలపర్లు" onBack={() => setMobileView("main")}>
+              {DEVELOPER_TABS.map((tab) => (
+                <Link
+                  key={tab.key}
+                  href={tab.href}
+                  onClick={closeMobileMenu}
+                  className="mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md"
+                >
+                  <tab.icon size={16} />
+                  <span>{tab.label}</span>
+                </Link>
+              ))}
+            </MobileSubView>
+          )}
 
         </div>
       )}
@@ -504,6 +548,7 @@ function DesktopDropdown({
   onToggle,
   active = false,
   scrollable = false,
+  align = "left",
   buttonTestId,
   children,
 }: {
@@ -513,6 +558,11 @@ function DesktopDropdown({
   onToggle: () => void;
   active?: boolean;
   scrollable?: boolean;
+  /** "left" (default) keeps the menu attached to its trigger's left
+      edge, extending rightward — correct for most dropdowns. Use
+      "right" only for dropdowns near the right edge of the nav bar,
+      where a left-anchored menu would run off-screen instead. */
+  align?: "left" | "right";
   buttonTestId?: string;
   children: React.ReactNode;
 }) {
@@ -531,7 +581,10 @@ function DesktopDropdown({
       </button>
 
       {open && (
-        <div role="menu" className={`dropdown-menu ${scrollable ? "max-h-80 overflow-y-auto" : ""}`}>
+        <div
+          role="menu"
+          className={`dropdown-menu ${scrollable ? "max-h-80 overflow-y-auto" : ""} ${align === "right" ? "dropdown-menu--right-aligned" : ""}`}
+        >
           {children}
         </div>
       )}
