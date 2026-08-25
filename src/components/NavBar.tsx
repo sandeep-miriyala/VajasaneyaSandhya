@@ -13,7 +13,6 @@ import {
   User,
   ChevronDown,
   MessageCircle,
-  CheckCircle,
   GraduationCap,
   ImageIcon,
   Calendar,

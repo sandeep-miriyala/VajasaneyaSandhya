@@ -7,6 +7,7 @@ import { Typography } from '@mui/material';
 import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
 import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
+import SandhyaReminderButton from "@/components/SandhyaReminderButton";
 import DailyPostersSection from "@/components/DailyPostersSection";
 import ShowHideSection from "@/components/ShowHideSection";
 import TodayPanchangamSummary from "@/components/TodayPanchangamSummary";
@@ -126,6 +127,7 @@ export default function HomePage() {
         )}
 
         <SandhyaWeatherPill location={location}  />
+        <SandhyaReminderButton location={location} />
       </div>
 
       {locError && (
