@@ -38,14 +38,19 @@ interface TithiHit {
   paksha: string;
 }
 
-function findNextTithi(matchStrings: string[], location: LocationProp | undefined, scanDays = 35): TithiHit | null {
+function findNextTithi(
+  matchStrings: string[],
+  location: LocationProp | undefined,
+  scanDays = 35,
+  filter?: (p: { masa: string; paksha: string }, date: Date) => boolean
+): TithiHit | null {
   const today = new Date();
   for (let i = 0; i < scanDays; i++) {
     const d = new Date(today);
     d.setDate(d.getDate() + i);
     try {
       const p: any = calcForDate(d, location?.lat, location?.lng);
-      if (p.tithi && matchStrings.some((m) => p.tithi.includes(m))) {
+      if (p.tithi && matchStrings.some((m) => p.tithi.includes(m)) && (!filter || filter(p, d))) {
         return { date: d, daysAway: i, masa: p.masa, paksha: p.paksha };
       }
     } catch {
@@ -71,25 +76,86 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
   const ekadashi = useMemo(() => findNextTithi(["ఏకాదశి"], location), [location]);
   const dashami = useMemo(() => findNextTithi(["దశమి"], location), [location]);
   const saptami = useMemo(() => findNextTithi(["సప్తమి"], location), [location]);
+  // ADDED — confirmed via web search as standard tracked tithis in
+  // Telugu panchangam calendars, same "simple date row" treatment.
+  const chaturthi = useMemo(() => findNextTithi(["చతుర్థి"], location), [location]);
+  const trayodashi = useMemo(() => findNextTithi(["త్రయోదశి"], location), [location]);
+  const chaturdashi = useMemo(() => findNextTithi(["చతుర్దశి"], location), [location]);
+  const ashtami = useMemo(() => findNextTithi(["అష్టమి"], location), [location]);
+  // ADDED — Kartika Shukla Dvadashi, traditionally observed by some
+  // communities (including in Andhra/Telugu regions) as యాజ్ఞవల్క్య
+  // మహర్షి జయంతి, the founding sage of Shukla Yajurveda. Confirmed via
+  // Wikipedia's Yajnavalkya Jayanti article. Note for future reference:
+  // other regions observe this on different tithis (Kartika Shukla
+  // Dasami, Phalguna Shukla Panchami) — Kartika Shukla Dvadashi used
+  // here specifically as requested.
+  const dvadashi = useMemo(() => findNextTithi(["ద్వాదశి"], location), [location]);
+  // FIXED — this used to just check the generic `dvadashi` above
+  // against masa/paksha, which only matched Kartika Shukla during the
+  // ~30 days right before it (since the generic scan finds whichever
+  // Dvadashi comes next, any month/paksha, within a 35-day window).
+  // That meant the Jayanti notice was invisible "now onwards," only
+  // appearing right before the date. This is now a SEPARATE search
+  // with the masa+paksha filter applied INSIDE the scan itself, and a
+  // 400-day window — guarantees finding (and showing a correct
+  // days-away countdown for) Yajnavalkya Jayanti year-round, regardless
+  // of what today's date happens to be.
+  const yajnavalkyaJayanti = useMemo(
+    () =>
+      findNextTithi(
+        ["ద్వాదశి"],
+        location,
+        400,
+        (p) => !!p.masa?.includes("కార్తీక") && !!p.paksha?.includes("శుక్ల")
+      ),
+    [location]
+  );
 
   const isShravanaShuklaPurnima =
     !!purnima && purnima.masa?.includes("శ్రావణ") && purnima.paksha?.includes("శుక్ల");
 
-  // Saptami is traditionally Surya's tithi, and Sunday (ఆదివారం) is
-  // Surya's day — when the two coincide it's considered especially
-  // auspicious for sun worship. getDay() === 0 is Sunday in JS.
-  const isSaptamiOnSunday = !!saptami && saptami.date.getDay() === 0;
+  const isKartikaShuklaDvadashi = !!yajnavalkyaJayanti;
+
+  // FIXED — same bug as Yajnavalkya Jayanti: this used to check the
+  // generic `saptami` (next Saptami within 35 days, any weekday), so it
+  // only showed on the rare chance that coincidence landed inside that
+  // short window. Now a dedicated search with getDay() === 0 (Sunday)
+  // checked INSIDE the scan, with a 200-day window — Saptami occurs
+  // twice a month, so a Sunday match should turn up well within a few
+  // months; 200 days gives real margin without scanning a full year.
+  const suryaSaptami = useMemo(
+    () => findNextTithi(["సప్తమి"], location, 200, (_p, d) => d.getDay() === 0),
+    [location]
+  );
+  const isSaptamiOnSunday = !!suryaSaptami;
 
   const rows: { icon: string; label: string; hit: TithiHit | null }[] = [
     { icon: "🌕", label: "పూర్ణిమ", hit: purnima },
     { icon: "🌑", label: "అమావాస్య", hit: amavasya },
     { icon: "🌗", label: "ఏకాదశి", hit: ekadashi },
+    {
+      icon: "🕉️",
+      label: chaturdashi?.paksha?.includes("కృష్ణ") ? "చతుర్దశి (మాస శివరాత్రి)" : "చతుర్దశి",
+      hit: chaturdashi,
+    },
+    { icon: "🪔", label: "త్రయోదశి (ప్రదోషం)", hit: trayodashi },
+    { icon: "🐘", label: "చతుర్థి", hit: chaturthi },
+    { icon: "📿", label: "ద్వాదశి", hit: dvadashi },
     { icon: "🌘", label: "దశమి", hit: dashami },
     { icon: "🌖", label: "సప్తమి", hit: saptami },
+    { icon: "🔱", label: "అష్టమి", hit: ashtami },
   ];
 
   const anyHit = rows.some((r) => r.hit);
   if (!anyHit) return null;
+
+  // Sorted soonest-first — with 9 tithis tracked now, category order
+  // would bury a 2-days-away date under an unrelated 25-days-away one.
+  const sortedRows = [...rows].sort((a, b) => {
+    if (!a.hit) return 1;
+    if (!b.hit) return -1;
+    return a.hit.daysAway - b.hit.daysAway;
+  });
 
   return (
     <section aria-labelledby="tithi-notice-title" className="mb-6">
@@ -106,7 +172,7 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
         </h2>
 
         <div className="flex flex-col gap-2">
-          {rows.map((r) =>
+          {sortedRows.map((r) =>
             r.hit ? (
               <div key={r.label} className="flex items-center justify-between" style={{ fontSize: ".88rem" }}>
                 <span style={{ color: "var(--text-main)" }}>
@@ -169,8 +235,7 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
           </p>
         )}
 
-        {/* ఆదివారం + సప్తమి కలిసివచ్చే రోజు — సూర్య పూజకు విశేషమైన రోజు. */}
-        {isSaptamiOnSunday && (
+        {isSaptamiOnSunday && suryaSaptami && (
           <p
             style={{
               color: "var(--text-main)",
@@ -181,7 +246,33 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
               paddingTop: ".6rem",
             }}
           >
-            ☀️ ఆదివారం, సప్తమి కలిసి వచ్చే విశేషమైన రోజు — సూర్య భగవానుని పూజకు, సూర్యనమస్కారాలకు మంచి రోజు.
+            ☀️ ఆదివారం, సప్తమి కలిసి వచ్చే విశేషమైన రోజు ({dateLabel(suryaSaptami.date)} · {whenLabel(suryaSaptami.daysAway)}) — సూర్య భగవానుని పూజకు, సూర్యనమస్కారాలకు మంచి రోజు.
+          </p>
+        )}
+
+        {/* కార్తీక శుక్ల ద్వాదశి — యోగీశ్వర శ్రీ శ్రీ యాజ్ఞవల్క్య మహర్షి
+            జయంతి. ఈ యాప్ ఆధారపడిన శుక్ల యజుర్వేద ప్రవర్తకుడైన మహర్షికి
+            108 నామాలు స్మరించడం జయంతి రోజు ఆచరించే సాంప్రదాయం. */}
+        {isKartikaShuklaDvadashi && yajnavalkyaJayanti && (
+          <p
+            style={{
+              color: "var(--text-main)",
+              margin: ".75rem 0 0",
+              lineHeight: 1.65,
+              fontSize: ".88rem",
+              borderTop: "1px solid var(--warning)",
+              paddingTop: ".6rem",
+            }}
+          >
+            🙏 కార్తీక · శుక్ల పక్షం ద్వాదశి ({dateLabel(yajnavalkyaJayanti.date)} · {whenLabel(yajnavalkyaJayanti.daysAway)}) — యోగీశ్వర శ్రీ శ్రీ యాజ్ఞవల్క్య మహర్షి జయంతి. ఈ శుక్ల యజుర్వేద
+            ప్రవర్తకుడైన మహర్షి 108 నామాలను స్మరించండి —{" "}
+            <Link
+              href="/generalmantras/sriyajnavalkyaashtottarashatanamastotram"
+              style={{ color: "var(--link)", fontWeight: 700, textDecorationLine: "underline", textUnderlineOffset: "3px" }}
+            >
+              శ్రీ యాజ్ఞవల్క్య అష్టోత్తర శతనామస్తోత్రం
+            </Link>{" "}
+            చూడండి.
           </p>
         )}
       </div>
