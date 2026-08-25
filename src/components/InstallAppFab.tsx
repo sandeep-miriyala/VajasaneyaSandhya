@@ -71,10 +71,14 @@ export default function InstallAppFab() {
               gap: "12px",
               padding: "12px 18px 12px 14px",
               borderRadius: "18px",
-              background: "linear-gradient(135deg, #f97316, #ea580c)",
-              color: "#fff",
+              // FIXED — was a hardcoded orange gradient (#f97316→#ea580c)
+              // with zero dark-mode awareness at all. Using var(--nav-bg)
+              // means this now automatically matches whichever theme is
+              // active, same as every other primary surface in the app.
+              background: "var(--nav-bg)",
+              color: "var(--text-onNav)",
               boxShadow:
-                "0 4px 6px rgba(0,0,0,0.12), 0 8px 24px rgba(249,115,22,0.45)",
+                "0 4px 6px rgba(0,0,0,0.12), 0 8px 24px color-mix(in srgb, var(--nav-bg) 45%, transparent)",
               minWidth: 170,
             }}
           >
@@ -82,7 +86,9 @@ export default function InstallAppFab() {
             <div style={{ position: "relative", flexShrink: 0 }}>
               <span style={{ fontSize: 32, lineHeight: 1 }}>📲</span>
 
-              {/* Pulsing green "available" dot */}
+              {/* Pulsing "available" dot — var(--success) so it stays a
+                  recognizable green in both themes rather than a fixed
+                  hex that was never checked against dark mode */}
               <span
                 style={{
                   position: "absolute",
@@ -91,8 +97,8 @@ export default function InstallAppFab() {
                   width: 10,
                   height: 10,
                   borderRadius: "50%",
-                  background: "#22c55e",
-                  border: "2px solid #fff",
+                  background: "var(--success)",
+                  border: "2px solid var(--card-bg)",
                   display: "block",
                 }}
               />
@@ -104,7 +110,7 @@ export default function InstallAppFab() {
                   width: 10,
                   height: 10,
                   borderRadius: "50%",
-                  background: "#22c55e",
+                  background: "var(--success)",
                   opacity: 0.6,
                   display: "block",
                   animation: "pulse-ring 1.6s ease-out infinite",

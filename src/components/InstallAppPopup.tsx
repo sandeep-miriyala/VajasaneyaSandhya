@@ -83,20 +83,30 @@ export default function InstallAppPopup() {
         fullWidth
         aria-labelledby="install-app-title"
         PaperProps={{ className: 'install-popup-card', elevation: 0 }}
+        // REMOVED the local `& .MuiBackdrop-root` override that hardcoded
+        // rgba(0,0,0,0.45) — globals.css already sets .MuiBackdrop-root's
+        // background with !important (added when the Alert/Backdrop/
+        // LinearProgress/Tab/ToggleButton gap was fixed), which wins over
+        // this component's non-!important sx regardless. The local rule
+        // was already dead code; removed rather than left misleading.
         sx={{
           '& .MuiBackdrop-root': {
             backdropFilter: 'blur(4px)',
-            backgroundColor: 'rgba(0,0,0,0.45)',
           },
         }}
       >
-        {/* ── Top colour band with big illustration ── */}
+        {/* ── Top colour band with big illustration ──
+            FIXED — this entire component was 100% hardcoded orange/peach
+            hex with ZERO dark-mode handling (same gap PracticeTracker.css
+            had before it was fixed). Every color below is now a token
+            from globals.css, so this automatically follows the active
+            theme instead of always rendering the light-mode palette. */}
         <div
           style={{
-            background: 'linear-gradient(145deg, #fff7ed, #ffedd5)',
+            background: 'linear-gradient(145deg, var(--bg-main), var(--bg-subtle))',
             padding: '28px 24px 20px',
             textAlign: 'center',
-            borderBottom: '1px solid #fed7aa',
+            borderBottom: '1px solid var(--border-color)',
           }}
         >
           {/* Big visual story — phone getting an app */}
@@ -116,16 +126,21 @@ export default function InstallAppPopup() {
             <span style={{ fontSize: 52 }}>🏠</span>
           </div>
 
-          {/* Title — large, bold, Telugu */}
+          {/* Title — large, bold, Telugu.
+              fontFamily removed here and below: globals.css section 5
+              already forces font-family: var(--mantra-font) !important
+              on every element site-wide, so the hardcoded "Noto Sans
+              Telugu" was being silently overridden anyway — dead code,
+              not a real font choice. Removed rather than left as a
+              misleading no-op. */}
           <p
             id="install-app-title"
             style={{
               margin: '10px 0 4px',
               fontSize: 22,
               fontWeight: 800,
-              color: '#9a3412',
+              color: 'var(--nav-bg)',
               lineHeight: 1.35,
-              fontFamily: '"Noto Sans Telugu", sans-serif',
             }}
           >
             యాప్‌ను సేవ్ చేయాలా?
@@ -134,8 +149,7 @@ export default function InstallAppPopup() {
             style={{
               margin: 0,
               fontSize: 13,
-              color: '#c2410c',
-              fontFamily: '"Noto Sans Telugu", sans-serif',
+              color: 'var(--text-muted)',
             }}
           >
             మీ ఫోన్ హోమ్ స్క్రీన్‌కి జోడించండి
@@ -146,7 +160,7 @@ export default function InstallAppPopup() {
         <div
           style={{
             padding: '20px 24px 8px',
-            background: '#fff',
+            background: 'var(--card-bg)',
           }}
         >
           {[
@@ -171,7 +185,7 @@ export default function InstallAppPopup() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background: '#fff7ed',
+                  background: 'color-mix(in srgb, var(--nav-bg) 8%, transparent)',
                   borderRadius: 12,
                   flexShrink: 0,
                 }}
@@ -181,8 +195,7 @@ export default function InstallAppPopup() {
               <span
                 style={{
                   fontSize: 15,
-                  color: '#1c1917',
-                  fontFamily: '"Noto Sans Telugu", sans-serif',
+                  color: 'var(--text-main)',
                   fontWeight: 500,
                   lineHeight: 1.4,
                 }}
@@ -197,7 +210,7 @@ export default function InstallAppPopup() {
         <div
           style={{
             padding: '12px 20px 24px',
-            background: '#fff',
+            background: 'var(--card-bg)',
             display: 'flex',
             flexDirection: 'column',
             gap: 10,
@@ -215,13 +228,12 @@ export default function InstallAppPopup() {
               padding: '16px',
               borderRadius: 16,
               border: 'none',
-              background: 'linear-gradient(135deg, #f97316, #ea580c)',
-              color: '#fff',
+              background: 'var(--nav-bg)',
+              color: 'var(--text-onNav)',
               fontSize: 18,
               fontWeight: 800,
-              fontFamily: '"Noto Sans Telugu", sans-serif',
               cursor: 'pointer',
-              boxShadow: '0 4px 18px rgba(234,88,12,0.4)',
+              boxShadow: '0 4px 18px color-mix(in srgb, var(--nav-bg) 40%, transparent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -240,12 +252,11 @@ export default function InstallAppPopup() {
               width: '100%',
               padding: '13px',
               borderRadius: 14,
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid var(--border-color)',
               background: 'transparent',
-              color: '#64748b',
+              color: 'var(--text-muted)',
               fontSize: 15,
               fontWeight: 600,
-              fontFamily: '"Noto Sans Telugu", sans-serif',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
