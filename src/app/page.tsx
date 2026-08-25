@@ -15,30 +15,6 @@ import { useVedhaMantraRadioAgent } from "@/lib/agents/useVedhaMantraRadioAgent"
 
 type LocationData = { lat: number; lng: number; city?: string };
 const LOCATION_KEY = "vsv_location";
-// Nominatim doesn't have a Telugu name tag for every place, so common
-// Indian cities get a fallback map — used only when the API itself
-// didn't return a Telugu name (see handleLocate below).
-const CITY_NAME_TE: Record<string, string> = {
-  Hyderabad: "హైదరాబాద్",
-  Secunderabad: "సికింద్రాబాద్",
-  Bengaluru: "బెంగళూరు",
-  Bangalore: "బెంగళూరు",
-  Chennai: "చెన్నై",
-  Vijayawada: "విజయవాడ",
-  Visakhapatnam: "విశాఖపట్నం",
-  Guntur: "గుంటూరు",
-  Tirupati: "తిరుపతి",
-  Warangal: "వరంగల్",
-  Nellore: "నెల్లూరు",
-  Kurnool: "కర్నూలు",
-  Rajahmundry: "రాజమండ్రి",
-  Kakinada: "కాకినాడ",
-  Mumbai: "ముంబై",
-  Delhi: "ఢిల్లీ",
-  Kolkata: "కోల్‌కతా",
-  Pune: "పుణె",
-};
-
 const ls = {
   get: (k: string, fb: unknown = null) => {
     try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; }
@@ -71,24 +47,22 @@ export default function HomePage() {
       async (pos) => {
         const loc: LocationData = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         try {
-          // accept-language=te asks Nominatim to return the Telugu name
-          // tag for this place when one exists in OpenStreetMap's data.
+          // namedetails=1 returns OSM's own alternate-language name tags
+          // for THIS specific place (e.g. name:te) when they exist —
+          // that's the place's real Telugu name as recorded in OSM's
+          // data, not a guess or a manually maintained list.
+          // accept-language=te also asks Nominatim to localize the
+          // address.city/town/village fields themselves where it can.
           const r = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?lat=${loc.lat}&lon=${loc.lng}&format=json&accept-language=te`
+            `https://nominatim.openstreetmap.org/reverse?lat=${loc.lat}&lon=${loc.lng}&format=json&accept-language=te&namedetails=1`
           );
           const d = await r.json();
-          let city: string =
-            d.address?.city || d.address?.town || d.address?.village || "";
-
-          // Nominatim's Telugu coverage isn't complete for every place —
-          // if what came back still looks like the English name (city
-          // names in Telugu script won't match this Latin-letter regex),
-          // fall back to the small translation map above.
-          if (city && /^[A-Za-z\s.'-]+$/.test(city) && CITY_NAME_TE[city]) {
-            city = CITY_NAME_TE[city];
-          }
-
-          loc.city = city;
+          loc.city =
+            d.namedetails?.["name:te"] ||
+            d.address?.city ||
+            d.address?.town ||
+            d.address?.village ||
+            "";
         } catch {}
         setLocation(loc);
         ls.set(LOCATION_KEY, loc);
@@ -160,8 +134,22 @@ export default function HomePage() {
       )}
       {!locError && <div className="mb-6" />}
 
-      {/* ── 1. TODAY'S PANCHANGAM — short, always visible ── */}
-      <TodayPanchangamSummary location={location} />
+      {/* ── 1. TODAY'S PANCHANGAM — now collapsible via ShowHideSection,
+          same as posters/radio below. Open by default since this is
+          the thing most people check first. ── */}
+      <section aria-labelledby="panchangam-summary-title" className="mb-6">
+        <ShowHideSection
+          id="today-panchangam"
+          closedLabel="🗓️ ఈరోజు పంచాంగం చూడండి"
+          openLabel="🗓️ పంచాంగం దాచు"
+          defaultOpen={true}
+          align="center"
+        >
+          <div className="mt-3">
+            <TodayPanchangamSummary location={location} />
+          </div>
+        </ShowHideSection>
+      </section>
 
       {/* ── 2. Daily posters — open by default ── */}
       <section aria-labelledby="posters-section-title" className="mb-6">

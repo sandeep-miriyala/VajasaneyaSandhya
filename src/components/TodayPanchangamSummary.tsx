@@ -21,16 +21,15 @@ export default function TodayPanchangamSummary({ location }: { location?: Locati
   const p = calcForDate(now, location?.lat, location?.lng);
 
   return (
-    <section aria-labelledby="today-panchangam-title" className="mb-6">
-      <div
-        className="content-surface"
-        style={{
-          borderRadius: 20,
-          padding: "1.1rem 1.25rem",
-          boxShadow: "0 4px 16px var(--shadow)",
-          border: "1px solid var(--border-color)",
-        }}
-      >
+    <div
+      className="content-surface"
+      style={{
+        borderRadius: 20,
+        padding: "1.1rem 1.25rem",
+        boxShadow: "0 4px 16px var(--shadow)",
+        border: "1px solid var(--border-color)",
+      }}
+    >
         <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
           <div>
             <h2
@@ -74,10 +73,9 @@ export default function TodayPanchangamSummary({ location }: { location?: Locati
         </div>
 
         <p style={{ color: "var(--text-muted)", fontSize: ".72rem", margin: ".7rem 0 0", textAlign: "center" }}>
-          పూర్తి వివరాలు — యోగం, కరణం, వర్జ్యము, రాశులు, అమృతకాలం, క్యాలెండర్ — "క్యాలెండర్" ట్యాబ్‌లో చూడండి.
+          పూర్తి వివరాలు — యోగం, కరణం, వర్జ్యము, రాశులు — కింద “క్యాలెండర్” ట్యాబ్‌లో చూడండి.
         </p>
-      </div>
-    </section>
+    </div>
   );
 }
 
