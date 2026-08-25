@@ -7,14 +7,38 @@ import { Typography } from '@mui/material';
 import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
 import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
-import VedhaMantraRadio from "@/components/VedhaMantraRadio";
 import DailyPostersSection from "@/components/DailyPostersSection";
 import ShowHideSection from "@/components/ShowHideSection";
 import TodayPanchangamSummary from "@/components/TodayPanchangamSummary";
+import LandingRadioHub from "@/components/LandingRadioHub";
 import { useVedhaMantraRadioAgent } from "@/lib/agents/useVedhaMantraRadioAgent";
 
 type LocationData = { lat: number; lng: number; city?: string };
 const LOCATION_KEY = "vsv_location";
+// Nominatim doesn't have a Telugu name tag for every place, so common
+// Indian cities get a fallback map — used only when the API itself
+// didn't return a Telugu name (see handleLocate below).
+const CITY_NAME_TE: Record<string, string> = {
+  Hyderabad: "హైదరాబాద్",
+  Secunderabad: "సికింద్రాబాద్",
+  Bengaluru: "బెంగళూరు",
+  Bangalore: "బెంగళూరు",
+  Chennai: "చెన్నై",
+  Vijayawada: "విజయవాడ",
+  Visakhapatnam: "విశాఖపట్నం",
+  Guntur: "గుంటూరు",
+  Tirupati: "తిరుపతి",
+  Warangal: "వరంగల్",
+  Nellore: "నెల్లూరు",
+  Kurnool: "కర్నూలు",
+  Rajahmundry: "రాజమండ్రి",
+  Kakinada: "కాకినాడ",
+  Mumbai: "ముంబై",
+  Delhi: "ఢిల్లీ",
+  Kolkata: "కోల్‌కతా",
+  Pune: "పుణె",
+};
+
 const ls = {
   get: (k: string, fb: unknown = null) => {
     try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; }
@@ -47,11 +71,24 @@ export default function HomePage() {
       async (pos) => {
         const loc: LocationData = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         try {
+          // accept-language=te asks Nominatim to return the Telugu name
+          // tag for this place when one exists in OpenStreetMap's data.
           const r = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?lat=${loc.lat}&lon=${loc.lng}&format=json`
+            `https://nominatim.openstreetmap.org/reverse?lat=${loc.lat}&lon=${loc.lng}&format=json&accept-language=te`
           );
           const d = await r.json();
-          loc.city = d.address?.city || d.address?.town || d.address?.village || "";
+          let city: string =
+            d.address?.city || d.address?.town || d.address?.village || "";
+
+          // Nominatim's Telugu coverage isn't complete for every place —
+          // if what came back still looks like the English name (city
+          // names in Telugu script won't match this Latin-letter regex),
+          // fall back to the small translation map above.
+          if (city && /^[A-Za-z\s.'-]+$/.test(city) && CITY_NAME_TE[city]) {
+            city = CITY_NAME_TE[city];
+          }
+
+          loc.city = city;
         } catch {}
         setLocation(loc);
         ls.set(LOCATION_KEY, loc);
@@ -123,12 +160,7 @@ export default function HomePage() {
       )}
       {!locError && <div className="mb-6" />}
 
-      {/* ── 1. TODAY'S PANCHANGAM — short, always visible, no click
-          required. This is the thing most people open the app to
-          check first, so it shouldn't cost a tap to see. Full detail
-          (యోగం/కరణం/రాశులు/calendar) stays in the "క్యాలెండర్" tab
-          below — this card just answers "is today auspicious, and
-          when's sunrise/rāhukālam" at a glance. ── */}
+      {/* ── 1. TODAY'S PANCHANGAM — short, always visible ── */}
       <TodayPanchangamSummary location={location} />
 
       {/* ── 2. Daily posters — open by default ── */}
@@ -146,26 +178,25 @@ export default function HomePage() {
         </ShowHideSection>
       </section>
 
-      {/* ── 3. వేద మంత్ర రేడియో — ALSO open by default now, per "all
-          at once" — previously collapsed, which meant most people
-          never discovered it existed. Time-of-day agent suggestion
-          still shows in the label for context. ── */}
+      {/* ── 3. శ్రవణ వేదిక — ONE listening hub, TWO radios to choose
+          from (వేద మంత్రాలు / గీతా శ్లోకాలు) via a toggle inside
+          LandingRadioHub, instead of two separate stacked players.
+          Open by default so both options are visible without a click. ── */}
       <section aria-labelledby="radio-section-title" className="mb-8">
         <ShowHideSection
-          id="vedha-mantra-radio"
-          closedLabel={`📻 శ్రవణ వేదిక – వేద మంత్రాలు · ${radioSuggestion.icon} ${radioSuggestion.label}`}
-          openLabel="📻 శ్రవణ వేదిక దాచు"
+          id="listening-hub"
+          closedLabel="🎧 శ్రవణ వేదిక తెరవండి"
+          openLabel="🎧 శ్రవణ వేదిక దాచు"
           defaultOpen={true}
           align="center"
         >
           <div className="mt-3">
-            <VedhaMantraRadio />
+            <LandingRadioHub radioSuggestion={radioSuggestion} />
           </div>
         </ShowHideSection>
       </section>
 
-      {/* ── 4. Full tabbed surface — deeper detail for anyone who
-          wants it (full panchangam, calendar, library, people). ── */}
+      {/* ── 4. Full tabbed surface ── */}
       <TabsSection agent={agent} location={location} />
 
     </main>
