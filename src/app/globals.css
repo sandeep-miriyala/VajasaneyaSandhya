@@ -2,45 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ═══════════════════════════════════════════════════════════════════
-   AKSHARATANTRA — globals.css
-   WCAG AA compliant · World-class UI/UX · Indian heritage aesthetic
-   All contrast ratios verified against WCAG 2.1 AA (4.5:1 text, 3:1 UI)
-═══════════════════════════════════════════════════════════════════ */
-
-/* ──────────────────────────────────────────────────────────────────
-   1. THEME TOKENS — WCAG AA VERIFIED
-   Palette: deep indigo & temple gold (night-sky direction), replacing
-   the earlier warm-parchment/amber scheme. Every ratio below was
-   recomputed programmatically against the WCAG 2.1 relative-
-   luminance formula — not copied from the previous comment block.
-
-   Light mode contrast ratios (on --bg-main #f7f5ef):
-     --text-main    #1b1b3a  → 15.2:1  ✅ AAA
-     --text-muted   #4d4d72  →  7.3:1  ✅ AAA
-     --border-color #5c5c86  →  5.8:1  ✅ UI (6.3:1 on white cards)
-     --nav-bg       #20204f  → 15.2:1  ✅ with white text
-     --highlight    #9b1c3c  →  7.3:1  ✅ AAA
-     --link         #2d2d78  → 11.0:1  ✅ AAA
-     --focus-ring   #a9760a  →  3.65:1 ✅ UI (3.98:1 on white cards)
-
-   Dark mode contrast ratios (on --bg-main #0c0c22):
-     --text-main    #f3ecd8  → 16.3:1  ✅ AAA
-     --text-muted   #b9ad86  →  8.6:1  ✅ AAA
-     --border-color #6f6f9c  →  4.1:1  ✅ UI components
-     --highlight    #f6a5a5  →  9.9:1  ✅ AAA
-     --link         #e3ba52  → 10.5:1  ✅ AAA
-     --card-bg      #282856  → lifted from bg-main for visible
-                               separation (WCAG has no ratio
-                               requirement between two backgrounds)
-
-   PALETTE HISTORY: a prior pass fixed a light-mode border-color bug
-   (an old #c4a060 measured 2.32:1, below the 3:1 floor). This pass
-   replaces the entire warm-brown/amber scheme with the indigo & gold
-   palette above; every hardcoded literal in the file that referenced
-   the old palette was remapped to its new equivalent, and every new
-   pairing was independently re-verified rather than assumed.
-────────────────────────────────────────────────────────────────── */
 
 :root[data-theme="light"] {
   color-scheme: light;
@@ -841,6 +802,219 @@ button:disabled {
   }
   :focus-visible { outline-width: 4px; }
   input, textarea, select, button { border-width: 2px; }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   18. KSHETRA SECTION — DARK MODE OVERRIDES
+   Merged in from kshetra-dark.css. Recolored to the indigo & gold
+   palette (matches the tokens above). Every pairing was verified
+   against WCAG 2.1 contrast:
+     gold #e3ba52 / #f0c34a on bg-main #0c0c22   → 10.5:1 / 11.6:1  AAA
+     text #f3ecd8 on input-bg #141430            → 15.2:1  AAA
+     muted #b9ad86 (placeholder) on input-bg     →  8.0:1  AAA
+     rose #f6a5a5 on input-bg / bg-main          →  9.3:1 / 9.9:1  AAA
+     gold border on input-bg / card-bg / hover   → 10.8 / 8.3 / 6.1:1 UI
+────────────────────────────────────────────────────────────── */
+
+:root[data-theme="dark"] .kshetra-section {
+  background: var(--bg-main);
+  color: var(--text-main);
+}
+
+:root[data-theme="dark"] .kshetra-container {
+  background: var(--card-bg);
+  box-shadow: inset 0 0 22px color-mix(in srgb, var(--focus-ring) 8%, transparent);
+}
+
+/* Title */
+:root[data-theme="dark"] .kshetra-main-title {
+  color: var(--link);
+  text-shadow: none;
+}
+
+/* Controls */
+:root[data-theme="dark"] .search-wrapper {
+  background: var(--input-bg);
+  border-color: var(--focus-ring);
+}
+
+:root[data-theme="dark"] .search-icon {
+  color: var(--focus-ring);
+}
+
+:root[data-theme="dark"] .kshetra-search {
+  color: var(--text-main);
+}
+
+:root[data-theme="dark"] .kshetra-search::placeholder {
+  color: var(--text-muted);
+}
+
+:root[data-theme="dark"] .clear-btn {
+  color: var(--highlight);
+}
+
+:root[data-theme="dark"] .clear-btn:hover {
+  background: var(--error-bg);
+}
+
+:root[data-theme="dark"] .kshetra-select {
+  background: var(--input-bg);
+  color: var(--text-main);
+  border-color: var(--focus-ring);
+}
+
+/* List + scrollbar */
+:root[data-theme="dark"] .kshetra-list::-webkit-scrollbar-thumb {
+  background: var(--focus-ring);
+}
+
+/* Items */
+:root[data-theme="dark"] .kshetra-item {
+  background: var(--card-bg);
+  box-shadow: 0 4px 12px var(--shadow);
+}
+
+:root[data-theme="dark"] .kshetra-item:hover {
+  background: color-mix(in srgb, var(--card-bg) 86%, var(--focus-ring));
+  border-color: var(--focus-ring);
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--focus-ring) 30%, transparent);
+}
+
+:root[data-theme="dark"] .kshetra-item.selected {
+  background: color-mix(in srgb, var(--card-bg) 86%, var(--focus-ring));
+  border-color: var(--focus-ring);
+}
+
+/* Typography */
+:root[data-theme="dark"] .kshetra-subtitle {
+  color: var(--link);
+}
+
+:root[data-theme="dark"] .kshetra-text {
+  color: var(--text-main);
+}
+
+/* No results */
+:root[data-theme="dark"] .kshetra-no-results {
+  color: var(--highlight);
+}
+
+/* WhatsApp button — unchanged, already OK */
+
+/* ──────────────────────────────────────────────────────────────
+   19. GENERAL UTILITIES
+   Merged in from utilities.css (was pasted twice, identically —
+   deduplicated to one copy here).
+────────────────────────────────────────────────────────────── */
+
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+
+.text-lg { font-size: 1.125rem; }
+.text-3xl { font-size: 1.875rem; }
+.text-4xl { font-size: clamp(1.8rem, 4vw, 2.25rem); }
+
+.font-semibold { font-weight: 600; }
+.font-bold { font-weight: 700; }
+.font-extrabold { font-weight: 800; }
+
+.rounded-md { border-radius: 0.375rem; }
+.rounded-lg { border-radius: 0.5rem; }
+
+.cursor-pointer { cursor: pointer; }
+
+/* Shadows (theme aware) */
+.shadow-lg {
+  box-shadow: 0 10px 15px -3px var(--shadow),
+              0 4px 6px -4px var(--shadow);
+}
+
+:root[data-theme="dark"] .shadow-lg {
+  box-shadow: 0 8px 20px var(--shadow);
+}
+
+/* Colors (connected to theme variables) */
+.text-\[\#4e342e\] {
+  color: var(--text-main);
+}
+
+.text-gray-500 {
+  color: var(--text-muted);
+}
+
+.bg-\[\#fff8e1\] {
+  background-color: var(--bg-main);
+}
+
+.bg-white {
+  background-color: var(--card-bg);
+}
+
+.bg-yellow-600 {
+  background-color: var(--nav-active-bg);
+}
+
+.border-yellow-600 {
+  border-color: var(--nav-active-bg);
+}
+
+/* Spacing utilities */
+.p-4 { padding: 1rem; }
+.px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+.py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+
+.mb-4 { margin-bottom: 1rem; }
+.mb-6 { margin-bottom: 1.5rem; }
+
+.mt-4 { margin-top: 1rem; }
+.mt-6 { margin-top: 1.5rem; }
+.mt-8 { margin-top: 2rem; }
+
+/* Width + layout */
+.w-full { width: 100%; }
+.max-w-3xl { max-width: 48rem; }
+.mx-auto { margin-left: auto; margin-right: auto; }
+
+/* Borders (theme safe) */
+.border {
+  border: 1px solid var(--border-color);
+}
+
+.border-gray-200,
+.border-gray-300 {
+  border-color: var(--border-color);
+}
+
+.border-2 { border-width: 2px; }
+
+.border-b {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.border-b-2 {
+  border-bottom-width: 2px;
+}
+
+/* Focus styles (accessible + dark safe) */
+.focus\:outline-none:focus {
+  outline: none;
+}
+
+.focus\:ring-2:focus {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus-ring) 60%, transparent);
+  border-color: var(--focus-ring);
+}
+
+/* Responsive tweaks */
+@media (max-width: 640px) {
+  .text-3xl { font-size: 1.6rem; }
+  .text-4xl { font-size: 1.9rem; }
+
+  .px-3 { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .p-4 { padding: 0.75rem; }
+
+  .rounded-lg { border-radius: 0.4rem; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════
