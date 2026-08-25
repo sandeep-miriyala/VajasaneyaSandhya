@@ -95,7 +95,7 @@ export default function StartSandhyavandanamButton({
     {
       key: "general",
       icon: BookOpen,
-      text: "సాధారణ మంత్రాలు",
+      text: "శ్లోకాలు",
       onClick: () => firstGeneralKey && router.push(`/generalmantras/${firstGeneralKey}`),
       disabled: !firstGeneralKey,
     },
