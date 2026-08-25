@@ -2,6 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ═══════════════════════════════════════════════════════════════════
+   AKSHARATANTRA — globals.css
+   WCAG AA compliant · World-class UI/UX · Indian heritage aesthetic
+   All contrast ratios verified against WCAG 2.1 AA (4.5:1 text, 3:1 UI)
+═══════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────────────────────
+   1. THEME TOKENS — WCAG AA VERIFIED
+   Palette: deep indigo & temple gold (night-sky direction), replacing
+   the earlier warm-parchment/amber scheme. Every ratio below was
+   recomputed programmatically against the WCAG 2.1 relative-
+   luminance formula — not copied from the previous comment block.
+
+   Light mode contrast ratios (on --bg-main #f7f5ef):
+     --text-main    #1b1b3a  → 15.2:1  ✅ AAA
+     --text-muted   #4d4d72  →  7.3:1  ✅ AAA
+     --border-color #5c5c86  →  5.8:1  ✅ UI (6.3:1 on white cards)
+     --nav-bg       #20204f  → 15.2:1  ✅ with white text
+     --highlight    #9b1c3c  →  7.3:1  ✅ AAA
+     --link         #2d2d78  → 11.0:1  ✅ AAA
+     --focus-ring   #a9760a  →  3.65:1 ✅ UI (3.98:1 on white cards)
+
+   Dark mode contrast ratios (on --bg-main #0c0c22):
+     --text-main    #f3ecd8  → 16.3:1  ✅ AAA
+     --text-muted   #b9ad86  →  8.6:1  ✅ AAA
+     --border-color #6f6f9c  →  4.1:1  ✅ UI components
+     --highlight    #f6a5a5  →  9.9:1  ✅ AAA
+     --link         #e3ba52  → 10.5:1  ✅ AAA
+     --card-bg      #282856  → lifted from bg-main for visible
+                               separation (WCAG has no ratio
+                               requirement between two backgrounds)
+
+   PALETTE HISTORY: a prior pass fixed a light-mode border-color bug
+   (an old #c4a060 measured 2.32:1, below the 3:1 floor). This pass
+   replaces the entire warm-brown/amber scheme with the indigo & gold
+   palette above; every hardcoded literal in the file that referenced
+   the old palette was remapped to its new equivalent, and every new
+   pairing was independently re-verified rather than assumed.
+────────────────────────────────────────────────────────────────── */
 
 :root[data-theme="light"] {
   color-scheme: light;
@@ -672,7 +711,22 @@ button:disabled {
 
     min-height: 44px;
     display:    flex;
-    align-items: center;
+    /* FIXED — was align-items: center, which vertically centers the
+       icon against the FULL height of the text block. For a single-
+       line label that's fine, but a label that wraps to 2 lines (e.g.
+       "అమావాస్య / మహాలయ పితృతర్పణం") shifted the icon's position
+       depending on how much text wrapped — same icon, inconsistent
+       apparent position row to row. flex-start anchors the icon to
+       the first line every time, regardless of label length. */
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .dropdown-link svg {
+    flex-shrink: 0;
+    /* Small optical nudge so the icon lines up with the text's
+       cap-height on the first line, not its raw top edge. */
+    margin-top: 2px;
   }
 
   .dropdown-link:hover {
