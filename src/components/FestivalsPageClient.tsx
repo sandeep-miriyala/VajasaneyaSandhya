@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import FestivalPosterSection from "@/components/FestivalPosterSection";
+import EkadashiSection from "@/components/EkadashiSection";
 import MasaShivaratriSection from "@/components/MasaShivaratriSection";
 import PurnimaSection from "@/components/PurnimaSection";
 import AmavasyaSection from "@/components/AmavasyaSection";
@@ -9,7 +10,7 @@ import AmavasyaSection from "@/components/AmavasyaSection";
 type LocationData = { lat: number; lng: number; city?: string };
 const LOCATION_KEY = "vsv_location";
 
-type TabKey = "festivals" | "shivaratri" | "purnima" | "amavasya";
+type TabKey = "festivals" | "ekadashi" | "shivaratri" | "purnima" | "amavasya";
 
 interface TabOption {
   key: TabKey;
@@ -17,7 +18,8 @@ interface TabOption {
 }
 
 const TABS: TabOption[] = [
-  { key: "festivals", label: "పండుగలు" },
+  { key: "festivals", label: "అన్ని పండుగలు" },
+  { key: "ekadashi", label: "ఏకాదశి" },
   { key: "shivaratri", label: "మాస శివరాత్రి" },
   { key: "purnima", label: "పౌర్ణమి" },
   { key: "amavasya", label: "అమావాస్య" },
@@ -35,20 +37,10 @@ export default function FestivalsPageClient() {
   }, []);
 
   return (
-    <main className="max-w-3xl mx-auto mt-6 px-4 pb-28">
-      {/* Header */}
-      <header className="text-center mb-6">
-        <h1 style={{ color: "var(--nav-bg)", fontWeight: 800, fontSize: "1.5rem", margin: 0 }}>
-          పండుగల క్యాలెండర్
-        </h1>
-        <p style={{ color: "var(--text-muted)", fontSize: ".9rem", margin: ".4rem 0 0" }}>
-          ఈ సంవత్సరం పండుగలు, ప్రతి నెలా వచ్చే తిథులు — అన్నీ ఒకే చోట
-        </p>
-      </header>
-
+    <main className="max-w-3xl mx-auto mt-4 px-4 pb-28">
       {/* Navigation Tabs */}
       <div 
-        className="flex items-center justify-between p-1.5 mb-6 rounded-2xl"
+        className="flex items-center justify-between p-1.5 mb-6 rounded-2xl overflow-x-auto"
         style={{
           background: "var(--bg-subtle)",
           border: "1px solid var(--border-color)",
@@ -61,7 +53,7 @@ export default function FestivalsPageClient() {
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className="flex-1 py-2 px-1 text-center rounded-xl text-xs sm:text-sm font-bold transition-all duration-200"
+              className="flex-1 py-2 px-2 text-center rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap"
               style={{
                 background: isActive ? "var(--nav-bg)" : "transparent",
                 color: isActive ? "var(--text-onNav)" : "var(--text-muted)",
@@ -76,9 +68,10 @@ export default function FestivalsPageClient() {
         })}
       </div>
 
-      {/* Dynamic Tab Content */}
+      {/* Tab Content */}
       <div className="tab-content">
         {activeTab === "festivals" && <FestivalPosterSection location={location} />}
+        {activeTab === "ekadashi" && <EkadashiSection location={location} />}
         {activeTab === "shivaratri" && <MasaShivaratriSection location={location} />}
         {activeTab === "purnima" && <PurnimaSection location={location} />}
         {activeTab === "amavasya" && <AmavasyaSection location={location} />}
