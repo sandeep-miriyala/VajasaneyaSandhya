@@ -1,0 +1,34 @@
+Act as a Principal Full-Stack Architect specializing in Next.js (App Router, React 19, TypeScript) and Automated Testing with Playwright.
+
+I need a complete, production-ready implementation for a Telugu Masa & Tithi Panchangam Lookup Engine featuring programmatic Playwright integration, UI test execution, and PDF reporting.
+
+### Technical & Functional Specifications:
+
+1. Form UI & State Requirements:
+   - Provide 4 select dropdowns:
+     1. Telugu Year: 60 Samvatsaras ("ప్రభవ" through "అక్షయ"). CRITICAL: REMOVE the phrase "నామ సంవత్సరం" from all dropdown option text labels.
+     2. Telugu Masa: 12 Masas ("చైత్రము" through "ఫాల్గుణము").
+     3. Paksha: 2 Pakshas ("శుక్ల పక్షం", "కృష్ణ పక్షం").
+     4. Tithi: 15 Tithis ("పాడ్యమి" through "పౌర్ణమి/అమావాస్య").
+   - Defaults: Default form selections to the current year context ("క్రోధి"), Masa ("శ్రావణము"), Paksha ("శుక్ల పక్షం"), and Tithi ("ఏకాదశి").
+   - Form Reset: Include a "Reset Form" button that reverts all selections back to defaults and clears search/test output states.
+
+2. UI Programmatic Test Runner:
+   - Calculate combinations: 60 Years × 12 Masas × 2 Pakshas × 15 Tithis = 14,400 total test cases.
+   - Run All Test Cases (60 Years): Execute all 14,400 combinations programmatically using non-blocking async chunking (`requestAnimationFrame` or `setTimeout`) so the Next.js client component remains responsive. Include a live progress bar (0% - 100%).
+   - Run Single Selected Year: Allow running test cases for only ONE selected year (360 combinations).
+   - Display Results: Show a structured table displaying Telugu Year Name, Masa Name, Paksha Name, Tithi Name, and Status ("PASSED"/"FAILED").
+
+3. Standalone Playwright E2E Suite (`tests/panchanga.spec.ts`):
+   - Provide a complete Playwright end-to-end test script using `@playwright/test`.
+   - The test script must launch the Next.js application, programmatically select options across combinations, verify DOM Panchangam outputs, test form reset functionality, and assert PDF generation events.
+
+4. PDF Export with Telugu Typography:
+   - Implement PDF download functionality using `jspdf` and `html2canvas`.
+   - Ensure Telugu typography (using Noto Sans Telugu or system Telugu fonts) renders clearly without broken glyphs, boxes, or encoding issues.
+   - Allow exporting reports for both full 60-year test runs and single-year test runs.
+
+Please output:
+1. The client component (`app/panchanga/page.tsx` or `components/PanchangaFinderAndTester.tsx`) using Next.js App Router directives (`"use client"`).
+2. The standalone Playwright test script (`tests/panchanga.spec.ts`).
+Do not truncate or abbreviate code blocks.
