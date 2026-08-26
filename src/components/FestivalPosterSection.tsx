@@ -239,7 +239,7 @@ export default function FestivalPosterSection({ location }: { location?: Locatio
             style={{ padding: ".7rem .9rem", background: "var(--bg-subtle)", borderLeft: "3px solid var(--nav-active-bg)" }}
           >
             <div className="min-w-0 flex items-start gap-2">
-              <span style={{ fontSize: "1.3rem", lineHeight: 1.3 }}>{hit.icon}</span>
+              <span style={{ fontSize: "1.3rem", lineHeight: 1.3 }}>{hit.icon ?? "🕉️"}</span>
               <div>
                 <div style={{ color: "var(--text-main)", fontWeight: 700, fontSize: ".92rem" }}>{hit.name}</div>
                 <div style={{ color: "var(--text-muted)", fontSize: ".76rem", marginTop: 1 }}>

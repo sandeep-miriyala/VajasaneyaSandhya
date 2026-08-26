@@ -47,14 +47,13 @@ const PANCHANGAM_TABS = [
   { key: "panchangam-today",  label: "ఈరోజు పంచాంగం",     href: "/panchangamu",                icon: Calendar     },
   { key: "panchangam-guide",  label: "పంచాంగం లెక్కింపు",  href: "/panchangamguide",            icon: GraduationCap },
   { key: "panchangam-poster", label: "పంచాంగం పోస్టర్",    href: "/dailyposter?type=panchanga", icon: ImageIcon    },
+  { key: "festivals-calendar", label: "పండుగల క్యాలెండర్",  href: "/festivals",                  icon: Calendar     },
 ];
 
 const LEARNING_TABS = [
   { key: "శతకాలమాల", label: "శతకాలమాల ", href: "/satakam", icon: GraduationCap },
   { key: "daily-poster", label: "నేటి పోస్టర్", href: "/dailyposter", icon: ImageIcon },
 ];
-
-
 
 const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
 
@@ -71,7 +70,6 @@ const ALL_CLOSED: Record<DropdownKey, boolean> = {
   rituals: false,
   general: false,
   learning: false,
-
 };
 
 /* ─────────────────────────────────────────
@@ -277,9 +275,9 @@ export default function NavBar() {
             ))}
           </DesktopDropdown>
 
-          {/* శ్లోకాలు dropdown */}
+          {/* సాధారణ మంత్రాలు dropdown */}
           <DesktopDropdown
-            label="శ్లోకాలు"
+            label="సాధారణ మంత్రాలు"
             icon={<BookOpen size={18} />}
             open={dropdowns.general}
             onToggle={() => toggleDropdown("general")}
@@ -322,8 +320,6 @@ export default function NavBar() {
               </Link>
             ))}
           </DesktopDropdown>
-
-  
 
           {/* అభిప్రాయం (Feedback) */}
           <a
@@ -376,8 +372,8 @@ export default function NavBar() {
                       panchangam: "పంచాంగం",
                       your: "మీవి",
                       rituals: "సంధ్యావందనం",
-                      general: "శ్లోకాలు",
-                      learning: "నేర్చుకోండి"
+                      general: "సాధారణ మంత్రాలు",
+                      learning: "నేర్చుకోండి",
                     }[view]}
                   </span>
                   <span className="text-xs text-gray-400">→</span>
@@ -451,9 +447,9 @@ export default function NavBar() {
             </MobileSubView>
           )}
 
-          {/* శ్లోకాలు sub-view */}
+          {/* సాధారణ మంత్రాలు sub-view */}
           {mobileView === "general" && (
-            <MobileSubView title="శ్లోకాలు" onBack={() => setMobileView("main")}>
+            <MobileSubView title="సాధారణ మంత్రాలు" onBack={() => setMobileView("main")}>
               {generalKeys.map((k) => (
                 <Link
                   key={k}
@@ -483,6 +479,7 @@ export default function NavBar() {
               ))}
             </MobileSubView>
           )}
+
         </div>
       )}
     </nav>

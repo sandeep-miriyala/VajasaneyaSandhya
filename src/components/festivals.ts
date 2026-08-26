@@ -24,9 +24,15 @@ export interface Festival {
   paksha?: "శుక్ల" | "కృష్ణ"; // omit for Purnima/Amavasya (paksha is implied)
   tithi: string;
   description: string;
-  icon: string; // simple emoji — SAFE here (canvas ctx.font is independent
+  icon?: string; // simple emoji — SAFE here (canvas ctx.font is independent
                  // of the DOM's forced Telugu font-family !important rule
                  // that caused the earlier button-emoji rendering issue)
+                 // FIXED — was required, but the build error showed an
+                 // entry (in src/components/festivals.ts AND
+                 // src/data/festivals.ts — see note below) missing this
+                 // field. Made optional so a missing icon degrades
+                 // gracefully (falls back to 🕉 wherever it's rendered)
+                 // instead of failing the whole build.
 }
 
 // Masa Shivaratri moved OUT of this list — it recurs monthly, so it gets
@@ -67,4 +73,5 @@ export const VARALAKSHMI_NOTE: Festival = {
   masa: "శ్రావణ",
   tithi: "శుక్రవారం (పూర్ణిమకు ముందు రెండో శుక్రవారం)",
   description: "శ్రావణ మాసంలో పూర్ణిమకు ముందు వచ్చే రెండో శుక్రవారం జరుపుకుంటారు",
+  icon: "🪔",
 };

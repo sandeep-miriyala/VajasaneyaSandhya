@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
+import Link from 'next/link';
 import TabsSection from '@/components/TabsSection';
 import { Typography } from '@mui/material';
 import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
@@ -12,8 +13,6 @@ import DailyPostersSection from "@/components/DailyPostersSection";
 import ShowHideSection from "@/components/ShowHideSection";
 import TodayPanchangamSummary from "@/components/TodayPanchangamSummary";
 import UpcomingTithiNotices from "@/components/UpcomingTithiNotices";
-import FestivalPosterSection from "@/components/FestivalPosterSection";
-import MasaShivaratriSection from "@/components/MasaShivaratriSection";
 import LandingRadioHub from "@/components/LandingRadioHub";
 import { useVedhaMantraRadioAgent } from "@/lib/agents/useVedhaMantraRadioAgent";
 
@@ -178,39 +177,32 @@ export default function HomePage() {
         </ShowHideSection>
       </section>
 
-      {/* ── Festival calendar — Ugadi through Karthika Pournami, each
-          with an ascending/descending sort toggle and a per-festival
-          poster download. Same collapsible pattern as every other
-          section on this page. ── */}
-      <section aria-labelledby="festival-section-title" className="mb-6">
-        <ShowHideSection
-          id="festival-calendar"
-          closedLabel="🎊 పండుగల క్యాలెండర్ చూడండి"
-          openLabel="🎊 పండుగల క్యాలెండర్ దాచు"
-          defaultOpen={true}
-          align="center"
-        >
-          <div className="mt-3">
-            <FestivalPosterSection location={location} />
+      {/* ── Festival calendar — moved to its own page (/festivals) since
+          four separate festival sections stacked here was making the
+          home page too long, the exact "too much on one screen"
+          problem this project has worked to avoid elsewhere. Just a
+          simple link card here now. ── */}
+      <Link
+        href="/festivals"
+        className="block mb-6 rounded-2xl"
+        style={{
+          padding: "1rem 1.25rem",
+          background: "var(--nav-bg)",
+          color: "var(--text-onNav)",
+          textDecoration: "none",
+        }}
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <div style={{ fontWeight: 800, fontSize: "1rem" }}>🎊 పండుగల క్యాలెండర్</div>
+            <div style={{ fontSize: ".8rem", opacity: 0.85, marginTop: 2 }}>
+              ఈ సంవత్సరం పండుగలు, మాస శివరాత్రి, పూర్ణిమ, అమావాస్య — పోస్టర్లతో సహా
+            </div>
           </div>
-        </ShowHideSection>
-      </section>
+          <span style={{ fontSize: "1.3rem" }}>→</span>
+        </div>
+      </Link>
 
-      {/* ── Masa Shivaratri — separate section since it recurs monthly,
-          not yearly like the festivals above. Shows next 12 occurrences. ── */}
-      <section aria-labelledby="masashivaratri-section-title" className="mb-6">
-        <ShowHideSection
-          id="masa-shivaratri"
-          closedLabel="🌙 మాస శివరాత్రి — 12 నెలలు చూడండి"
-          openLabel="🌙 మాస శివరాత్రి దాచు"
-          defaultOpen={true}
-          align="center"
-        >
-          <div className="mt-3">
-            <MasaShivaratriSection location={location} />
-          </div>
-        </ShowHideSection>
-      </section>
 
       {/* ── 1. TODAY'S PANCHANGAM — now collapsible via ShowHideSection,
           same as posters/radio below. Open by default since this is
