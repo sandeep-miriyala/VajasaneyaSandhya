@@ -48,6 +48,7 @@ const PANCHANGAM_TABS = [
   { key: "panchangam-guide",  label: "పంచాంగం లెక్కింపు",  href: "/panchangamguide",            icon: GraduationCap },
   { key: "panchangam-poster", label: "పంచాంగం పోస్టర్",    href: "/dailyposter?type=panchanga", icon: ImageIcon    },
   { key: "festivals-calendar", label: "పండుగల క్యాలెండర్",  href: "/festivals",                  icon: Calendar     },
+    { key: "festivals-calendar", label: " మాస తిథి ఫైండర్",  href: "/MasaTithiFinder",                  icon: Calendar     },
 ];
 
 const LEARNING_TABS = [
