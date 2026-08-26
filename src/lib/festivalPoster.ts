@@ -24,6 +24,8 @@ export interface PosterInfo {
   dateLabel: string; // e.g. "21 నవంబర్, శనివారం"
   masaLabel: string; // e.g. "కార్తీక మాసం · శుక్ల పక్షం దశమి"
   description: string;
+  icon?: string; // e.g. "🎉" — safe here, canvas ctx.font is independent
+                 // of the DOM's forced-font issue that affected buttons
 }
 
 // Manual rounded-rect path — ctx.roundRect() is a newer Canvas API
@@ -98,7 +100,10 @@ export function drawFestivalPoster(canvas: HTMLCanvasElement, info: PosterInfo) 
   ctx.textAlign = "center";
   ctx.fillStyle = COLOR_GOLD;
   ctx.font = "120px sans-serif";
-  ctx.fillText("🕉", POSTER_WIDTH / 2, 220);
+  // Festival's own icon instead of a generic Om — matches "festival
+  // icons depend on the day" request, and reads as a proper greeting-
+  // card visual instead of one repeated symbol on every poster.
+  ctx.fillText(info.icon || "🕉", POSTER_WIDTH / 2, 220);
 
   // App name
   ctx.fillStyle = COLOR_CREAM;
@@ -113,31 +118,38 @@ export function drawFestivalPoster(canvas: HTMLCanvasElement, info: PosterInfo) 
   ctx.lineTo(POSTER_WIDTH - 200, 340);
   ctx.stroke();
 
-  // Festival name — the main headline
+  // Greeting headline — "శుభ [Festival] శుభాకాంక్షలు!" — the standard
+  // social-media festival-greeting phrasing, so this reads like a card
+  // someone would actually forward on WhatsApp, not a data notice.
   ctx.fillStyle = COLOR_WHITE;
-  ctx.font = "bold 64px sans-serif";
-  let y = 460;
-  y = wrapText(ctx, info.festivalName, POSTER_WIDTH / 2, y, POSTER_WIDTH - 160, 76);
+  ctx.font = "bold 58px sans-serif";
+  let y = 440;
+  y = wrapText(ctx, `శుభ ${info.festivalName}`, POSTER_WIDTH / 2, y, POSTER_WIDTH - 160, 68);
+
+  ctx.fillStyle = COLOR_GOLD;
+  ctx.font = "bold 44px sans-serif";
+  y += 20;
+  ctx.fillText("శుభాకాంక్షలు!", POSTER_WIDTH / 2, y);
 
   // Masa/paksha/tithi label — gold pill
-  ctx.font = "bold 32px sans-serif";
+  ctx.font = "bold 30px sans-serif";
   const labelWidth = ctx.measureText(info.masaLabel).width + 80;
   ctx.fillStyle = COLOR_GOLD;
-  const pillY = y + 40;
-  drawRoundedRect(ctx, POSTER_WIDTH / 2 - labelWidth / 2, pillY, labelWidth, 70, 35);
+  const pillY = y + 50;
+  drawRoundedRect(ctx, POSTER_WIDTH / 2 - labelWidth / 2, pillY, labelWidth, 64, 32);
   ctx.fill();
   ctx.fillStyle = "#241a04";
-  ctx.fillText(info.masaLabel, POSTER_WIDTH / 2, pillY + 46);
+  ctx.fillText(info.masaLabel, POSTER_WIDTH / 2, pillY + 42);
 
   // Date — large and clear
   ctx.fillStyle = COLOR_CREAM;
-  ctx.font = "bold 48px sans-serif";
-  ctx.fillText(info.dateLabel, POSTER_WIDTH / 2, pillY + 160);
+  ctx.font = "bold 46px sans-serif";
+  ctx.fillText(info.dateLabel, POSTER_WIDTH / 2, pillY + 150);
 
   // Description
   ctx.fillStyle = "#b9ad86";
-  ctx.font = "30px sans-serif";
-  wrapText(ctx, info.description, POSTER_WIDTH / 2, pillY + 240, POSTER_WIDTH - 200, 42);
+  ctx.font = "28px sans-serif";
+  wrapText(ctx, info.description, POSTER_WIDTH / 2, pillY + 225, POSTER_WIDTH - 200, 40);
 
   // Footer
   ctx.fillStyle = COLOR_GOLD;
@@ -157,6 +169,106 @@ export function downloadFestivalPoster(info: PosterInfo, filename: string) {
     const a = document.createElement("a");
     a.href = url;
     a.download = filename.endsWith(".png") ? filename : `${filename}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, "image/png");
+}
+
+// ─────────────────────────────────────────────────────────────
+// FULL-YEAR CALENDAR — one combined poster listing every festival
+// that falls within the current calendar year, instead of one poster
+// per festival. Same plain-Canvas approach, so it works everywhere.
+// ─────────────────────────────────────────────────────────────
+
+export interface YearCalendarEntry {
+  icon: string;
+  name: string;
+  dateLabel: string; // short form, e.g. "14 సెప్టెంబర్"
+}
+
+const YEAR_POSTER_WIDTH = 1080;
+
+function yearPosterHeight(entryCount: number): number {
+  // Grows with the list so nothing gets cut off, regardless of how
+  // many festivals land in the current year.
+  return 420 + entryCount * 90 + 100;
+}
+
+export function drawYearCalendarPoster(canvas: HTMLCanvasElement, year: number, entries: YearCalendarEntry[]) {
+  const height = yearPosterHeight(entries.length);
+  canvas.width = YEAR_POSTER_WIDTH;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, height);
+  gradient.addColorStop(0, COLOR_NAV_BG);
+  gradient.addColorStop(1, "#14143a");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, YEAR_POSTER_WIDTH, height);
+
+  ctx.strokeStyle = COLOR_GOLD;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(30, 30, YEAR_POSTER_WIDTH - 60, height - 60);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = COLOR_GOLD;
+  ctx.font = "80px sans-serif";
+  ctx.fillText("🕉", YEAR_POSTER_WIDTH / 2, 160);
+
+  ctx.fillStyle = COLOR_CREAM;
+  ctx.font = "bold 30px sans-serif";
+  ctx.fillText("వాజసనేయీ సంధ్యావందనం", YEAR_POSTER_WIDTH / 2, 220);
+
+  ctx.fillStyle = COLOR_WHITE;
+  ctx.font = "bold 56px sans-serif";
+  ctx.fillText(`${year} పండుగల క్యాలెండర్`, YEAR_POSTER_WIDTH / 2, 300);
+
+  ctx.strokeStyle = COLOR_GOLD;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(150, 340);
+  ctx.lineTo(YEAR_POSTER_WIDTH - 150, 340);
+  ctx.stroke();
+
+  // Each entry as a left-aligned row: icon, name, date right-aligned
+  ctx.textAlign = "left";
+  let rowY = 410;
+  for (const entry of entries) {
+    ctx.font = "42px sans-serif";
+    ctx.fillStyle = COLOR_GOLD;
+    ctx.fillText(entry.icon, 90, rowY);
+
+    ctx.font = "bold 32px sans-serif";
+    ctx.fillStyle = COLOR_WHITE;
+    ctx.fillText(entry.name, 150, rowY);
+
+    ctx.textAlign = "right";
+    ctx.font = "28px sans-serif";
+    ctx.fillStyle = "#b9ad86";
+    ctx.fillText(entry.dateLabel, YEAR_POSTER_WIDTH - 90, rowY);
+    ctx.textAlign = "left";
+
+    rowY += 90;
+  }
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = COLOR_GOLD;
+  ctx.font = "22px sans-serif";
+  ctx.fillText("vajasaneyasandhya.vercel.app", YEAR_POSTER_WIDTH / 2, height - 40);
+}
+
+export function downloadYearCalendarPoster(year: number, entries: YearCalendarEntry[]) {
+  const canvas = document.createElement("canvas");
+  drawYearCalendarPoster(canvas, year, entries);
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `festival-calendar-${year}.png`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

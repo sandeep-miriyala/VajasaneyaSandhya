@@ -13,6 +13,7 @@ import ShowHideSection from "@/components/ShowHideSection";
 import TodayPanchangamSummary from "@/components/TodayPanchangamSummary";
 import UpcomingTithiNotices from "@/components/UpcomingTithiNotices";
 import FestivalPosterSection from "@/components/FestivalPosterSection";
+import MasaShivaratriSection from "@/components/MasaShivaratriSection";
 import LandingRadioHub from "@/components/LandingRadioHub";
 import { useVedhaMantraRadioAgent } from "@/lib/agents/useVedhaMantraRadioAgent";
 
@@ -191,6 +192,22 @@ export default function HomePage() {
         >
           <div className="mt-3">
             <FestivalPosterSection location={location} />
+          </div>
+        </ShowHideSection>
+      </section>
+
+      {/* ── Masa Shivaratri — separate section since it recurs monthly,
+          not yearly like the festivals above. Shows next 12 occurrences. ── */}
+      <section aria-labelledby="masashivaratri-section-title" className="mb-6">
+        <ShowHideSection
+          id="masa-shivaratri"
+          closedLabel="🌙 మాస శివరాత్రి — 12 నెలలు చూడండి"
+          openLabel="🌙 మాస శివరాత్రి దాచు"
+          defaultOpen={true}
+          align="center"
+        >
+          <div className="mt-3">
+            <MasaShivaratriSection location={location} />
           </div>
         </ShowHideSection>
       </section>
