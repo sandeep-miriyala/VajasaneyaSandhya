@@ -12,6 +12,7 @@ import DailyPostersSection from "@/components/DailyPostersSection";
 import ShowHideSection from "@/components/ShowHideSection";
 import TodayPanchangamSummary from "@/components/TodayPanchangamSummary";
 import UpcomingTithiNotices from "@/components/UpcomingTithiNotices";
+import FestivalPosterSection from "@/components/FestivalPosterSection";
 import LandingRadioHub from "@/components/LandingRadioHub";
 import { useVedhaMantraRadioAgent } from "@/lib/agents/useVedhaMantraRadioAgent";
 
@@ -172,6 +173,24 @@ export default function HomePage() {
         >
           <div className="mt-3">
             <SandhyaReminderCard location={location} />
+          </div>
+        </ShowHideSection>
+      </section>
+
+      {/* ── Festival calendar — Ugadi through Karthika Pournami, each
+          with an ascending/descending sort toggle and a per-festival
+          poster download. Same collapsible pattern as every other
+          section on this page. ── */}
+      <section aria-labelledby="festival-section-title" className="mb-6">
+        <ShowHideSection
+          id="festival-calendar"
+          closedLabel="🎊 పండుగల క్యాలెండర్ చూడండి"
+          openLabel="🎊 పండుగల క్యాలెండర్ దాచు"
+          defaultOpen={true}
+          align="center"
+        >
+          <div className="mt-3">
+            <FestivalPosterSection location={location} />
           </div>
         </ShowHideSection>
       </section>

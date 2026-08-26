@@ -211,7 +211,7 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
             }}
           >
             <p style={{ color: "var(--text-main)", margin: 0, lineHeight: 1.65, fontSize: ".9rem" }}>
-              🙏 <strong>యోగీశ్వర శ్రీ శ్రీ యాజ్ఞవల్క్య మహర్షి జయంతి</strong> — కార్తీక · శుక్ల పక్షం ద్వాదశి (
+               <strong>యోగీశ్వర శ్రీ శ్రీ  శ్రీ యాజ్ఞవల్క్య మహర్షి జయంతి</strong> — కార్తీక · శుక్ల పక్షం దశమి   (
               {dateLabel(yajnavalkyaJayanti.date)} · {whenLabel(yajnavalkyaJayanti.daysAway)}). ఈ శుక్ల యజుర్వేద
               ప్రవర్తకుడైన మహర్షి 108 నామాలను స్మరించండి —{" "}
               <Link
