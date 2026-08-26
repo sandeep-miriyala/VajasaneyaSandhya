@@ -2,17 +2,24 @@
 
 // MasaTithiFinder.tsx
 //
-// Lets the user pick a Telugu month + paksha + tithi and find the next
-// matching date — reuses the EXACT scanning approach already proven in
-// UpcomingTithiNotices.tsx / MasaShivaratriSection.tsx: primaryTithi()
-// extraction for compound tithi strings, and calcForDate for the
-// actual panchangam computation. No new calculation logic — just a
-// new UI on top of what already works.
+// Lets the user pick a Samvatsara + Telugu month + paksha + tithi and
+// find the matching date. Reuses the EXACT scanning approach already
+// proven in UpcomingTithiNotices.tsx / MasaShivaratriSection.tsx:
+// primaryTithi() extraction for compound tithi strings, and
+// calcForDate for the actual panchangam computation.
+//
+// DIRECTION TOGGLE (రాబోయే / గత): Samvatsara names repeat every 60
+// years — "విశ్వావసు" could mean a cycle decades in the future, OR one
+// decades in the past. There's no way to know which without asking,
+// so this toggle lets the person say which they mean, instead of the
+// tool silently guessing "always the next one" (the earlier
+// limitation — it could only ever look forward).
 
 import { useState } from "react";
 import { calcForDate } from "@/components/PanchangaCard";
 
 type LocationProp = { lat: number; lng: number; city?: string } | null;
+type Direction = "future" | "past";
 
 const SAMVATSARA = ["ప్రభవ","విభవ","శుక్ల","ప్రమోదూత","ప్రజోత్పత్తి","అంగీరస","శ్రీముఖ","భావ","యువ","ధాత","ఈశ్వర","బహుధాన్య","ప్రమాది","విక్రమ","వృష","చిత్రభాను","స్వభాను","తారణ","పార్థివ","వ్యయ","సర్వజిత్","సర్వధారి","విరోధి","వికృతి","ఖర","నందన","విజయ","జయ","మన్మధ","దుర్ముఖి","హేవిళంబి","విళంబి","వికారి","శార్వరి","ప్లవ","శుభకృత్","శోభకృత్","క్రోధి","విశ్వావసు","పరాభవ","ప్లవంగ","కీలక","సౌమ్య","సాధారణ","విరోధకృత్","పరీధావి","ప్రమాదీచ","ఆనంద","రాక్షస","నల","పింగళ","కాళయుక్తి","సిద్ధార్థి","రౌద్రి","దుర్మతి","దుందుభి","రుధిరోద్గారి","రక్తాక్షి","క్రోధన","అక్షయ"];
 
@@ -27,8 +34,6 @@ const TITHI_OPTIONS = [
   "చతుర్దశి", "పూర్ణిమ", "అమావాస్య",
 ];
 
-// పూర్ణిమ/అమావాస్య already imply their paksha — no separate paksha
-// picker needed for those two.
 const NEEDS_PAKSHA = (tithi: string) => tithi !== "పూర్ణిమ" && tithi !== "అమావాస్య";
 
 function primaryTithi(tithiStr: string): string {
@@ -47,9 +52,6 @@ interface FoundResult {
   samvatsara: string;
 }
 
-// Same dual-check (morning + evening) approach as the monthly sections
-// — guards against kshaya tithis that might not appear at a single
-// fixed check-time on any given day.
 function checkDate(d: Date, location: LocationProp): any | null {
   for (const hour of [6, 20]) {
     const t = new Date(d);
@@ -64,21 +66,13 @@ function checkDate(d: Date, location: LocationProp): any | null {
   return null;
 }
 
-// Samvatsara is a 60-YEAR cycle. Scanning day-by-day across up to 60
-// years (≈22,000 days × 2 checks each) to find it would freeze the
-// browser tab for many seconds — exactly wrong for the older/budget
-// phones this app's audience actually uses. Instead: find the CURRENT
-// samvatsara with a single calcForDate call, compute how many years
-// ahead the target one is using simple cyclic arithmetic (no scanning
-// needed for that part), jump to approximately that year, then scan
-// only ~450 days from there — same cost as the existing tithi finder,
-// correct result, no freeze.
 function findMatch(
   samvatsara: string,
   masa: string,
   paksha: string | null,
   tithi: string,
-  location: LocationProp
+  location: LocationProp,
+  direction: Direction
 ): FoundResult | null {
   const today = new Date();
   today.setHours(6, 0, 0, 0);
@@ -90,31 +84,24 @@ function findMatch(
   const targetIdx = SAMVATSARA.indexOf(samvatsara);
   if (currentIdx === -1 || targetIdx === -1) return null;
 
-  const yearsAhead = (targetIdx - currentIdx + 60) % 60;
-
-  // FIXED — real bug: this used to always search FORWARD from today,
-  // starting 30 days before the estimated year. That works fine for a
-  // FUTURE Samvatsara (yearsAhead > 0), but breaks for the CURRENT one
-  // (yearsAhead === 0): if the requested masa/tithi combination already
-  // occurred earlier this Samvatsara year (e.g. శ్రావణ, which falls
-  // around July–August, searched for in late August or later), a
-  // forward-only search either finds nothing in this cycle or wanders
-  // into the NEXT Samvatsara's occurrence instead — exactly the bug
-  // reported (పరాభవ + శ్రావణ శుక్ల చతుర్దశి never resolving correctly).
-  //
-  // Fix: for the CURRENT Samvatsara specifically, search a window that
-  // covers the WHOLE cycle in both directions — 400 days back through
-  // 60 days forward — so an already-passed date this year is still
-  // found. Future Samvatsaras keep the original forward-only jump,
-  // since those are inherently ahead and a backward search would just
-  // waste time re-scanning the past for no reason.
   const searchStart = new Date(today);
-  if (yearsAhead === 0) {
-    searchStart.setDate(searchStart.getDate() - 400);
+  let scanWindow: number;
+
+  if (direction === "future") {
+    const yearsAhead = (targetIdx - currentIdx + 60) % 60;
+    if (yearsAhead === 0) {
+      searchStart.setDate(searchStart.getDate() - 400);
+      scanWindow = 460;
+    } else {
+      searchStart.setDate(searchStart.getDate() + Math.round(yearsAhead * 365.25) - 30);
+      scanWindow = 450;
+    }
   } else {
-    searchStart.setDate(searchStart.getDate() + Math.round(yearsAhead * 365.25) - 30);
+    let yearsBack = (currentIdx - targetIdx + 60) % 60;
+    if (yearsBack === 0) yearsBack = 60;
+    searchStart.setDate(searchStart.getDate() - Math.round(yearsBack * 365.25) - 30);
+    scanWindow = 450;
   }
-  const scanWindow = yearsAhead === 0 ? 460 : 450;
 
   for (let i = 0; i < scanWindow; i++) {
     const d = new Date(searchStart);
@@ -147,20 +134,19 @@ function findMatch(
 }
 
 function dateLabel(d: Date) {
-  return d.toLocaleDateString("te-IN", { weekday: "long", day: "numeric", month: "long" });
+  return d.toLocaleDateString("te-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
 
 function whenLabel(daysAway: number) {
   if (daysAway === 0) return "ఈరోజే!";
   if (daysAway === 1) return "రేపు";
   if (daysAway === -1) return "నిన్న";
-  // Past date within the current Samvatsara cycle — a real, valid
-  // result now that the search covers both directions, not a bug.
-  if (daysAway < 0) return `${Math.abs(daysAway)} రోజుల క్రితం (ఈ సంవత్సరంలో)`;
+  if (daysAway < 0) return `${Math.abs(daysAway)} రోజుల క్రితం`;
   return `${daysAway} రోజుల్లో`;
 }
 
 export default function MasaTithiFinder({ location }: { location?: LocationProp }) {
+  const [direction, setDirection] = useState<Direction>("future");
   const [samvatsara, setSamvatsara] = useState(SAMVATSARA[0]);
   const [masa, setMasa] = useState(MASA_OPTIONS[0]);
   const [tithi, setTithi] = useState(TITHI_OPTIONS[0]);
@@ -174,7 +160,7 @@ export default function MasaTithiFinder({ location }: { location?: LocationProp 
     setNotFound(false);
     setResult(null);
     setTimeout(() => {
-      const found = findMatch(samvatsara, masa, NEEDS_PAKSHA(tithi) ? paksha : null, tithi, location ?? null);
+      const found = findMatch(samvatsara, masa, NEEDS_PAKSHA(tithi) ? paksha : null, tithi, location ?? null, direction);
       if (found) setResult(found);
       else setNotFound(true);
       setSearching(false);
@@ -198,10 +184,6 @@ export default function MasaTithiFinder({ location }: { location?: LocationProp 
         సంవత్సరం, మాసం, పక్షం, తిథి ఎంచుకుని ఆ రోజు పంచాంగం వివరాలు చూడండి
       </p>
 
-      {/* Simple numbered usage steps — plain language, matches this
-          app's elder-friendly conventions throughout (big obvious
-          steps, no jargon). Not a separate component since it's just
-          4 lines used once, here. */}
       <div
         className="mb-3 rounded-xl"
         style={{ padding: ".8rem 1rem", background: "var(--bg-subtle)", border: "1px solid var(--border-color)" }}
@@ -210,29 +192,48 @@ export default function MasaTithiFinder({ location }: { location?: LocationProp 
           ఎలా వాడాలి:
         </p>
         <ol style={{ color: "var(--text-main)", fontSize: ".8rem", lineHeight: 1.9, margin: 0, paddingLeft: "1.2rem" }}>
-          <li>1. సంవత్సరం పేరు ఎంచుకోండి (ఉదా: పరాభవ)</li>
-          <li>2. మాసం ఎంచుకోండి (ఉదా: కార్తీక)</li>
-          <li>3. పక్షం ఎంచుకోండి — శుక్ల లేదా కృష్ణ (కొన్ని తిథులకు అవసరం లేదు)</li>
-          <li>4. తిథి ఎంచుకోండి (ఉదా: ఏకాదశి)</li>
-          <li>5. "వెతకండి" బటన్ నొక్కండి — ఆ తేదీ వివరాలు కింద కనిపిస్తాయి</li>
+          <li>1. "రాబోయే" లేదా "గత" ఎంచుకోండి — భవిష్యత్తు తేదీ కావాలా, గత తేదీ కావాలా</li>
+          <li>2. సంవత్సరం పేరు ఎంచుకోండి (ఉదా: విశ్వావసు)</li>
+          <li>3. మాసం ఎంచుకోండి (ఉదా: ఆషాఢ)</li>
+          <li>4. పక్షం ఎంచుకోండి — శుక్ల లేదా కృష్ణ (కొన్ని తిథులకు అవసరం లేదు)</li>
+          <li>5. తిథి ఎంచుకోండి (ఉదా: తదియ)</li>
+          <li>6. "వెతకండి" బటన్ నొక్కండి — ఆ తేదీ వివరాలు కింద కనిపిస్తాయి</li>
         </ol>
       </div>
 
-      {/* AI-generated tool — explicit, visible caveat, not buried in a
-          code comment. Adhika masa (leap month) specifically flagged
-          since this tool matches masa by name substring — if a given
-          year has an అధిక (leap) instance of the selected month, this
-          may match that leap occurrence instead of the regular one, or
-          vice versa, without being able to tell the difference from
-          the string alone. */}
       <div
         className="mb-3 rounded-xl"
         style={{ padding: ".6rem .8rem", background: "var(--warning-bg)", border: "1px solid var(--warning)" }}
       >
         <p style={{ color: "var(--warning)", fontSize: ".78rem", lineHeight: 1.5, margin: 0 }}>
           ⚠ ఇది AI ద్వారా లెక్కించబడింది — అప్పుడప్పుడు తప్పులు ఉండవచ్చు. అధిక మాసం (లీప్ నెల) వచ్చే
-          సంవత్సరాల్లో ఫలితం సరిగ్గా ఉండకపోవచ్చు. ముఖ్యమైన కార్యక్రమాలకు పండితులతో నిర్ధారించుకోండి.
+          సంవత్సరాల్లో ఫలితం సరిగ్గా ఉండకపోవచ్చు. "గత" ఫలితాలు చాలా సంవత్సరాల వెనక్కి వెళ్తున్నప్పుడు
+          మరింత అనిశ్చితంగా ఉండవచ్చు. ముఖ్యమైన కార్యక్రమాలకు పండితులతో నిర్ధారించుకోండి.
         </p>
+      </div>
+
+      <div className="flex gap-2 mb-2.5">
+        {([
+          { key: "future" as const, label: "రాబోయే" },
+          { key: "past" as const, label: "గత" },
+        ]).map((d) => (
+          <button
+            key={d.key}
+            type="button"
+            onClick={() => setDirection(d.key)}
+            className="flex-1 rounded-xl"
+            style={{
+              padding: ".55rem",
+              fontSize: ".85rem",
+              fontWeight: 700,
+              border: direction === d.key ? "2px solid var(--nav-bg)" : "1.5px solid var(--border-color)",
+              background: direction === d.key ? "var(--nav-bg)" : "var(--bg-subtle)",
+              color: direction === d.key ? "var(--text-onNav)" : "var(--text-main)",
+            }}
+          >
+            {d.label}
+          </button>
+        ))}
       </div>
 
       <div className="flex flex-col gap-2.5 mb-3">
