@@ -92,14 +92,31 @@ function findMatch(
 
   const yearsAhead = (targetIdx - currentIdx + 60) % 60;
 
-  // Start 30 days before the naive year-estimate (365.25-day
-  // approximation drifts slightly over many years) and scan a 450-day
-  // window from there — wide enough to safely land inside the correct
-  // samvatsara year even with that drift.
+  // FIXED — real bug: this used to always search FORWARD from today,
+  // starting 30 days before the estimated year. That works fine for a
+  // FUTURE Samvatsara (yearsAhead > 0), but breaks for the CURRENT one
+  // (yearsAhead === 0): if the requested masa/tithi combination already
+  // occurred earlier this Samvatsara year (e.g. శ్రావణ, which falls
+  // around July–August, searched for in late August or later), a
+  // forward-only search either finds nothing in this cycle or wanders
+  // into the NEXT Samvatsara's occurrence instead — exactly the bug
+  // reported (పరాభవ + శ్రావణ శుక్ల చతుర్దశి never resolving correctly).
+  //
+  // Fix: for the CURRENT Samvatsara specifically, search a window that
+  // covers the WHOLE cycle in both directions — 400 days back through
+  // 60 days forward — so an already-passed date this year is still
+  // found. Future Samvatsaras keep the original forward-only jump,
+  // since those are inherently ahead and a backward search would just
+  // waste time re-scanning the past for no reason.
   const searchStart = new Date(today);
-  searchStart.setDate(searchStart.getDate() + Math.round(yearsAhead * 365.25) - 30);
+  if (yearsAhead === 0) {
+    searchStart.setDate(searchStart.getDate() - 400);
+  } else {
+    searchStart.setDate(searchStart.getDate() + Math.round(yearsAhead * 365.25) - 30);
+  }
+  const scanWindow = yearsAhead === 0 ? 460 : 450;
 
-  for (let i = 0; i < 450; i++) {
+  for (let i = 0; i < scanWindow; i++) {
     const d = new Date(searchStart);
     d.setDate(d.getDate() + i);
 
@@ -136,6 +153,10 @@ function dateLabel(d: Date) {
 function whenLabel(daysAway: number) {
   if (daysAway === 0) return "ఈరోజే!";
   if (daysAway === 1) return "రేపు";
+  if (daysAway === -1) return "నిన్న";
+  // Past date within the current Samvatsara cycle — a real, valid
+  // result now that the search covers both directions, not a bug.
+  if (daysAway < 0) return `${Math.abs(daysAway)} రోజుల క్రితం (ఈ సంవత్సరంలో)`;
   return `${daysAway} రోజుల్లో`;
 }
 
