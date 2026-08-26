@@ -1,12 +1,5 @@
 "use client";
 
-// MasaShivaratriSection.tsx
-//
-// Masa Shivaratri recurs EVERY month (Krishna Paksha Chaturdashi), so
-// unlike the yearly festivals in FestivalPosterSection, it gets its
-// own dedicated section listing the next 12 occurrences — one per
-// month — instead of a single "next occurrence" row.
-
 import { useState, useMemo } from "react";
 import { calcForDate } from "@/components/PanchangaCard";
 import { MASA_SHIVARATRI } from "@/data/festivals";
@@ -24,27 +17,18 @@ function primaryTithi(tithiStr: string): string {
   return idx === -1 ? tithiStr : tithiStr.slice(0, idx);
 }
 
-// Checks a given date at TWO different times (morning + evening)
-// rather than one fixed point. This matters because tithis vary in
-// duration (~19–26 hours) and can occasionally be short enough that a
-// SINGLE fixed check-time (e.g. noon) never lands within that tithi's
-// span on any calendar day at all — a genuine astronomical phenomenon
-// called a "kshaya tithi." Checking at both times substantially
-// reduces the chance of silently skipping a real occurrence, without
-// needing precise sub-day tithi-boundary math this app doesn't have
-// access to.
+// Check at 4 key points across 24h to avoid missing fast-moving/short tithis
 function tithiMatchesOnDate(baseDate: Date, location: LocationProp, checkFn: (p: any) => boolean): boolean {
-  const morning = new Date(baseDate);
-  morning.setHours(6, 0, 0, 0);
-  const evening = new Date(baseDate);
-  evening.setHours(20, 0, 0, 0);
+  const hours = [6, 12, 18, 23]; // Morning, Noon, Evening, Night
 
-  for (const t of [morning, evening]) {
+  for (const h of hours) {
     try {
-      const p: any = calcForDate(t, location?.lat, location?.lng);
+      const checkTime = new Date(baseDate);
+      checkTime.setHours(h, 0, 0, 0);
+      const p: any = calcForDate(checkTime, location?.lat, location?.lng);
       if (checkFn(p)) return true;
     } catch {
-      // try the other check time
+      // Continue checking next timeframe
     }
   }
   return false;
@@ -59,17 +43,20 @@ function findNext12MonthlyOccurrences(location: LocationProp): MonthlyHit[] {
   let safetyCounter = 0;
 
   const isChaturdashiKrishna = (p: any) => {
+    if (!p) return false;
     const primary = p.tithi ? primaryTithi(p.tithi) : "";
-    return primary.includes("చతుర్దశి") && p.paksha?.includes("కృష్ణ");
+    const paksha = p.paksha || "";
+    return primary.includes("చతుర్దశి") && paksha.includes("కృష్ణ");
   };
 
-  while (results.length < 12 && safetyCounter < 500) {
+  while (results.length < 12 && safetyCounter < 450) {
     const d = new Date(today);
     d.setDate(d.getDate() + dayOffset);
 
     if (tithiMatchesOnDate(d, location, isChaturdashiKrishna)) {
       results.push({ date: d, daysAway: dayOffset });
-      dayOffset += 2; // skip past this occurrence before resuming
+      // Skip at least 25 days so it moves directly into the next lunar cycle
+      dayOffset += 25;
     } else {
       dayOffset += 1;
     }
@@ -79,7 +66,7 @@ function findNext12MonthlyOccurrences(location: LocationProp): MonthlyHit[] {
 }
 
 function dateLabel(d: Date) {
-  return d.toLocaleDateString("te-IN", { day: "numeric", month: "long", weekday: "short" });
+  return d.toLocaleDateString("te-IN", { day: "numeric", month: "long", weekday: "short", year: "numeric" });
 }
 
 function whenLabel(daysAway: number) {
@@ -116,7 +103,7 @@ export default function MasaShivaratriSection({ location }: { location?: Locatio
       downloadFestivalPoster(buildPosterInfo(occurrences[i]), `masashivaratri-${i + 1}-poster`);
       await new Promise((resolve) => setTimeout(resolve, 600));
     }
-    setDownloadingAll(false);
+      setDownloadingAll(false);
   };
 
   return (
