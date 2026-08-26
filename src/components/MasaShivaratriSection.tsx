@@ -99,7 +99,6 @@ export default function MasaShivaratriSection({ location }: { location?: Locatio
     dateLabel: dateLabel(hit.date),
     masaLabel: `ప్రతి నెలా · కృష్ణ పక్షం చతుర్దశి`,
     description: MASA_SHIVARATRI.description,
-    icon: MASA_SHIVARATRI.icon,
   });
 
   const handleDownload = (hit: MonthlyHit, idx: number) => {

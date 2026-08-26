@@ -1,28 +1,17 @@
 "use client";
 
-// FestivalPosterSection.tsx (final)
+// FestivalPosterSection.tsx
 //
 // Two fixes in this pass:
 //
 // 1. Masa Shivaratri showing a specific month instead of "ప్రతి నెలా"
-//    (every month): the display logic was already correct on paper
-//    (hit.masa ?? "ప్రతి నెలా" in both spots) — but to remove ALL doubt,
-//    the "every month" check now cross-references the ORIGINAL festival
+//    (every month): the display logic cross-references the ORIGINAL festival
 //    definition in festivals.ts directly by key, rather than trusting
-//    a value that passed through the scan/spread. If this was showing
-//    wrong before, it was from a stale build; this version can't have
-//    that ambiguity.
+//    a value that passed through the scan/spread.
 //
 // 2. Removed EVERY emoji from interactive buttons (⬇, ⏳ etc.) — likely
-//    cause of the "1 పోస్టర్" artifact in the screenshot: globals.css
-//    forces one specific Telugu font on every element with !important,
-//    and some emoji glyphs aren't in that font, so the browser
-//    substitutes something unpredictable. Headers/titles keep their
-//    emoji (decorative, lower risk); anything a person has to read
-//    correctly to use the button is now plain text only.
-//
-// Also simplified the row layout — flatter, less nested styling, per
-// "simple way" feedback.
+//    cause of font rendering artifacts: globals.css forces one specific 
+//    Telugu font on every element with !important.
 
 import { useState, useMemo } from "react";
 import { calcForDate } from "@/components/PanchangaCard";
@@ -105,7 +94,6 @@ export default function FestivalPosterSection({ location }: { location?: Locatio
       dateLabel: dateLabel(hit.date),
       masaLabel: `${hit.masa} మాసం · ${pakshaLabel}${hit.tithi}`,
       description: hit.description,
-      icon: hit.icon,
     };
   };
 
@@ -127,15 +115,12 @@ export default function FestivalPosterSection({ location }: { location?: Locatio
     setDownloadingAll(false);
   };
 
-  // Combined single poster listing every festival in the CURRENT
-  // calendar year — different from "download all," which downloads
-  // one poster PER festival regardless of year.
   const handleDownloadYearCalendar = () => {
     setDownloadingYear(true);
     try {
       downloadYearCalendarPoster(
         currentYear,
-        thisYearHits.map((h) => ({ icon: h.icon, name: h.name, dateLabel: shortDateLabel(h.date) }))
+        thisYearHits.map((h) => ({ name: h.name, dateLabel: shortDateLabel(h.date) }))
       );
     } finally {
       setTimeout(() => setDownloadingYear(false), 400);
@@ -207,9 +192,6 @@ export default function FestivalPosterSection({ location }: { location?: Locatio
           {downloadingAll ? "డౌన్‌లోడ్ అవుతున్నాయి..." : "అన్ని పోస్టర్లు విడివిడిగా డౌన్‌లోడ్ చేయండి"}
         </button>
 
-        {/* Combined single poster — every festival of the CURRENT
-            calendar year in one image, distinct from "download all"
-            above (one poster per festival, any year). */}
         <button
           type="button"
           onClick={handleDownloadYearCalendar}
@@ -239,7 +221,6 @@ export default function FestivalPosterSection({ location }: { location?: Locatio
             style={{ padding: ".7rem .9rem", background: "var(--bg-subtle)", borderLeft: "3px solid var(--nav-active-bg)" }}
           >
             <div className="min-w-0 flex items-start gap-2">
-              <span style={{ fontSize: "1.3rem", lineHeight: 1.3 }}>{hit.icon ?? "🕉️"}</span>
               <div>
                 <div style={{ color: "var(--text-main)", fontWeight: 700, fontSize: ".92rem" }}>{hit.name}</div>
                 <div style={{ color: "var(--text-muted)", fontSize: ".76rem", marginTop: 1 }}>

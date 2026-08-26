@@ -96,13 +96,10 @@ export function drawFestivalPoster(canvas: HTMLCanvasElement, info: PosterInfo) 
   ctx.lineWidth = 6;
   ctx.strokeRect(30, 30, POSTER_WIDTH - 60, POSTER_HEIGHT - 60);
 
-  // Om symbol
+  // Om symbol / Festival Icon
   ctx.textAlign = "center";
   ctx.fillStyle = COLOR_GOLD;
   ctx.font = "120px sans-serif";
-  // Festival's own icon instead of a generic Om — matches "festival
-  // icons depend on the day" request, and reads as a proper greeting-
-  // card visual instead of one repeated symbol on every poster.
   ctx.fillText(info.icon || "🕉", POSTER_WIDTH / 2, 220);
 
   // App name
@@ -118,9 +115,7 @@ export function drawFestivalPoster(canvas: HTMLCanvasElement, info: PosterInfo) 
   ctx.lineTo(POSTER_WIDTH - 200, 340);
   ctx.stroke();
 
-  // Greeting headline — "శుభ [Festival] శుభాకాంక్షలు!" — the standard
-  // social-media festival-greeting phrasing, so this reads like a card
-  // someone would actually forward on WhatsApp, not a data notice.
+  // Greeting headline
   ctx.fillStyle = COLOR_WHITE;
   ctx.font = "bold 58px sans-serif";
   let y = 440;
@@ -141,7 +136,7 @@ export function drawFestivalPoster(canvas: HTMLCanvasElement, info: PosterInfo) 
   ctx.fillStyle = "#241a04";
   ctx.fillText(info.masaLabel, POSTER_WIDTH / 2, pillY + 42);
 
-  // Date — large and clear
+  // Date
   ctx.fillStyle = COLOR_CREAM;
   ctx.font = "bold 46px sans-serif";
   ctx.fillText(info.dateLabel, POSTER_WIDTH / 2, pillY + 150);
@@ -157,8 +152,7 @@ export function drawFestivalPoster(canvas: HTMLCanvasElement, info: PosterInfo) 
   ctx.fillText("vajasaneyasandhya.vercel.app", POSTER_WIDTH / 2, POSTER_HEIGHT - 60);
 }
 
-/** Draws to an off-screen canvas and triggers a standard file download —
-    works identically on desktop and mobile browsers, no extra libraries. */
+/** Draws to an off-screen canvas and triggers a standard file download */
 export function downloadFestivalPoster(info: PosterInfo, filename: string) {
   const canvas = document.createElement("canvas");
   drawFestivalPoster(canvas, info);
@@ -177,13 +171,11 @@ export function downloadFestivalPoster(info: PosterInfo, filename: string) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// FULL-YEAR CALENDAR — one combined poster listing every festival
-// that falls within the current calendar year, instead of one poster
-// per festival. Same plain-Canvas approach, so it works everywhere.
+// FULL-YEAR CALENDAR
 // ─────────────────────────────────────────────────────────────
 
 export interface YearCalendarEntry {
-  icon: string;
+  icon?: string;
   name: string;
   dateLabel: string; // short form, e.g. "14 సెప్టెంబర్"
 }
@@ -191,8 +183,6 @@ export interface YearCalendarEntry {
 const YEAR_POSTER_WIDTH = 1080;
 
 function yearPosterHeight(entryCount: number): number {
-  // Grows with the list so nothing gets cut off, regardless of how
-  // many festivals land in the current year.
   return 420 + entryCount * 90 + 100;
 }
 
@@ -239,7 +229,8 @@ export function drawYearCalendarPoster(canvas: HTMLCanvasElement, year: number, 
   for (const entry of entries) {
     ctx.font = "42px sans-serif";
     ctx.fillStyle = COLOR_GOLD;
-    ctx.fillText(entry.icon, 90, rowY);
+    // Fallback added here to ensure TypeScript accepts entry.icon as a valid string:
+    ctx.fillText(entry.icon || "🕉", 90, rowY);
 
     ctx.font = "bold 32px sans-serif";
     ctx.fillStyle = COLOR_WHITE;
