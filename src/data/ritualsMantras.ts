@@ -1295,7 +1295,7 @@ Suryopasthanam: {
       }
     ]
   }
-},
+,
 
 GayatriSmrutyAchama: {
   title: "స్మృత్యాచమనం",
