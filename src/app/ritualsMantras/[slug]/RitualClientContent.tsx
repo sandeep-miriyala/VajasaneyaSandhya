@@ -233,7 +233,7 @@ const GLOBAL_TEST_IMAGE = "/icons/logo.jpg";
               <div key={i} className="border rounded-lg p-5">
                 <div className="flex flex-col gap-2 mb-2">
 
-  {inst.audioUrl && (
+  {inst.audioUrl ? (
     <Typography
       variant="body2"
       sx={{
@@ -242,6 +242,23 @@ const GLOBAL_TEST_IMAGE = "/icons/logo.jpg";
       }}
     >
      శుద్ధ ఉచ్చారణ కోసం ఆడియో వినండి.
+    </Typography>
+  ) : (
+    // TESTING PHASE PLACEHOLDER — audioUrl isn't populated for most
+    // mantras yet (Gayatri and others planned for later). Kept in
+    // plain English on purpose, per request — this reads as a
+    // temporary build-status note, not permanent user-facing content,
+    // so it's intentionally NOT styled/translated like the real
+    // Telugu UI text above.
+    <Typography
+      variant="body2"
+      sx={{
+        color: 'text.disabled',
+        fontStyle: 'italic',
+        fontSize: '0.8rem',
+      }}
+    >
+      Audio coming soon
     </Typography>
   )}
 

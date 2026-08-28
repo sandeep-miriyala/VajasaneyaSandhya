@@ -30,7 +30,7 @@ const MantraRenderer: React.FC<Props> = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const mantraRef = useRef<HTMLDivElement>(null);
   const GLOBAL_TEST_VIDEO = "/video/1.mp4";
-const GLOBAL_TEST_AUDIO = "/audio/om-bhurbhuvah-svah-eka.mp3";
+   const GLOBAL_TEST_AUDIO = "/audio/om-bhurbhuvah-svah-eka.mp3";
 
 const audioList: string[] = useMemo(() => {
   if (Array.isArray(audioUrl)) return audioUrl;
