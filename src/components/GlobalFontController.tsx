@@ -7,11 +7,15 @@ import Typography from "@mui/material/Typography";
 import Chip from "@mui/material/Chip";
 import Skeleton from "@mui/material/Skeleton";
 import Collapse from "@mui/material/Collapse";
+import LinearProgress from "@mui/material/LinearProgress";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 import TextFieldsRoundedIcon from "@mui/icons-material/TextFieldsRounded";
 import SelfImprovementRoundedIcon from "@mui/icons-material/SelfImprovementRounded";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import CelebrationRoundedIcon from "@mui/icons-material/CelebrationRounded";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 
 import FontControlsTelugu, {
   DEFAULT_FONT,
@@ -20,12 +24,41 @@ import FontControlsTelugu, {
   TELUGU_FONTS,
 } from "@/components/FontSelection";
 
+interface DailyProgress {
+  chapterSlokaPosition: number;
+  chapterTotalSlokas: number;
+  chapterRemaining: number;
+  isChapterLastDay: boolean;
+  nextChapterNumber: number | null;
+  nextChapterName: string | null;
+  nextChapterStartDate: string;
+
+  daysCompletedInCycle: number;
+  totalDaysInCycle: number;
+  daysRemainingInCycle: number;
+  isCycleLastDay: boolean;
+  cycleRestartDate: string;
+}
+
 interface DailyGeetaSummary {
+  date?: string;
   chapterNumber: number;
   sloka: { number: number; text: string; bhavam: string };
+  progress?: DailyProgress;
 }
 
 const TEAL = "#0F4C43";
+const GOLD = "#C59B27";
+
+function formatTeluguDate(iso?: string): string {
+  if (!iso) return "";
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("te-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
 
 export default function GlobalFontController() {
   const [fontFamily, setFontFamily] = useState<string>(DEFAULT_FONT);
@@ -59,7 +92,12 @@ export default function GlobalFontController() {
       .then((json) => {
         if (cancelled) return;
         if (!json.success) throw new Error(json.error || "failed");
-        setDaily({ chapterNumber: json.chapterNumber, sloka: json.sloka });
+        setDaily({
+          date: json.date,
+          chapterNumber: json.chapterNumber,
+          sloka: json.sloka,
+          progress: json.progress,
+        });
         setHasLoadedOnce(true); // Only mark true on success
       })
       .catch(() => {
@@ -94,7 +132,7 @@ export default function GlobalFontController() {
 
   useEffect(() => {
     applyFontSettings(fontFamily, fontSize);
-  }, []);
+  }, [applyFontSettings, fontFamily, fontSize]);
 
   useEffect(() => {
     if (debounceRef.current) window.clearTimeout(debounceRef.current);
@@ -115,6 +153,19 @@ export default function GlobalFontController() {
       localStorage.setItem("mantraFontSize", String(size));
     }
   };
+
+  // Progress Percentages
+  const chapterPct = daily?.progress
+    ? Math.round(
+        (daily.progress.chapterSlokaPosition / daily.progress.chapterTotalSlokas) * 100
+      )
+    : 0;
+
+  const cyclePct = daily?.progress
+    ? Math.round(
+        (daily.progress.daysCompletedInCycle / daily.progress.totalDaysInCycle) * 100
+      )
+    : 0;
 
   return (
     <Box sx={{ maxWidth: 900, mx: "auto", px: 2, pt: 1, pb: 1.5 }}>
@@ -253,6 +304,7 @@ export default function GlobalFontController() {
                       borderRadius: "12px",
                       px: 2,
                       py: 1.75,
+                      mb: 2,
                     }}
                   >
                     <Typography
@@ -276,6 +328,121 @@ export default function GlobalFontController() {
                       </>
                     )}
                   </Box>
+
+                  {/* ── Progress Indicators ── */}
+                  {daily.progress && (
+                    <Box sx={{ textAlign: "left" }}>
+                      {/* Chapter Progress */}
+                      <Box
+                        sx={{
+                          border: "1px solid",
+                          borderColor: "divider",
+                          borderRadius: "12px",
+                          p: 2,
+                          mb: 1.5,
+                          bgcolor: "background.paper",
+                        }}
+                      >
+                        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", mb: 0.75 }}>
+                          <Typography variant="body2" sx={{ fontWeight: 700, color: TEAL }}>
+                            అధ్యాయము {daily.chapterNumber} పురోగతి
+                          </Typography>
+                          <Typography variant="caption" sx={{ fontWeight: 600, color: GOLD }}>
+                            {daily.progress.chapterSlokaPosition} / {daily.progress.chapterTotalSlokas} శ్లోకాలు
+                          </Typography>
+                        </Box>
+
+                        <LinearProgress
+                          variant="determinate"
+                          value={chapterPct}
+                          sx={{
+                            height: 6,
+                            borderRadius: 3,
+                            mb: 1,
+                            bgcolor: `${GOLD}22`,
+                            "& .MuiLinearProgress-bar": { bgcolor: TEAL, borderRadius: 3 },
+                          }}
+                        />
+
+                        {daily.progress.isChapterLastDay ? (
+                          <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.75 }}>
+                            <CheckCircleRoundedIcon sx={{ color: TEAL, fontSize: 18, mt: 0.1 }} />
+                            <Typography variant="caption" sx={{ color: "text.primary" }}>
+                              ఈ రోజుతో <strong>అధ్యాయము {daily.chapterNumber}</strong> పూర్తవుతుంది! రేపు (
+                              <strong>{formatTeluguDate(daily.progress.nextChapterStartDate)}</strong>) నుండి{" "}
+                              <strong>
+                                అధ్యాయము {daily.progress.nextChapterNumber}
+                                {daily.progress.nextChapterName ? ` — ${daily.progress.nextChapterName}` : ""}
+                              </strong>{" "}
+                              ప్రారంభం అవుతుంది.
+                            </Typography>
+                          </Box>
+                        ) : (
+                          <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                            ఈ అధ్యాయంలో ఇంకా <strong>{daily.progress.chapterRemaining}</strong> శ్లోకాలు మిగిలి ఉన్నాయి.
+                            తదుపరి అధ్యాయము{" "}
+                            <strong>{formatTeluguDate(daily.progress.nextChapterStartDate)}</strong> నాడు ప్రారంభం అవుతుంది.
+                          </Typography>
+                        )}
+                      </Box>
+
+                      {/* Overall Progress */}
+                      <Box
+                        sx={{
+                          border: "1px solid",
+                          borderColor: "divider",
+                          borderRadius: "12px",
+                          p: 2,
+                          bgcolor: daily.progress.isCycleLastDay ? `${GOLD}10` : "background.paper",
+                        }}
+                      >
+                        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", mb: 0.75 }}>
+                          <Typography variant="body2" sx={{ fontWeight: 700, color: TEAL }}>
+                            గీత మొత్తం పురోగతి
+                          </Typography>
+                          <Typography variant="caption" sx={{ fontWeight: 600, color: GOLD }}>
+                            {daily.progress.daysCompletedInCycle} / {daily.progress.totalDaysInCycle} శ్లోకాలు
+                          </Typography>
+                        </Box>
+
+                        <LinearProgress
+                          variant="determinate"
+                          value={cyclePct}
+                          sx={{
+                            height: 6,
+                            borderRadius: 3,
+                            mb: 1,
+                            bgcolor: `${GOLD}22`,
+                            "& .MuiLinearProgress-bar": { bgcolor: GOLD, borderRadius: 3 },
+                          }}
+                        />
+
+                        {daily.progress.isCycleLastDay ? (
+                          <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.75 }}>
+                            <CelebrationRoundedIcon sx={{ color: GOLD, fontSize: 20, mt: 0.1 }} />
+                            <Box>
+                              <Typography variant="body2" sx={{ fontWeight: 700, color: TEAL, mb: 0.25 }}>
+                                అభినందనలు! శ్రీమద్భగవద్గీత మొత్తం {daily.progress.totalDaysInCycle} శ్లోకాలు ఈరోజుతో పూర్తయ్యాయి.
+                              </Typography>
+                              <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                                రేపు (<strong>{formatTeluguDate(daily.progress.cycleRestartDate)}</strong>) నుండి మళ్ళీ{" "}
+                                <strong>అధ్యాయము 1, శ్లోకం 1</strong> నుండి కొత్తగా ప్రారంభం అవుతుంది.
+                              </Typography>
+                            </Box>
+                          </Box>
+                        ) : (
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                            <ArrowForwardRoundedIcon sx={{ color: GOLD, fontSize: 16 }} />
+                            <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                              ఇంకా <strong>{daily.progress.daysRemainingInCycle}</strong> శ్లోకాలు మిగిలి ఉన్నాయి —
+                              ప్రతిరోజు ఒక్కటి చొప్పున చదివితే{" "}
+                              <strong>{formatTeluguDate(daily.progress.cycleRestartDate)}</strong> వరకు కొనసాగుతుంది.
+                            </Typography>
+                          </Box>
+                        )}
+                      </Box>
+                    </Box>
+                  )}
                 </Box>
               </Collapse>
             </Box>
