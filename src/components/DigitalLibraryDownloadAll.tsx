@@ -4,62 +4,21 @@
 import { useState, useCallback } from 'react';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { 
-  getCachedBooks, 
-  setCachedBooks, 
-  getCachedVideos, 
-  setCachedVideos, 
-  getCachedWallpapers, 
-  setCachedWallpapers, 
-  type VideoItem 
-} from './libraryCache';
 
-interface AudioItem {
-  file: string;
-  title?: string;
+interface LibraryResponse {
+  books: string[];
+  audio: string[];
+  wallpapers: string[];
+  videos: string[];
+  posters: string[];
 }
 
 interface QueueItem {
-  category: 'పుస్తకాలు' | 'వాల్‌పేపర్లు' | 'వీడియోలు' | 'ఆడియోలు';
-  folderName: 'Books' | 'Wallpapers' | 'Videos' | 'Audio';
+  category: 'పుస్తకాలు' | 'వాల్‌పేపర్లు' | 'వీడియోలు' | 'ఆడియోలు' | 'క్యాలెండర్';
+  folderName: 'Books' | 'Wallpapers' | 'Videos' | 'Audio' | 'Calendar';
   categoryIcon: string;
   url: string;
   filename: string;
-}
-
-async function loadBooks(): Promise<string[]> {
-  const cached = await getCachedBooks();
-  if (cached) return cached;
-  const res = await fetch('/api/books');
-  const data = await res.json();
-  await setCachedBooks(data);
-  return data;
-}
-
-async function loadVideos(): Promise<VideoItem[]> {
-  const cached = await getCachedVideos();
-  if (cached) return cached;
-  const res = await fetch('/api/videos');
-  const data: VideoItem[] = await res.json();
-  await setCachedVideos(data);
-  return data;
-}
-
-async function loadWallpapers(): Promise<string[]> {
-  const cached = await getCachedWallpapers();
-  if (cached) return cached;
-  const res = await fetch('/api/wallpapers');
-  const data = await res.json();
-  const list = Array.isArray(data) ? data : [];
-  await setCachedWallpapers(list);
-  return list;
-}
-
-async function loadAudios(): Promise<AudioItem[]> {
-  // Update with your audio caching or endpoint if available
-  const res = await fetch('/api/audios'); 
-  const data = await res.json();
-  return data;
 }
 
 export default function DigitalLibraryDownloadAll() {
@@ -71,44 +30,50 @@ export default function DigitalLibraryDownloadAll() {
   const handleDownloadAllZip = useCallback(async () => {
     setDownloading(true);
     setProgress(0);
-    setCurrentLabel('జాబితా తయారు చేస్తోంది...');
+    setCurrentLabel('జాబితా సేకరిస్తోంది...');
 
     try {
-      const [books, videos, wallpapers, audios] = await Promise.all([
-        loadBooks(),
-        loadVideos(),
-        loadWallpapers(),
-        loadAudios(),
-      ]);
+      // Single API fetch for all library assets
+      const res = await fetch('/api/library');
+      if (!res.ok) throw new Error(`API error: ${res.status}`);
+
+      const data: LibraryResponse = await res.json();
 
       const queue: QueueItem[] = [
-        ...books.map((name) => ({
+        ...data.books.map((file) => ({
           category: 'పుస్తకాలు' as const,
           folderName: 'Books' as const,
           categoryIcon: '📘',
-          url: encodeURI(`/books/${name}`),
-          filename: name,
+          url: encodeURI(`/books/${file}`),
+          filename: file,
         })),
-        ...wallpapers.map((url, i) => ({
+        ...data.wallpapers.map((file, i) => ({
           category: 'వాల్‌పేపర్లు' as const,
           folderName: 'Wallpapers' as const,
           categoryIcon: '🖼️',
-          url,
-          filename: url.split('/').pop() || `wallpaper-${i + 1}.jpg`,
+          url: encodeURI(`/wallpapers/${file}`),
+          filename: file || `wallpaper-${i + 1}.jpg`,
         })),
-        ...videos.map((v) => ({
+        ...data.videos.map((file) => ({
           category: 'వీడియోలు' as const,
           folderName: 'Videos' as const,
           categoryIcon: '🎥',
-          url: `/video/${v.file}`,
-          filename: v.file,
+          url: encodeURI(`/video/${file}`),
+          filename: file,
         })),
-        ...audios.map((a) => ({
+        ...data.audio.map((file) => ({
           category: 'ఆడియోలు' as const,
           folderName: 'Audio' as const,
           categoryIcon: '🎧',
-          url: `/audio/${a.file}`,
-          filename: a.file,
+          url: encodeURI(`/audio/${file}`),
+          filename: file,
+        })),
+        ...data.posters.map((file, i) => ({
+          category: 'క్యాలెండర్' as const,
+          folderName: 'Calendar' as const,
+          categoryIcon: '📅',
+          url: encodeURI(`/posters/${file}`),
+          filename: file || `poster-${i + 1}.png`,
         })),
       ];
 
@@ -122,13 +87,17 @@ export default function DigitalLibraryDownloadAll() {
         setCurrentLabel(`${item.categoryIcon} ${item.category}: ${item.filename}`);
 
         try {
-          const res = await fetch(item.url);
-          if (res.ok) {
-            const blob = await res.blob();
+          const fileRes = await fetch(item.url);
+          const contentType = fileRes.headers.get('content-type');
+
+          if (fileRes.ok && (!contentType || !contentType.includes('text/html'))) {
+            const blob = await fileRes.blob();
             rootFolder?.folder(item.folderName)?.file(item.filename, blob);
+          } else {
+            console.warn(`Skipping missing/invalid asset: ${item.url}`);
           }
         } catch (err) {
-          console.error(`Failed to fetch file: ${item.filename}`, err);
+          console.error(`Failed to download ${item.filename}`, err);
         }
 
         setProgress(i + 1);
@@ -166,7 +135,7 @@ export default function DigitalLibraryDownloadAll() {
         📚 మొత్తం డిజిటల్ లైబ్రరీ డౌన్‌లోడ్ (ZIP)
       </h2>
       <p style={{ color: 'var(--text-muted, #666)', fontSize: '.8rem', margin: '0 0 1rem' }}>
-        పుస్తకాలు, వాల్‌పేపర్లు, వీడియోలు, ఆడియోలు — అన్నీ ఒకే ZIP ఫైల్‌గా
+        పుస్తకాలు, వాల్‌పేపర్లు, వీడియోలు, ఆడియోలు, క్యాలెండర్లు — అన్నీ ఒకే ZIP ఫైల్‌గా
       </p>
 
       <button
