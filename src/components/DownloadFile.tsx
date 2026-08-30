@@ -1,6 +1,14 @@
 'use client';
 
+// DownloadFile.tsx (books)
+//
+// Added IndexedDB caching (bookCache.ts) -- this component previously
+// had NO caching at all, hitting /api/books on every single visit.
+// Same pattern as wallpapers/videos, same 2-day TTL, for one
+// consistent strategy across the whole digital library.
+
 import React, { useEffect, useState } from 'react';
+import { getCachedBooks, setCachedBooks } from './libraryCache';
 
 type FileItem = {
   name: string;
@@ -9,15 +17,39 @@ type FileItem = {
 export default function DownloadFile() {
   const [books, setBooks] = useState<FileItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fromCache, setFromCache] = useState(false);
 
   useEffect(() => {
-    fetch('/api/books')
-      .then(res => res.json())
-      .then(data => {
-        setBooks(data.map((name: string) => ({ name })));
+    let cancelled = false;
+
+    async function load() {
+      const cached = await getCachedBooks();
+      if (cached && !cancelled) {
+        setBooks(cached.map((name: string) => ({ name })));
+        setFromCache(true);
         setLoading(false);
-      })
-      .catch(() => setLoading(false));
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/books');
+        const data = await res.json();
+        if (!cancelled) {
+          setBooks(data.map((name: string) => ({ name })));
+          setFromCache(false);
+        }
+        await setCachedBooks(data);
+      } catch {
+        // keep existing behavior -- fail silently, just stop loading
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -25,6 +57,10 @@ export default function DownloadFile() {
       <h2 className="text-2xl font-bold text-center text-indigo-700 mb-4">
         📘 గ్రంథాల డౌన్లోడ్లు
       </h2>
+
+      <p style={{ textAlign: 'center', fontSize: '.72rem', color: '#888', margin: '0 0 1rem' }}>
+        {fromCache ? 'స్థానిక కాష్ నుండి లోడ్ అయ్యింది' : 'సర్వర్ నుండి తాజాగా లోడ్ అయ్యింది'}
+      </p>
 
       {loading ? (
         <p className="text-center text-gray-600">లోడ్ అవుతోంది…</p>

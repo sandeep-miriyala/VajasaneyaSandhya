@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  FiHome, FiCalendar, FiBookOpen, FiMusic, FiVideo, FiImage, FiGrid, FiChevronLeft,
+  FiHome, FiBookOpen, FiMusic, FiVideo, FiImage, FiGrid, FiChevronLeft,
 } from 'react-icons/fi';
 import { FaUserTie } from 'react-icons/fa';
 
@@ -28,14 +28,15 @@ import StartSandhyavandanamButton from './StartSandhyavandanamButton';
 import WallpapersSection from './WallpapersSection';
 import ImportantPersonsTab from './ImportantPersonsTab';
 import type { AgentResult } from '@/lib/agents/usePanchangaAgent';
+import DigitalLibraryDownloadAll from '@/components/DigitalLibraryDownloadAll';
 
 /* ================= TYPES ================= */
 
 type TabName = 'home' | 'library' | 'people';
-type CalendarView = 'today' | 'traditional';
 type LibraryItem = 'audio' | 'videos' | 'books' | 'wallpapers' | 'posters';
 type PeopleView = 'yagnavalkya' | 'important';
 type LocationProp = { lat: number; lng: number; city?: string } | null;
+
 type Props = {
   agent: AgentResult;
   location?: LocationProp;
@@ -46,7 +47,7 @@ export const MOBILE_TAB_BAR_HEIGHT = 64;
 const TEAL_800 = 'var(--nav-bg)';
 const TEAL_900 = 'var(--link-hover)';
 
-/* ================= TABS CONFIG ================= */
+/* ================= CONFIG ================= */
 
 const TABS: { key: TabName; label: string; icon: React.ReactNode }[] = [
   { key: 'home', label: 'ఆరంభం', icon: <FiHome /> },
@@ -67,8 +68,6 @@ const PEOPLE_VIEWS: { key: PeopleView; label: string }[] = [
   { key: 'important', label: 'ఇతర మహానుభావులు' },
 ];
 
-/* ================= DATA ================= */
-
 const TELUGU_MONTHS = [
   'చైత్రం','వైశాఖం','జ్యేష్ఠం','ఆషాఢం','శ్రావణం','భాద్రపదం',
   'ఆశ్వయుజం','కార్తీకం','మార్గశిరం','పౌష్యం','మాఘం','ఫాల్గుణం',
@@ -79,14 +78,13 @@ const CALENDAR_IMAGES = Array.from({ length: 12 }).map((_, i) => ({
   label: `${TELUGU_MONTHS[i]} (నెల ${i + 1})`,
 }));
 
-const SLIDE_DURATIONS = [3000, 4000, 6000, 8000]; // ms options for autoplay speed
+const SLIDE_DURATIONS = [3000, 4000, 6000, 8000];
 const SLIDE_DURATION_LABELS = ['1x', '0.75x', '0.5x', '0.35x'];
 
 /* ================= COMPONENT ================= */
 
-const TabsSection: React.FC<Props> = ({ agent, location }) => {
+const TabsSection: React.FC<Props> = ({ agent }) => {
   const [activeTab, setActiveTab] = useState<TabName>('home');
-  const [calendarView, setCalendarView] = useState<CalendarView>('today');
   const [libraryItem, setLibraryItem] = useState<LibraryItem | null>(null);
   const [peopleView, setPeopleView] = useState<PeopleView>('yagnavalkya');
   const [isMounted, setIsMounted] = useState(false);
@@ -97,7 +95,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isZipping, setIsZipping] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [speedIndex, setSpeedIndex] = useState(1); // default 4000ms
+  const [speedIndex, setSpeedIndex] = useState(1);
   const [showSpeedMenu, setShowSpeedMenu] = useState(false);
   const [progress, setProgress] = useState(0);
 
@@ -134,7 +132,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
     return () => clearTimeout(id);
   }, [showSlideshow, isPlaying, currentSlide, speedIndex, nextSlide]);
 
-  // Smooth progress bar (independent animation loop)
+  // Smooth progress bar animation
   useEffect(() => {
     if (!showSlideshow || !isPlaying) {
       if (progressRafRef.current) cancelAnimationFrame(progressRafRef.current);
@@ -158,41 +156,6 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
     };
   }, [showSlideshow, isPlaying, currentSlide, speedIndex]);
 
-  // Keyboard controls
-  useEffect(() => {
-    if (!showSlideshow) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowSlideshow(false);
-      if (e.key === 'ArrowRight') nextSlide();
-      if (e.key === 'ArrowLeft') prevSlide();
-      if (e.key === ' ') { e.preventDefault(); setIsPlaying((p) => !p); }
-      if (e.key === 'f' || e.key === 'F') toggleFullscreen();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showSlideshow, nextSlide, prevSlide]);
-
-  // Keep active thumbnail scrolled into view
-  useEffect(() => {
-    thumbRefs.current[currentSlide]?.scrollIntoView({
-      behavior: 'smooth',
-      inline: 'center',
-      block: 'nearest',
-    });
-  }, [currentSlide]);
-
-  // Preload neighboring images for snappier transitions
-  useEffect(() => {
-    if (!showSlideshow) return;
-    const preload = (idx: number) => {
-      const img = new Image();
-      img.src = CALENDAR_IMAGES[(idx + CALENDAR_IMAGES.length) % CALENDAR_IMAGES.length].src;
-    };
-    preload(currentSlide + 1);
-    preload(currentSlide - 1);
-  }, [showSlideshow, currentSlide]);
-
   const toggleFullscreen = () => {
     if (!modalRef.current) return;
     if (!document.fullscreenElement) {
@@ -207,6 +170,38 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
     document.addEventListener('fullscreenchange', onFsChange);
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
+
+  // Keyboard controls
+  useEffect(() => {
+    if (!showSlideshow) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowSlideshow(false);
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key === ' ') { e.preventDefault(); setIsPlaying((p) => !p); }
+      if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showSlideshow, nextSlide, prevSlide]);
+
+  useEffect(() => {
+    thumbRefs.current[currentSlide]?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
+  }, [currentSlide]);
+
+  useEffect(() => {
+    if (!showSlideshow) return;
+    const preload = (idx: number) => {
+      const img = new Image();
+      img.src = CALENDAR_IMAGES[(idx + CALENDAR_IMAGES.length) % CALENDAR_IMAGES.length].src;
+    };
+    preload(currentSlide + 1);
+    preload(currentSlide - 1);
+  }, [showSlideshow, currentSlide]);
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
@@ -227,22 +222,24 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
     setShowSlideshow(true);
   };
 
-  if (!isMounted) return null;
-
-  const downloadAllAsZip = async () => {
+  const downloadAllPostersAsZip = async () => {
     setIsZipping(true);
     try {
       const zip = new JSZip();
-      const folder = zip.folder('Yajnavalkya-Calendar');
+      const folder = zip.folder('Yajnavalkya-Calendar-Posters');
       for (const img of CALENDAR_IMAGES) {
         const res = await fetch(img.src);
         folder?.file(img.src.split('/').pop()!, await res.blob());
       }
-      saveAs(await zip.generateAsync({ type: 'blob' }), 'Yajnavalkya-Calendar.zip');
+      saveAs(await zip.generateAsync({ type: 'blob' }), 'Yajnavalkya-Calendar-Posters.zip');
+    } catch (error) {
+      console.error('Failed to create zip archive', error);
     } finally {
       setIsZipping(false);
     }
   };
+
+  if (!isMounted) return null;
 
   const activeLibraryItem = LIBRARY_ITEMS.find((i) => i.key === libraryItem);
 
@@ -252,7 +249,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
       style={{ ['--tabbar-h' as string]: `${MOBILE_TAB_BAR_HEIGHT}px` }}
     >
       {/* DESKTOP TABS */}
-      <div className="hidden sm:flex justify-center border-b mb-8" style={{ borderColor: "var(--border-color)" }}>
+      <div className="hidden sm:flex justify-center border-b mb-8" style={{ borderColor: 'var(--border-color)' }}>
         {TABS.map((tab) => {
           const active = activeTab === tab.key;
           return (
@@ -278,29 +275,40 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
       {activeTab === 'library' && (
         <div className="bg-slate-50 p-4 sm:p-6 rounded-xl shadow">
           {!activeLibraryItem ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
-              {LIBRARY_ITEMS.map((item) => (
-                <button
-                  key={item.key}
-                  onClick={() => setLibraryItem(item.key)}
-                  className="flex flex-col items-center gap-1.5 sm:gap-2 rounded-xl bg-white border border-slate-200 p-3 sm:p-4 text-center transition"
-                  style={{ borderColor: 'var(--border-subtle)' }}
-                >
-                  <span style={{ color: TEAL_800 }}>{item.icon}</span>
-                  <span className="font-bold text-xs sm:text-sm text-slate-800">{item.label}</span>
-                  <span className="text-[11px] sm:text-xs text-slate-500">{item.desc}</span>
-                </button>
-              ))}
+            <div className="space-y-4">
+              {/* Main Digital Library Download Bar */}
+              <div className="mb-4">
+                <DigitalLibraryDownloadAll />
+              </div>
+
+              {/* Grid of Sub-categories */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                {LIBRARY_ITEMS.map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={() => setLibraryItem(item.key)}
+                    className="flex flex-col items-center gap-1.5 sm:gap-2 rounded-xl bg-white border p-3 sm:p-4 text-center transition hover:shadow-md"
+                    style={{ borderColor: 'var(--border-subtle)' }}
+                  >
+                    <span style={{ color: TEAL_800 }}>{item.icon}</span>
+                    <span className="font-bold text-xs sm:text-sm text-slate-800">{item.label}</span>
+                    <span className="text-[11px] sm:text-xs text-slate-500">{item.desc}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             <>
-              <button
-                onClick={() => setLibraryItem(null)}
-                className="mb-3 sm:mb-4 flex items-center gap-1 text-sm font-semibold"
-                style={{ color: TEAL_800 }}
-              >
-                <FiChevronLeft /> గ్రంథాలయం
-              </button>
+              <div className="flex items-center justify-between mb-4 border-b pb-3">
+                <button
+                  onClick={() => setLibraryItem(null)}
+                  className="flex items-center gap-1 text-sm font-semibold hover:opacity-80 transition"
+                  style={{ color: TEAL_800 }}
+                >
+                  <FiChevronLeft /> గ్రంథాలయం
+                </button>
+                <DigitalLibraryDownloadAll />
+              </div>
 
               {libraryItem === 'audio' && <SimpleAudioPlayer />}
               {libraryItem === 'videos' && <VideoGallery />}
@@ -312,17 +320,17 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
                   <div className="flex gap-3 justify-center mb-5">
                     <button
                       onClick={() => openSlideshow(0)}
-                      className="flex items-center gap-2 px-3.5 py-2 text-sm text-white rounded font-medium"
+                      className="flex items-center gap-2 px-3.5 py-2 text-sm text-white rounded font-medium shadow hover:opacity-90 transition"
                       style={{ background: TEAL_800 }}
                     >
                       <PlayArrowIcon fontSize="small" /> Slide Show
                     </button>
                     <button
-                      onClick={downloadAllAsZip}
+                      onClick={downloadAllPostersAsZip}
                       disabled={isZipping}
-                      className="flex items-center gap-2 px-3.5 py-2 text-sm bg-green-600 text-white rounded font-medium disabled:opacity-60"
+                      className="flex items-center gap-2 px-3.5 py-2 text-sm bg-green-600 text-white rounded font-medium shadow hover:bg-green-700 transition disabled:opacity-60"
                     >
-                      <DownloadIcon fontSize="small" /> {isZipping ? 'తయారవుతోంది...' : 'Download All'}
+                      <DownloadIcon fontSize="small" /> {isZipping ? 'తయారవుతోంది...' : 'Download All Posters'}
                     </button>
                   </div>
 
@@ -330,7 +338,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
                     {CALENDAR_IMAGES.map((img, idx) => (
                       <figure
                         key={img.src}
-                        className="bg-white rounded shadow overflow-hidden cursor-pointer group"
+                        className="bg-white rounded shadow overflow-hidden cursor-pointer group hover:shadow-md transition"
                         onClick={() => openSlideshow(idx)}
                       >
                         <div className="overflow-hidden">
@@ -347,6 +355,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
                             download
                             aria-label={`${img.label} డౌన్‌లోడ్`}
                             onClick={(e) => e.stopPropagation()}
+                            className="p-1 text-slate-600 hover:text-slate-900 transition"
                           >
                             <DownloadIcon fontSize="small" />
                           </a>
@@ -366,7 +375,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
         <div>
           <div
             className="flex justify-center gap-1 mb-5 rounded-full p-1 max-w-md mx-auto"
-            style={{ background: "color-mix(in srgb, var(--nav-bg) 7%, transparent)" }}
+            style={{ background: 'color-mix(in srgb, var(--nav-bg) 7%, transparent)' }}
           >
             {PEOPLE_VIEWS.map((v) => {
               const active = peopleView === v.key;
@@ -424,7 +433,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
         document.body
       )}
 
-      {/* ================= WORLD-CLASS SLIDESHOW MODAL ================= */}
+      {/* SLIDESHOW MODAL */}
       {showSlideshow && createPortal(
         <div
           ref={modalRef}
@@ -450,9 +459,8 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
             .thumb-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
           `}</style>
 
-          {/* Top bar: progress + counter + controls */}
+          {/* Top bar */}
           <div className="relative z-10 px-3 sm:px-5 pt-3 sm:pt-4">
-            {/* Segmented progress bar, one segment per slide */}
             <div className="flex gap-1 mb-3">
               {CALENDAR_IMAGES.map((_, idx) => (
                 <div key={idx} className="flex-1 h-[3px] rounded-full bg-white/25 overflow-hidden">
@@ -461,7 +469,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
                     style={{
                       width:
                         idx < currentSlide ? '100%'
-                        : idx === currentSlide ? `${isPlaying ? progress : progress}%`
+                        : idx === currentSlide ? `${progress}%`
                         : '0%',
                       transition: idx === currentSlide ? 'none' : 'width 200ms linear',
                     }}
@@ -476,7 +484,6 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
               </span>
 
               <div className="flex items-center gap-1 sm:gap-2 relative">
-                {/* Speed control */}
                 <div className="relative">
                   <button
                     onClick={() => setShowSpeedMenu((s) => !s)}
@@ -530,7 +537,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
             </div>
           </div>
 
-          {/* Main image area */}
+          {/* Main slide display */}
           <div className="relative flex-1 flex items-center justify-center px-2 overflow-hidden">
             <button
               onClick={prevSlide}
@@ -558,7 +565,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
             </button>
           </div>
 
-          {/* Play/Pause centered control */}
+          {/* Play/Pause control */}
           <div className="flex justify-center pb-2">
             <button
               onClick={() => setIsPlaying((p) => !p)}
@@ -570,7 +577,7 @@ const TabsSection: React.FC<Props> = ({ agent, location }) => {
             </button>
           </div>
 
-          {/* Thumbnail filmstrip */}
+          {/* Filmstrip Thumbnails */}
           <div className="relative z-10 pb-3 sm:pb-4 px-2">
             <div className="flex gap-2 overflow-x-auto thumb-scrollbar pb-1 px-1">
               {CALENDAR_IMAGES.map((img, idx) => (

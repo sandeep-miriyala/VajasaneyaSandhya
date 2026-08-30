@@ -17,7 +17,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import WallpapersClient from './WallpapersClient';
-import { getCachedWallpapers, setCachedWallpapers } from './wallpaperCache';
+import { getCachedWallpapers, setCachedWallpapers } from './libraryCache';
 
 const SLIDESHOW_INTERVAL_MS = 4000;
 

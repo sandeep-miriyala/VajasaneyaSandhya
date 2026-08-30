@@ -62,10 +62,16 @@ const audioFiles: AudioItem[] = [
 ];
 
 const CATEGORY_META: Record<Category, { label: string; accent: string; soft: string; ring: string }> = {
-  morning: { label: 'ఉదయం', accent: '#e8823a', soft: 'bg-orange-50 border-orange-200 text-orange-900', ring: '#e8823a' },
-  noon: { label: 'మధ్యాహ్నం', accent: '#d99a1f', soft: 'bg-amber-50 border-amber-200 text-amber-900', ring: '#d99a1f' },
-  evening: { label: 'సాయంత్రం', accent: '#b6501f', soft: 'bg-orange-100 border-orange-300 text-orange-950', ring: '#b6501f' },
-  common: { label: 'మంత్రాలు', accent: '#4e342e', soft: 'bg-[#f5ede7] border-[#d9c6ba] text-[#4e342e]', ring: '#4e342e' },
+  // FIXED — was three near-identical shades of orange (#e8823a,
+  // #d99a1f, #b6501f) plus a separate brown, all part of the OLD
+  // amber/brown palette this app moved away from. Now four genuinely
+  // distinct hues from the actual design system (gold/indigo/crimson/
+  // green), which also fixes the earlier "these colors all look the
+  // same" readability issue, not just the palette mismatch.
+  morning: { label: 'ఉదయం', accent: 'var(--nav-active-bg)', soft: 'bg-[color-mix(in_srgb,var(--nav-active-bg)_12%,transparent)] border-[var(--nav-active-bg)] text-[var(--text-main)]', ring: 'var(--nav-active-bg)' },
+  noon: { label: 'మధ్యాహ్నం', accent: 'var(--nav-bg)', soft: 'bg-[color-mix(in_srgb,var(--nav-bg)_10%,transparent)] border-[var(--nav-bg)] text-[var(--text-main)]', ring: 'var(--nav-bg)' },
+  evening: { label: 'సాయంత్రం', accent: 'var(--highlight)', soft: 'bg-[color-mix(in_srgb,var(--highlight)_12%,transparent)] border-[var(--highlight)] text-[var(--text-main)]', ring: 'var(--highlight)' },
+  common: { label: 'మంత్రాలు', accent: 'var(--success)', soft: 'bg-[color-mix(in_srgb,var(--success)_12%,transparent)] border-[var(--success)] text-[var(--text-main)]', ring: 'var(--success)' },
 };
 
 const CATEGORY_ORDER: Category[] = ['morning', 'noon', 'evening', 'common'];
@@ -274,32 +280,32 @@ export default function VedhaMantraRadio() {
             role="dialog"
             aria-label="మంత్రాల జాబితా"
             onClick={(e) => e.stopPropagation()}
-            className="absolute bottom-0 left-0 right-0 max-h-[75vh] rounded-t-3xl bg-[#fffaf3] border-t border-amber-200 shadow-2xl flex flex-col"
+            className="absolute bottom-0 left-0 right-0 max-h-[75vh] rounded-t-3xl bg-[var(--card-bg)] border-t border-[var(--border-color)] shadow-2xl flex flex-col"
           >
             {/* Sheet header */}
-            <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-amber-100">
+            <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-[var(--border-subtle)]">
               <div className="flex items-center gap-2">
-                <ListMusic size={20} className="text-[#4e342e]" aria-hidden="true" />
-                <h2 className="text-lg font-bold text-[#4e342e]">మంత్రాలు ఎంచుకోండి</h2>
+                <ListMusic size={20} className="text-[var(--nav-bg)]" aria-hidden="true" />
+                <h2 className="text-lg font-bold text-[var(--nav-bg)]">మంత్రాలు ఎంచుకోండి</h2>
               </div>
               <button
                 onClick={() => setExpanded(false)}
                 aria-label="మూసివేయి"
-                className="h-11 w-11 flex items-center justify-center rounded-full hover:bg-amber-100 text-amber-800"
+                className="h-11 w-11 flex items-center justify-center rounded-full hover:bg-[color-mix(in_srgb,var(--nav-active-bg)_15%,transparent)] text-[var(--nav-bg)]"
               >
                 <X size={22} />
               </button>
             </div>
 
             {/* Utility row */}
-            <div className="flex items-center gap-2 px-5 py-3 border-b border-amber-100 flex-wrap">
+            <div className="flex items-center gap-2 px-5 py-3 border-b border-[var(--border-subtle)] flex-wrap">
               <button
                 onClick={toggleRepeat}
                 aria-pressed={repeatAll}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-sm font-semibold transition ${
                   repeatAll
-                    ? 'bg-[#4e342e] text-amber-100 border-[#4e342e]'
-                    : 'bg-white text-amber-800 border-amber-300'
+                    ? 'bg-[var(--nav-bg)] text-[var(--text-onNav)] border-[var(--nav-bg)]'
+                    : 'bg-white text-[var(--nav-bg)] border-[var(--border-color)]'
                 }`}
               >
                 <Repeat size={16} />
@@ -308,7 +314,7 @@ export default function VedhaMantraRadio() {
               <button
                 onClick={downloadAll}
                 disabled={downloading}
-                className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-white px-3 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-color)] bg-white px-3 py-2 text-sm font-semibold text-[var(--nav-bg)] hover:bg-[var(--bg-subtle)] disabled:opacity-50"
               >
                 {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                 అన్నీ డౌన్‌లోడ్
@@ -319,13 +325,13 @@ export default function VedhaMantraRadio() {
             <div className="overflow-y-auto px-3 pb-6 pt-2">
               {CATEGORY_ORDER.map((cat) => (
                 <div key={cat} className="mb-4">
-                  <div className="flex items-center gap-2 px-2 py-2 sticky top-0 bg-[#fffaf3]">
+                  <div className="flex items-center gap-2 px-2 py-2 sticky top-0 bg-[var(--card-bg)]">
                     <span
                       className="h-2.5 w-2.5 rounded-full"
                       style={{ backgroundColor: CATEGORY_META[cat].accent }}
                       aria-hidden="true"
                     />
-                    <span className="text-sm font-bold text-[#4e342e]">{CATEGORY_META[cat].label}</span>
+                    <span className="text-sm font-bold text-[var(--nav-bg)]">{CATEGORY_META[cat].label}</span>
                   </div>
                   <div className="space-y-2">
                     {grouped[cat].map(({ item, index }) => {
@@ -337,17 +343,17 @@ export default function VedhaMantraRadio() {
                           aria-pressed={active}
                           className={`w-full flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
                             active
-                              ? 'bg-amber-100 border-amber-400 text-[#4e342e]'
-                              : 'bg-white border-amber-100 text-gray-800 hover:bg-amber-50'
+                              ? 'bg-[color-mix(in_srgb,var(--nav-active-bg)_15%,transparent)] border-[var(--nav-active-bg)] text-[var(--nav-bg)]'
+                              : 'bg-white border-[var(--border-subtle)] text-gray-800 hover:bg-[var(--bg-subtle)]'
                           }`}
                         >
                           <span className="text-base font-medium">{item.label}</span>
                           {active && playing ? (
-                            <Pause size={18} className="shrink-0 text-[#4e342e]" />
+                            <Pause size={18} className="shrink-0 text-[var(--nav-bg)]" />
                           ) : active ? (
-                            <Play size={18} className="shrink-0 text-[#4e342e]" />
+                            <Play size={18} className="shrink-0 text-[var(--nav-bg)]" />
                           ) : (
-                            <Play size={18} className="shrink-0 text-amber-400" />
+                            <Play size={18} className="shrink-0 text-[var(--border-color)]" />
                           )}
                         </button>
                       );
@@ -361,25 +367,39 @@ export default function VedhaMantraRadio() {
       )}
 
       {/*
-        Sticky mini radio bar — always reachable while reading the rest of the page.
-        TabsSection renders its own fixed bottom tab bar on mobile (h-16, sm:hidden,
-        z-40). We sit directly ABOVE that bar on mobile (bottom-16) so the two never
-        overlap, and drop to the true bottom edge (bottom-0) once that tab bar is
-        hidden at the sm breakpoint and up.
+        FIXED — the sticky bottom bar used to be unconditionally
+        rendered from the moment this component mounted, before anyone
+        had touched anything. That meant every page showing this
+        component reserved bottom screen space and displayed a
+        persistent "start the radio" bar on first load, whether or not
+        the person cared about the radio at all — the exact "why is
+        this always here" confusion reported.
+
+        Real music/radio apps (Spotify, YouTube Music, etc.) don't
+        show a persistent mini-player until playback has actually
+        started. Matching that convention: before hasStarted, this is
+        just an ordinary button in the page's normal flow — not fixed,
+        not floating, no reserved space. Only once someone actually
+        taps play does it "graduate" into the sticky mini-player,
+        since only then is there a real reason to keep controls
+        reachable while scrolling elsewhere.
       */}
-      <div
-        className="fixed bottom-16 left-0 right-0 z-40 sm:bottom-0 border-t border-amber-200 bg-[#fffaf3]/95 backdrop-blur supports-[backdrop-filter]:bg-[#fffaf3]/80 shadow-[0_-4px_16px_rgba(78,52,46,0.08)] sm:pb-[env(safe-area-inset-bottom)]"
-      >
+      {!hasStarted ? (
         <div className="max-w-3xl mx-auto px-3 py-2.5">
-          {!hasStarted ? (
-            <button
-              onClick={() => loadAndPlay(0)}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#4e342e] text-amber-100 py-3.5 text-base font-bold hover:bg-[#3e2924] transition"
-            >
-              <Play size={20} />
-              వేద మంత్ర రేడియో ప్రారంభించండి
-            </button>
-          ) : (
+          <button
+            onClick={() => loadAndPlay(0)}
+            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[var(--nav-bg)] text-[var(--text-onNav)] py-3.5 text-base font-bold hover:bg-[color-mix(in srgb, var(--nav-bg) 85%, black)] transition"
+          >
+            <Play size={20} />
+            వేద మంత్ర రేడియో ప్రారంభించండి
+          </button>
+        </div>
+      ) : (
+        <div
+          className="fixed bottom-16 left-0 right-0 z-40 sm:bottom-0 border-t border-[var(--border-color)] bg-[var(--card-bg)]/95 backdrop-blur supports-[backdrop-filter]:bg-[var(--card-bg)]/80 shadow-[0_-4px_16px_rgba(78,52,46,0.08)] sm:pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="max-w-3xl mx-auto px-3 py-2.5">
+
             <div className="flex items-center gap-3">
               {/* Play/Pause with sundial progress ring */}
               <button
@@ -388,13 +408,13 @@ export default function VedhaMantraRadio() {
                 className="relative shrink-0 h-16 w-16 flex items-center justify-center"
               >
                 <svg viewBox="0 0 64 64" className="absolute inset-0 h-16 w-16 -rotate-90">
-                  <circle cx="32" cy="32" r={RADIUS} fill="none" stroke="#f1e4d6" strokeWidth="4" />
+                  <circle cx="32" cy="32" r={RADIUS} fill="none" stroke="var(--border-subtle)" strokeWidth="4" />
                   <circle
                     cx="32"
                     cy="32"
                     r={RADIUS}
                     fill="none"
-                    stroke={currentMeta?.ring ?? '#4e342e'}
+                    stroke={currentMeta?.ring ?? 'var(--nav-bg)'}
                     strokeWidth="4"
                     strokeLinecap="round"
                     strokeDasharray={CIRC}
@@ -402,7 +422,7 @@ export default function VedhaMantraRadio() {
                     style={{ transition: 'stroke-dashoffset 0.2s linear' }}
                   />
                 </svg>
-                <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#4e342e] text-amber-100">
+                <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nav-bg)] text-[var(--text-onNav)]">
                   {loadingTrack ? (
                     <Loader2 size={22} className="animate-spin" />
                   ) : playing ? (
@@ -417,14 +437,14 @@ export default function VedhaMantraRadio() {
               <button
                 onClick={() => goTo(-1)}
                 aria-label="మునుపటి మంత్రం"
-                className="shrink-0 h-12 w-12 flex items-center justify-center rounded-full text-amber-800 hover:bg-amber-100"
+                className="shrink-0 h-12 w-12 flex items-center justify-center rounded-full text-[var(--nav-bg)] hover:bg-[color-mix(in_srgb,var(--nav-active-bg)_15%,transparent)]"
               >
                 <SkipBack size={22} />
               </button>
               <button
                 onClick={() => goTo(1)}
                 aria-label="తర్వాతి మంత్రం"
-                className="shrink-0 h-12 w-12 flex items-center justify-center rounded-full text-amber-800 hover:bg-amber-100"
+                className="shrink-0 h-12 w-12 flex items-center justify-center rounded-full text-[var(--nav-bg)] hover:bg-[color-mix(in_srgb,var(--nav-active-bg)_15%,transparent)]"
               >
                 <SkipForward size={22} />
               </button>
@@ -443,11 +463,11 @@ export default function VedhaMantraRadio() {
                       aria-hidden="true"
                     />
                   )}
-                  <span className="text-xs font-semibold text-amber-700 truncate">
+                  <span className="text-xs font-semibold text-[var(--text-muted)] truncate">
                     {currentMeta?.label}
                   </span>
                 </div>
-                <div className="text-[15px] font-bold text-[#4e342e] truncate leading-tight">
+                <div className="text-[15px] font-bold text-[var(--nav-bg)] truncate leading-tight">
                   {current?.label ?? 'మంత్రం ఎంచుకోండి'}
                 </div>
                 <div className="text-xs text-gray-500">
@@ -459,7 +479,7 @@ export default function VedhaMantraRadio() {
               <button
                 onClick={toggleMute}
                 aria-label={muted ? 'శబ్దం ఆన్ చేయి' : 'మ్యూట్ చేయి'}
-                className="shrink-0 h-11 w-11 hidden sm:flex items-center justify-center rounded-full text-amber-800 hover:bg-amber-100"
+                className="shrink-0 h-11 w-11 hidden sm:flex items-center justify-center rounded-full text-[var(--nav-bg)] hover:bg-[color-mix(in_srgb,var(--nav-active-bg)_15%,transparent)]"
               >
                 {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
               </button>
@@ -468,17 +488,19 @@ export default function VedhaMantraRadio() {
               <button
                 onClick={() => setExpanded(true)}
                 aria-label="జాబితా తెరవండి"
-                className="shrink-0 h-11 w-11 flex items-center justify-center rounded-full bg-amber-100 text-[#4e342e] hover:bg-amber-200"
+                className="shrink-0 h-11 w-11 flex items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--nav-active-bg)_15%,transparent)] text-[var(--nav-bg)] hover:bg-[color-mix(in_srgb,var(--nav-active-bg)_25%,transparent)]"
               >
                 <ChevronUp size={20} />
               </button>
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Spacer so page content never sits underneath the fixed bar(s) */}
-      <div className="h-40 sm:h-24" aria-hidden="true" />
+      {/* Spacer so page content never sits underneath the fixed bar —
+          only needed once hasStarted is true, since that's the only
+          time the bar is actually fixed/floating now. */}
+      {hasStarted && <div className="h-40 sm:h-24" aria-hidden="true" />}
     </>
   );
 }
