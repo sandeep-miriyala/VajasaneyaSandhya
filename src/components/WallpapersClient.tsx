@@ -21,19 +21,17 @@ import CloseIcon from '@mui/icons-material/Close';
 
 type Props = {
   images: string[];
+  onImageClick?: (startIndex?: number) => void;
 };
 
-const PAGE_SIZE = 5;
-
-/* ===== STATIC ZIP (PUBLIC) ===== */
-const WALLPAPERS_ZIP_URL = '/zip/wallpapers.zip';
+const PAGE_SIZE = 20;
 
 /* ===== CACHE CONFIG ===== */
 const STORAGE_KEY = 'wallpapers-cache-v1';
 const TIME_KEY = 'wallpapers-cache-time-v1';
 const CACHE_TTL = 1000 * 60 * 0.5; // 30 minutes
 
-export default function WallpapersClient({ images }: Props) {
+export default function WallpapersClient({ images, onImageClick }: Props) {
   const origin =
     typeof window !== 'undefined' ? window.location.origin : '';
 
@@ -72,6 +70,16 @@ export default function WallpapersClient({ images }: Props) {
     return allImages.slice(start, start + PAGE_SIZE);
   }, [allImages, page]);
 
+  /* ===== HANDLE CLICK ===== */
+  const handleCardClick = (src: string) => {
+    const absoluteIndex = allImages.indexOf(src);
+    if (onImageClick) {
+      onImageClick(absoluteIndex >= 0 ? absoluteIndex : 0);
+    } else {
+      setPreview(src);
+    }
+  };
+
   return (
     <Box sx={{ px: { xs: 1, sm: 2 }, py: 2 }}>
       {/* TITLE */}
@@ -86,7 +94,7 @@ export default function WallpapersClient({ images }: Props) {
       >
         సంధ్యావందనం కోసం ప్రత్యేకంగా రూపొందించిన వాల్‌పేపర్లు. మీరు ఇష్టపడతారని ఆశిస్తున్నాము!
       </Typography>
-      
+
       {/* GRID */}
       {pageImages.length === 0 ? (
         <Typography align="center" sx={{ mt: 4, opacity: 0.6 }}>
@@ -115,12 +123,12 @@ export default function WallpapersClient({ images }: Props) {
                   objectFit: 'cover',
                   cursor: 'pointer',
                 }}
-                onClick={() => setPreview(src)}
+                onClick={() => handleCardClick(src)}
               />
 
               <CardActions sx={{ justifyContent: 'space-around' }}>
                 <Tooltip title="వీక్షించండి">
-                  <IconButton onClick={() => setPreview(src)}>
+                  <IconButton onClick={() => handleCardClick(src)}>
                     <VisibilityIcon />
                   </IconButton>
                 </Tooltip>
