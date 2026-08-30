@@ -1,9 +1,6 @@
 'use client';
 
 // DigitalLibraryDownloadAll.tsx
-// Downloads all items across books, videos, wallpapers and bundles
-// them into a structured ZIP file using JSZip and file-saver.
-
 import { useState, useCallback } from 'react';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
@@ -17,9 +14,14 @@ import {
   type VideoItem 
 } from './libraryCache';
 
+interface AudioItem {
+  file: string;
+  title?: string;
+}
+
 interface QueueItem {
-  category: 'పుస్తకాలు' | 'వాల్‌పేపర్లు' | 'వీడియోలు';
-  folderName: 'Books' | 'Wallpapers' | 'Videos';
+  category: 'పుస్తకాలు' | 'వాల్‌పేపర్లు' | 'వీడియోలు' | 'ఆడియోలు';
+  folderName: 'Books' | 'Wallpapers' | 'Videos' | 'Audio';
   categoryIcon: string;
   url: string;
   filename: string;
@@ -53,6 +55,13 @@ async function loadWallpapers(): Promise<string[]> {
   return list;
 }
 
+async function loadAudios(): Promise<AudioItem[]> {
+  // Update with your audio caching or endpoint if available
+  const res = await fetch('/api/audios'); 
+  const data = await res.json();
+  return data;
+}
+
 export default function DigitalLibraryDownloadAll() {
   const [downloading, setDownloading] = useState(false);
   const [currentLabel, setCurrentLabel] = useState('');
@@ -65,10 +74,11 @@ export default function DigitalLibraryDownloadAll() {
     setCurrentLabel('జాబితా తయారు చేస్తోంది...');
 
     try {
-      const [books, videos, wallpapers] = await Promise.all([
+      const [books, videos, wallpapers, audios] = await Promise.all([
         loadBooks(),
         loadVideos(),
         loadWallpapers(),
+        loadAudios(),
       ]);
 
       const queue: QueueItem[] = [
@@ -93,6 +103,13 @@ export default function DigitalLibraryDownloadAll() {
           url: `/video/${v.file}`,
           filename: v.file,
         })),
+        ...audios.map((a) => ({
+          category: 'ఆడియోలు' as const,
+          folderName: 'Audio' as const,
+          categoryIcon: '🎧',
+          url: `/audio/${a.file}`,
+          filename: a.file,
+        })),
       ];
 
       setTotal(queue.length);
@@ -108,7 +125,6 @@ export default function DigitalLibraryDownloadAll() {
           const res = await fetch(item.url);
           if (res.ok) {
             const blob = await res.blob();
-            // Place files in their respective folders in the ZIP archive
             rootFolder?.folder(item.folderName)?.file(item.filename, blob);
           }
         } catch (err) {
@@ -150,7 +166,7 @@ export default function DigitalLibraryDownloadAll() {
         📚 మొత్తం డిజిటల్ లైబ్రరీ డౌన్‌లోడ్ (ZIP)
       </h2>
       <p style={{ color: 'var(--text-muted, #666)', fontSize: '.8rem', margin: '0 0 1rem' }}>
-        పుస్తకాలు, వాల్‌పేపర్లు, వీడియోలు — అన్నీ ఒకే ZIP ఫైల్‌గా
+        పుస్తకాలు, వాల్‌పేపర్లు, వీడియోలు, ఆడియోలు — అన్నీ ఒకే ZIP ఫైల్‌గా
       </p>
 
       <button
