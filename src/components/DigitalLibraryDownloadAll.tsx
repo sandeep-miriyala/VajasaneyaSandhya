@@ -1,22 +1,11 @@
 'use client';
 
-// DigitalLibraryDownloadAll.tsx
 import { useState, useCallback } from 'react';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 
-interface LibraryResponse {
-  books?: string[];
-  audio?: string[];
-  videos?: string[];
-  wallpapers?: string[];
-  posters?: string[];
-}
-
 interface QueueItem {
-  category: string;
   folderName: string;
-  categoryIcon: string;
   url: string;
   filename: string;
 }
@@ -33,77 +22,24 @@ export default function DigitalLibraryDownloadAll() {
     setCurrentLabel('జాబితా సేకరిస్తోంది...');
 
     try {
-      const res = await fetch('/api/library');
-      if (!res.ok) throw new Error(`API returned HTTP ${res.status}`);
+      // Fetch dynamic manifest safely from API
+      const manifestRes = await fetch('/api/manifest');
+      if (!manifestRes.ok) throw new Error('Failed to load file list');
 
-      const data: LibraryResponse = await res.json();
-
+      const manifestData: Record<string, string[]> = await manifestRes.json();
       const queue: QueueItem[] = [];
 
-      // 1. Books (/public/books)
-      if (Array.isArray(data.books)) {
-        data.books.forEach((file) => {
-          queue.push({
-            category: 'పుస్తకాలు',
-            folderName: 'Books',
-            categoryIcon: '📘',
-            url: encodeURI(`/books/${file}`),
-            filename: file,
+      Object.entries(manifestData).forEach(([folder, files]) => {
+        if (Array.isArray(files)) {
+          files.forEach((file) => {
+            queue.push({
+              folderName: folder,
+              url: encodeURI(`/${folder}/${file}`),
+              filename: file,
+            });
           });
-        });
-      }
-
-      // 2. Audio (/public/audio)
-      if (Array.isArray(data.audio)) {
-        data.audio.forEach((file) => {
-          queue.push({
-            category: 'ఆడియోలు',
-            folderName: 'Audio',
-            categoryIcon: '🎧',
-            url: encodeURI(`/audio/${file}`),
-            filename: file,
-          });
-        });
-      }
-
-      // 3. Video (/public/video)
-      if (Array.isArray(data.videos)) {
-        data.videos.forEach((file) => {
-          queue.push({
-            category: 'వీడియోలు',
-            folderName: 'Videos',
-            categoryIcon: '🎥',
-            url: encodeURI(`/video/${file}`),
-            filename: file,
-          });
-        });
-      }
-
-      // 4. Wallpapers (Optional)
-      if (Array.isArray(data.wallpapers) && data.wallpapers.length > 0) {
-        data.wallpapers.forEach((file, i) => {
-          queue.push({
-            category: 'వాల్‌పేపర్లు',
-            folderName: 'Wallpapers',
-            categoryIcon: '🖼️',
-            url: encodeURI(`/wallpapers/${file}`),
-            filename: file || `wallpaper-${i + 1}.jpg`,
-          });
-        });
-      }
-
-      // 5. Posters / Calendar (Optional)
-      if (Array.isArray(data.posters) && data.posters.length > 0) {
-        data.posters.forEach((file, i) => {
-          queue.push({
-            category: 'క్యాలెండర్',
-            folderName: 'Calendar',
-            categoryIcon: '📅',
-            url: encodeURI(`/posters/${file}`),
-            filename: file || `poster-${i + 1}.png`,
-          });
-        });
-      }
+        }
+      });
 
       if (queue.length === 0) {
         setCurrentLabel('లైబ్రరీలో ఫైళ్లు ఏవీ లేవు!');
@@ -116,7 +52,6 @@ export default function DigitalLibraryDownloadAll() {
       const zip = new JSZip();
       const rootFolder = zip.folder('Digital_Library');
 
-      // Process downloads in parallel batches of 4
       const BATCH_SIZE = 4;
       let completedCount = 0;
 
@@ -125,17 +60,14 @@ export default function DigitalLibraryDownloadAll() {
 
         await Promise.all(
           batch.map(async (item) => {
-            setCurrentLabel(`${item.categoryIcon} ${item.category}: ${item.filename}`);
+            setCurrentLabel(`📁 ${item.folderName}: ${item.filename}`);
             try {
               const fileRes = await fetch(item.url);
               const contentType = fileRes.headers.get('content-type');
 
-              // Reject 404 HTML fallback responses
               if (fileRes.ok && (!contentType || !contentType.includes('text/html'))) {
                 const blob = await fileRes.blob();
                 rootFolder?.folder(item.folderName)?.file(item.filename, blob);
-              } else {
-                console.warn(`Skipping missing/invalid file (${fileRes.status}): ${item.url}`);
               }
             } catch (err) {
               console.error(`Download failed: ${item.filename}`, err);
@@ -179,7 +111,7 @@ export default function DigitalLibraryDownloadAll() {
         📚 మొత్తం డిజిటల్ లైబ్రరీ డౌన్‌లోడ్ (ZIP)
       </h2>
       <p style={{ color: 'var(--text-muted, #666)', fontSize: '.8rem', margin: '0 0 1rem' }}>
-        పుస్తకాలు, వాల్‌పేపర్లు, వీడియోలు, ఆడియోలు — అన్నీ ఒకే ZIP ఫైల్‌గా
+        పుస్తకాలు, ఆడియోలు, వీడియోలు — అన్నీ ఒకే ZIP ఫైల్‌గా
       </p>
 
       <button
