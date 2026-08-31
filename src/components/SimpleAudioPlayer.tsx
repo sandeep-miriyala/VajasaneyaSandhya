@@ -81,18 +81,29 @@ export default function SimpleAudioPlayer() {
   return (
     <section className="max-w-xl mx-auto">
 
-      {/* DOWNLOAD BUTTON */}
+      {/* DOWNLOAD BUTTON — FIXED: had zero padding classes at all,
+          meaning its real touch target was just the raw text/icon
+          height, well under the 44px minimum this project maintains
+          everywhere else for its 60+ audience. Also swapped generic
+          Tailwind indigo-700 for the actual design-system token. */}
       <button
         onClick={downloadAll}
         disabled={downloading}
         aria-busy={downloading}
+        style={{
+          minHeight: 44,
+          padding: '.6rem 1rem',
+          borderRadius: 999,
+          background: 'var(--nav-bg, #20204f)',
+          color: '#fff',
+        }}
         className="
           mb-4 inline-flex items-center gap-2
-          font-semibold text-indigo-700
-          hover:text-indigo-800
+          font-semibold
+          hover:opacity-90
           disabled:opacity-50 disabled:cursor-not-allowed
           focus-visible:outline-none
-          focus-visible:ring-2 focus-visible:ring-indigo-600
+          focus-visible:ring-2 focus-visible:ring-offset-2
         "
       >
         <FiDownload />

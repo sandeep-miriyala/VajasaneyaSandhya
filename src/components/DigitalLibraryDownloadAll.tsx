@@ -10,19 +10,31 @@ interface QueueItem {
   filename: string;
 }
 
-export default function DigitalLibraryDownloadAll() {
+interface FailedFile {
+  folderName: string;
+  filename: string;
+  reason: string;
+}
+
+export default function DigitalLibraryDownloadAll({ compact = false }: { compact?: boolean } = {}) {
   const [downloading, setDownloading] = useState(false);
   const [currentLabel, setCurrentLabel] = useState('');
   const [progress, setProgress] = useState(0);
   const [total, setTotal] = useState(0);
+  // FIXED — failures used to be silently swallowed (console.error only,
+  // invisible unless someone opened dev tools). Now tracked and shown
+  // directly in the UI, with the SPECIFIC reason each one failed —
+  // this is what actually lets you see "audio/video/books are being
+  // skipped" instead of just noticing the ZIP looks incomplete.
+  const [failedFiles, setFailedFiles] = useState<FailedFile[]>([]);
 
   const handleDownloadAllZip = useCallback(async () => {
     setDownloading(true);
     setProgress(0);
+    setFailedFiles([]);
     setCurrentLabel('జాబితా సేకరిస్తోంది...');
 
     try {
-      // API Route ద్వారా ఫైళ్ల మానిఫెస్ట్ డేటాను పొందుతుంది
       const manifestRes = await fetch('/api/manifest');
       if (!manifestRes.ok) throw new Error('ఫైళ్ల జాబితా పొందడంలో విఫలమైంది');
 
@@ -34,12 +46,6 @@ export default function DigitalLibraryDownloadAll() {
           files.forEach((file) => {
             queue.push({
               folderName: folder,
-              // FIXED — was encodeURIComponent(folder), which escapes
-              // the '/' in a nested key like "icons/Calendar" into
-              // "%2F", producing a broken URL that 404s. Folder path
-              // segments are safe to use directly (slashes are
-              // meaningful URL separators, not something to escape
-              // away) — only the filename itself needs encoding.
               url: `/${folder}/${encodeURIComponent(file)}`,
               filename: file,
             });
@@ -60,6 +66,7 @@ export default function DigitalLibraryDownloadAll() {
 
       const BATCH_SIZE = 3;
       let completedCount = 0;
+      const failures: FailedFile[] = [];
 
       for (let i = 0; i < queue.length; i += BATCH_SIZE) {
         const batch = queue.slice(i, i + BATCH_SIZE);
@@ -71,12 +78,41 @@ export default function DigitalLibraryDownloadAll() {
               const fileRes = await fetch(item.url);
               const contentType = fileRes.headers.get('content-type');
 
-              if (fileRes.ok && (!contentType || !contentType.includes('text/html'))) {
-                const blob = await fileRes.blob();
-                rootFolder?.folder(item.folderName)?.file(item.filename, blob);
+              if (!fileRes.ok) {
+                // Specific, visible reason instead of a silent skip —
+                // this is exactly what tells you WHY a file is missing
+                // (404 = file genuinely isn't at that URL on the
+                // server, which is the "outputFileTracingExcludes"
+                // theory; other statuses point elsewhere).
+                failures.push({
+                  folderName: item.folderName,
+                  filename: item.filename,
+                  reason: `HTTP ${fileRes.status} — ఫైల్ సర్వర్‌లో దొరకలేదు`,
+                });
+                return;
               }
+
+              if (contentType && contentType.includes('text/html')) {
+                // The server responded 200 OK but with an HTML page
+                // instead of the actual file — usually a custom 404/
+                // fallback page being served instead of a real 404
+                // status, which the check above wouldn't catch alone.
+                failures.push({
+                  folderName: item.folderName,
+                  filename: item.filename,
+                  reason: 'సర్వర్ HTML పేజీ పంపింది, అసలు ఫైల్ కాదు',
+                });
+                return;
+              }
+
+              const blob = await fileRes.blob();
+              rootFolder?.folder(item.folderName)?.file(item.filename, blob);
             } catch (err) {
-              console.error(`డౌన్‌లోడ్ విఫలమైంది: ${item.filename}`, err);
+              failures.push({
+                folderName: item.folderName,
+                filename: item.filename,
+                reason: err instanceof Error ? err.message : 'నెట్‌వర్క్ లోపం',
+              });
             } finally {
               completedCount++;
               setProgress(completedCount);
@@ -85,11 +121,17 @@ export default function DigitalLibraryDownloadAll() {
         );
       }
 
+      setFailedFiles(failures);
+
       setCurrentLabel('ZIP ఫైల్ సిద్ధం చేస్తోంది...');
       const zipBlob = await zip.generateAsync({ type: 'blob' });
       saveAs(zipBlob, 'Vajasaneya_Digital_Library.zip');
 
-      setCurrentLabel('డౌన్‌లోడ్ పూర్తయింది!');
+      setCurrentLabel(
+        failures.length > 0
+          ? `పూర్తయింది — ${failures.length} ఫైళ్లు విఫలమయ్యాయి (కింద చూడండి)`
+          : 'డౌన్‌లోడ్ పూర్తయింది!'
+      );
     } catch (err) {
       console.error('ZIP ప్రాసెస్ విఫలమైంది:', err);
       setCurrentLabel('డౌన్‌లోడ్ విఫలమైంది!');
@@ -99,6 +141,50 @@ export default function DigitalLibraryDownloadAll() {
   }, []);
 
   const percent = total > 0 ? Math.round((progress / total) * 100) : 0;
+
+  // COMPACT MODE — added specifically for TabsSection's header-row
+  // usage (back button + this, side by side). The full card (480px,
+  // its own padding/shadow/border) was designed as a standalone hero
+  // block for the library home grid — cramming that same card inline
+  // next to a small text button is exactly why it looked disconnected
+  // and stacked oddly on mobile. This is a small button matching the
+  // back-link's visual weight instead, with the same click behavior,
+  // progress, and failure list — just without the heavy card chrome.
+  if (compact) {
+    return (
+      <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+        <button
+          type="button"
+          onClick={handleDownloadAllZip}
+          disabled={downloading}
+          style={{
+            padding: '.5rem .9rem',
+            borderRadius: 999,
+            background: 'var(--nav-bg, #20204f)',
+            color: '#ffffff',
+            border: 'none',
+            fontWeight: 700,
+            fontSize: '.78rem',
+            opacity: downloading ? 0.7 : 1,
+            cursor: downloading ? 'not-allowed' : 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {downloading ? `${percent}%...` : '📚 ZIP డౌన్‌లోడ్'}
+        </button>
+        {downloading && (
+          <p style={{ fontSize: '.68rem', color: 'var(--text-muted, #64748b)', margin: 0, maxWidth: 160, textAlign: 'right', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {currentLabel}
+          </p>
+        )}
+        {!downloading && failedFiles.length > 0 && (
+          <p style={{ fontSize: '.68rem', color: 'var(--error, #8f1d3a)', margin: 0 }}>
+            ⚠ {failedFiles.length} విఫలం
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -159,6 +245,33 @@ export default function DigitalLibraryDownloadAll() {
           <p style={{ fontSize: '.75rem', color: 'var(--text-muted, #64748b)', margin: '.3rem 0 0', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
             {currentLabel}
           </p>
+        </div>
+      )}
+
+      {/* Visible failure list — this is what actually surfaces
+          "audio/video/books are being skipped" instead of a silently
+          incomplete ZIP with no explanation at all. */}
+      {!downloading && failedFiles.length > 0 && (
+        <div
+          style={{
+            marginTop: '1.2rem',
+            padding: '.9rem 1rem',
+            borderRadius: 14,
+            background: 'var(--error-bg, #fdf0f3)',
+            border: '1px solid var(--error, #8f1d3a)',
+            textAlign: 'left',
+          }}
+        >
+          <p style={{ color: 'var(--error, #8f1d3a)', fontWeight: 700, fontSize: '.85rem', margin: '0 0 .5rem' }}>
+            ⚠ {failedFiles.length} ఫైళ్లు డౌన్‌లోడ్ కాలేదు:
+          </p>
+          <div style={{ maxHeight: 180, overflowY: 'auto' }}>
+            {failedFiles.map((f, i) => (
+              <p key={i} style={{ fontSize: '.75rem', color: 'var(--text-main, #333)', margin: '0 0 .3rem', lineHeight: 1.4 }}>
+                📁 <strong>{f.folderName}</strong>/{f.filename} — {f.reason}
+              </p>
+            ))}
+          </div>
         </div>
       )}
     </div>

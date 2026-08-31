@@ -307,7 +307,7 @@ const TabsSection: React.FC<Props> = ({ agent }) => {
                 >
                   <FiChevronLeft /> గ్రంథాలయం
                 </button>
-                <DigitalLibraryDownloadAll />
+                <DigitalLibraryDownloadAll compact />
               </div>
 
               {libraryItem === 'audio' && <SimpleAudioPlayer />}
