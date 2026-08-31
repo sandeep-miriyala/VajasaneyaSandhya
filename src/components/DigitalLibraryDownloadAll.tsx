@@ -6,16 +6,16 @@ import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 
 interface LibraryResponse {
-  books: string[];
-  audio: string[];
-  wallpapers: string[];
-  videos: string[];
-  posters: string[];
+  books?: string[];
+  audio?: string[];
+  videos?: string[];
+  wallpapers?: string[];
+  posters?: string[];
 }
 
 interface QueueItem {
-  category: 'పుస్తకాలు' | 'వాల్‌పేపర్లు' | 'వీడియోలు' | 'ఆడియోలు' | 'క్యాలెండర్';
-  folderName: 'Books' | 'Wallpapers' | 'Videos' | 'Audio' | 'Calendar';
+  category: string;
+  folderName: string;
   categoryIcon: string;
   url: string;
   filename: string;
@@ -33,74 +33,118 @@ export default function DigitalLibraryDownloadAll() {
     setCurrentLabel('జాబితా సేకరిస్తోంది...');
 
     try {
-      // Single API fetch for all library assets
       const res = await fetch('/api/library');
-      if (!res.ok) throw new Error(`API error: ${res.status}`);
+      if (!res.ok) throw new Error(`API returned HTTP ${res.status}`);
 
       const data: LibraryResponse = await res.json();
 
-      const queue: QueueItem[] = [
-        ...data.books.map((file) => ({
-          category: 'పుస్తకాలు' as const,
-          folderName: 'Books' as const,
-          categoryIcon: '📘',
-          url: encodeURI(`/books/${file}`),
-          filename: file,
-        })),
-        ...data.wallpapers.map((file, i) => ({
-          category: 'వాల్‌పేపర్లు' as const,
-          folderName: 'Wallpapers' as const,
-          categoryIcon: '🖼️',
-          url: encodeURI(`/wallpapers/${file}`),
-          filename: file || `wallpaper-${i + 1}.jpg`,
-        })),
-        ...data.videos.map((file) => ({
-          category: 'వీడియోలు' as const,
-          folderName: 'Videos' as const,
-          categoryIcon: '🎥',
-          url: encodeURI(`/video/${file}`),
-          filename: file,
-        })),
-        ...data.audio.map((file) => ({
-          category: 'ఆడియోలు' as const,
-          folderName: 'Audio' as const,
-          categoryIcon: '🎧',
-          url: encodeURI(`/audio/${file}`),
-          filename: file,
-        })),
-        ...data.posters.map((file, i) => ({
-          category: 'క్యాలెండర్' as const,
-          folderName: 'Calendar' as const,
-          categoryIcon: '📅',
-          url: encodeURI(`/posters/${file}`),
-          filename: file || `poster-${i + 1}.png`,
-        })),
-      ];
+      const queue: QueueItem[] = [];
+
+      // 1. Books (/public/books)
+      if (Array.isArray(data.books)) {
+        data.books.forEach((file) => {
+          queue.push({
+            category: 'పుస్తకాలు',
+            folderName: 'Books',
+            categoryIcon: '📘',
+            url: encodeURI(`/books/${file}`),
+            filename: file,
+          });
+        });
+      }
+
+      // 2. Audio (/public/audio)
+      if (Array.isArray(data.audio)) {
+        data.audio.forEach((file) => {
+          queue.push({
+            category: 'ఆడియోలు',
+            folderName: 'Audio',
+            categoryIcon: '🎧',
+            url: encodeURI(`/audio/${file}`),
+            filename: file,
+          });
+        });
+      }
+
+      // 3. Video (/public/video)
+      if (Array.isArray(data.videos)) {
+        data.videos.forEach((file) => {
+          queue.push({
+            category: 'వీడియోలు',
+            folderName: 'Videos',
+            categoryIcon: '🎥',
+            url: encodeURI(`/video/${file}`),
+            filename: file,
+          });
+        });
+      }
+
+      // 4. Wallpapers (Optional)
+      if (Array.isArray(data.wallpapers) && data.wallpapers.length > 0) {
+        data.wallpapers.forEach((file, i) => {
+          queue.push({
+            category: 'వాల్‌పేపర్లు',
+            folderName: 'Wallpapers',
+            categoryIcon: '🖼️',
+            url: encodeURI(`/wallpapers/${file}`),
+            filename: file || `wallpaper-${i + 1}.jpg`,
+          });
+        });
+      }
+
+      // 5. Posters / Calendar (Optional)
+      if (Array.isArray(data.posters) && data.posters.length > 0) {
+        data.posters.forEach((file, i) => {
+          queue.push({
+            category: 'క్యాలెండర్',
+            folderName: 'Calendar',
+            categoryIcon: '📅',
+            url: encodeURI(`/posters/${file}`),
+            filename: file || `poster-${i + 1}.png`,
+          });
+        });
+      }
+
+      if (queue.length === 0) {
+        setCurrentLabel('లైబ్రరీలో ఫైళ్లు ఏవీ లేవు!');
+        setTimeout(() => setDownloading(false), 2000);
+        return;
+      }
 
       setTotal(queue.length);
 
       const zip = new JSZip();
       const rootFolder = zip.folder('Digital_Library');
 
-      for (let i = 0; i < queue.length; i++) {
-        const item = queue[i];
-        setCurrentLabel(`${item.categoryIcon} ${item.category}: ${item.filename}`);
+      // Process downloads in parallel batches of 4
+      const BATCH_SIZE = 4;
+      let completedCount = 0;
 
-        try {
-          const fileRes = await fetch(item.url);
-          const contentType = fileRes.headers.get('content-type');
+      for (let i = 0; i < queue.length; i += BATCH_SIZE) {
+        const batch = queue.slice(i, i + BATCH_SIZE);
 
-          if (fileRes.ok && (!contentType || !contentType.includes('text/html'))) {
-            const blob = await fileRes.blob();
-            rootFolder?.folder(item.folderName)?.file(item.filename, blob);
-          } else {
-            console.warn(`Skipping missing/invalid asset: ${item.url}`);
-          }
-        } catch (err) {
-          console.error(`Failed to download ${item.filename}`, err);
-        }
+        await Promise.all(
+          batch.map(async (item) => {
+            setCurrentLabel(`${item.categoryIcon} ${item.category}: ${item.filename}`);
+            try {
+              const fileRes = await fetch(item.url);
+              const contentType = fileRes.headers.get('content-type');
 
-        setProgress(i + 1);
+              // Reject 404 HTML fallback responses
+              if (fileRes.ok && (!contentType || !contentType.includes('text/html'))) {
+                const blob = await fileRes.blob();
+                rootFolder?.folder(item.folderName)?.file(item.filename, blob);
+              } else {
+                console.warn(`Skipping missing/invalid file (${fileRes.status}): ${item.url}`);
+              }
+            } catch (err) {
+              console.error(`Download failed: ${item.filename}`, err);
+            } finally {
+              completedCount++;
+              setProgress(completedCount);
+            }
+          })
+        );
       }
 
       setCurrentLabel('జిప్ ఫైల్ సిద్ధం చేస్తోంది...');
@@ -109,10 +153,10 @@ export default function DigitalLibraryDownloadAll() {
 
       setCurrentLabel('పూర్తయింది!');
     } catch (err) {
-      console.error('ZIP generation failed:', err);
+      console.error('ZIP process failed:', err);
       setCurrentLabel('డౌన్‌లోడ్ విఫలమైంది!');
     } finally {
-      setTimeout(() => setDownloading(false), 1500);
+      setTimeout(() => setDownloading(false), 2000);
     }
   }, []);
 
@@ -135,7 +179,7 @@ export default function DigitalLibraryDownloadAll() {
         📚 మొత్తం డిజిటల్ లైబ్రరీ డౌన్‌లోడ్ (ZIP)
       </h2>
       <p style={{ color: 'var(--text-muted, #666)', fontSize: '.8rem', margin: '0 0 1rem' }}>
-        పుస్తకాలు, వాల్‌పేపర్లు, వీడియోలు, ఆడియోలు, క్యాలెండర్లు — అన్నీ ఒకే ZIP ఫైల్‌గా
+        పుస్తకాలు, వాల్‌పేపర్లు, వీడియోలు, ఆడియోలు — అన్నీ ఒకే ZIP ఫైల్‌గా
       </p>
 
       <button

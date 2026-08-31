@@ -10,7 +10,7 @@ function getFilesFromDir(dirPath: string, allowedExtensions: RegExp): string[] {
       .readdirSync(fullPath)
       .filter((file) => allowedExtensions.test(file));
   } catch (error) {
-    console.error(`Error reading ${dirPath}:`, error);
+    console.error(`Error reading directory ${dirPath}:`, error);
     return [];
   }
 }
@@ -20,15 +20,16 @@ export async function GET() {
     const library = {
       books: getFilesFromDir('books', /\.pdf$/i),
       audio: getFilesFromDir('audio', /\.(mp3|wav|m4a|ogg)$/i),
-      wallpapers: getFilesFromDir('wallpapers', /\.(jpg|jpeg|png|webp)$/i),
       videos: getFilesFromDir('video', /\.(mp4|webm|mkv)$/i),
+      // Set to empty arrays if these folders do not exist in /public
+      wallpapers: getFilesFromDir('wallpapers', /\.(jpg|jpeg|png|webp)$/i),
       posters: getFilesFromDir('posters', /\.(jpg|jpeg|png|webp)$/i),
     };
 
     return NextResponse.json(library);
   } catch (error) {
     return NextResponse.json(
-      { books: [], audio: [], wallpapers: [], videos: [], posters: [] },
+      { books: [], audio: [], videos: [], wallpapers: [], posters: [] },
       { status: 500 }
     );
   }

@@ -1,19 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Core React Settings
   reactStrictMode: true,
   transpilePackages: ["@yuktishaalaa/yuktai"],
   images: {
     formats: ["image/avif", "image/webp"],
   },
-  // Exclude heavy public media folders from Vercel Serverless Function bundling
   outputFileTracingExcludes: {
     '*': [
       './public/books/**/*',
       './public/audio/**/*',
-      './public/wallpapers/**/*',
       './public/video/**/*',
-      './public/posters/**/*',
     ],
   },
   async headers() {
