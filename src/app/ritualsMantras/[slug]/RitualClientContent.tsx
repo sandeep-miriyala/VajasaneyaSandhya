@@ -250,16 +250,23 @@ const GLOBAL_TEST_IMAGE = "/icons/logo.jpg";
     // temporary build-status note, not permanent user-facing content,
     // so it's intentionally NOT styled/translated like the real
     // Telugu UI text above.
-    <Typography
-      variant="body2"
-      sx={{
-        color: 'text.disabled',
-        fontStyle: 'italic',
-        fontSize: '0.8rem',
-      }}
-    >
-      Audio coming soon
-    </Typography>
+   <Typography
+  align="center"
+  sx={{
+    display: 'block',
+    textAlign: 'center',
+    color: 'text.secondary',
+    fontWeight: 600,
+    fontSize: '0.9rem',
+    lineHeight: 1.6,
+    letterSpacing: '0.2px',
+    py: 1,
+    px: 2,
+    fontFamily: '"Noto Sans Telugu", "Mukta Telugu", sans-serif',
+  }}
+>
+  ఆడియో మరియు వీడియోలు త్వరలో రానున్నాయి.
+</Typography>
   )}
 
   {typeof inst.mantra === 'string' ? (
