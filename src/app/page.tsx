@@ -1,12 +1,17 @@
-/* ── page.tsx (HomePage) ── */
-'use client';
 
-import { useState, useCallback, useEffect } from 'react';
-import Link from 'next/link';
-import TabsSection from '@/components/TabsSection';
-import { Typography } from '@mui/material';
-import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
-import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
+/* ── app/page.tsx ── */
+
+"use client";
+
+import {
+  useState,
+  useCallback,
+  useEffect,
+} from "react";
+
+import Link from "next/link";
+
+import TabsSection from "@/components/TabsSection";
 import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
 import SandhyaReminderCard from "@/components/SandhyaReminderCard";
 import DailyPostersSection from "@/components/DailyPostersSection";
@@ -14,249 +19,750 @@ import ShowHideSection from "@/components/ShowHideSection";
 import TodayPanchangamSummary from "@/components/TodayPanchangamSummary";
 import UpcomingTithiNotices from "@/components/UpcomingTithiNotices";
 import LandingRadioHub from "@/components/LandingRadioHub";
-import { useVedhaMantraRadioAgent } from "@/lib/agents/useVedhaMantraRadioAgent";
 
-type LocationData = { lat: number; lng: number; city?: string };
-const LOCATION_KEY = "vsv_location";
-const ls = {
-  get: (k: string, fb: unknown = null) => {
-    try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; }
+import { Typography } from "@mui/material";
+import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
+
+import {
+  usePanchangaAgent,
+} from "@/lib/agents/usePanchangaAgent";
+
+import {
+  useVedhaMantraRadioAgent,
+} from "@/lib/agents/useVedhaMantraRadioAgent";
+
+/* -------------------------------------------------------------------------- */
+/* Types                                                                      */
+/* -------------------------------------------------------------------------- */
+
+type LocationData = {
+  lat: number;
+  lng: number;
+  city?: string;
+};
+
+/* -------------------------------------------------------------------------- */
+/* Constants                                                                  */
+/* -------------------------------------------------------------------------- */
+
+const LOCATION_KEY =
+  "vsv_location";
+
+const TEAL_800 =
+  "var(--nav-bg)";
+
+const DEFAULT_LOCATION_MESSAGE =
+  "స్థానం ఎంచుకుంటే మీ ప్రాంతానికి సరైన పంచాంగ సమయాలు చూపిస్తాము.";
+
+/* -------------------------------------------------------------------------- */
+/* Local storage                                                              */
+/* -------------------------------------------------------------------------- */
+
+const storage = {
+  get<T>(
+    key: string,
+    fallback: T
+  ): T {
+    if (
+      typeof window ===
+      "undefined"
+    ) {
+      return fallback;
+    }
+
+    try {
+      const value =
+        localStorage.getItem(
+          key
+        );
+
+      if (!value) {
+        return fallback;
+      }
+
+      return JSON.parse(
+        value
+      ) as T;
+    } catch {
+      return fallback;
+    }
   },
-  set: (k: string, v: unknown) => {
-    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+
+  set(
+    key: string,
+    value: unknown
+  ) {
+    if (
+      typeof window ===
+      "undefined"
+    ) {
+      return;
+    }
+
+    try {
+      localStorage.setItem(
+        key,
+        JSON.stringify(value)
+      );
+    } catch {
+      // Ignore storage errors.
+    }
   },
 };
 
-const TEAL_800 = "var(--nav-bg)";
+/* -------------------------------------------------------------------------- */
+/* Home Page                                                                  */
+/* -------------------------------------------------------------------------- */
 
 export default function HomePage() {
-  const [location,   setLocation]   = useState<LocationData | null>(null);
-  const [locLoading, setLocLoading] = useState(false);
-  const [locError,   setLocError]   = useState<string | null>(null);
+  const [
+    location,
+    setLocation,
+  ] =
+    useState<LocationData | null>(
+      null
+    );
+
+  const [
+    locLoading,
+    setLocLoading,
+  ] =
+    useState(false);
+
+  const [
+    locError,
+    setLocError,
+  ] =
+    useState<string | null>(
+      null
+    );
+
+  /* ---------------------------------------------------------------------- */
+  /* Restore saved location                                                  */
+  /* ---------------------------------------------------------------------- */
 
   useEffect(() => {
-    const saved = ls.get(LOCATION_KEY) as LocationData | null;
-    if (saved) setLocation(saved);
-  }, []);
+    const saved =
+      storage.get<LocationData | null>(
+        LOCATION_KEY,
+        null
+      );
 
-  const handleLocate = useCallback(() => {
-    if (!navigator.geolocation) {
-      setLocError("మీ బ్రౌజర్‌లో లొకేషన్ సదుపాయం లేదు");
-      return;
+    if (
+      saved &&
+      typeof saved.lat ===
+        "number" &&
+      typeof saved.lng ===
+        "number"
+    ) {
+      setLocation(saved);
     }
-    setLocError(null);
-    setLocLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const loc: LocationData = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        try {
-          // namedetails=1 returns OSM's own alternate-language name tags
-          // for THIS specific place (e.g. name:te) when they exist —
-          // that's the place's real Telugu name as recorded in OSM's
-          // data, not a guess or a manually maintained list.
-          // accept-language=te also asks Nominatim to localize the
-          // address.city/town/village fields themselves where it can.
-          const r = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?lat=${loc.lat}&lon=${loc.lng}&format=json&accept-language=te&namedetails=1`
-          );
-          const d = await r.json();
-          loc.city =
-            d.namedetails?.["name:te"] ||
-            d.address?.city ||
-            d.address?.town ||
-            d.address?.village ||
-            "";
-        } catch {}
-        setLocation(loc);
-        ls.set(LOCATION_KEY, loc);
-        setLocLoading(false);
-      },
-      (err) => {
-        setLocLoading(false);
-        setLocError(
-          err.code === err.PERMISSION_DENIED
-            ? "లొకేషన్ అనుమతి నిరాకరించారు — బ్రౌజర్ సెట్టింగ్స్‌లో అనుమతించండి"
-            : "స్థానం తెలుసుకోలేకపోయాం, మళ్ళీ ప్రయత్నించండి"
-        );
-      }
-    );
   }, []);
 
-  const agent = usePanchangaAgent(location);
-  const radioSuggestion = useVedhaMantraRadioAgent(location);
+  /* ---------------------------------------------------------------------- */
+  /* Get current location                                                    */
+  /* ---------------------------------------------------------------------- */
+
+  const handleLocate =
+    useCallback(() => {
+      if (
+        !("geolocation" in
+          navigator)
+      ) {
+        setLocError(
+          "మీ బ్రౌజర్‌లో లొకేషన్ సదుపాయం అందుబాటులో లేదు."
+        );
+
+        return;
+      }
+
+      setLocError(null);
+      setLocLoading(true);
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const loc: LocationData =
+            {
+              lat:
+                position.coords
+                  .latitude,
+
+              lng:
+                position.coords
+                  .longitude,
+            };
+
+          try {
+            const params =
+              new URLSearchParams({
+                lat: String(
+                  loc.lat
+                ),
+                lon: String(
+                  loc.lng
+                ),
+                format: "json",
+                "accept-language":
+                  "te",
+                namedetails: "1",
+              });
+
+            const response =
+              await fetch(
+                `https://nominatim.openstreetmap.org/reverse?${params.toString()}`
+              );
+
+            if (
+              response.ok
+            ) {
+              const data =
+                await response.json();
+
+              loc.city =
+                data
+                  ?.namedetails?.[
+                  "name:te"
+                ] ||
+                data?.address
+                  ?.city ||
+                data?.address
+                  ?.town ||
+                data?.address
+                  ?.village ||
+                "";
+            }
+          } catch {
+            /*
+             * Location coordinates are
+             * still useful even if reverse
+             * geocoding fails.
+             */
+          }
+
+          setLocation(loc);
+
+          storage.set(
+            LOCATION_KEY,
+            loc
+          );
+
+          setLocLoading(false);
+        },
+
+        (error) => {
+          setLocLoading(false);
+
+          switch (
+            error.code
+          ) {
+            case error.PERMISSION_DENIED:
+              setLocError(
+                "లొకేషన్ అనుమతి నిరాకరించబడింది. బ్రౌజర్ సెట్టింగ్స్‌లో అనుమతించండి."
+              );
+              break;
+
+            case error.POSITION_UNAVAILABLE:
+              setLocError(
+                "మీ స్థానాన్ని ప్రస్తుతం తెలుసుకోలేకపోయాం."
+              );
+              break;
+
+            case error.TIMEOUT:
+              setLocError(
+                "లొకేషన్ తెలుసుకోవడానికి ఎక్కువ సమయం పట్టింది. మళ్ళీ ప్రయత్నించండి."
+              );
+              break;
+
+            default:
+              setLocError(
+                "స్థానం తెలుసుకోలేకపోయాం. మళ్ళీ ప్రయత్నించండి."
+              );
+          }
+        },
+
+        {
+          enableHighAccuracy:
+            false,
+
+          timeout:
+            10000,
+
+          maximumAge:
+            5 * 60 * 1000,
+        }
+      );
+    }, []);
+
+  /* ---------------------------------------------------------------------- */
+  /* Agents                                                                  */
+  /* ---------------------------------------------------------------------- */
+
+  const agent =
+    usePanchangaAgent(
+      location
+    );
+
+  const radioSuggestion =
+    useVedhaMantraRadioAgent(
+      location
+    );
+
+  /* ---------------------------------------------------------------------- */
+  /* Render                                                                  */
+  /* ---------------------------------------------------------------------- */
 
   return (
     <main
       role="main"
       aria-labelledby="page-title"
-      className="max-w-3xl mx-auto mt-10 px-4 pb-28"
+      className="max-w-3xl mx-auto mt-6 sm:mt-10 px-4 pb-28"
       data-testid="home-aarambham-hero"
     >
-      {/* ── Header ── */}
-      <header className="text-center mb-6">
+      {/* ================================================================== */}
+      {/* HERO                                                               */}
+      {/* ================================================================== */}
+
+      <header
+        className="text-center mb-6"
+      >
+        <div
+          className="inline-flex items-center justify-center rounded-full mb-3"
+          style={{
+            width: 58,
+            height: 58,
+            background:
+              "color-mix(in srgb, var(--nav-bg) 9%, transparent)",
+            color:
+              TEAL_800,
+          }}
+        >
+          <WbSunnyOutlinedIcon
+            aria-hidden="true"
+            fontSize="large"
+          />
+        </div>
+
         <Typography
           id="page-title"
           component="h1"
           variant="h4"
-          className="flex items-center justify-center gap-2"
-          style={{ color: TEAL_800 }}
+          style={{
+            color:
+              TEAL_800,
+            fontWeight: 800,
+            lineHeight: 1.25,
+          }}
         >
-          <WbSunnyOutlinedIcon aria-hidden="true" fontSize="large" />
-          వాజసనేయీ సంధ్యావందనం
+          వాజసనేయీ
+          <br className="sm:hidden" />
+          {" "}సంధ్యావందనం
         </Typography>
-        <Typography component="p" variant="body1" className="mt-2 text-gray-600">
-          సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి.
+
+        <Typography
+          component="p"
+          variant="body1"
+          style={{
+            marginTop:
+              ".55rem",
+            color:
+              "var(--text-main)",
+            fontWeight: 600,
+          }}
+        >
+          సంధ్యావందనం చేయండి —
+          చేయించండి —
+          ఉపదేశించండి.
         </Typography>
-        <p style={{ color: "var(--text-muted)", fontSize: ".85rem", margin: ".5rem 0 0" }}>
-          యోగీశ్వర శ్రీ యాజ్ఞవల్క్య మహర్షి బోధించిన శుక్ల యజుర్వేద సంప్రదాయం — తెలుగులో, ఆఫ్‌లైన్‌లో కూడా.
+
+        <p
+          style={{
+            color:
+              "var(--text-muted)",
+            fontSize:
+              ".82rem",
+            lineHeight: 1.6,
+            maxWidth:
+              560,
+            margin:
+              ".45rem auto 0",
+          }}
+        >
+          యోగీశ్వర శ్రీ యాజ్ఞవల్క్య
+          మహర్షి బోధించిన శుక్ల
+          యజుర్వేద సంప్రదాయం —
+          తెలుగులో, సులభంగా,
+          ఆఫ్‌లైన్‌లో కూడా.
         </p>
       </header>
 
-      {/* ── Status row ── */}
-      <div className="mb-2 flex items-center justify-center gap-2 flex-wrap text-sm">
-        <button
-          onClick={handleLocate}
-          disabled={locLoading}
-          aria-label="నా స్థానం తెలుసుకో"
-          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition disabled:opacity-50"
-          style={{ background: "color-mix(in srgb, var(--nav-bg) 6%, transparent)", border: "1px solid color-mix(in srgb, var(--nav-bg) 33%, transparent)", color: TEAL_800 }}
+      {/* ================================================================== */}
+      {/* LOCATION                                                           */}
+      {/* ================================================================== */}
+
+      <section
+        aria-labelledby="location-title"
+        className="mb-6"
+      >
+        <div
+          className="rounded-3xl"
+          style={{
+            padding:
+              "1rem 1.1rem",
+            background:
+              "var(--bg-subtle)",
+            border:
+              "1px solid var(--border-color)",
+          }}
         >
-          {locLoading ? "⏳ వస్తున్నాం..." : location ? "📍 మార్చు" : "📍 నా స్థానం"}
-        </button>
+          <div className="flex items-center justify-between gap-3">
+            <div
+              style={{
+                minWidth: 0,
+              }}
+            >
+              <p
+                id="location-title"
+                style={{
+                  margin: 0,
+                  fontWeight: 800,
+                  fontSize:
+                    ".95rem",
+                  color:
+                    "var(--text-main)",
+                }}
+              >
+                📍 మీ ప్రాంతం
+              </p>
 
-        {location && (
-          <span className="text-gray-500">
-            {location.city ?? `${location.lat.toFixed(2)}°, ${location.lng.toFixed(2)}°`}
-          </span>
-        )}
+              <p
+                style={{
+                  margin:
+                    ".25rem 0 0",
+                  color:
+                    "var(--text-muted)",
+                  fontSize:
+                    ".78rem",
+                  lineHeight: 1.4,
+                }}
+              >
+                {location?.city ||
+                  DEFAULT_LOCATION_MESSAGE}
+              </p>
+            </div>
 
-        <SandhyaWeatherPill location={location}  />
-      </div>
-
-      {locError && (
-        <p className="mb-6 text-center text-xs" style={{ color: "var(--error)" }}>
-          {locError}
-        </p>
-      )}
-      {!locError && <div className="mb-6" />}
-
-      {/* ── Upcoming tithi notices — పూర్ణిమ, అమావాస్య, ఏకాదశి, దశమి,
-          సప్తమి and more. యాజ్ఞవల్క్య మహర్షి జయంతి pinned at top when
-          active. Same collapsible pattern as posters/radio/panchangam
-          below. ── */}
-      <section aria-labelledby="tithi-section-title" className="mb-6">
-        <ShowHideSection
-          id="tithi-notices"
-          closedLabel="📅 రాబోయే ముఖ్యమైన తిథులు చూడండి"
-          openLabel="📅 తిథుల వివరాలు దాచు"
-          defaultOpen={true}
-          align="center"
-        >
-          <div className="mt-3">
-            <UpcomingTithiNotices location={location} />
+            <button
+              type="button"
+              onClick={
+                handleLocate
+              }
+              disabled={
+                locLoading
+              }
+              aria-label={
+                location
+                  ? "స్థానాన్ని మార్చు"
+                  : "నా స్థానం తెలుసుకో"
+              }
+              className="shrink-0 rounded-full font-bold transition disabled:opacity-50"
+              style={{
+                padding:
+                  ".65rem .9rem",
+                background:
+                  TEAL_800,
+                color:
+                  "var(--text-onNav)",
+                border:
+                  "none",
+              }}
+            >
+              {locLoading
+                ? "⏳ చూస్తున్నాం…"
+                : location
+                  ? "మార్చు"
+                  : "నా స్థానం"}
+            </button>
           </div>
-        </ShowHideSection>
+
+          {location && (
+            <div
+              className="mt-3"
+              aria-label="వాతావరణ సమాచారం"
+            >
+              <SandhyaWeatherPill
+                location={
+                  location
+                }
+              />
+            </div>
+          )}
+        </div>
+
+        {locError && (
+          <p
+            role="alert"
+            style={{
+              color:
+                "var(--error)",
+              fontSize:
+                ".78rem",
+              margin:
+                ".5rem .25rem 0",
+              lineHeight: 1.5,
+            }}
+          >
+            ⚠️ {locError}
+          </p>
+        )}
       </section>
 
-      {/* ── Sandhya reminder — now collapsible too, same ShowHideSection
-          pattern as every other section. Content itself stays "always
-          visible, no hidden dropdown" once opened (big plain ఆన్/ఆఫ్
-          toggles, not a small switch) — only the outer section collapses,
-          the elder-friendly redesign inside is untouched. ── */}
-      <section aria-labelledby="reminder-section-title" className="mb-6">
+      {/* ================================================================== */}
+      {/* TODAY — PRIMARY ACTION                                             */}
+      {/* ================================================================== */}
+
+      <section
+        aria-labelledby="today-title"
+        className="mb-6"
+      >
+        <div
+          className="rounded-3xl"
+          style={{
+            overflow:
+              "hidden",
+            border:
+              "1px solid var(--border-color)",
+          }}
+        >
+          <div
+            style={{
+              padding:
+                ".85rem 1rem",
+              background:
+                "color-mix(in srgb, var(--nav-bg) 8%, transparent)",
+              borderBottom:
+                "1px solid var(--border-color)",
+            }}
+          >
+            <h2
+              id="today-title"
+              style={{
+                margin: 0,
+                fontSize:
+                  "1rem",
+                fontWeight: 800,
+                color:
+                  TEAL_800,
+              }}
+            >
+              🕉️ ఈరోజు
+            </h2>
+
+            <p
+              style={{
+                margin:
+                  ".2rem 0 0",
+                fontSize:
+                  ".75rem",
+                color:
+                  "var(--text-muted)",
+              }}
+            >
+              మీ రోజువారీ
+              సంధ్యావందనానికి
+              అవసరమైన సమాచారం
+            </p>
+          </div>
+
+          <div
+            style={{
+              padding:
+                ".75rem",
+            }}
+          >
+            <TodayPanchangamSummary
+              location={
+                location
+              }
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================== */}
+      {/* SANDHYA REMINDERS                                                  */}
+      {/* ================================================================== */}
+
+      <section
+        aria-labelledby="reminder-section-title"
+        className="mb-6"
+      >
         <ShowHideSection
           id="sandhya-reminder"
-          closedLabel="🔔 సంధ్యావందన గుర్తు చూడండి"
-          openLabel="🔔 గుర్తు దాచు"
+          closedLabel="🔔 సంధ్యావందన గుర్తులు"
+          openLabel="🔔 గుర్తులు దాచు"
           defaultOpen={true}
           align="center"
         >
           <div className="mt-3">
-            <SandhyaReminderCard location={location} />
+            <SandhyaReminderCard
+              location={
+                location
+              }
+            />
           </div>
         </ShowHideSection>
       </section>
 
-      {/* ── Festival calendar — moved to its own page (/festivals) since
-          four separate festival sections stacked here was making the
-          home page too long, the exact "too much on one screen"
-          problem this project has worked to avoid elsewhere. Just a
-          simple link card here now. ── */}
+      {/* ================================================================== */}
+      {/* IMPORTANT TITHIS                                                   */}
+      {/* ================================================================== */}
+
+      <section
+        aria-labelledby="tithi-section-title"
+        className="mb-6"
+      >
+        <ShowHideSection
+          id="tithi-notices"
+          closedLabel="📅 ముఖ్యమైన తిథులు"
+          openLabel="📅 తిథుల వివరాలు దాచు"
+          defaultOpen={false}
+          align="center"
+        >
+          <div className="mt-3">
+            <UpcomingTithiNotices
+              location={
+                location
+              }
+            />
+          </div>
+        </ShowHideSection>
+      </section>
+
+      {/* ================================================================== */}
+      {/* FESTIVALS                                                          */}
+      {/* ================================================================== */}
+
       <Link
         href="/festivals"
-        className="block mb-6 rounded-2xl"
+        className="block mb-6 rounded-3xl transition"
+        aria-label="పండుగల క్యాలెండర్ తెరవండి"
         style={{
-          padding: "1rem 1.25rem",
-          background: "var(--nav-bg)",
-          color: "var(--text-onNav)",
-          textDecoration: "none",
+          padding:
+            "1rem 1.1rem",
+          background:
+            "var(--nav-bg)",
+          color:
+            "var(--text-onNav)",
+          textDecoration:
+            "none",
         }}
       >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <div>
-            <div style={{ fontWeight: 800, fontSize: "1rem" }}>🎊 పండుగల క్యాలెండర్</div>
-            <div style={{ fontSize: ".8rem", opacity: 0.85, marginTop: 2 }}>
-              ఈ సంవత్సరం పండుగలు, మాస శివరాత్రి, పూర్ణిమ, అమావాస్య — పోస్టర్లతో సహా
+            <div
+              style={{
+                fontWeight: 800,
+                fontSize:
+                  "1rem",
+              }}
+            >
+              🎊 పండుగల క్యాలెండర్
+            </div>
+
+            <div
+              style={{
+                fontSize:
+                  ".76rem",
+                opacity:
+                  0.88,
+                marginTop:
+                  ".25rem",
+                lineHeight: 1.45,
+              }}
+            >
+              పండుగలు,
+              పూర్ణిమ,
+              అమావాస్య,
+              మాస శివరాత్రి
+              మరియు మరిన్ని
             </div>
           </div>
-          <span style={{ fontSize: "1.3rem" }}>→</span>
+
+          <span
+            aria-hidden="true"
+            style={{
+              fontSize:
+                "1.4rem",
+            }}
+          >
+            →
+          </span>
         </div>
       </Link>
 
+      {/* ================================================================== */}
+      {/* DAILY POSTERS                                                      */}
+      {/* ================================================================== */}
 
-      {/* ── 1. TODAY'S PANCHANGAM — now collapsible via ShowHideSection,
-          same as posters/radio below. Open by default since this is
-          the thing most people check first. ── */}
-      <section aria-labelledby="panchangam-summary-title" className="mb-6">
-        <ShowHideSection
-          id="today-panchangam"
-          closedLabel="🗓️ ఈరోజు పంచాంగం చూడండి"
-          openLabel="🗓️ పంచాంగం దాచు"
-          defaultOpen={true}
-          align="center"
-        >
-          <div className="mt-3">
-            <TodayPanchangamSummary location={location} />
-          </div>
-        </ShowHideSection>
-      </section>
-
-      {/* ── 2. Daily posters — open by default ── */}
-      <section aria-labelledby="posters-section-title" className="mb-6">
+      <section
+        aria-labelledby="posters-section-title"
+        className="mb-6"
+      >
         <ShowHideSection
           id="daily-posters"
-          closedLabel="🖼️ నేటి పోస్టర్లు చూడండి"
+          closedLabel="🖼️ నేటి పోస్టర్లు"
           openLabel="🖼️ పోస్టర్లు దాచు"
-          defaultOpen={true}
+          defaultOpen={false}
           align="center"
         >
           <div className="mt-3">
-            <DailyPostersSection location={location} />
+            <DailyPostersSection
+              location={
+                location
+              }
+            />
           </div>
         </ShowHideSection>
       </section>
 
-      {/* ── 3. శ్రవణ వేదిక — ONE listening hub, TWO radios to choose
-          from (వేద మంత్రాలు / గీతా శ్లోకాలు) via a toggle inside
-          LandingRadioHub, instead of two separate stacked players.
-          Open by default so both options are visible without a click. ── */}
-      <section aria-labelledby="radio-section-title" className="mb-8">
+      {/* ================================================================== */}
+      {/* LISTENING HUB                                                      */}
+      {/* ================================================================== */}
+
+      <section
+        aria-labelledby="radio-section-title"
+        className="mb-8"
+      >
         <ShowHideSection
           id="listening-hub"
-          closedLabel="🎧 శ్రవణ వేదిక తెరవండి"
+          closedLabel="🎧 శ్రవణ వేదిక"
           openLabel="🎧 శ్రవణ వేదిక దాచు"
-          defaultOpen={true}
+          defaultOpen={false}
           align="center"
         >
           <div className="mt-3">
-            <LandingRadioHub radioSuggestion={radioSuggestion} />
+            <LandingRadioHub
+              radioSuggestion={
+                radioSuggestion
+              }
+            />
           </div>
         </ShowHideSection>
       </section>
 
-      {/* ── 4. Full tabbed surface ── */}
-      <TabsSection agent={agent} location={location} />
+      {/* ================================================================== */}
+      {/* ALL FEATURES                                                       */}
+      {/* ================================================================== */}
 
+      <section
+        aria-label="అన్ని సేవలు"
+      >
+        <TabsSection
+          agent={agent}
+          location={
+            location
+          }
+        />
+      </section>
     </main>
   );
 }
