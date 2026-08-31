@@ -32,8 +32,14 @@ export default function DownloadFile() {
       }
 
       try {
-        const res = await fetch('/api/books');
-        const data = await res.json();
+        // FIXED — same outputFileTracingExcludes issue as videos and
+        // the manifest: fetch('/api/books') was a serverless function
+        // whose fs.readdirSync() always found the books folder empty,
+        // since that folder is deliberately excluded from function
+        // bundles. Now reads the static build-time manifest instead.
+        const manifestRes = await fetch('/library-manifest.json');
+        const manifestData: Record<string, string[]> = await manifestRes.json();
+        const data: string[] = manifestData.books || [];
         if (!cancelled) {
           setBooks(data.map((name: string) => ({ name })));
           setFromCache(false);

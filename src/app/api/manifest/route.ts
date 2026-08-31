@@ -42,20 +42,7 @@ export async function GET() {
         }
       });
 
-      // FIXED — the top-level 'icons' folder is excluded above (it also
-      // holds loose PWA/branding files directly inside it — favicon,
-      // logo variants, icon-192x192.png, etc. — which shouldn't be
-      // bundled into the digital library ZIP). But real downloadable
-      // content lives NESTED inside icons/ as its own subfolders
-      // (confirmed via screenshot: icons/Calendar, icons/Steps,
-      // icons/Wallpapers all exist) — excluding 'icons' entirely was
-      // silently dropping ALL of them from every "download all" ZIP.
-      //
-      // Was previously hardcoded to only check icons/Calendar — now
-      // scans icons/ for EVERY subfolder it contains and includes each
-      // one generically. This means Steps, Wallpapers, and any future
-      // subfolder added later are automatically picked up without
-      // needing another code change here.
+ 
       const iconsDir = path.join(publicDir, 'icons');
       if (fs.existsSync(iconsDir) && fs.statSync(iconsDir).isDirectory()) {
         const iconsItems = fs.readdirSync(iconsDir);

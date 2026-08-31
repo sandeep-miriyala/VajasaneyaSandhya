@@ -44,8 +44,22 @@ export default function VideoGallery() {
       }
 
       try {
-        const res = await fetch('/api/videos');
-        const data: VideoItem[] = await res.json();
+        // FIXED — was fetch('/api/videos'), broken by the same
+        // outputFileTracingExcludes issue as /api/manifest: that
+        // serverless function's fs.readdirSync() always found the
+        // video folder empty, since those files are deliberately kept
+        // out of function bundles. Now reads the static build-time
+        // manifest instead — no function involved, so it always has
+        // the real file list. Derives the {file, label} shape this
+        // component expects from the plain filename (manifest only
+        // has filenames, not pre-made labels).
+        const manifestRes = await fetch('/library-manifest.json');
+        const manifestData: Record<string, string[]> = await manifestRes.json();
+        const videoFiles = manifestData.video || [];
+        const data: VideoItem[] = videoFiles.map((file) => ({
+          file,
+          label: file.replace(/\.[^/.]+$/, ''), // strip extension for the label
+        }));
         if (!cancelled) {
           setVideos(data);
           setFromCache(false);

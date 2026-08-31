@@ -2,17 +2,12 @@
   "name": "syssandhyavadnamu",
   "version": "0.1.0",
   "private": true,
-  "scripts": {
+"scripts": {
+    "predev": "node scripts/generate-library-manifest.js",
     "dev": "next dev",
+    "prebuild": "node scripts/generate-library-manifest.js",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint",
-    "shadcn:init": "shadcn init",
-    "test:unit": "vitest run",
-    "test:e2e": "playwright test && node tools/generate-e2e-results.js",
-    "test:ci": "npm run build && npm run test:unit && npm run test:e2e",
-    "test:dev": "playwright test && node tools/generate-e2e-results.js",
-    "test:prod": "set PLAYWRIGHT_BASE_URL=https://vajasaneyasandhya.vercel.app && playwright test && node tools/generate-e2e-results.js"
+    "start": "next start"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

@@ -35,7 +35,15 @@ export default function DigitalLibraryDownloadAll({ compact = false }: { compact
     setCurrentLabel('జాబితా సేకరిస్తోంది...');
 
     try {
-      const manifestRes = await fetch('/api/manifest');
+      // FIXED — was fetch('/api/manifest'), a serverless FUNCTION that
+      // calls fs.readdirSync() at runtime. outputFileTracingExcludes
+      // (needed to keep this function under Vercel's 250MB size limit)
+      // means books/audio/video are never bundled into that function's
+      // filesystem, so it always found them empty. Now fetches the
+      // STATIC manifest generated once at build time — a plain JSON
+      // file served by Vercel's CDN, no function involved at all, so
+      // the exclusion setting can never conflict with this again.
+      const manifestRes = await fetch('/library-manifest.json');
       if (!manifestRes.ok) throw new Error('ఫైళ్ల జాబితా పొందడంలో విఫలమైంది');
 
       const manifestData: Record<string, string[]> = await manifestRes.json();
