@@ -22,9 +22,9 @@ export default function DigitalLibraryDownloadAll() {
     setCurrentLabel('జాబితా సేకరిస్తోంది...');
 
     try {
-      // Fetch dynamic manifest safely from API
+      // API Route ద్వారా ఫైళ్ల మానిఫెస్ట్ డేటాను పొందుతుంది
       const manifestRes = await fetch('/api/manifest');
-      if (!manifestRes.ok) throw new Error('Failed to load file list');
+      if (!manifestRes.ok) throw new Error('ఫైళ్ల జాబితా పొందడంలో విఫలమైంది');
 
       const manifestData: Record<string, string[]> = await manifestRes.json();
       const queue: QueueItem[] = [];
@@ -34,7 +34,7 @@ export default function DigitalLibraryDownloadAll() {
           files.forEach((file) => {
             queue.push({
               folderName: folder,
-              url: encodeURI(`/${folder}/${file}`),
+              url: `/${encodeURIComponent(folder)}/${encodeURIComponent(file)}`,
               filename: file,
             });
           });
@@ -42,17 +42,17 @@ export default function DigitalLibraryDownloadAll() {
       });
 
       if (queue.length === 0) {
-        setCurrentLabel('లైబ్రరీలో ఫైళ్లు ఏవీ లేవు!');
-        setTimeout(() => setDownloading(false), 2000);
+        setCurrentLabel('లైబ్రరీలో ఫైళ్లు ఏవీ కనుగొనబడలేదు!');
+        setTimeout(() => setDownloading(false), 2500);
         return;
       }
 
       setTotal(queue.length);
 
       const zip = new JSZip();
-      const rootFolder = zip.folder('Digital_Library');
+      const rootFolder = zip.folder('Vajasaneya_Digital_Library');
 
-      const BATCH_SIZE = 4;
+      const BATCH_SIZE = 3;
       let completedCount = 0;
 
       for (let i = 0; i < queue.length; i += BATCH_SIZE) {
@@ -70,7 +70,7 @@ export default function DigitalLibraryDownloadAll() {
                 rootFolder?.folder(item.folderName)?.file(item.filename, blob);
               }
             } catch (err) {
-              console.error(`Download failed: ${item.filename}`, err);
+              console.error(`డౌన్‌లోడ్ విఫలమైంది: ${item.filename}`, err);
             } finally {
               completedCount++;
               setProgress(completedCount);
@@ -79,16 +79,16 @@ export default function DigitalLibraryDownloadAll() {
         );
       }
 
-      setCurrentLabel('జిప్ ఫైల్ సిద్ధం చేస్తోంది...');
+      setCurrentLabel('ZIP ఫైల్ సిద్ధం చేస్తోంది...');
       const zipBlob = await zip.generateAsync({ type: 'blob' });
-      saveAs(zipBlob, 'Digital_Library.zip');
+      saveAs(zipBlob, 'Vajasaneya_Digital_Library.zip');
 
-      setCurrentLabel('పూర్తయింది!');
+      setCurrentLabel('డౌన్‌లోడ్ పూర్తయింది!');
     } catch (err) {
-      console.error('ZIP process failed:', err);
+      console.error('ZIP ప్రాసెస్ విఫలమైంది:', err);
       setCurrentLabel('డౌన్‌లోడ్ విఫలమైంది!');
     } finally {
-      setTimeout(() => setDownloading(false), 2000);
+      setTimeout(() => setDownloading(false), 2500);
     }
   }, []);
 
@@ -99,18 +99,18 @@ export default function DigitalLibraryDownloadAll() {
       style={{
         maxWidth: 480,
         margin: '0 auto',
-        padding: '1.1rem 1.25rem',
+        padding: '1.25rem',
         borderRadius: 20,
-        background: 'var(--card-bg, #fff)',
-        border: '1px solid var(--border-color, #ddd)',
+        background: 'var(--card-bg, #ffffff)',
+        border: '1px solid var(--border-color, #e2e8f0)',
         boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
         textAlign: 'center',
       }}
     >
-      <h2 style={{ color: 'var(--nav-bg, #20204f)', fontWeight: 800, fontSize: '1.05rem', margin: '0 0 .3rem' }}>
+      <h2 style={{ color: 'var(--nav-bg, #20204f)', fontWeight: 800, fontSize: '1.1rem', margin: '0 0 .4rem' }}>
         📚 మొత్తం డిజిటల్ లైబ్రరీ డౌన్‌లోడ్ (ZIP)
       </h2>
-      <p style={{ color: 'var(--text-muted, #666)', fontSize: '.8rem', margin: '0 0 1rem' }}>
+      <p style={{ color: 'var(--text-muted, #64748b)', fontSize: '.85rem', margin: '0 0 1.2rem' }}>
         పుస్తకాలు, ఆడియోలు, వీడియోలు — అన్నీ ఒకే ZIP ఫైల్‌గా
       </p>
 
@@ -120,23 +120,24 @@ export default function DigitalLibraryDownloadAll() {
         disabled={downloading}
         style={{
           width: '100%',
-          padding: '.75rem 1rem',
+          padding: '.8rem 1.2rem',
           borderRadius: 999,
           background: 'var(--nav-bg, #20204f)',
-          color: '#fff',
+          color: '#ffffff',
           border: 'none',
           fontWeight: 700,
-          fontSize: '.9rem',
+          fontSize: '.95rem',
           opacity: downloading ? 0.7 : 1,
           cursor: downloading ? 'not-allowed' : 'pointer',
+          transition: 'all 0.2s ease',
         }}
       >
         {downloading ? 'జిప్ ఫైల్ తయారవుతోంది...' : 'మొత్తం లైబ్రరీ ZIP గా డౌన్‌లోడ్ చేయండి'}
       </button>
 
       {downloading && (
-        <div style={{ marginTop: '1rem' }}>
-          <div style={{ height: 8, borderRadius: 999, background: '#eee', overflow: 'hidden' }}>
+        <div style={{ marginTop: '1.2rem' }}>
+          <div style={{ height: 8, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden' }}>
             <div
               style={{
                 height: '100%',
@@ -146,10 +147,10 @@ export default function DigitalLibraryDownloadAll() {
               }}
             />
           </div>
-          <p style={{ fontSize: '.75rem', color: 'var(--text-muted, #666)', margin: '.5rem 0 0' }}>
+          <p style={{ fontSize: '.8rem', color: 'var(--text-muted, #475569)', margin: '.6rem 0 0', fontWeight: 600 }}>
             {total > 0 ? `${progress} / ${total} — ${percent}%` : ''}
           </p>
-          <p style={{ fontSize: '.72rem', color: 'var(--text-muted, #888)', margin: '.3rem 0 0' }}>
+          <p style={{ fontSize: '.75rem', color: 'var(--text-muted, #64748b)', margin: '.3rem 0 0', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
             {currentLabel}
           </p>
         </div>
