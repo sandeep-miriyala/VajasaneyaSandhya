@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { Dialog } from '@mui/material';
 import { usePWAInstallPrompt } from './usePWAInstallPrompt';
 import { useInstallApp } from './InstallAppContext';
+import { Smartphone, ArrowDown, Home, Zap, WifiOff, MousePointerClick, Check, Clock } from 'lucide-react';
 
 interface NavigatorWithStandalone extends Navigator {
   standalone?: boolean;
@@ -109,21 +110,23 @@ export default function InstallAppPopup() {
             borderBottom: '1px solid var(--border-color)',
           }}
         >
-          {/* Big visual story — phone getting an app */}
+          {/* Big visual story — phone getting an app.
+              REPLACED emoji (📱⬇️🏠) with real SVG icons — same fix as
+              InstallAppFab.tsx, for the same Redmi A3 report. */}
           <div
             style={{
-              fontSize: 64,
               lineHeight: 1,
               marginBottom: 8,
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
               gap: 6,
+              color: 'var(--nav-bg)',
             }}
           >
-            <span className="phone-emoji">📱</span>
-            <span className="arrow-emoji" style={{ fontSize: 32, marginTop: 12 }}>⬇️</span>
-            <span style={{ fontSize: 52 }}>🏠</span>
+            <span className="phone-emoji"><Smartphone size={48} strokeWidth={2} /></span>
+            <span className="arrow-emoji" style={{ marginTop: 12 }}><ArrowDown size={28} strokeWidth={2.5} /></span>
+            <Home size={44} strokeWidth={2} />
           </div>
 
           {/* Title — large, bold, Telugu.
@@ -164,9 +167,9 @@ export default function InstallAppPopup() {
           }}
         >
           {[
-            { icon: '⚡', text: 'వేగంగా తెరుచుకుంటుంది' },
-            { icon: '📶', text: 'నెట్ లేకపోయినా పనిచేస్తుంది' },
-            { icon: '👆', text: 'హోమ్ స్క్రీన్ నుండే నేరుగా తెరవండి' },
+            { icon: <Zap size={22} />, text: 'వేగంగా తెరుచుకుంటుంది' },
+            { icon: <WifiOff size={22} />, text: 'నెట్ లేకపోయినా పనిచేస్తుంది' },
+            { icon: <MousePointerClick size={22} />, text: 'హోమ్ స్క్రీన్ నుండే నేరుగా తెరవండి' },
           ].map(({ icon, text }) => (
             <div
               key={text}
@@ -179,7 +182,6 @@ export default function InstallAppPopup() {
             >
               <span
                 style={{
-                  fontSize: 28,
                   width: 44,
                   height: 44,
                   display: 'flex',
@@ -188,6 +190,7 @@ export default function InstallAppPopup() {
                   background: 'color-mix(in srgb, var(--nav-bg) 8%, transparent)',
                   borderRadius: 12,
                   flexShrink: 0,
+                  color: 'var(--nav-bg)',
                 }}
               >
                 {icon}
@@ -220,6 +223,23 @@ export default function InstallAppPopup() {
           <button
             className="install-yes-btn"
             onClick={() => {
+              // Telugu voice announcement, per request. Web Speech API
+              // is genuinely inconsistent across Android OEM browsers
+              // for non-English voices — some devices have no Telugu
+              // voice installed at all. Wrapped defensively so a
+              // missing/unsupported voice never blocks the actual
+              // install action, which matters far more than the voice.
+              try {
+                if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                  const utterance = new SpeechSynthesisUtterance('యాప్ మీ ఫోన్‌లో ఇన్‌స్టాల్ అవుతోంది');
+                  utterance.lang = 'te-IN';
+                  utterance.rate = 0.95;
+                  window.speechSynthesis.speak(utterance);
+                }
+              } catch {
+                // Voice is a nice-to-have, never let it block installing.
+              }
+
               promptInstall();
               closeInstall();
             }}
@@ -240,7 +260,7 @@ export default function InstallAppPopup() {
               gap: 10,
             }}
           >
-            <span style={{ fontSize: 22 }}>✅</span>
+            <Check size={22} />
             అవును, సేవ్ చేయి
           </button>
 
@@ -264,7 +284,7 @@ export default function InstallAppPopup() {
               gap: 8,
             }}
           >
-            <span style={{ fontSize: 18 }}>🕐</span>
+            <Clock size={18} />
             తర్వాత చేస్తాను
           </button>
         </div>

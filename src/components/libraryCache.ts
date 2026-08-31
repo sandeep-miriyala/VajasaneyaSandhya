@@ -8,7 +8,7 @@
 
 const DB_NAME = "vsv_library_cache";
 const STORE_NAME = "cache";
-const TTL_MS = 2 * 24 * 60 * 60 * 1000; // 2 days
+const TTL_MS = 8 * 60 * 60 * 1000; // 8 hours -- changed from 2 days per explicit request
 
 const KEYS = {
   books: "bookList",

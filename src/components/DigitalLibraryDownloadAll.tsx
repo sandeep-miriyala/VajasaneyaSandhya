@@ -34,7 +34,13 @@ export default function DigitalLibraryDownloadAll() {
           files.forEach((file) => {
             queue.push({
               folderName: folder,
-              url: `/${encodeURIComponent(folder)}/${encodeURIComponent(file)}`,
+              // FIXED — was encodeURIComponent(folder), which escapes
+              // the '/' in a nested key like "icons/Calendar" into
+              // "%2F", producing a broken URL that 404s. Folder path
+              // segments are safe to use directly (slashes are
+              // meaningful URL separators, not something to escape
+              // away) — only the filename itself needs encoding.
+              url: `/${folder}/${encodeURIComponent(file)}`,
               filename: file,
             });
           });

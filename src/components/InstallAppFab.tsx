@@ -3,6 +3,7 @@ import { Zoom } from "@mui/material";
 import { useInstallApp } from "@/components/InstallAppContext";
 import { usePWAInstallPrompt } from "@/components/usePWAInstallPrompt";
 import { useEffect } from "react";
+import { Smartphone } from "lucide-react";
 
 export default function InstallAppFab() {
   const { openInstall } = useInstallApp();
@@ -82,9 +83,18 @@ export default function InstallAppFab() {
               minWidth: 170,
             }}
           >
-            {/* Phone icon — universally understood */}
+            {/* Phone icon — REPLACED emoji (📲) with a real SVG icon.
+                This is very likely the fix for the "Redmi A3 icons not
+                coming" report: MIUI/HyperOS's font stack has known
+                inconsistent emoji-glyph fallback behavior when a page
+                forces one specific font family site-wide with
+                !important (which globals.css does, for Telugu text) —
+                the browser can silently fail to substitute an emoji
+                font for the missing glyph instead of falling back
+                correctly. An actual SVG icon has no font/glyph
+                dependency at all, so it can't be affected by this. */}
             <div style={{ position: "relative", flexShrink: 0 }}>
-              <span style={{ fontSize: 32, lineHeight: 1 }}>📲</span>
+              <Smartphone size={32} strokeWidth={2} />
 
               {/* Pulsing "available" dot — var(--success) so it stays a
                   recognizable green in both themes rather than a fixed
