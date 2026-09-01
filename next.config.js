@@ -6,12 +6,13 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
   },
 
-  // 1. Force Vercel to bundle Markdown files for your Geeta API route
+  // Ensure Vercel includes local markdown & JSON files inside Serverless Functions
   outputFileTracingIncludes: {
-    "/api/geeta/[chapter]": ["./src/data/Geeta/**/*"],
+    "/api/geeta/**/*": ["./src/data/Geeta/**/*"],
+    "/api/content/**/*": ["./src/data/**/*"],
   },
 
-  // 2. Prevent huge media assets from exceeding Vercel's 250MB limit
+  // Prevent large static assets from bloating the serverless bundle beyond 250MB
   outputFileTracingExcludes: {
     "*": [
       "./public/books/**/*",
