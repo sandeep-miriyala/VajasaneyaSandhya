@@ -52,7 +52,7 @@ class RAGQueryResponse(BaseModel):
     sources: List[str]
 
 # ------------------------------------------------------------------
-# Core API Endpoints Only
+# Core API Endpoints
 # ------------------------------------------------------------------
 
 @app.get("/api/content")
@@ -95,24 +95,30 @@ async def generate_tts(req: TTSRequest):
 
 @app.post("/api/rag", response_model=RAGQueryResponse)
 def rag_search(req: RAGQueryRequest):
+    """
+    NOTE (fix): the previous version searched page.get("sections", []),
+    but the real data.json has no "sections" key at all — each page only
+    has a "lines" array. That meant matched_sections was always empty and
+    every search silently returned "సమాచారం లభించలేదు". This now searches
+    the actual "lines" field and groups hits by page.
+    """
     data = load_data()
     query = req.query.strip().lower()
 
     if not query:
         raise HTTPException(status_code=400, detail="Query string cannot be empty.")
 
-    matched_sections = []
+    matched_blocks = []
     sources = []
 
     pages = data.get("pages", [])
     for page in pages:
-        sections = page.get("sections", [])
-        for sec in sections:
-            heading = sec.get("heading", "")
-            content = sec.get("content", "")
-            if query in heading.lower() or query in content.lower():
-                matched_sections.append(f"{heading}:\n{content}")
-                sources.append(heading)
+        page_num = page.get("page")
+        lines = page.get("lines", [])
+        hits = [line for line in lines if query in line.lower()]
+        if hits:
+            matched_blocks.append(f"[పేజీ {page_num}]\n" + "\n".join(hits))
+            sources.append(f"పేజీ {page_num}")
 
-    answer = "\n\n".join(matched_sections) if matched_sections else "సమాచారం లభించలేదు."
+    answer = "\n\n".join(matched_blocks) if matched_blocks else "సమాచారం లభించలేదు."
     return RAGQueryResponse(answer=answer, sources=sources)

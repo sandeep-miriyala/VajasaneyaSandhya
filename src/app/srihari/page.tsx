@@ -5,15 +5,13 @@ import { useState, useEffect, useRef } from "react";
 // ==========================================
 // 1. TYPES & INTERFACES
 // ==========================================
-interface Section {
-  heading: string;
-  content: string;
-}
-
+// NOTE: matches the ACTUAL data.json shape: { page, lines }
+// (previously this expected page_number/slokas/sections, which don't
+// exist in the real file — that's why nothing rendered even though
+// the API call succeeded).
 interface PageData {
-  page_number: number;
-  slokas?: string[];
-  sections?: Section[];
+  page: number;
+  lines: string[];
 }
 
 interface ContentData {
@@ -27,6 +25,9 @@ interface RAGResponse {
   answer: string;
   sources: string[];
 }
+
+// A line is treated as "verse style" if it contains sloka danda marks (| or ||)
+const isVerseLine = (line: string) => /\|\|?/.test(line);
 
 // ==========================================
 // 2. API CONFIGURATION
@@ -70,9 +71,7 @@ const api = {
 // ==========================================
 export default function SrihariContentPage() {
   const [content, setContent] = useState<ContentData | null>(null);
-  const [allSlokas, setAllSlokas] = useState<string[]>([]);
-  const [allSections, setAllSections] = useState<Section[]>([]);
-  
+
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -93,19 +92,6 @@ export default function SrihariContentPage() {
       .getContent()
       .then((data) => {
         setContent(data);
-
-        // Safely extract and flatten all slokas across all pages
-        const extractedSlokas = (data?.pages || []).flatMap(
-          (page) => page?.slokas || []
-        );
-
-        // Safely extract and flatten all sections across all pages
-        const extractedSections = (data?.pages || []).flatMap(
-          (page) => page?.sections || []
-        );
-
-        setAllSlokas(extractedSlokas);
-        setAllSections(extractedSections);
         setLoading(false);
       })
       .catch((err) => {
@@ -132,13 +118,15 @@ export default function SrihariContentPage() {
 
   const handlePlayEntireDocument = () => {
     if (!content) return;
-    const slokaText = allSlokas.join(". ");
-    const sectionText = allSections
-      .map((s) => `${s.heading}. ${s.content}`)
-      .join(". ");
-    const fullText = `${content.title || ""}. ${slokaText}. ${sectionText}`;
+    const fullText = `${content.title || ""}. ${content.pages
+      .flatMap((p) => p.lines)
+      .join(". ")}`;
 
     handlePlayAudio("సంపూర్ణ గ్రంథం", fullText);
+  };
+
+  const handlePlayPage = (page: PageData) => {
+    handlePlayAudio(`పేజీ ${page.page}`, page.lines.join(". "));
   };
 
   const handleSearch = async (e: React.FormEvent) => {
@@ -167,12 +155,12 @@ export default function SrihariContentPage() {
     );
   }
 
-  if (error) {
+  if (error || !content) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-amber-50 p-4">
         <div className="rounded-2xl bg-white p-6 shadow-xl border border-red-200 text-center space-y-3 max-w-md">
           <h2 className="text-lg font-bold text-red-600">కనెక్షన్ లోపం</h2>
-          <p className="text-sm text-slate-600">{error}</p>
+          <p className="text-sm text-slate-600">{error || "డేటా లభించలేదు."}</p>
           <button
             onClick={() => window.location.reload()}
             className="rounded-xl bg-amber-800 px-5 py-2 text-sm font-bold text-white hover:bg-amber-900 transition"
@@ -187,14 +175,14 @@ export default function SrihariContentPage() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-amber-50/80 via-orange-50/40 to-amber-100/60 p-4 text-slate-800 md:p-8">
       <div className="mx-auto max-w-4xl space-y-6">
-        
+
         {/* Main Document Header */}
         <header className="rounded-3xl bg-white/90 p-6 sm:p-8 shadow-xl backdrop-blur border border-amber-200/70 text-center space-y-4">
           <div className="inline-block rounded-full bg-amber-100 px-3.5 py-1 text-xs font-semibold text-amber-900 border border-amber-300">
-            {content?.pdf_source} | గ్రంథ ప్రవేశం
+            {content.pdf_source} | గ్రంథ ప్రవేశం
           </div>
           <h1 className="text-2xl font-black text-amber-950 sm:text-4xl leading-snug">
-            {content?.title || "కాణ్వ శాఖా గౌరవ సంపాదనా ప్రయత్నము"}
+            {content.title || "కాణ్వ శాఖా గౌరవ సంపాదనా ప్రయత్నము"}
           </h1>
 
           {/* Controls Bar: Voice Selector & Master Play */}
@@ -209,7 +197,6 @@ export default function SrihariContentPage() {
                 <option value="google">Google Telugu (ఆన్‌లైన్)</option>
                 <option value="shruti">MS Shruti (స్త్రీ)</option>
                 <option value="mohan">MS Mohan (పురుషుడు)</option>
-                <option value="python_system">System Default (ఆఫ్‌లైన్)</option>
               </select>
             </div>
 
@@ -269,76 +256,56 @@ export default function SrihariContentPage() {
           )}
         </section>
 
-        {/* Continuous Single Page Document Display */}
-        <article className="rounded-3xl bg-white p-6 sm:p-10 shadow-lg border border-amber-200/70 space-y-10">
-          
-          {/* Unified Slokas Section */}
-          {allSlokas.length > 0 && (
-            <section className="space-y-4 rounded-2xl bg-amber-50/60 p-6 border border-amber-200/60">
-              <div className="flex justify-between items-center border-b border-amber-200/80 pb-3">
-                <h2 className="text-lg font-bold text-amber-950 flex items-center gap-2">
-                  <span>✨</span> శ్రీ గురు స్తుతి / ప్రార్థనా శ్లోకాలు
+        {/* Page-by-page document display (matches real data.json: page + lines) */}
+        <article className="space-y-6">
+          {content.pages.map((page) => (
+            <section
+              key={page.page}
+              className="rounded-3xl bg-white p-6 sm:p-8 shadow-lg border border-amber-200/70 space-y-4"
+            >
+              <div className="flex items-center justify-between border-b border-amber-200/80 pb-3">
+                <h2 className="text-base sm:text-lg font-bold text-amber-950">
+                  పేజీ {page.page}
                 </h2>
                 <button
-                  onClick={() => handlePlayAudio("ప్రార్థనా శ్లోకాలు", allSlokas.join(". "))}
+                  onClick={() => handlePlayPage(page)}
                   disabled={audioLoading}
-                  className="rounded-lg bg-amber-200/80 px-3 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-300 transition"
+                  className="rounded-lg bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-200 transition shrink-0"
                 >
-                  🔊 శ్లోకాలు వినండి
+                  🔊 ఈ పేజీ వినండి
                 </button>
               </div>
 
-              <div className="grid gap-3">
-                {allSlokas.map((sloka, idx) => (
-                  <div
-                    key={idx}
-                    className="flex justify-between items-start gap-4 bg-white p-3.5 rounded-xl border border-amber-200/60 shadow-sm"
-                  >
-                    <p className="text-sm sm:text-base font-semibold text-amber-950 leading-relaxed">
-                      {sloka}
-                    </p>
-                    <button
-                      onClick={() => handlePlayAudio(`శ్లోకము ${idx + 1}`, sloka)}
-                      disabled={audioLoading}
-                      className="shrink-0 rounded-lg bg-amber-100 p-2 text-amber-900 hover:bg-amber-200 transition text-xs"
+              <div className="space-y-3">
+                {page.lines.map((line, idx) =>
+                  isVerseLine(line) ? (
+                    <div
+                      key={idx}
+                      className="flex justify-between items-start gap-4 bg-amber-50/60 p-3.5 rounded-xl border border-amber-200/60"
                     >
-                      🔊
-                    </button>
-                  </div>
-                ))}
+                      <p className="text-sm sm:text-base font-semibold text-amber-950 leading-relaxed">
+                        {line}
+                      </p>
+                      <button
+                        onClick={() => handlePlayAudio(`పేజీ ${page.page} - పంక్తి ${idx + 1}`, line)}
+                        disabled={audioLoading}
+                        className="shrink-0 rounded-lg bg-amber-100 p-2 text-amber-900 hover:bg-amber-200 transition text-xs"
+                      >
+                        🔊
+                      </button>
+                    </div>
+                  ) : (
+                    <p
+                      key={idx}
+                      className="text-base leading-relaxed text-slate-700 whitespace-pre-line"
+                    >
+                      {line}
+                    </p>
+                  )
+                )}
               </div>
             </section>
-          )}
-
-          {/* Unified Sections Content */}
-          <section className="space-y-8">
-            {allSections.map((sec, idx) => (
-              <div
-                key={idx}
-                className="space-y-3 border-l-4 border-amber-600 pl-4 sm:pl-6 py-1 transition-all hover:border-amber-700"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-lg sm:text-xl font-extrabold text-amber-950">
-                    {sec.heading}
-                  </h2>
-                  <button
-                    onClick={() =>
-                      handlePlayAudio(sec.heading, `${sec.heading}. ${sec.content}`)
-                    }
-                    disabled={audioLoading}
-                    className="rounded-lg bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 hover:bg-amber-200 transition shrink-0"
-                  >
-                    🔊 ఈ భాగం వినండి
-                  </button>
-                </div>
-
-                <p className="text-base sm:text-lg leading-relaxed text-slate-700 whitespace-pre-line">
-                  {sec.content}
-                </p>
-              </div>
-            ))}
-          </section>
-
+          ))}
         </article>
 
       </div>
