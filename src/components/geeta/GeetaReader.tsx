@@ -145,7 +145,7 @@ export default function GeetaReader({ fallbackAuthors }: Props) {
       setLoadError(null);
 
       try {
-        const res = await fetch(`/api/Geeta/${chapterKey}`);
+        const res = await fetch(`/api/geeta/${chapterKey}`);
         const data = await res.json();
 
         if (!res.ok || !data.success) {
