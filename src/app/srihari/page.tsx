@@ -31,8 +31,8 @@ interface RAGResponse {
 // ==========================================
 // 2. API CONFIGURATION & CLIENT HELPERS
 // ==========================================
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+// Use NEXT_PUBLIC_API_URL if set, otherwise default to relative path "" for production
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
 const api = {
   // Fetch full JSON payload
@@ -46,6 +46,7 @@ const api = {
     if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
     return res.json();
   },
+
 
   // Fetch audio stream for TTS
   getTTSAudio: async (text: string, voiceType: string): Promise<string> => {
