@@ -16,6 +16,7 @@ import {
   GraduationCap,
   ImageIcon,
   Calendar,
+  FileText,
 } from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
@@ -53,6 +54,7 @@ const PANCHANGAM_TABS = [
 
 const LEARNING_TABS = [
   { key: "శతకాలమాల", label: "శతకాలమాల ", href: "/satakam", icon: GraduationCap },
+  { key: "sriharicontent", label: "శ్రీహరి విశేషాలు", href: "/srihari",   icon: FileText      },
   { key: "daily-poster", label: "నేటి పోస్టర్", href: "/dailyposter", icon: ImageIcon },
 ];
 
