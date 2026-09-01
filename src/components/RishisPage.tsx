@@ -21,19 +21,25 @@ export default function RishisPage() {
   });
 
   return (
-    <div className="w-full text-slate-100 space-y-4">
+    <div className="w-full space-y-4" style={{ color: 'var(--text-main)' }}>
       {/* Header Section */}
       <div className="text-center space-y-1">
-        <h1 className="text-2xl md:text-3xl font-bold text-amber-400">
+        <h1
+          className="text-2xl md:text-3xl font-bold"
+          style={{ color: 'var(--nav-bg)' }}
+        >
           మంత్ర ద్రష్ట ఋషుల జాబితా
         </h1>
-        <p className="text-slate-400 text-xs md:text-sm">
+        <p className="text-xs md:text-sm" style={{ color: 'var(--text-muted)' }}>
           వాజసనేయీ సంధ్యావందనంలోని వివిధ మంత్రాలు, వాటి ఋషులు మరియు వినియోగ వివరాలు
         </p>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row gap-3 justify-between items-center bg-slate-800/80 p-3 rounded-xl border border-slate-700 shadow-md">
+      <div
+        className="flex flex-col md:flex-row gap-3 justify-between items-center p-3 rounded-xl shadow-md"
+        style={{ background: 'var(--card-bg)', border: '1px solid var(--border-color)' }}
+      >
         {/* Category Tabs */}
         <div className="flex flex-wrap gap-1.5 justify-center w-full md:w-auto">
           {[
@@ -46,11 +52,12 @@ export default function RishisPage() {
             <button
               key={tab.key}
               onClick={() => setSelectedCategory(tab.key)}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
+              className="px-3 py-1 rounded-lg text-xs font-medium transition"
+              style={
                 selectedCategory === tab.key
-                  ? 'bg-amber-500 text-slate-950 font-bold'
-                  : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-              }`}
+                  ? { background: 'var(--nav-active-bg)', color: 'var(--nav-active-fg)', fontWeight: 700 }
+                  : { background: 'var(--bg-subtle)', color: 'var(--text-main)' }
+              }
             >
               {tab.label}
             </button>
@@ -63,13 +70,18 @@ export default function RishisPage() {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="ఋషి లేదా మంత్రం పేరుతో వెతకండి..."
-          className="w-full md:w-64 px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition"
+          className="w-full md:w-64 px-3 py-1.5 rounded-lg text-xs transition"
+          style={{
+            background: 'var(--input-bg)',
+            border: '1px solid var(--border-color)',
+            color: 'var(--text-main)',
+          }}
         />
       </div>
 
       {/* Dynamic Count */}
-      <div className="text-xs text-slate-400 text-right px-1">
-        మొత్తం కనిపించినవి: <span className="text-amber-400 font-bold">{filteredRishis.length}</span>
+      <div className="text-xs text-right px-1" style={{ color: 'var(--text-muted)' }}>
+        మొత్తం కనిపించినవి: <span style={{ color: 'var(--nav-bg)', fontWeight: 700 }}>{filteredRishis.length}</span>
       </div>
 
       {/* Cards Grid */}
@@ -77,30 +89,41 @@ export default function RishisPage() {
         {filteredRishis.map((item: RishiItem) => (
           <div
             key={item.id}
-            className="bg-slate-800/60 border border-slate-700/80 hover:border-amber-500/50 rounded-xl p-4 shadow-sm hover:shadow-lg transition space-y-2.5"
+            className="rounded-xl p-4 shadow-sm hover:shadow-lg transition space-y-2.5"
+            style={{ background: 'var(--card-bg)', border: '1px solid var(--border-color)' }}
           >
-            <div className="border-b border-slate-700/50 pb-1.5 flex justify-between items-baseline">
-              <h2 className="text-lg font-bold text-amber-300">
+            <div
+              className="pb-1.5 flex justify-between items-baseline"
+              style={{ borderBottom: '1px solid var(--border-subtle)' }}
+            >
+              <h2 className="text-lg font-bold" style={{ color: 'var(--nav-bg)' }}>
                 {item.rishiTelugu}
               </h2>
-              <span className="text-[11px] text-slate-400 italic">
+              <span className="text-[11px]" style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>
                 {item.rishiEnglish}
               </span>
             </div>
 
-            <div className="space-y-1.5 text-xs text-slate-300">
+            <div className="space-y-1.5 text-xs" style={{ color: 'var(--text-main)' }}>
               <div>
-                <span className="text-slate-400 text-[11px] block">మంత్రం / శీర్షిక:</span>
-                <span className="font-semibold text-slate-200">{item.mantraOpening}</span>
+                <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>మంత్రం / శీర్షిక:</span>
+                <span style={{ fontWeight: 600 }}>{item.mantraOpening}</span>
               </div>
               <div>
-                <span className="text-slate-400 text-[11px] block">ఏ ఆచారంలో వాడారు:</span>
-                <span className="text-slate-200">{item.ritualTitle}</span>
+                <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>ఏ ఆచారంలో వాడారు:</span>
+                <span>{item.ritualTitle}</span>
               </div>
             </div>
 
             <div className="pt-1">
-              <span className="inline-block w-full text-xs text-amber-200/90 bg-amber-950/40 border border-amber-800/40 px-2.5 py-1 rounded-md">
+              <span
+                className="inline-block w-full text-xs px-2.5 py-1 rounded-md"
+                style={{
+                  color: 'var(--warning)',
+                  background: 'var(--warning-bg)',
+                  border: '1px solid var(--warning)',
+                }}
+              >
                 <strong>వినియోగం:</strong> {item.purpose}
               </span>
             </div>
