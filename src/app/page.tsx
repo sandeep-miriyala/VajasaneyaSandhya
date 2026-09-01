@@ -19,6 +19,7 @@ import ShowHideSection from "@/components/ShowHideSection";
 import TodayPanchangamSummary from "@/components/TodayPanchangamSummary";
 import UpcomingTithiNotices from "@/components/UpcomingTithiNotices";
 import LandingRadioHub from "@/components/LandingRadioHub";
+import rushipage from "@/components/RishisPage";
 
 import { Typography } from "@mui/material";
 import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
@@ -30,6 +31,8 @@ import {
 import {
   useVedhaMantraRadioAgent,
 } from "@/lib/agents/useVedhaMantraRadioAgent";
+import { RISHIS_LIST } from "@/data/rushi/rishisData";
+import RishisPage from "@/components/RishisPage";
 
 /* -------------------------------------------------------------------------- */
 /* Types                                                                      */
@@ -724,6 +727,24 @@ export default function HomePage() {
         </ShowHideSection>
       </section>
 
+{/* ================================================================== */}
+      {/* RISHIS SECTION                                                     */}
+      {/* ================================================================== */}
+
+      <section aria-labelledby="rishis-title" className="mb-6">
+        <ShowHideSection
+          id="rishis-page"
+          closedLabel="🕉️ ఋషుల జాబితా"
+          openLabel="🕉️ ఋషుల జాబితా దాచు"
+          defaultOpen={false}
+          align="center"
+        >
+          <div className="mt-3">
+            <RishisPage />
+          </div>
+        </ShowHideSection>
+      </section>
+     
       {/* ================================================================== */}
       {/* LISTENING HUB                                                      */}
       {/* ================================================================== */}
