@@ -10,12 +10,17 @@ interface Section {
   content: string;
 }
 
+interface PageData {
+  page_number: number;
+  slokas?: string[];
+  sections?: Section[];
+}
+
 interface ContentData {
   title: string;
   pdf_source: string;
   total_pages: number;
-  slokas?: string[];
-  sections: Section[];
+  pages: PageData[];
 }
 
 interface RAGResponse {
@@ -24,7 +29,7 @@ interface RAGResponse {
 }
 
 // ==========================================
-// 2. API CONFIGURATION & CLIENT HELPERS
+// 2. API CONFIGURATION
 // ==========================================
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
@@ -61,20 +66,21 @@ const api = {
 };
 
 // ==========================================
-// 3. PAGE COMPONENT (UNIFIED READING UX)
+// 3. PAGE COMPONENT
 // ==========================================
 export default function SrihariContentPage() {
-  // Data States
   const [content, setContent] = useState<ContentData | null>(null);
+  const [allSlokas, setAllSlokas] = useState<string[]>([]);
+  const [allSections, setAllSections] = useState<Section[]>([]);
+  
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Unified Speaker States
+  // Audio States
   const [selectedVoice, setSelectedVoice] = useState<string>("google");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [playingTitle, setPlayingTitle] = useState<string | null>(null);
   const [audioLoading, setAudioLoading] = useState<boolean>(false);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // Search States
@@ -82,12 +88,24 @@ export default function SrihariContentPage() {
   const [searchResult, setSearchResult] = useState<RAGResponse | null>(null);
   const [searchLoading, setSearchLoading] = useState<boolean>(false);
 
-  // Load content on mount
   useEffect(() => {
     api
       .getContent()
       .then((data) => {
         setContent(data);
+
+        // Safely extract and flatten all slokas across all pages
+        const extractedSlokas = (data?.pages || []).flatMap(
+          (page) => page?.slokas || []
+        );
+
+        // Safely extract and flatten all sections across all pages
+        const extractedSections = (data?.pages || []).flatMap(
+          (page) => page?.sections || []
+        );
+
+        setAllSlokas(extractedSlokas);
+        setAllSections(extractedSections);
         setLoading(false);
       })
       .catch((err) => {
@@ -97,7 +115,6 @@ export default function SrihariContentPage() {
       });
   }, []);
 
-  // Centralized Play Handler
   const handlePlayAudio = async (title: string, textToRead: string) => {
     try {
       setAudioLoading(true);
@@ -105,7 +122,6 @@ export default function SrihariContentPage() {
 
       const url = await api.getTTSAudio(textToRead, selectedVoice);
       setAudioUrl(url);
-      setIsPlaying(true);
     } catch (err) {
       console.error("TTS Error:", err);
       alert("సౌండ్ సృష్టించడంలో లోపం సంభవించింది.");
@@ -114,19 +130,17 @@ export default function SrihariContentPage() {
     }
   };
 
-  // Play All Document Handler
   const handlePlayEntireDocument = () => {
     if (!content) return;
-    const allSlokas = content.slokas ? content.slokas.join(". ") : "";
-    const allSections = content.sections
+    const slokaText = allSlokas.join(". ");
+    const sectionText = allSections
       .map((s) => `${s.heading}. ${s.content}`)
       .join(". ");
-    const fullText = `${content.title}. ${allSlokas}. ${allSections}`;
+    const fullText = `${content.title || ""}. ${slokaText}. ${sectionText}`;
 
-    handlePlayAudio("సంపూర్ణ గ్రంథం (Full Document)", fullText);
+    handlePlayAudio("సంపూర్ణ గ్రంథం", fullText);
   };
 
-  // Search Submit Handler
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
@@ -183,7 +197,7 @@ export default function SrihariContentPage() {
             {content?.title || "కాణ్వ శాఖా గౌరవ సంపాదనా ప్రయత్నము"}
           </h1>
 
-          {/* Controls Bar: Speaker Selector & Play All */}
+          {/* Controls Bar: Voice Selector & Master Play */}
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3 text-sm">
             <div className="flex items-center gap-2 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
               <span className="font-bold text-amber-950 text-xs sm:text-sm">🗣️ వాయిస్:</span>
@@ -209,7 +223,7 @@ export default function SrihariContentPage() {
           </div>
         </header>
 
-        {/* Unified Top Audio Player Bar */}
+        {/* Floating Top Audio Player */}
         {audioUrl && (
           <div className="sticky top-4 z-50 rounded-2xl bg-amber-950 p-4 text-white shadow-2xl border border-amber-700/60 flex flex-col sm:flex-row items-center justify-between gap-3 backdrop-blur-md">
             <div className="text-xs sm:text-sm flex-1 space-y-0.5">
@@ -222,8 +236,6 @@ export default function SrihariContentPage() {
               autoPlay
               src={audioUrl}
               className="h-9 w-full sm:w-auto"
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
             />
           </div>
         )}
@@ -257,20 +269,18 @@ export default function SrihariContentPage() {
           )}
         </section>
 
-        {/* Single Scrollable Article Body (No Page Divisions) */}
+        {/* Continuous Single Page Document Display */}
         <article className="rounded-3xl bg-white p-6 sm:p-10 shadow-lg border border-amber-200/70 space-y-10">
           
-          {/* Slokas Section */}
-          {content?.slokas && content.slokas.length > 0 && (
+          {/* Unified Slokas Section */}
+          {allSlokas.length > 0 && (
             <section className="space-y-4 rounded-2xl bg-amber-50/60 p-6 border border-amber-200/60">
               <div className="flex justify-between items-center border-b border-amber-200/80 pb-3">
                 <h2 className="text-lg font-bold text-amber-950 flex items-center gap-2">
                   <span>✨</span> శ్రీ గురు స్తుతి / ప్రార్థనా శ్లోకాలు
                 </h2>
                 <button
-                  onClick={() =>
-                    handlePlayAudio("ప్రార్థనా శ్లోకాలు", content.slokas?.join(". ") || "")
-                  }
+                  onClick={() => handlePlayAudio("ప్రార్థనా శ్లోకాలు", allSlokas.join(". "))}
                   disabled={audioLoading}
                   className="rounded-lg bg-amber-200/80 px-3 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-300 transition"
                 >
@@ -279,7 +289,7 @@ export default function SrihariContentPage() {
               </div>
 
               <div className="grid gap-3">
-                {content.slokas.map((sloka, idx) => (
+                {allSlokas.map((sloka, idx) => (
                   <div
                     key={idx}
                     className="flex justify-between items-start gap-4 bg-white p-3.5 rounded-xl border border-amber-200/60 shadow-sm"
@@ -291,7 +301,6 @@ export default function SrihariContentPage() {
                       onClick={() => handlePlayAudio(`శ్లోకము ${idx + 1}`, sloka)}
                       disabled={audioLoading}
                       className="shrink-0 rounded-lg bg-amber-100 p-2 text-amber-900 hover:bg-amber-200 transition text-xs"
-                      title="ఈ శ్లోకం వినండి"
                     >
                       🔊
                     </button>
@@ -301,9 +310,9 @@ export default function SrihariContentPage() {
             </section>
           )}
 
-          {/* Continuous Narrative Content */}
+          {/* Unified Sections Content */}
           <section className="space-y-8">
-            {content?.sections.map((sec, idx) => (
+            {allSections.map((sec, idx) => (
               <div
                 key={idx}
                 className="space-y-3 border-l-4 border-amber-600 pl-4 sm:pl-6 py-1 transition-all hover:border-amber-700"
@@ -329,6 +338,7 @@ export default function SrihariContentPage() {
               </div>
             ))}
           </section>
+
         </article>
 
       </div>
