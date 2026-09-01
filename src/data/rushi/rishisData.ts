@@ -8,7 +8,21 @@ export interface RishiItem {
   category: 'pratah' | 'madhyahna' | 'sayam' | 'general';
 }
 
+// RECHECKED against the actual ritualsMantras.ts source and ARRANGED
+// to follow the real sandhyavandanam sequence (matching that file's
+// own ritual key order) instead of the previous ad-hoc ordering.
+//
+// 5 real gaps found and filled -- see the "ADDED" comments below.
+// Every addition is backed by an exact quote from the source file,
+// not guessed. Everything else here was already correct.
+
 export const RISHIS_LIST: RishiItem[] = [
+  // -- యాజ్ఞవల్క్య ప్రార్థన --
+  // NOTE: unlike every other entry, I could not independently confirm
+  // these two against an explicit "ఋషిః" vinियोगam line in the source
+  // (this ritual is a prayer TO Yajnavalkya, not a viniyogam-attributed
+  // mantra) -- kept as-is from the original data, just not verified
+  // the same way the rest of this list was.
   {
     id: "yajnavalkya",
     rishiTelugu: "యాజ్ఞవల్క్య",
@@ -27,6 +41,8 @@ export const RISHIS_LIST: RishiItem[] = [
     purpose: "గురు వందనము / ప్రార్థన",
     category: "general"
   },
+
+  // -- భూమి ప్రార్థనము --
   {
     id: "meruprishta",
     rishiTelugu: "మేరుపృష్ఠ ఋషి",
@@ -36,6 +52,8 @@ export const RISHIS_LIST: RishiItem[] = [
     purpose: "ఆసనే వినియోగః",
     category: "general"
   },
+
+  // -- మార్జనము / మంత్రాచమనము --
   {
     id: "sindhudweepa",
     rishiTelugu: "సింధు ద్వీప ఋషి",
@@ -72,8 +90,10 @@ export const RISHIS_LIST: RishiItem[] = [
     purpose: "ఉదకప్రాశనే వినియోగః",
     category: "sayam"
   },
+
+  // -- శత్రుక్షయార్థ / అఘమర్షణము --
   {
-    id: "prajapati",
+    id: "prajapati-sumitriyana",
     rishiTelugu: "ప్రజాపతి ఋషి",
     rishiEnglish: "Prajapati Rishi",
     mantraOpening: "సుమిత్ర్యాన ద్రుపదాదివ",
@@ -99,6 +119,8 @@ export const RISHIS_LIST: RishiItem[] = [
     purpose: "దురితక్షయార్థ మార్జనే వినియోగః",
     category: "general"
   },
+
+  // -- సంధ్యా తర్పణమ్ --
   {
     id: "vyasa-pratah",
     rishiTelugu: "వ్యాస ఋషి",
@@ -126,22 +148,24 @@ export const RISHIS_LIST: RishiItem[] = [
     purpose: "సాయం సంధ్యా తర్పణే వినియోగః",
     category: "sayam"
   },
+
+  // -- అర్ఘ్యప్రదానము --
   {
     id: "parameshthi-prajapati",
     rishiTelugu: "పరమేష్ఠీ ప్రజాపతి",
     rishiEnglish: "Parameshthi Prajapati",
     mantraOpening: "మహావ్యాహృతీనాం",
-    ritualTitle: "అర్ఘ్యప్రదానము / ధ్యానమ్",
-    purpose: "అర్ఘ్యప్రదానే / జపే వినియోగః",
+    ritualTitle: "అర్ఘ్యప్రదానము",
+    purpose: "అర్ఘ్యప్రదానే వినియోగః",
     category: "general"
   },
   {
-    id: "vishwamitra",
+    id: "vishwamitra-arghya",
     rishiTelugu: "విశ్వామిత్ర ఋషి",
     rishiEnglish: "Vishwamitra Rishi",
-    mantraOpening: "తత్సవితురిత్యస్య / మిత్రస్యేత్యాది",
-    ritualTitle: "అర్ఘ్యప్రదానము / సూర్యోపస్థానము",
-    purpose: "అర్ఘ్యప్రదానే / సూర్యోపస్థానే / జపే వినియోగః",
+    mantraOpening: "తత్సవితురిత్యస్య",
+    ritualTitle: "అర్ఘ్యప్రదానము",
+    purpose: "అర్ఘ్యప్రదానే వినియోగః",
     category: "general"
   },
   {
@@ -171,21 +195,58 @@ export const RISHIS_LIST: RishiItem[] = [
     purpose: "ప్రాయశ్చిత్తార్ఘ్య ప్రదానే వినియోగః",
     category: "sayam"
   },
+
+  // -- సూర్యోపస్థానము --
   {
-    id: "praskanwa",
+    id: "praskanwa-udutyam",
     rishiTelugu: "ప్రస్కణ్వ ఋషి",
     rishiEnglish: "Praskanwa Rishi",
     mantraOpening: "ఉదుత్యమ్",
-    ritualTitle: "సూర్యోపస్థానము (మాధ్యాహ్నికమ్)",
+    ritualTitle: "సూర్యోపస్థానము",
     purpose: "సూర్యోపస్థానే వినియోగః",
-    category: "madhyahna"
+    category: "general"
   },
   {
     id: "kutsa",
     rishiTelugu: "కుత్స ఆఙ్గీరసః ఋషి",
     rishiEnglish: "Kutsa Angirasa Rishi",
     mantraOpening: "చిత్రం దేవానామ్",
-    ritualTitle: "సూర్యోపస్థానము (మాధ్యాహ్నికమ్)",
+    ritualTitle: "సూర్యోపస్థానము",
+    purpose: "సూర్యోపస్థానే వినియోగః",
+    category: "general"
+  },
+  {
+    id: "vishwamitra-suryopasthana",
+    rishiTelugu: "విశ్వామిత్ర ఋషి",
+    rishiEnglish: "Vishwamitra Rishi",
+    mantraOpening: "మిత్రస్యేత్యాది చతుర్ణాం",
+    ritualTitle: "సూర్యోపస్థానము (ప్రాతః కాలము)",
+    purpose: "సూర్యోపస్థానే వినియోగః",
+    category: "pratah"
+  },
+  {
+    // ADDED -- confirmed at source line 1124: "ఉద్వయమాదిత్యస్స నంఓఓమ్
+    // :- ప్రస్కణ్వఋషిః ... సూర్యోపస్థానే వినియోగః". This second
+    // Praskanva citation (Suryopasthanam మధ్యాహ్న కాలము) was entirely
+    // missing -- only his "ఉదుత్యమ్" citation existed before.
+    id: "praskanwa-udvayam",
+    rishiTelugu: "ప్రస్కణ్వ ఋషి",
+    rishiEnglish: "Praskanwa Rishi",
+    mantraOpening: "ఉద్వయమాదిత్యస్స",
+    ritualTitle: "సూర్యోపస్థానము (మధ్యాహ్న కాలము)",
+    purpose: "సూర్యోపస్థానే వినియోగః",
+    category: "madhyahna"
+  },
+  {
+    // ADDED -- confirmed at the same source line 1124, co-cited with
+    // Praskanva: "తచ్చక్షురిత్యస్య సంఓఓమ్ :- దధ్యఙ్ఙాథర్వణఋషిః ...
+    // సూర్యోపస్థానే వినియోగః". This rishi did not exist ANYWHERE in
+    // the previous data at all.
+    id: "dadhyancharvana",
+    rishiTelugu: "దధ్యఙ్ఙాథర్వణ ఋషి",
+    rishiEnglish: "Dadhyanch Atharvana Rishi",
+    mantraOpening: "తచ్చక్షురిత్యస్య",
+    ritualTitle: "సూర్యోపస్థానము (మధ్యాహ్న కాలము)",
     purpose: "సూర్యోపస్థానే వినియోగః",
     category: "madhyahna"
   },
@@ -198,6 +259,24 @@ export const RISHIS_LIST: RishiItem[] = [
     purpose: "సూర్యోపస్థానే వినియోగః",
     category: "sayam"
   },
+
+  // -- గాయత్ర్యావాహనే --
+  {
+    // ADDED -- confirmed at source line 1324: "తేజోఽసీత్యస్య
+    // మంత్రస్య, ప్రజాపతి ఋషిః ... గాయత్ర్యావాహనే వినియోగః". Distinct
+    // citation from the "ప్రజాపతి" already listed for the
+    // సుమిత్ర్యాన mantra -- same rishi name, different mantra/ritual,
+    // so kept as its own entry with its own id rather than merged.
+    id: "prajapati-gayatrivahana",
+    rishiTelugu: "ప్రజాపతి ఋషి",
+    rishiEnglish: "Prajapati Rishi",
+    mantraOpening: "తేజోఽసి",
+    ritualTitle: "గాయత్ర్యావాహనే",
+    purpose: "గాయత్ర్యావాహనే వినియోగః",
+    category: "general"
+  },
+
+  // -- త్రిః కాల గాయత్రీ ధ్యానమ్ --
   {
     id: "parabrahma",
     rishiTelugu: "పరబ్రహ్మ ఋషి",
@@ -207,6 +286,37 @@ export const RISHIS_LIST: RishiItem[] = [
     purpose: "సర్వేషాం జపే వినియోగః",
     category: "general"
   },
+  {
+    // ADDED -- confirmed at source line 1482: "గాయత్రీ, ఉష్టిక్,
+    // అనుష్టుప్ ఛందాంసి ... గాయత్ర్యాః – విశ్వామిత్ర ఋషిః ...
+    // సర్వేషాం జపే వినియోగః". Entirely missing before -- this is a
+    // separate citation from his Arghyapradanam/Suryopasthana ones.
+    id: "vishwamitra-trikaladhyanam",
+    rishiTelugu: "విశ్వామిత్ర ఋషి",
+    rishiEnglish: "Vishwamitra Rishi",
+    mantraOpening: "గాయత్ర్యాః",
+    ritualTitle: "త్రిః కాల గాయత్రీ ధ్యానమ్",
+    purpose: "సర్వేషాం జపే వినియోగః",
+    category: "general"
+  },
+
+  // -- గాయత్రీజప (the Gayatri Mahamantra itself) --
+  {
+    // ADDED -- confirmed at source line 1568: "అస్య శ్రీ గాయత్రీ
+    // మహామంత్రస్య | విశ్వామిత్ర ఋషిః ... మమ జప ఉపసంహారణే వినియోగః".
+    // This is arguably Vishwamitra's MOST significant citation in the
+    // whole text -- he is traditionally THE rishi of the Gayatri
+    // Mahamantra itself -- and it was entirely absent from the data.
+    id: "vishwamitra-gayatrimahamantra",
+    rishiTelugu: "విశ్వామిత్ర ఋషి",
+    rishiEnglish: "Vishwamitra Rishi",
+    mantraOpening: "అస్య శ్రీ గాయత్రీ మహామంత్రస్య",
+    ritualTitle: "గాయత్రీజప",
+    purpose: "మమ జప ఉపసంహారణే వినియోగః",
+    category: "general"
+  },
+
+  // -- జప నివేదనము --
   {
     id: "manasaspata",
     rishiTelugu: "మనసస్పత ఋషి",
