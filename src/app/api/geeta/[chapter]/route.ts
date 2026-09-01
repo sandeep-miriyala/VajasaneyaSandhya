@@ -3,7 +3,8 @@ import { promises as fs } from "fs";
 import path from "path";
 import { parseGeetaMarkdown } from "@/lib/geeta/parseGeeta";
 
-const CHAPTER_PATTERN = /^chapter([1-9]|1[0-2])$/;
+// Updated to support chapters 1 through 18
+const CHAPTER_PATTERN = /^chapter([1-9]|1[0-8])$/;
 
 export async function GET(
   _req: NextRequest,
@@ -18,6 +19,7 @@ export async function GET(
     );
   }
 
+  // Construct precise path inside the Vercel execution context
   const filePath = path.join(
     process.cwd(),
     "src",
@@ -29,9 +31,10 @@ export async function GET(
   let markdown: string;
   try {
     markdown = await fs.readFile(filePath, "utf-8");
-  } catch {
+  } catch (fileErr: any) {
+    console.error(`Missing Markdown file at path: ${filePath}`, fileErr);
     return NextResponse.json(
-      { success: false, error: "ఈ అధ్యాయం అందుబాటులో లేదు." },
+      { success: false, error: "ఈ అధ్యాయం అందుబాటులో లేదు.", path: filePath },
       { status: 404 }
     );
   }
@@ -39,7 +42,7 @@ export async function GET(
   try {
     const parsed = parseGeetaMarkdown(markdown);
 
-    if (!parsed.slokas.length) {
+    if (!parsed || !parsed.slokas || !parsed.slokas.length) {
       return NextResponse.json(
         { success: false, error: "ఈ అధ్యాయంలో శ్లోకములు కనబడలేదు." },
         { status: 422 }
@@ -59,7 +62,7 @@ export async function GET(
       totalSlokas: parsed.slokas.length,
       slokas: parsed.slokas,
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error("Geeta parse error:", err);
     return NextResponse.json(
       { success: false, error: "అధ్యాయాన్ని విశ్లేషించడంలో సమస్య వచ్చింది." },

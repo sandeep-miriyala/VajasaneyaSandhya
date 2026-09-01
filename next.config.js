@@ -5,25 +5,21 @@ const nextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
-  // RESTORED -- this was removed as a test for a different, unconfirmed
-  // issue ("audio/video/books not downloading"). Turns out that removal
-  // was the wrong move: it let Next.js's file-tracing sweep every file
-  // in these three folders into the api/library serverless function's
-  // bundle (even though that route almost certainly only lists
-  // filenames, never reads file contents) -- ballooning it to 296.92mb,
-  // past Vercel's 250mb function size limit, and breaking deployment
-  // entirely. There was never confirmed evidence this setting caused
-  // the original download issue in the first place (Vercel normally
-  // serves public/ via its CDN, separate from function bundling) --
-  // so restoring it fixes a REAL, confirmed problem without reopening
-  // one that was never actually proven to exist.
+
+  // 1. Force Vercel to bundle Markdown files for your Geeta API route
+  outputFileTracingIncludes: {
+    "/api/geeta/[chapter]": ["./src/data/Geeta/**/*"],
+  },
+
+  // 2. Prevent huge media assets from exceeding Vercel's 250MB limit
   outputFileTracingExcludes: {
-    '*': [
-      './public/books/**/*',
-      './public/audio/**/*',
-      './public/video/**/*',
+    "*": [
+      "./public/books/**/*",
+      "./public/audio/**/*",
+      "./public/video/**/*",
     ],
   },
+
   async headers() {
     return [
       {  
@@ -35,6 +31,7 @@ const nextConfig = {
       },
     ];
   },
+
   turbopack: {},
 };
 
