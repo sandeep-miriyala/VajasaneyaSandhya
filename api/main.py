@@ -308,14 +308,26 @@ async def tts_edge(text: str, voice: str) -> bytes:
 def tts_svara(text: str, voice: str) -> bytes:
     """
     Calls the free kenpath/svara-tts Hugging Face Space for an Indic-tuned
-    voice. UNVERIFIED SIGNATURE — before trusting this in production, run
-    locally: Client("kenpath/svara-tts").view_api() and confirm the real
-    parameter names / api_name match what's used below. See test_voices.py.
+    voice. VERIFIED via `Client("kenpath/svara-tts").view_api()` — the
+    real endpoint is /generate_speech with separate `language` and
+    `gender` params (not a single combined "voice" string like the first
+    guess assumed). See test_voices.py to re-verify if this Space's API
+    ever changes.
     """
     from gradio_client import Client
-    speaker = f"Telugu ({'Female' if voice == 'female' else 'Male'})"
     client = Client("kenpath/svara-tts")
-    result = client.predict(text=text, voice=speaker, api_name="/predict")
+    result = client.predict(
+        language="Telugu (తెలుగు)",
+        gender="Female" if voice == "female" else "Male",
+        text=text,
+        temperature=0.7,
+        top_p=0.8,
+        repetition_penalty=1.1,
+        max_new_tokens=2048,
+        api_name="/generate_speech",
+    )
+    # `result` is the filepath string for the [Audio] output (a single
+    # return value here, unlike the old guess which assumed a tuple).
     result_path = result[0] if isinstance(result, (list, tuple)) else result
     with open(result_path, "rb") as f:
         return f.read()
