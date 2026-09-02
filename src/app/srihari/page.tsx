@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 
 // ==========================================
 // 1. TYPES
@@ -27,6 +27,8 @@ interface BookMeta {
   title: string;
   pdf_source?: string;
   total_pages?: number;
+  author?: string | null;
+  category?: string | null;
 }
 
 type VoiceOption = "mohan" | "shruti" | "google" | "svara-male" | "svara-female";
@@ -39,7 +41,6 @@ const VOICE_LABELS: Record<VoiceOption, string> = {
   "svara-female": "🤖 Svara స్త్రీ",
 };
 
-// Maps our 5 UI voice options onto the actual TTS API's {source, voice} shape.
 const VOICE_TO_API: Record<VoiceOption, { source: "edge" | "google" | "svara"; voice?: "male" | "female" }> = {
   mohan: { source: "edge", voice: "male" },
   shruti: { source: "edge", voice: "female" },
@@ -48,7 +49,15 @@ const VOICE_TO_API: Record<VoiceOption, { source: "edge" | "google" | "svara"; v
   "svara-female": { source: "svara", voice: "female" },
 };
 
-// A line is treated as "verse style" if it contains sloka danda marks (| or ||)
+type BookSortKey = "title-asc" | "title-desc" | "pages-asc" | "pages-desc";
+
+const SORT_LABELS: Record<BookSortKey, string> = {
+  "title-asc": "పేరు (A→Z)",
+  "title-desc": "పేరు (Z→A)",
+  "pages-asc": "పేజీలు (తక్కువ→ఎక్కువ)",
+  "pages-desc": "పేజీలు (ఎక్కువ→తక్కువ)",
+};
+
 const isVerseLine = (line: string) => /\|\|?/.test(line);
 
 function firstPreviewLine(lines: string[]): string {
@@ -58,16 +67,6 @@ function firstPreviewLine(lines: string[]): string {
 
 // ==========================================
 // 2. API CONFIGURATION
-//
-// Backend contract this component expects:
-//   GET  /api/books            -> BookMeta[]  (or { books: BookMeta[] })
-//   GET  /api/content?book=ID  -> ContentData  (scoped to that one book)
-//   POST /api/tts   { text, source, voice } -> audio/mpeg bytes
-//   POST /api/rag   { query }  -> RAGResponse
-//
-// If /api/books doesn't exist yet (404), this component quietly falls back
-// to your current single-book /api/content (no `book` param) so nothing
-// breaks before the backend is upgraded to serve multiple books.
 // ==========================================
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
@@ -83,10 +82,7 @@ const api = {
     const url = bookId
       ? `${API_BASE_URL}/api/content?book=${encodeURIComponent(bookId)}`
       : `${API_BASE_URL}/api/content`;
-    const res = await fetch(url, {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    });
+    const res = await fetch(url, { method: "GET", headers: { "Content-Type": "application/json" } });
     if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
     return res.json();
   },
@@ -100,17 +96,17 @@ const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.error ?? "Audio generation failed");
+      throw new Error(err.detail ?? err.error ?? `TTS failed (HTTP ${res.status})`);
     }
     const blob = await res.blob();
     return URL.createObjectURL(blob);
   },
 
-  searchRAG: async (query: string): Promise<RAGResponse> => {
+  searchRAG: async (query: string, bookId: string | null): Promise<RAGResponse> => {
     const res = await fetch(`${API_BASE_URL}/api/rag`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({ query, book: bookId }),
     });
     if (!res.ok) throw new Error("Search query failed");
     return res.json();
@@ -118,7 +114,7 @@ const api = {
 };
 
 // ==========================================
-// 3. READING PROGRESS (per-book, localStorage)
+// 3. READING PROGRESS
 // ==========================================
 interface ReadingProgress {
   visited: number[];
@@ -147,7 +143,133 @@ function saveProgress(bookId: string, progress: ReadingProgress) {
 }
 
 // ==========================================
-// 4. PAGE COMPONENT
+// 4. BOOK PICKER — searchable + sortable dropdown
+// ==========================================
+function BookPicker({
+  books,
+  selectedId,
+  onSelect,
+}: {
+  books: BookMeta[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [sortKey, setSortKey] = useState<BookSortKey>("title-asc");
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  const selected = books.find((b) => b.id === selectedId) ?? null;
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    let list = books.filter((b) => {
+      if (!q) return true;
+      return (
+        b.title.toLowerCase().includes(q) ||
+        (b.author ?? "").toLowerCase().includes(q) ||
+        (b.category ?? "").toLowerCase().includes(q)
+      );
+    });
+
+    list = [...list].sort((a, b) => {
+      switch (sortKey) {
+        case "title-asc":
+          return a.title.localeCompare(b.title, "te");
+        case "title-desc":
+          return b.title.localeCompare(a.title, "te");
+        case "pages-asc":
+          return (a.total_pages ?? 0) - (b.total_pages ?? 0);
+        case "pages-desc":
+          return (b.total_pages ?? 0) - (a.total_pages ?? 0);
+      }
+    });
+
+    return list;
+  }, [books, query, sortKey]);
+
+  useEffect(() => {
+    if (!open) return;
+    function handleClick(e: MouseEvent) {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [open]);
+
+  if (books.length <= 1) return null;
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="max-w-xs flex items-center gap-2 text-left px-3 py-1.5"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+      >
+        <span className="truncate">📚 {selected?.title ?? "గ్రంథం ఎంచుకోండి"}</span>
+        <span className="text-xs opacity-70">▾</span>
+      </button>
+
+      {open && (
+        <div className="content-surface absolute z-40 mt-2 w-80 max-w-[90vw] p-3 shadow-2xl rounded-xl space-y-2" role="listbox">
+          <input
+            autoFocus
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="గ్రంథం పేరు వెతకండి..."
+            className="w-full"
+          />
+
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-bold shrink-0">క్రమం:</span>
+            <select value={sortKey} onChange={(e) => setSortKey(e.target.value as BookSortKey)} className="!py-1 !text-xs">
+              {(Object.keys(SORT_LABELS) as BookSortKey[]).map((k) => (
+                <option key={k} value={k}>
+                  {SORT_LABELS[k]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="max-h-60 overflow-y-auto space-y-1 pt-1 border-t border-[var(--border-color)]">
+            {visible.length === 0 && <p className="text-xs text-center py-3 opacity-70">ఏ గ్రంథం దొరకలేదు.</p>}
+            {visible.map((b) => (
+              <button
+                key={b.id}
+                onClick={() => {
+                  onSelect(b.id);
+                  setOpen(false);
+                  setQuery("");
+                }}
+                className={`w-full text-left px-2 py-1.5 rounded-lg text-sm flex items-center justify-between gap-2 ${
+                  b.id === selectedId ? "font-bold" : ""
+                }`}
+                style={b.id === selectedId ? { backgroundColor: "var(--nav-active-bg)", color: "var(--nav-active-fg)" } : undefined}
+                role="option"
+                aria-selected={b.id === selectedId}
+              >
+                <span className="truncate">{b.title}</span>
+                {b.total_pages != null && <span className="text-xs opacity-70 shrink-0">{b.total_pages}p</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ==========================================
+// 5. PAGE COMPONENT
 // ==========================================
 export default function SrihariContentPage() {
   const [books, setBooks] = useState<BookMeta[]>([]);
@@ -159,26 +281,28 @@ export default function SrihariContentPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [progress, setProgress] = useState<ReadingProgress>({ visited: [], lastPage: null });
-
-  // null = grid view; number = index into content.pages currently open in reader
   const [readerIndex, setReaderIndex] = useState<number | null>(null);
 
-  // Audio
   const [selectedVoice, setSelectedVoice] = useState<VoiceOption>("mohan");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [playingTitle, setPlayingTitle] = useState<string | null>(null);
   const [audioLoading, setAudioLoading] = useState<boolean>(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Search
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [searchResult, setSearchResult] = useState<RAGResponse | null>(null);
   const [searchLoading, setSearchLoading] = useState<boolean>(false);
 
-  // Help panel
   const [helpOpen, setHelpOpen] = useState(false);
 
-  /* 📚 Load book list once (falls back to single-book mode on 404) */
+  const [pdfExporting, setPdfExporting] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState<{ current: number; total: number } | null>(null);
+  const [pdfRenderPage, setPdfRenderPage] = useState<PageData | null>(null);
+  const pdfRenderRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     api
       .getBooks()
@@ -194,14 +318,11 @@ export default function SrihariContentPage() {
         }
       })
       .catch(() => {
-        // /api/books not implemented yet — fall back to the existing
-        // single-book endpoint so the page still works.
         setBooksApiAvailable(false);
         setSelectedBookId("default");
       });
   }, []);
 
-  /* 📥 Load content whenever the selected book changes */
   useEffect(() => {
     if (!selectedBookId) return;
     let cancelled = false;
@@ -277,7 +398,6 @@ export default function SrihariContentPage() {
     [readerIndex, content, openReaderAt]
   );
 
-  /* ⌨️ Book-flip keyboard navigation while reader is open */
   useEffect(() => {
     if (readerIndex === null) return;
     function handleKey(e: KeyboardEvent) {
@@ -289,15 +409,22 @@ export default function SrihariContentPage() {
     return () => window.removeEventListener("keydown", handleKey);
   }, [readerIndex, goRelative, closeReader]);
 
+  useEffect(() => {
+    if (audioUrl && audioRef.current) {
+      audioRef.current.play().catch(() => {});
+    }
+  }, [audioUrl]);
+
   const handlePlayAudio = async (title: string, textToRead: string) => {
     try {
       setAudioLoading(true);
+      setAudioError(null);
       setPlayingTitle(title);
       const url = await api.getTTSAudio(textToRead, selectedVoice);
       setAudioUrl(url);
     } catch (err) {
       console.error("TTS Error:", err);
-      alert("సౌండ్ సృష్టించడంలో లోపం సంభవించింది.");
+      setAudioError(err instanceof Error ? err.message : "ఆడియో సృష్టించడంలో లోపం.");
     } finally {
       setAudioLoading(false);
     }
@@ -309,9 +436,22 @@ export default function SrihariContentPage() {
     handlePlayAudio("సంపూర్ణ గ్రంథం", fullText);
   };
 
-  // ONE speaker button per page — reads every line on that page together.
   const handlePlayPage = (page: PageData) => {
     handlePlayAudio(`పేజీ ${page.page}`, page.lines.join(". "));
+  };
+
+  const handleTogglePlayPause = () => {
+    if (!audioRef.current) return;
+    if (isPlaying) audioRef.current.pause();
+    else audioRef.current.play().catch(() => {});
+  };
+
+  const handleStop = () => {
+    if (!audioRef.current) return;
+    audioRef.current.pause();
+    audioRef.current.currentTime = 0;
+    setIsPlaying(false);
+    setIsPaused(false);
   };
 
   const handleSearch = async (e: React.FormEvent) => {
@@ -319,7 +459,7 @@ export default function SrihariContentPage() {
     if (!searchQuery.trim()) return;
     try {
       setSearchLoading(true);
-      const data = await api.searchRAG(searchQuery);
+      const data = await api.searchRAG(searchQuery, booksApiAvailable ? selectedBookId : null);
       setSearchResult(data);
     } catch (err) {
       console.error("Search Error:", err);
@@ -332,6 +472,54 @@ export default function SrihariContentPage() {
     if (!content || progress.lastPage == null) return;
     const idx = content.pages.findIndex((p) => p.page === progress.lastPage);
     if (idx >= 0) openReaderAt(idx);
+  };
+
+  const renderPageOffscreen = (page: PageData) =>
+    new Promise<HTMLElement | null>((resolve) => {
+      setPdfRenderPage(page);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => resolve(pdfRenderRef.current));
+      });
+    });
+
+  const handleDownloadPdf = async () => {
+    if (!content) return;
+    setPdfExporting(true);
+    setPdfProgress({ current: 0, total: content.pages.length });
+
+    try {
+      if (typeof document !== "undefined" && "fonts" in document) {
+        await document.fonts.ready;
+      }
+
+      const { default: jsPDF } = await import("jspdf");
+      const { default: html2canvas } = await import("html2canvas");
+      const pdf = new jsPDF({ unit: "px", format: "a4" });
+
+      for (let i = 0; i < content.pages.length; i++) {
+        const page = content.pages[i];
+        const el = await renderPageOffscreen(page);
+        if (!el) continue;
+
+        const canvas = await html2canvas(el, { backgroundColor: "#ffffff", scale: 2 });
+        const imgData = canvas.toDataURL("image/png");
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = (canvas.height * pageWidth) / canvas.width;
+
+        if (i > 0) pdf.addPage();
+        pdf.addImage(imgData, "PNG", 0, 0, pageWidth, pageHeight);
+        setPdfProgress({ current: i + 1, total: content.pages.length });
+      }
+
+      pdf.save(`${content.title || "grantham"}.pdf`);
+    } catch (err) {
+      console.error("PDF export failed:", err);
+      alert("PDF తయారీలో సమస్య వచ్చింది.");
+    } finally {
+      setPdfExporting(false);
+      setPdfRenderPage(null);
+      setPdfProgress(null);
+    }
   };
 
   const readerPage = readerIndex !== null ? content?.pages[readerIndex] ?? null : null;
@@ -364,36 +552,25 @@ export default function SrihariContentPage() {
   return (
     <main className="min-h-screen bg-[var(--bg-main)] p-4 md:p-8">
       <div className="mx-auto max-w-5xl space-y-6">
-        {/* ── Header: book picker + title + global controls ── */}
-        <header className="content-surface p-6 sm:p-8 shadow-xl space-y-4">
+        <header className="content-surface p-6 sm:p-8 shadow-xl space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            {books.length > 0 ? (
-              <select
-                value={selectedBookId ?? ""}
-                onChange={(e) => setSelectedBookId(e.target.value)}
-                aria-label="గ్రంథం ఎంచుకోండి"
-                className="max-w-xs"
-              >
-                {books.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.title}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <span className="inline-block rounded-full px-3.5 py-1 text-xs font-semibold border border-[var(--border-color)]">
-                {content.pdf_source} | గ్రంథ ప్రవేశం
-              </span>
-            )}
+            <BookPicker books={books} selectedId={selectedBookId} onSelect={setSelectedBookId} />
 
-            <button onClick={() => setHelpOpen(true)} className="text-xs px-3 py-1.5">
-              🧭 ఎలా ఉపయోగించాలి?
-            </button>
+            <div className="flex items-center gap-2">
+              <button onClick={handleDownloadPdf} disabled={pdfExporting} className="text-xs px-3 py-1.5 font-bold">
+                {pdfExporting
+                  ? `📄 తయారవుతోంది... ${pdfProgress?.current ?? 0}/${pdfProgress?.total ?? 0}`
+                  : "📄 PDF డౌన్‌లోడ్"}
+              </button>
+              <button onClick={() => setHelpOpen(true)} className="text-xs px-3 py-1.5">
+                🧭 సహాయం
+              </button>
+            </div>
           </div>
 
           <h1 className="text-2xl font-black sm:text-4xl leading-snug text-center">{content.title}</h1>
 
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3 text-sm">
+          <div className="pt-1 flex flex-wrap items-center justify-center gap-3 text-sm">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border-color)]">
               <span className="font-bold text-xs sm:text-sm">🗣️ వాయిస్:</span>
               <select
@@ -414,8 +591,7 @@ export default function SrihariContentPage() {
             </button>
           </div>
 
-          {/* ── Reading progress ── */}
-          <div className="pt-2 space-y-1.5">
+          <div className="pt-1 space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span>
                 పురోగతి: {readCount}/{totalPages} పేజీలు ({percentRead}%)
@@ -423,10 +599,7 @@ export default function SrihariContentPage() {
               <span>{remaining > 0 ? `${remaining} పేజీలు మిగిలి ఉన్నాయి` : "✓ పూర్తయింది!"}</span>
             </div>
             <div className="h-2 rounded-full overflow-hidden bg-[var(--border-subtle)]">
-              <div
-                className="h-full rounded-full bg-[var(--focus-ring)] transition-all"
-                style={{ width: `${percentRead}%` }}
-              />
+              <div className="h-full rounded-full bg-[var(--focus-ring)] transition-all" style={{ width: `${percentRead}%` }} />
             </div>
             {progress.lastPage != null && (
               <button onClick={handleContinueReading} className="text-xs mt-1 px-3 py-1">
@@ -436,18 +609,48 @@ export default function SrihariContentPage() {
           </div>
         </header>
 
-        {/* ── Floating audio player ── */}
         {audioUrl && (
-          <div className="sticky top-4 z-50 content-surface p-4 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="text-xs sm:text-sm flex-1 space-y-0.5">
-              <span className="font-bold uppercase tracking-wider text-[10px]">చదువుతున్నది:</span>
-              <p className="font-semibold truncate">{playingTitle}</p>
+          <div className="sticky top-4 z-50 content-surface p-4 shadow-2xl space-y-2">
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-xs sm:text-sm flex-1 space-y-0.5 min-w-0">
+                <span className="font-bold uppercase tracking-wider text-[10px]">చదువుతున్నది:</span>
+                <p className="font-semibold truncate">{playingTitle}</p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button onClick={handleTogglePlayPause} className="px-3 py-1.5 font-bold text-sm" aria-label={isPlaying ? "పాజ్" : "ప్లే"}>
+                  {isPlaying ? "⏸ పాజ్" : "▶️ ప్లే"}
+                </button>
+                <button onClick={handleStop} disabled={!isPlaying && !isPaused} className="px-3 py-1.5 font-bold text-sm" aria-label="ఆపు">
+                  ⏹ ఆపు
+                </button>
+              </div>
             </div>
-            <audio ref={audioRef} controls autoPlay src={audioUrl} className="h-9 w-full sm:w-auto" />
+            <audio
+              ref={audioRef}
+              src={audioUrl}
+              onPlay={() => {
+                setIsPlaying(true);
+                setIsPaused(false);
+              }}
+              onPause={() => {
+                setIsPlaying(false);
+                setIsPaused(true);
+              }}
+              onEnded={() => {
+                setIsPlaying(false);
+                setIsPaused(false);
+              }}
+              className="hidden"
+            />
           </div>
         )}
 
-        {/* ── Search ── */}
+        {audioError && (
+          <div className="content-surface p-4 border border-[var(--error)] text-sm">
+            <strong className="text-[var(--error)]">ఆడియో లోపం:</strong> {audioError}
+          </div>
+        )}
+
         <section className="content-surface p-5 shadow-md space-y-3">
           <form onSubmit={handleSearch} className="flex gap-2">
             <input
@@ -470,7 +673,6 @@ export default function SrihariContentPage() {
           )}
         </section>
 
-        {/* ── Book-shelf style page grid (NOT a long scroll) ── */}
         <section className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
           {content.pages.map((page, idx) => {
             const isRead = progress.visited.includes(page.page);
@@ -491,7 +693,6 @@ export default function SrihariContentPage() {
         </section>
       </div>
 
-      {/* ── Reader overlay: one page "spread" at a time, book-flip feel ── */}
       {readerPage && (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center p-4"
@@ -507,12 +708,7 @@ export default function SrihariContentPage() {
                 పేజీ {readerPage.page} / {totalPages}
               </h2>
               <div className="flex items-center gap-2">
-                {/* The ONE speaker button for this entire page */}
-                <button
-                  onClick={() => handlePlayPage(readerPage)}
-                  disabled={audioLoading}
-                  className="text-xs px-3 py-1.5 font-bold"
-                >
+                <button onClick={() => handlePlayPage(readerPage)} disabled={audioLoading} className="text-xs px-3 py-1.5 font-bold">
                   🔊 ఈ పేజీ వినండి
                 </button>
                 <button onClick={closeReader} aria-label="మూసివేయండి" className="px-2 py-1">
@@ -539,11 +735,7 @@ export default function SrihariContentPage() {
               <button onClick={() => goRelative(-1)} disabled={readerIndex === 0} className="px-4 py-2">
                 ◀ మునుపటి పేజీ
               </button>
-              <button
-                onClick={() => goRelative(1)}
-                disabled={readerIndex === content.pages.length - 1}
-                className="px-4 py-2"
-              >
+              <button onClick={() => goRelative(1)} disabled={readerIndex === content.pages.length - 1} className="px-4 py-2">
                 తదుపరి పేజీ ▶
               </button>
             </div>
@@ -551,7 +743,6 @@ export default function SrihariContentPage() {
         </div>
       )}
 
-      {/* ── Help / usage guide overlay ── */}
       {helpOpen && (
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center p-4"
@@ -569,18 +760,36 @@ export default function SrihariContentPage() {
               </button>
             </div>
             <ol className="list-decimal list-inside space-y-2 text-sm leading-relaxed">
-              <li>పైన ఉన్న డ్రాప్‌డౌన్ నుండి మీరు చదవాలనుకున్న <strong>గ్రంథాన్ని ఎంచుకోండి</strong>.</li>
-              <li>క్రింద ఉన్న <strong>పేజీల గ్రిడ్‌లో</strong> ఏదైనా పేజీపై నొక్కితే, ఆ పేజీ పూర్తిగా తెరుచుకుంటుంది.</li>
-              <li>తెరిచిన పేజీలో పైన ఉన్న <strong>🔊 బటన్</strong> నొక్కితే ఆ పేజీ మొత్తం చదివి వినిపిస్తుంది.</li>
-              <li><strong>◀ మునుపటి / తదుపరి ▶</strong> బటన్లతో పేజీలు మారుస్తూ పుస్తకంలా చదవచ్చు (కీబోర్డ్‌లో ఎడమ/కుడి బాణం గుర్తులు కూడా పనిచేస్తాయి).</li>
-              <li>మీరు తెరిచిన ప్రతి పేజీ దానంతటదే <strong>"చదివారు"</strong>గా గుర్తించబడి, పైన ఉన్న పురోగతి బార్‌లో % కనిపిస్తుంది.</li>
-              <li>మధ్యలో ఆపేసినా, తర్వాత వచ్చినప్పుడు <strong>"▶ కొనసాగించు"</strong> బటన్ నొక్కితే మీరు ఆఖరున చదివిన పేజీకి నేరుగా వెళ్ళొచ్చు.</li>
-              <li>వాయిస్ డ్రాప్‌డౌన్ నుండి మీకు నచ్చిన <strong>స్వరాన్ని (మగ/స్త్రీ/Google/Svara)</strong> ఎంచుకోవచ్చు.</li>
-              <li>పైన ఉన్న అన్వేషణ పెట్టెలో ఏదైనా పదం టైప్ చేసి <strong>"అన్వేషణ"</strong> నొక్కితే గ్రంథంలో ఆ పదం ఎక్కడ ఉందో చూపిస్తుంది.</li>
+              <li>పైన ఉన్న <strong>📚 గ్రంథం</strong> బటన్ నొక్కితే వెతుకు పెట్టె + క్రమం ఎంపికతో గ్రంథాల జాబితా తెరుచుకుంటుంది.</li>
+              <li>క్రింద ఉన్న పేజీల గ్రిడ్‌లో ఏదైనా పేజీపై నొక్కితే, ఆ పేజీ పూర్తిగా తెరుచుకుంటుంది.</li>
+              <li>తెరిచిన పేజీలో 🔊 బటన్ నొక్కితే ఆ పేజీ మొత్తం చదివి వినిపిస్తుంది; ▶️/⏸/⏹ తో నియంత్రించవచ్చు.</li>
+              <li>"📄 PDF డౌన్‌లోడ్" నొక్కితే మీరు ఎంచుకున్న ఫాంట్‌లోనే మొత్తం గ్రంథం PDF అవుతుంది.</li>
             </ol>
           </div>
         </div>
       )}
+
+      <div
+        aria-hidden
+        style={{ position: "fixed", top: 0, left: 0, width: 680, opacity: 0, pointerEvents: "none", zIndex: -1, overflow: "visible" }}
+      >
+        {pdfRenderPage && (
+          <div ref={pdfRenderRef} className="content-surface" style={{ width: 680, padding: 32 }}>
+            <h2 style={{ fontWeight: 700, marginBottom: 16, fontSize: "1.2rem" }}>పేజీ {pdfRenderPage.page}</h2>
+            {pdfRenderPage.lines.map((line, idx) =>
+              isVerseLine(line) ? (
+                <p key={idx} style={{ fontWeight: 600, marginBottom: 12, padding: 12, border: "1px solid #ccc", borderRadius: 8 }}>
+                  {line}
+                </p>
+              ) : (
+                <p key={idx} style={{ marginBottom: 12, lineHeight: 1.7 }}>
+                  {line}
+                </p>
+              )
+            )}
+          </div>
+        )}
+      </div>
     </main>
   );
 }

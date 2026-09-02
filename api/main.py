@@ -1,23 +1,12 @@
 """
 Vajasaneya Sandhya backend — single-file version.
 
-CHANGES IN THIS VERSION:
-  1. Multi-book support: GET /api/books lists every book found in
-     api/books/*.json; GET /api/content?book=<id> serves one of them.
-     If api/books/ doesn't exist yet, falls back to the old single
-     api/data.json (id "default") so nothing breaks during migration.
-  2. RAG is now scoped per book (optional `book` field on the request).
-     Embeddings are built per book into api/embeddings.json, keyed by
-     book id, instead of one flat list.
-  3. /api/tts now accepts the SAME contract the frontend's TTS route
-     uses: {text, source, voice} where source ∈ {"google","edge","svara"}
-     and voice ∈ {"male","female"}. The old {text, voice_type} shape
-     (google/mohan/shruti) still works for backward compatibility.
-
-MIGRATING YOUR EXISTING data.json:
-    mkdir api/books
-    move api/data.json  ->  api/books/kanva-history.json
-  (pick any filename you like — the filename stem becomes the book's id)
+TO ADD A NEW BOOK:
+  1. Drop its content JSON (same shape as your existing data.json: title,
+     pdf_source, total_pages, pages[]) into api/books/<something>.json
+  2. Add ONE line to BOOKS_REGISTRY below, pointing at that filename.
+That's the only place book availability is controlled — the frontend's
+book picker reads this list via GET /api/books.
 
 RUNNING THE OFFLINE EMBEDDINGS BUILDER (per book, all at once):
     export OPENAI_API_KEY=sk-...
@@ -51,43 +40,62 @@ EMBEDDINGS_FILE = BASE_DIR / "embeddings.json"
 
 DEFAULT_BOOK_ID = "default"
 
-EMBEDDING_MODEL = "text-embedding-3-small"  # used for BOTH doc build + query
-TOP_K = 4                # how many chunks to return per search
-MIN_SIMILARITY = 0.20    # below this cosine score, treat as "no real match"
+EMBEDDING_MODEL = "text-embedding-3-small"
+TOP_K = 4
+MIN_SIMILARITY = 0.20
 
-CHUNK_SIZE = 3       # lines per chunk when building embeddings
-CHUNK_OVERLAP = 1    # lines shared between consecutive chunks
+CHUNK_SIZE = 3
+CHUNK_OVERLAP = 1
+
+# ------------------------------------------------------------------
+# BOOK REGISTRY — the one place you edit to add/remove books.
+# `id` is what the frontend sends back to /api/content?book=<id>, so
+# keep it stable once published (don't rename an id after the fact).
+# `category`/`author` are optional — shown in the frontend picker if set.
+# ------------------------------------------------------------------
+BOOKS_REGISTRY: List[dict] = [
+    {"id": "kanva-history", "file": "data.json", "category": "చరిత్ర", "author": None},
+    # {"id": "geeta", "file": "geeta.json", "category": "గీత", "author": "వేదవ్యాసుడు"},
+    # {"id": "satakam", "file": "satakam.json", "category": "శతకం", "author": None},
+]
+
+
+def _registry_map() -> Dict[str, dict]:
+    return {b["id"]: b for b in BOOKS_REGISTRY}
+
+
+def _uses_registry() -> bool:
+    return bool(BOOKS_REGISTRY) and BOOKS_DIR.exists()
 
 
 # ------------------------------------------------------------------
 # Multi-book content loading
 # ------------------------------------------------------------------
 
-def _uses_books_dir() -> bool:
-    return BOOKS_DIR.exists() and any(BOOKS_DIR.glob("*.json"))
-
-
 def list_books() -> List[Dict]:
-    """
-    Returns [{id, title, pdf_source, total_pages}, ...].
-    Reads every api/books/*.json (cheap — these are small text files).
-    Falls back to the single legacy data.json if books/ isn't set up yet.
-    """
-    if _uses_books_dir():
+    """Returns [{id, title, pdf_source, total_pages, author, category}, ...]."""
+    if _uses_registry():
         books = []
-        for path in sorted(BOOKS_DIR.glob("*.json")):
+        for reg in BOOKS_REGISTRY:
+            path = BOOKS_DIR / reg["file"]
+            if not path.exists():
+                continue
             try:
                 data = json.loads(path.read_text(encoding="utf-8"))
             except Exception:
                 continue
             books.append({
-                "id": path.stem,
-                "title": data.get("title", path.stem),
+                "id": reg["id"],
+                "title": data.get("title", reg["id"]),
                 "pdf_source": data.get("pdf_source"),
                 "total_pages": data.get("total_pages", len(data.get("pages", []))),
+                "author": reg.get("author"),
+                "category": reg.get("category"),
             })
-        return books
+        if books:
+            return books
 
+    # Fallback: no registry set up yet — serve the legacy single data.json.
     if LEGACY_DATA_FILE.exists():
         data = json.loads(LEGACY_DATA_FILE.read_text(encoding="utf-8"))
         return [{
@@ -95,29 +103,32 @@ def list_books() -> List[Dict]:
             "title": data.get("title", DEFAULT_BOOK_ID),
             "pdf_source": data.get("pdf_source"),
             "total_pages": data.get("total_pages", len(data.get("pages", []))),
+            "author": None,
+            "category": None,
         }]
 
     return []
 
 
 def load_book(book_id: Optional[str]) -> dict:
-    """Loads one book's full content by id. Falls back to legacy data.json."""
-    if _uses_books_dir():
-        target = book_id or DEFAULT_BOOK_ID
-        path = BOOKS_DIR / f"{target}.json"
+    """Loads one book's full content by id."""
+    reg_map = _registry_map()
+
+    if book_id and book_id in reg_map:
+        path = BOOKS_DIR / reg_map[book_id]["file"]
         if not path.exists():
-            raise HTTPException(status_code=404, detail=f"Book '{target}' not found.")
+            raise HTTPException(status_code=404, detail=f"Book file for '{book_id}' not found on disk.")
         return json.loads(path.read_text(encoding="utf-8"))
 
-    if LEGACY_DATA_FILE.exists():
-        return json.loads(LEGACY_DATA_FILE.read_text(encoding="utf-8"))
+    if not book_id or book_id == DEFAULT_BOOK_ID:
+        if LEGACY_DATA_FILE.exists():
+            return json.loads(LEGACY_DATA_FILE.read_text(encoding="utf-8"))
 
-    raise HTTPException(status_code=404, detail="No book data found.")
+    raise HTTPException(status_code=404, detail=f"Book '{book_id}' not found.")
 
 
 # ------------------------------------------------------------------
 # OFFLINE: build chunks + embeddings, PER BOOK
-# (run via `python main.py build-embeddings`)
 # ------------------------------------------------------------------
 
 def build_chunks(pages) -> List[dict]:
@@ -126,7 +137,6 @@ def build_chunks(pages) -> List[dict]:
         page_num = page.get("page")
         lines = page.get("lines", [])
         step = max(CHUNK_SIZE - CHUNK_OVERLAP, 1)
-
         for start in range(0, len(lines), step):
             window = lines[start:start + CHUNK_SIZE]
             if not window:
@@ -150,10 +160,9 @@ def run_build_embeddings():
     client = OpenAI(api_key=api_key)
     books = list_books()
     if not books:
-        raise SystemExit("No books found (checked api/books/*.json and api/data.json).")
+        raise SystemExit("No books found. Check BOOKS_REGISTRY and api/books/*.json.")
 
     all_books_output = {}
-
     for book_meta in books:
         book_id = book_meta["id"]
         data = load_book(book_id)
@@ -171,7 +180,6 @@ def run_build_embeddings():
 
         for chunk, embedding in zip(chunks, embeddings):
             chunk["embedding"] = embedding
-
         all_books_output[book_id] = chunks
 
     EMBEDDINGS_FILE.write_text(
@@ -182,18 +190,13 @@ def run_build_embeddings():
 
 
 # ------------------------------------------------------------------
-# ONLINE: load precomputed embeddings + semantic search (used by /api/rag)
+# ONLINE: semantic search
 # ------------------------------------------------------------------
 
 @lru_cache(maxsize=1)
 def load_all_embeddings() -> Optional[Dict[str, tuple]]:
-    """
-    Returns { book_id: (chunks, normalized_matrix) }, or None if
-    embeddings.json doesn't exist yet.
-    """
     if not EMBEDDINGS_FILE.exists():
         return None
-
     raw = json.loads(EMBEDDINGS_FILE.read_text(encoding="utf-8"))
     result = {}
     for book_id, chunks in raw.get("books", {}).items():
@@ -213,21 +216,14 @@ def cosine_top_k(query_vector, chunks, normalized_matrix, k=TOP_K):
 
 
 def keyword_fallback_search(query: str, data: dict) -> "RAGQueryResponse":
-    """
-    Used only when OPENAI_API_KEY isn't set, embeddings.json hasn't been
-    generated yet, or the requested book has no embeddings — so search
-    still works, just without semantic ranking, instead of erroring out.
-    """
     query_lower = query.lower()
     matched_blocks, sources = [], []
-
     for page in data.get("pages", []):
         page_num = page.get("page")
         hits = [line for line in page.get("lines", []) if query_lower in line.lower()]
         if hits:
             matched_blocks.append(f"[పేజీ {page_num}]\n" + "\n".join(hits))
             sources.append(f"పేజీ {page_num}")
-
     answer = "\n\n".join(matched_blocks) if matched_blocks else "సమాచారం లభించలేదు."
     return RAGQueryResponse(answer=answer, sources=sources)
 
@@ -255,37 +251,12 @@ async def tts_edge(text: str, voice: str) -> bytes:
 
 
 def tts_svara(text: str, voice: str) -> bytes:
-    """
-    Calls kenpath/svara-tts's free Hugging Face Space via gradio_client.
-
-    UNVERIFIED SIGNATURE — I could not fetch this Space's actual app.py
-    to confirm its real parameter names / api_name (only the model card
-    was reachable, not the Space's source). Before relying on this in
-    production, run once locally:
-
-        from gradio_client import Client
-        client = Client("kenpath/svara-tts")
-        client.view_api()   # prints the REAL parameter names + api_name
-
-    ...and adjust the client.predict(...) call below to match exactly
-    what it prints. The model card documents speaker identities in the
-    form "Language (Gender)" (e.g. "Telugu (Female)"), which is what the
-    guess below is based on.
-    """
-    from gradio_client import Client  # local import: keep this dependency
-                                       # optional for deployments that
-                                       # never use the svara voice option
-
+    """See test_voices.py — run client.view_api() locally to confirm the
+    real parameter names before trusting this in production."""
+    from gradio_client import Client
     speaker = f"Telugu ({'Female' if voice == 'female' else 'Male'})"
     client = Client("kenpath/svara-tts")
-
-    result = client.predict(
-        text=text,
-        voice=speaker,
-        api_name="/predict",  # verify with client.view_api(), see above
-    )
-
-    # Gradio audio outputs are typically returned as a local filepath.
+    result = client.predict(text=text, voice=speaker, api_name="/predict")
     result_path = result[0] if isinstance(result, (list, tuple)) else result
     with open(result_path, "rb") as f:
         return f.read()
@@ -315,16 +286,14 @@ app.add_middleware(
 
 class TTSRequest(BaseModel):
     text: str
-    # New contract (matches the frontend's TTS route):
-    source: Optional[str] = None       # "google" | "edge" | "svara"
-    voice: Optional[str] = None        # "male" | "female"
-    # Old contract, kept for backward compatibility:
-    voice_type: Optional[str] = None   # "google" | "mohan" | "shruti"
+    source: Optional[str] = None
+    voice: Optional[str] = None
+    voice_type: Optional[str] = None  # legacy
 
 
 class RAGQueryRequest(BaseModel):
     query: str
-    book: Optional[str] = None  # scope search to one book; omit = legacy/default book
+    book: Optional[str] = None
 
 
 class RAGQueryResponse(BaseModel):
@@ -337,6 +306,8 @@ class BookMeta(BaseModel):
     title: str
     pdf_source: Optional[str] = None
     total_pages: Optional[int] = None
+    author: Optional[str] = None
+    category: Optional[str] = None
 
 
 @app.get("/api/books", response_model=List[BookMeta])
@@ -355,7 +326,6 @@ async def generate_tts(req: TTSRequest):
     if not text:
         raise HTTPException(status_code=400, detail="Text cannot be empty.")
 
-    # Normalize both old and new contracts down to (source, voice).
     if req.source:
         source = req.source
         voice = req.voice or "male"
@@ -365,7 +335,7 @@ async def generate_tts(req: TTSRequest):
             source, voice = "google", None
         elif legacy == "shruti":
             source, voice = "edge", "female"
-        else:  # "mohan" or anything else
+        else:
             source, voice = "edge", "male"
 
     try:
@@ -373,35 +343,21 @@ async def generate_tts(req: TTSRequest):
             audio_bytes = await tts_google(text)
         elif source == "svara":
             audio_bytes = tts_svara(text, voice or "male")
-        else:  # "edge" (default)
+        else:
             audio_bytes = await tts_edge(text, voice or "male")
-
         return Response(content=audio_bytes, media_type="audio/mpeg")
-
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.post("/api/rag", response_model=RAGQueryResponse)
 def rag_search(req: RAGQueryRequest):
-    """
-    Real semantic search, scoped to one book:
-      1. Each book's embeddings are precomputed offline (see
-         run_build_embeddings / `python main.py build-embeddings`).
-      2. The user's query is embedded here, at request time.
-      3. Cosine similarity ranks that book's chunks against the query.
-      4. Top-K chunks above a similarity floor are returned.
-
-    Falls back to plain keyword search (still scoped to the requested
-    book) if OPENAI_API_KEY is missing or that book has no embeddings yet.
-    """
     query = req.query.strip()
     if not query:
         raise HTTPException(status_code=400, detail="Query string cannot be empty.")
 
-    book_id = req.book or (DEFAULT_BOOK_ID if not _uses_books_dir() else None)
-    if book_id is None:
-        # Multi-book mode but no book specified — default to the first book.
+    book_id = req.book
+    if not book_id:
         books = list_books()
         if not books:
             raise HTTPException(status_code=404, detail="No books available.")
@@ -417,9 +373,7 @@ def rag_search(req: RAGQueryRequest):
 
     try:
         client = OpenAI(api_key=api_key)
-        query_embedding = client.embeddings.create(
-            model=EMBEDDING_MODEL, input=[query]
-        ).data[0].embedding
+        query_embedding = client.embeddings.create(model=EMBEDDING_MODEL, input=[query]).data[0].embedding
     except Exception:
         return keyword_fallback_search(query, data)
 
@@ -439,10 +393,6 @@ def rag_search(req: RAGQueryRequest):
     return RAGQueryResponse(answer="\n\n".join(matched_blocks), sources=sources)
 
 
-# ------------------------------------------------------------------
-# Entry point: `python main.py` runs the dev server,
-#              `python main.py build-embeddings` runs the offline builder.
-# ------------------------------------------------------------------
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "build-embeddings":
         run_build_embeddings()
