@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/api/content", "destination": "/api/main.py" },
     { "source": "/api/tts", "destination": "/api/main.py" },
-    { "source": "/api/rag", "destination": "/api/main.py" }
+    { "source": "/api/rag", "destination": "/api/main.py" },
+    { "source": "/api/books", "destination": "/api/main.py" }
   ]
 }
