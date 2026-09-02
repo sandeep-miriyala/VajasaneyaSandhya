@@ -54,8 +54,8 @@ CHUNK_OVERLAP = 1
 # `category`/`author` are optional — shown in the frontend picker if set.
 # ------------------------------------------------------------------
 BOOKS_REGISTRY: List[dict] = [
-    {"id": "kanva-history", "file": "data.json", "category": "చరిత్ర", "author": None},
-    # {"id": "geeta", "file": "geeta.json", "category": "గీత", "author": "వేదవ్యాసుడు"},
+    {"id": "kanva-history", "file": "kanva-history.json", "category": "చరిత్ర", "author": None},
+     {"id": "geeta", "file": "kanva2.json", "category": "గీత", "author": "వేదవ్యాసుడు"},
     # {"id": "satakam", "file": "satakam.json", "category": "శతకం", "author": None},
 ]
 
