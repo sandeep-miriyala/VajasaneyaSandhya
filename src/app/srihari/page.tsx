@@ -67,22 +67,33 @@ function firstPreviewLine(lines: string[]): string {
 
 // ==========================================
 // 2. API CONFIGURATION
+//
+// Backend contract (no legacy single-book fallback anymore):
+//   GET  /api/books            -> BookMeta[]        (always required)
+//   GET  /api/content?book=ID  -> ContentData        (book id is required)
+//   POST /api/tts   { text, source, voice }
+//   POST /api/rag   { query, book }
+//
+// `cache: "no-store"` on every call below is a deliberate defense against
+// a PWA service worker (or any intermediate cache) serving a stale error
+// response (e.g. an old 404/500) forever instead of re-checking the network.
 // ==========================================
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
 const api = {
   getBooks: async (): Promise<BookMeta[]> => {
-    const res = await fetch(`${API_BASE_URL}/api/books`);
+    const res = await fetch(`${API_BASE_URL}/api/books`, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     return Array.isArray(data) ? data : data.books ?? [];
   },
 
-  getContent: async (bookId: string | null): Promise<ContentData> => {
-    const url = bookId
-      ? `${API_BASE_URL}/api/content?book=${encodeURIComponent(bookId)}`
-      : `${API_BASE_URL}/api/content`;
-    const res = await fetch(url, { method: "GET", headers: { "Content-Type": "application/json" } });
+  getContent: async (bookId: string): Promise<ContentData> => {
+    const res = await fetch(`${API_BASE_URL}/api/content?book=${encodeURIComponent(bookId)}`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+    });
     if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
     return res.json();
   },
@@ -93,6 +104,7 @@ const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, source, voice }),
+      cache: "no-store",
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -102,11 +114,12 @@ const api = {
     return URL.createObjectURL(blob);
   },
 
-  searchRAG: async (query: string, bookId: string | null): Promise<RAGResponse> => {
+  searchRAG: async (query: string, bookId: string): Promise<RAGResponse> => {
     const res = await fetch(`${API_BASE_URL}/api/rag`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, book: bookId }),
+      cache: "no-store",
     });
     if (!res.ok) throw new Error("Search query failed");
     return res.json();
@@ -273,7 +286,6 @@ function BookPicker({
 // ==========================================
 export default function SrihariContentPage() {
   const [books, setBooks] = useState<BookMeta[]>([]);
-  const [booksApiAvailable, setBooksApiAvailable] = useState(false);
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
 
   const [content, setContent] = useState<ContentData | null>(null);
@@ -303,26 +315,40 @@ export default function SrihariContentPage() {
   const [pdfRenderPage, setPdfRenderPage] = useState<PageData | null>(null);
   const pdfRenderRef = useRef<HTMLDivElement | null>(null);
 
+  /* 📚 Load the book list. No legacy fallback anymore — if this fails or
+     comes back empty, that's a real error to show, not something to
+     silently paper over with a "default" book id that no longer exists
+     on the backend. */
   useEffect(() => {
+    let cancelled = false;
+
     api
       .getBooks()
       .then((list) => {
-        if (list.length > 0) {
-          setBooks(list);
-          setBooksApiAvailable(true);
-          const savedId = typeof window !== "undefined" ? localStorage.getItem("vsv-last-book") : null;
-          const initial = savedId && list.some((b) => b.id === savedId) ? savedId : list[0].id;
-          setSelectedBookId(initial);
-        } else {
-          setSelectedBookId("default");
+        if (cancelled) return;
+        if (list.length === 0) {
+          setError("గ్రంథాలు ఏవీ నమోదు కాలేదు. (BOOKS_REGISTRY ఖాళీగా ఉంది.)");
+          setLoading(false);
+          return;
         }
+        setBooks(list);
+        const savedId = typeof window !== "undefined" ? localStorage.getItem("vsv-last-book") : null;
+        const initial = savedId && list.some((b) => b.id === savedId) ? savedId : list[0].id;
+        setSelectedBookId(initial);
       })
-      .catch(() => {
-        setBooksApiAvailable(false);
-        setSelectedBookId("default");
+      .catch((err) => {
+        if (cancelled) return;
+        console.error("Books list error:", err);
+        setError("గ్రంథాల జాబితా లోడ్ కాలేదు. బ్యాకెండ్‌తో కనెక్షన్ లేదు.");
+        setLoading(false);
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  /* 📥 Load content whenever the selected book changes */
   useEffect(() => {
     if (!selectedBookId) return;
     let cancelled = false;
@@ -331,10 +357,8 @@ export default function SrihariContentPage() {
     setError(null);
     setReaderIndex(null);
 
-    const fetchId = booksApiAvailable ? selectedBookId : null;
-
     api
-      .getContent(fetchId)
+      .getContent(selectedBookId)
       .then((data) => {
         if (cancelled) return;
         setContent(data);
@@ -352,7 +376,7 @@ export default function SrihariContentPage() {
     return () => {
       cancelled = true;
     };
-  }, [selectedBookId, booksApiAvailable]);
+  }, [selectedBookId]);
 
   const totalPages = content?.total_pages ?? content?.pages.length ?? 0;
   const readCount = progress.visited.length;
@@ -456,10 +480,10 @@ export default function SrihariContentPage() {
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchQuery.trim()) return;
+    if (!searchQuery.trim() || !selectedBookId) return;
     try {
       setSearchLoading(true);
-      const data = await api.searchRAG(searchQuery, booksApiAvailable ? selectedBookId : null);
+      const data = await api.searchRAG(searchQuery, selectedBookId);
       setSearchResult(data);
     } catch (err) {
       console.error("Search Error:", err);

@@ -11,7 +11,8 @@ TO ADD A NEW BOOK:
   1. Drop its content JSON (same shape as existing books: title, pdf_source,
      total_pages, pages[]) into api/books/<something>.json
   2. Add ONE line to BOOKS_REGISTRY below, pointing at that filename.
-That's the only place book availability is controlled.
+That's the only place book availability is controlled — there is NO
+single-book fallback anymore; every book must be registered here.
 
 RUNNING THE OFFLINE EMBEDDINGS BUILDER (per book, all at once):
     export OPENAI_API_KEY=sk-...
@@ -41,10 +42,7 @@ from pydantic import BaseModel
 # ------------------------------------------------------------------
 BASE_DIR = Path(__file__).parent
 BOOKS_DIR = BASE_DIR / "books"
-LEGACY_DATA_FILE = BASE_DIR / "data.json"
 EMBEDDINGS_FILE = BASE_DIR / "embeddings.json"
-
-DEFAULT_BOOK_ID = "default"
 
 EMBEDDING_MODEL = "text-embedding-3-small"  # used for both building + searching
 TOP_K = 4                                    # how many matching chunks to return
@@ -72,11 +70,6 @@ def _registry_map() -> Dict[str, dict]:
     return {b["id"]: b for b in BOOKS_REGISTRY}
 
 
-def _uses_registry() -> bool:
-    """True once you've set up at least one entry AND the books/ folder exists."""
-    return bool(BOOKS_REGISTRY) and BOOKS_DIR.exists()
-
-
 def _safe_int(value, fallback: int) -> int:
     """
     Converts a value to int if at all possible; otherwise returns a safe
@@ -96,7 +89,7 @@ def _safe_int(value, fallback: int) -> int:
 
 def list_books() -> List[Dict]:
     """
-    Returns a short summary of every available book:
+    Returns a short summary of every registered book:
         [{id, title, pdf_source, total_pages, author, category}, ...]
 
     This is what the frontend's book-picker dropdown displays — it does
@@ -108,52 +101,27 @@ def list_books() -> List[Dict]:
     inside its own try/except and simply skipped if something's wrong
     with it (rather than 500-ing the whole endpoint).
     """
-    if _uses_registry():
-        books = []
-        for reg in BOOKS_REGISTRY:
-            path = BOOKS_DIR / reg["file"]
-            if not path.exists():
-                continue
-            try:
-                data = json.loads(path.read_text(encoding="utf-8"))
-            except Exception:
-                # Malformed JSON for this one book — skip it, don't crash.
-                continue
-
-            pages = data.get("pages", [])
-            books.append({
-                "id": reg["id"],
-                "title": data.get("title") or reg["id"],
-                "pdf_source": data.get("pdf_source"),
-                # _safe_int guards against total_pages being a string,
-                # missing, or otherwise not a clean integer in the JSON —
-                # this is the most likely cause of a strict-response-model
-                # validation crash if one book's file is inconsistent.
-                "total_pages": _safe_int(data.get("total_pages"), len(pages)),
-                "author": reg.get("author"),
-                "category": reg.get("category"),
-            })
-        if books:
-            return books
-
-    # Fallback: registry not set up yet, or every registry entry failed —
-    # serve the original single data.json so the app still works.
-    if LEGACY_DATA_FILE.exists():
+    books = []
+    for reg in BOOKS_REGISTRY:
+        path = BOOKS_DIR / reg["file"]
+        if not path.exists():
+            continue
         try:
-            data = json.loads(LEGACY_DATA_FILE.read_text(encoding="utf-8"))
-            pages = data.get("pages", [])
-            return [{
-                "id": DEFAULT_BOOK_ID,
-                "title": data.get("title") or DEFAULT_BOOK_ID,
-                "pdf_source": data.get("pdf_source"),
-                "total_pages": _safe_int(data.get("total_pages"), len(pages)),
-                "author": None,
-                "category": None,
-            }]
+            data = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
-            return []
+            # Malformed JSON for this one book — skip it, don't crash.
+            continue
 
-    return []
+        pages = data.get("pages", [])
+        books.append({
+            "id": reg["id"],
+            "title": data.get("title") or reg["id"],
+            "pdf_source": data.get("pdf_source"),
+            "total_pages": _safe_int(data.get("total_pages"), len(pages)),
+            "author": reg.get("author"),
+            "category": reg.get("category"),
+        })
+    return books
 
 
 def load_book(book_id: Optional[str]) -> dict:
@@ -164,17 +132,17 @@ def load_book(book_id: Optional[str]) -> dict:
     """
     reg_map = _registry_map()
 
-    if book_id and book_id in reg_map:
-        path = BOOKS_DIR / reg_map[book_id]["file"]
-        if not path.exists():
-            raise HTTPException(status_code=404, detail=f"Book file for '{book_id}' not found on disk.")
-        return json.loads(path.read_text(encoding="utf-8"))
+    if not book_id:
+        raise HTTPException(status_code=400, detail="No book id was specified.")
 
-    if not book_id or book_id == DEFAULT_BOOK_ID:
-        if LEGACY_DATA_FILE.exists():
-            return json.loads(LEGACY_DATA_FILE.read_text(encoding="utf-8"))
+    if book_id not in reg_map:
+        raise HTTPException(status_code=404, detail=f"Book '{book_id}' is not registered.")
 
-    raise HTTPException(status_code=404, detail=f"Book '{book_id}' not found.")
+    path = BOOKS_DIR / reg_map[book_id]["file"]
+    if not path.exists():
+        raise HTTPException(status_code=404, detail=f"Book file for '{book_id}' not found on disk.")
+
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 # ------------------------------------------------------------------
@@ -212,10 +180,11 @@ def build_chunks(pages) -> List[dict]:
 def run_build_embeddings():
     """
     One-time (well, "whenever content changes") offline job:
-    turns every book's text into AI embedding vectors and saves them to
-    embeddings.json. This is NOT run automatically on every request —
-    doing that would be slow and expensive. The live /api/rag endpoint
-    only ever reads this pre-built file plus embeds the user's short query.
+    turns every registered book's text into AI embedding vectors and
+    saves them to embeddings.json. This is NOT run automatically on every
+    request — doing that would be slow and expensive. The live /api/rag
+    endpoint only ever reads this pre-built file plus embeds the user's
+    short query.
     """
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
@@ -380,7 +349,7 @@ class TTSRequest(BaseModel):
 
 class RAGQueryRequest(BaseModel):
     query: str
-    book: Optional[str] = None  # which book to search; omitted = first/default book
+    book: Optional[str] = None  # which book to search; omitted = first registered book
 
 
 class RAGQueryResponse(BaseModel):
@@ -389,9 +358,9 @@ class RAGQueryResponse(BaseModel):
 
 
 class BookMeta(BaseModel):
-    """Shape of one entry in the /api/books list. All non-id/title fields
-    are optional on purpose — a book missing 'author', for example, must
-    never break the whole listing."""
+    """Shape of one entry in the /api/books list. Kept here for reference/
+    documentation even though /api/books itself doesn't enforce it as a
+    response_model anymore — see the comment on get_books() for why."""
     id: str
     title: str
     pdf_source: Optional[str] = None
@@ -403,16 +372,14 @@ class BookMeta(BaseModel):
 @app.get("/api/books")
 def get_books():
     """
-    Lists every available book for the frontend's book picker.
+    Lists every registered book for the frontend's book picker.
 
-    NOTE: deliberately has NO response_model here (unlike a stricter
-    version you might see elsewhere). FastAPI's response_model performs
-    strict validation AFTER your function returns — if even one book's
-    JSON has a slightly-off field (e.g. total_pages as a string), that
-    validation step throws and the WHOLE endpoint 500s, even though your
-    own code ran perfectly. list_books() already sanitizes every field
-    defensively (see _safe_int), so we trust its output directly instead
-    of re-validating it strictly here.
+    NOTE: deliberately has NO response_model here. FastAPI's response_model
+    performs strict validation AFTER your function returns — if even one
+    book's JSON has a slightly-off field (e.g. total_pages as a string),
+    that validation step throws and the WHOLE endpoint 500s, even though
+    your own code ran perfectly. list_books() already sanitizes every
+    field defensively (see _safe_int), so we trust its output directly.
     """
     try:
         return list_books()
@@ -424,7 +391,8 @@ def get_books():
 
 @app.get("/api/content")
 def get_content(book: Optional[str] = None):
-    """Returns one book's full content (title + all pages) for the reader."""
+    """Returns one book's full content (title + all pages) for the reader.
+    `book` is required now — there is no legacy single-book fallback."""
     return load_book(book)
 
 
@@ -515,7 +483,7 @@ def rag_search(req: RAGQueryRequest):
 
 # ------------------------------------------------------------------
 # Entry point:
-#   `python main.py`                 -> runs a local dev server
+#   `python main.py`                  -> runs a local dev server
 #   `python main.py build-embeddings` -> runs the offline embeddings builder
 # ------------------------------------------------------------------
 if __name__ == "__main__":
