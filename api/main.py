@@ -3,7 +3,10 @@ Vajasaneya Sandhya backend — single-file version.
 
 WHAT THIS FILE DOES, IN PLAIN TERMS:
   - Serves your book content as JSON (/api/content)
-  - Lists which books are available, for the frontend's book picker (/api/books)
+  - Lists which books are available, for the frontend's book picker
+    (/api/reader-books — NOT /api/books, which is a separate, unrelated
+    Next.js route used by another component; renamed to avoid colliding
+    with it)
   - Generates spoken audio from Telugu text, in several voices (/api/tts)
   - Answers "search inside the book" questions using AI semantic search (/api/rag)
 
@@ -75,7 +78,7 @@ def _safe_int(value, fallback: int) -> int:
     Converts a value to int if at all possible; otherwise returns a safe
     fallback instead of raising. This exists specifically so one book's
     malformed/missing `total_pages` field can never crash the whole
-    /api/books listing for every other book.
+    /api/reader-books listing for every other book.
     """
     try:
         return int(value)
@@ -358,9 +361,9 @@ class RAGQueryResponse(BaseModel):
 
 
 class BookMeta(BaseModel):
-    """Shape of one entry in the /api/books list. Kept here for reference/
-    documentation even though /api/books itself doesn't enforce it as a
-    response_model anymore — see the comment on get_books() for why."""
+    """Shape of one entry in the /api/reader-books list. Kept here for
+    reference/documentation even though the route itself doesn't enforce
+    it as a response_model anymore — see the comment on get_books() for why."""
     id: str
     title: str
     pdf_source: Optional[str] = None
@@ -369,12 +372,19 @@ class BookMeta(BaseModel):
     category: Optional[str] = None
 
 
-@app.get("/api/books")
+@app.get("/api/reader-books")
 def get_books():
     """
     Lists every registered book for the frontend's book picker.
 
-    NOTE: deliberately has NO response_model here. FastAPI's response_model
+    NOTE: this is deliberately NOT named /api/books — that path is already
+    owned by an existing, unrelated Next.js route (src/app/api/books/route.ts)
+    used by a different component, and Vercel gives literal file-based
+    Next.js routes priority over vercel.json rewrites for the same path.
+    Renaming this endpoint avoids that collision entirely instead of
+    fighting Vercel's routing precedence.
+
+    Also deliberately has NO response_model here. FastAPI's response_model
     performs strict validation AFTER your function returns — if even one
     book's JSON has a slightly-off field (e.g. total_pages as a string),
     that validation step throws and the WHOLE endpoint 500s, even though

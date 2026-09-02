@@ -82,7 +82,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
 const api = {
   getBooks: async (): Promise<BookMeta[]> => {
-    const res = await fetch(`${API_BASE_URL}/api/books`, { cache: "no-store" });
+    const res = await fetch(`${API_BASE_URL}/api/reader-books`, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     return Array.isArray(data) ? data : data.books ?? [];
