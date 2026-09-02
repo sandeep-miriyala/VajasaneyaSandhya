@@ -4,5 +4,10 @@
     { "source": "/api/tts", "destination": "/api/main.py" },
     { "source": "/api/rag", "destination": "/api/main.py" },
     { "source": "/api/books", "destination": "/api/main.py" }
-  ]
+  ],
+  "functions": {
+    "api/main.py": {
+      "includeFiles": "api/books/**"
+    }
+  }
 }
