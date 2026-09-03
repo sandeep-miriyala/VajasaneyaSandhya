@@ -1,28 +1,41 @@
 {
   "packageId": "app.vercel.vajasaneyasandhya.twa",
   "host": "vajasaneyasandhya.vercel.app",
-  "name": "vajasaneyasandhya",
-  "launcherName": "vssy",
+  "name": "వాజసనేయీ సంధ్యావందనం",
+  "launcherName": "సంధ్యా",
   "display": "standalone",
-  "themeColor": "#8B4513",
+  "themeColor": "#20204F",
   "themeColorDark": "#000000",
   "navigationColor": "#000000",
   "navigationColorDark": "#000000",
   "navigationDividerColor": "#000000",
   "navigationDividerColorDark": "#000000",
-  "backgroundColor": "#FFF8E1",
+  "backgroundColor": "#F7F5EF",
   "enableNotifications": true,
-  "startUrl": "/",
-  "iconUrl": "https://vajasaneyasandhya.vercel.app/icons/icon-512x512.png",
-  "maskableIconUrl": "https://vajasaneyasandhya.vercel.app/icons/icon-512x512.png",
+  "startUrl": "/?source=pwa",
+  "iconUrl": "https://vajasaneyasandhya.vercel.app/icons/logo-512x512.png",
+  "maskableIconUrl": "https://vajasaneyasandhya.vercel.app/icons/logo-512x512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
-    "path": "D:\\sandeepmiriyala\\Github\\vercel\\SYSSandhyavadnamu\\VajasaneyaSandhya\\android.keystore",
-    "alias": "android"
+    "path": "C:\\Users\\vanis\\Github\\VajasaneyaSandhya\\android.keystore",
+    "alias": "Sandhya#Vaja25"
   },
   "appVersionName": "1",
   "appVersionCode": 1,
-  "shortcuts": [],
+  "shortcuts": [
+    {
+      "name": "గాయత్రి జపం",
+      "shortName": "గాయత్రి",
+      "url": "https://vajasaneyasandhya.vercel.app/rituals/gayatri",
+      "chosenIconUrl": "https://vajasaneyasandhya.vercel.app/icons/logo-192x192.png"
+    },
+    {
+      "name": "ఆచమనం",
+      "shortName": "ఆచమనం",
+      "url": "https://vajasaneyasandhya.vercel.app/rituals/achamanam",
+      "chosenIconUrl": "https://vajasaneyasandhya.vercel.app/icons/logo-192x192.png"
+    }
+  ],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://vajasaneyasandhya.vercel.app/manifest.json",
   "fallbackType": "customtabs",
@@ -35,12 +48,16 @@
   "isMetaQuest": false,
   "fullScopeUrl": "https://vajasaneyasandhya.vercel.app/",
   "minSdkVersion": 21,
-  "orientation": "portrait",
+  "orientation": "portrait-primary",
   "fingerprints": [],
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "protocolHandlers": [],
   "fileHandlers": [],
   "launchHandlerClientMode": "",
+  "displayOverride": [
+    "standalone",
+    "minimal-ui"
+  ],
   "appVersion": "1"
 }
