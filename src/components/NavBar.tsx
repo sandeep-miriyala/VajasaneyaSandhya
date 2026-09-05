@@ -278,9 +278,9 @@ export default function NavBar() {
             ))}
           </DesktopDropdown>
 
-          {/* సాధారణ మంత్రాలు dropdown */}
+          {/* స్తోత్రాలుdropdown */}
           <DesktopDropdown
-            label="సాధారణ మంత్రాలు"
+            label="స్తోత్రాలు"
             icon={<BookOpen size={18} />}
             open={dropdowns.general}
             onToggle={() => toggleDropdown("general")}
@@ -450,7 +450,7 @@ export default function NavBar() {
             </MobileSubView>
           )}
 
-          {/* సాధారణ మంత్రాలు sub-view */}
+          {/* స్తోత్రాలుsub-view */}
           {mobileView === "general" && (
             <MobileSubView title="సాధారణ మంత్రాలు" onBack={() => setMobileView("main")}>
               {generalKeys.map((k) => (
