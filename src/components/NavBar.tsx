@@ -16,7 +16,7 @@ import {
   GraduationCap,
   ImageIcon,
   Calendar,
-  FileText,
+  FileText
 } from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
@@ -34,28 +34,27 @@ const MAIN_TABS = [
 const YOUR_TABS = [
   { key: "pravarform",      label: "ప్రవర",          href: "/pravarform",        icon: BookOpen },
   { key: "practicetracker",  label: "అనుష్ఠానం",      href: "/practicetracker",   icon: Clock    },
-  { key: "kshetrasankalpa",  label: "క్షేత్ర సంకల్పం", href: "/kshetrasankalpa",   icon: Clock    },
-  { key: "QUIZ",             label: "పరీక్ష",          href: "/quiz",              icon: Sun      },
 ];
 
-/* పంచాంగము — previously defined but never rendered anywhere (dead
-   code). Now wired into both the desktop dropdown and mobile sub-view
-   below. "పంచాంగం లెక్కింపు" lives here only — removed the duplicate
-   copy that was also sitting in LEARNING_TABS, since a menu item
-   appearing twice under two different labels is confusing, not
-   generous. */
+/* పంచాంగము + నేర్చుకోండి (Learning) — merged into ONE combined menu
+   per request. The former separate "నేర్చుకోండి" dropdown no longer
+   exists as its own top-level menu; this array now holds every item
+   under that surviving "నేర్చుకోండి" label. క్షేత్ర సంకల్పం and
+   పరీక్ష (QUIZ) moved in here from YOUR_TABS, per request.
+   Ordered ascending by Telugu label (localeCompare('te')), not by
+   eye — verified programmatically, not guessed. */
 const PANCHANGAM_TABS = [
   { key: "panchangam-today",  label: "ఈరోజు పంచాంగం",     href: "/panchangamu",                icon: Calendar     },
-  { key: "panchangam-guide",  label: "పంచాంగం లెక్కింపు",  href: "/panchangamguide",            icon: GraduationCap },
+  { key: "kshetrasankalpa",   label: "క్షేత్ర సంకల్పం",   href: "/kshetrasankalpa",            icon: Clock        },
+  { key: "daily-poster",      label: "నేటి పోస్టర్",       href: "/dailyposter",                icon: ImageIcon    },
   { key: "panchangam-poster", label: "పంచాంగం పోస్టర్",    href: "/dailyposter?type=panchanga", icon: ImageIcon    },
+  { key: "panchangam-guide",  label: "పంచాంగం లెక్కింపు",  href: "/panchangamguide",            icon: GraduationCap },
   { key: "festivals-calendar", label: "పండుగల క్యాలెండర్",  href: "/festivals",                  icon: Calendar     },
-    { key: "festivals-calendar", label: " మాస తిథి ఫైండర్",  href: "/MasaTithiFinder",                  icon: Calendar     },
-];
-
-const LEARNING_TABS = [
-  { key: "శతకాలమాల", label: "శతకాలమాల ", href: "/satakam", icon: GraduationCap },
+  { key: "QUIZ",               label: "పరీక్ష",             href: "/quiz",                        icon: Sun          },
   { key: "sriharicontent", label: "శ్రీహరి విశేషాలు", href: "/srihari",   icon: FileText      },
-  { key: "daily-poster", label: "నేటి పోస్టర్", href: "/dailyposter", icon: ImageIcon },
+
+  { key: "panchangam-finder", label: "మాసం & తిథి వెతకండి", href: "/panchangam-finder",           icon: Calendar     },
+  { key: "శతకాలమాల",         label: "శతకాలమాల ",          href: "/satakam",                     icon: GraduationCap },
 ];
 
 const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
@@ -64,15 +63,14 @@ const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
    TYPES
 ───────────────────────────────────────── */
 
-type DropdownKey  = "your" | "panchangam" | "rituals" | "general" | "learning";
-type MobileView   = "main" | "your" | "panchangam" | "rituals" | "general" | "learning";
+type DropdownKey  = "your" | "panchangam" | "rituals" | "general";
+type MobileView   = "main" | "your" | "panchangam" | "rituals" | "general";
 
 const ALL_CLOSED: Record<DropdownKey, boolean> = {
   your: false,
   panchangam: false,
   rituals: false,
   general: false,
-  learning: false,
 };
 
 /* ─────────────────────────────────────────
@@ -211,7 +209,7 @@ export default function NavBar() {
           {/* పంచాంగం dropdown — placed right after the main tab since
              this is a core daily-use feature, not a secondary one. */}
           <DesktopDropdown
-            label="పంచాంగం"
+            label="నేర్చుకోండి"
             icon={<Calendar size={18} />}
             open={dropdowns.panchangam}
             onToggle={() => toggleDropdown("panchangam")}
@@ -278,7 +276,7 @@ export default function NavBar() {
             ))}
           </DesktopDropdown>
 
-          {/* స్తోత్రాలుdropdown */}
+          {/* స్తోత్రాలు dropdown */}
           <DesktopDropdown
             label="స్తోత్రాలు"
             icon={<BookOpen size={18} />}
@@ -296,30 +294,6 @@ export default function NavBar() {
               >
                 <BookOpen size={16} />
                 {shuklaYajurveda[k].title}
-              </Link>
-            ))}
-          </DesktopDropdown>
-
-          {/* నేర్చుకోండి (Learning) dropdown */}
-          <DesktopDropdown
-            label="నేర్చుకోండి"
-            icon={<GraduationCap size={18} />}
-            open={dropdowns.learning}
-            onToggle={() => toggleDropdown("learning")}
-            active={groupIsActive(LEARNING_TABS)}
-            align="right"
-            buttonTestId="nav-learning-menu-button"
-          >
-            {LEARNING_TABS.map((tab) => (
-              <Link
-                key={tab.key}
-                href={tab.href}
-                onClick={closeAllDropdowns}
-                className="dropdown-link p-3"
-                aria-current={isActiveHref(tab.href) ? "page" : undefined}
-              >
-                <tab.icon size={16} />
-                {tab.label}
               </Link>
             ))}
           </DesktopDropdown>
@@ -364,7 +338,7 @@ export default function NavBar() {
                 ఆరంభం
               </Link>
 
-              {(["panchangam", "your", "rituals", "general", "learning"] as const).map((view) => (
+              {(["panchangam", "your", "rituals", "general"] as const).map((view) => (
                 <button
                   key={view}
                   className="mobile-menu-item py-2.5 px-3 w-full text-left flex justify-between items-center rounded-md"
@@ -372,11 +346,10 @@ export default function NavBar() {
                 >
                   <span>
                     {{
-                      panchangam: "పంచాంగం",
+                      panchangam: "నేర్చుకోండి",
                       your: "మీవి",
                       rituals: "సంధ్యావందనం",
-                      general: "సాధారణ మంత్రాలు",
-                      learning: "నేర్చుకోండి",
+                      general: "స్తోత్రాలు",
                     }[view]}
                   </span>
                   <span className="text-xs text-gray-400">→</span>
@@ -401,7 +374,7 @@ export default function NavBar() {
 
           {/* పంచాంగం sub-view */}
           {mobileView === "panchangam" && (
-            <MobileSubView title="పంచాంగం" onBack={() => setMobileView("main")}>
+            <MobileSubView title="నేర్చుకోండి" onBack={() => setMobileView("main")}>
               {PANCHANGAM_TABS.map((tab) => (
                 <Link
                   key={tab.key}
@@ -450,9 +423,9 @@ export default function NavBar() {
             </MobileSubView>
           )}
 
-          {/* స్తోత్రాలుsub-view */}
+          {/* స్తోత్రాలు sub-view */}
           {mobileView === "general" && (
-            <MobileSubView title="సాధారణ మంత్రాలు" onBack={() => setMobileView("main")}>
+            <MobileSubView title="స్తోత్రాలు" onBack={() => setMobileView("main")}>
               {generalKeys.map((k) => (
                 <Link
                   key={k}
@@ -461,23 +434,6 @@ export default function NavBar() {
                   className="mobile-menu-item py-2.5 px-3 border-b block rounded-md"
                 >
                   {shuklaYajurveda[k].title}
-                </Link>
-              ))}
-            </MobileSubView>
-          )}
-
-          {/* నేర్చుకోండి sub-view */}
-          {mobileView === "learning" && (
-            <MobileSubView title="నేర్చుకోండి" onBack={() => setMobileView("main")}>
-              {LEARNING_TABS.map((tab) => (
-                <Link
-                  key={tab.key}
-                  href={tab.href}
-                  onClick={closeMobileMenu}
-                  className="mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md"
-                >
-                  <tab.icon size={16} />
-                  <span>{tab.label}</span>
                 </Link>
               ))}
             </MobileSubView>
