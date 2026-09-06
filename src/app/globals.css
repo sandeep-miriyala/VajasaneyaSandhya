@@ -1025,7 +1025,172 @@ button:disabled {
     }
   }
 }
+/* =========================================================
+   MOBILE RIGHT-SIDE ICONS
+   Close × · Arrow → · Active ✓
+   ========================================================= */
 
+@media (max-width: 768px) {
+
+  /* ─────────────────────────────
+     HEADER MOBILE OPEN/CLOSE BUTTON
+     ───────────────────────────── */
+
+  .navbar-container
+    button[aria-controls="mobile-navigation"] {
+    width: 44px;
+    height: 44px;
+
+    min-width: 44px;
+    min-height: 44px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #ffffff !important;
+
+    background: transparent;
+
+    border: 1px solid
+      color-mix(
+        in srgb,
+        #ffffff 45%,
+        transparent
+      );
+
+    border-radius: 10px;
+
+    opacity: 1;
+  }
+
+  /* Close × */
+  .navbar-container
+    button[aria-controls="mobile-navigation"]
+    span {
+    color: #ffffff !important;
+
+    font-size: 28px !important;
+    font-weight: 300;
+
+    line-height: 1;
+
+    opacity: 1 !important;
+  }
+
+  /* Hamburger */
+  .navbar-container
+    button[aria-controls="mobile-navigation"]
+    svg {
+    width: 24px;
+    height: 24px;
+
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+
+
+  /* ─────────────────────────────
+     RIGHT ARROW →
+     ───────────────────────────── */
+
+  .mobile-menu-item
+    > span[aria-hidden="true"] {
+    flex-shrink: 0;
+
+    color: var(--success) !important;
+
+    font-size: 21px;
+    font-weight: 600;
+
+    line-height: 1;
+
+    opacity: 1 !important;
+  }
+
+
+  /* ─────────────────────────────
+     ACTIVE CHECK ✓
+     ───────────────────────────── */
+
+  .mobile-menu-item
+    > span.mr-1[aria-hidden="true"] {
+    flex-shrink: 0;
+
+    margin-right: 4px;
+
+    color: var(--success) !important;
+
+    font-size: 19px;
+
+    font-weight: 800;
+
+    line-height: 1;
+
+    opacity: 1 !important;
+  }
+
+
+  /* ─────────────────────────────
+     ACTIVE MAIN ITEM
+     ───────────────────────────── */
+
+  .mobile-menu-item.nav-dropdown-active
+    > span.mr-1[aria-hidden="true"] {
+    color: var(--success) !important;
+  }
+
+
+  /* ─────────────────────────────
+     ACTIVE MENU ARROW
+     ───────────────────────────── */
+
+  .mobile-menu-item.nav-dropdown-active
+    > span[aria-hidden="true"]:last-child {
+    color: var(--success) !important;
+
+    opacity: 1 !important;
+  }
+
+
+  /* ─────────────────────────────
+     HOVER CLOSE BUTTON
+     ───────────────────────────── */
+
+  .navbar-container
+    button[aria-controls="mobile-navigation"]:hover {
+    background:
+      color-mix(
+        in srgb,
+        #ffffff 10%,
+        transparent
+      );
+
+    border-color:
+      color-mix(
+        in srgb,
+        #ffffff 70%,
+        transparent
+      );
+  }
+
+
+  /* ─────────────────────────────
+     TOUCH PRESS
+     ───────────────────────────── */
+
+  .navbar-container
+    button[aria-controls="mobile-navigation"]:active {
+    background:
+      color-mix(
+        in srgb,
+        #ffffff 16%,
+        transparent
+      );
+
+    transform: scale(0.96);
+  }
+}
 /* ──────────────────────────────────────────────────────────────
    13. REDUCED MOTION — WCAG 2.3.3
 ────────────────────────────────────────────────────────────── */
