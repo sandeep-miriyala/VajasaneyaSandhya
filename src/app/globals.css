@@ -1210,3 +1210,20 @@ button:disabled {
 @font-face { font-family:Peddana-Regular; src:url("/Fonts/Peddana-Regular.ttf")  format("truetype"); font-display:swap; }
 
 @font-face { font-family:"Potti Sreeramulu"; src:url("/Fonts/Potti Sreeramulu.otf") format("opentype"); font-display:swap; }
+ 
+.nav-dropdown-active {
+  background: color-mix(in srgb, var(--nav-active-bg) 15%, transparent) !important;
+  color: var(--nav-bg) !important;
+  font-weight: 700 !important;
+}
+ 
+/* The checkmark spans throughout NavBar.tsx have no explicit color at
+   all currently -- they just inherit whatever text color surrounds
+   them, which after the rule above will be var(--nav-bg) (fine), but
+   giving them their own distinct color makes the confirmation read
+   more clearly at a glance, using the same "success" token already
+   established elsewhere in this app for confirmation states. */
+.nav-dropdown-active [aria-hidden="true"] {
+  color: var(--success);
+}
+ 
