@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -25,6 +24,9 @@ import {
   Calendar,
   FileText,
   ArrowLeft,
+  LayoutDashboard,
+  Bot,
+  Heart,
 } from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
@@ -33,18 +35,14 @@ import { useThemeMode } from "@/components/ThemeModeContext";
 import OfflineModeButton from "@/components/OfflineModeButton";
 
 /* ═══════════════════════════════════════════
-   CONFIGURATION
-═══════════════════════════════════════════ */
+   TOP-LEVEL NAVIGATION
 
-/**
- * Top-level navigation order:
- *
- * 1. ఆరంభం
- * 2. సంధ్యావందనం
- * 3. స్తోత్రాలు
- * 4. నేర్చుకోండి
- * 5. మీవి
- */
+   1. ఆరంభం
+   2. సంధ్యావందనం
+   3. స్తోత్రాలు
+   4. నేర్చుకోండి
+   5. మీవి
+══════════════════════════════════════════ */
 
 const MAIN_TABS = [
   {
@@ -76,9 +74,13 @@ const YOUR_TABS = [
 
 /* ─────────────────────────────────────────
    నేర్చుకోండి
+
+   All additional user-facing pages are kept
+   inside this single learning module.
 ───────────────────────────────────────── */
 
-const PANCHANGAM_TABS = [
+const LEARNING_TABS = [
+  /* Panchangam */
   {
     key: "panchangam-today",
     label: "ఈరోజు పంచాంగం",
@@ -92,6 +94,26 @@ const PANCHANGAM_TABS = [
     icon: Clock,
   },
   {
+    key: "panchangam-guide",
+    label: "పంచాంగం లెక్కింపు",
+    href: "/panchangamguide",
+    icon: GraduationCap,
+  },
+  {
+    key: "masa-tithi-finder",
+    label: "మాసం & తిథి వెతకండి",
+    href: "/MasaTithiFinder",
+    icon: Calendar,
+  },
+  {
+    key: "festivals-calendar",
+    label: "పండుగల క్యాలెండర్",
+    href: "/festivals",
+    icon: Calendar,
+  },
+
+  /* Posters */
+  {
     key: "daily-poster",
     label: "నేటి పోస్టర్",
     href: "/dailyposter",
@@ -103,50 +125,71 @@ const PANCHANGAM_TABS = [
     href: "/dailyposter?type=panchanga",
     icon: ImageIcon,
   },
+
+  /* Spiritual learning */
   {
-    key: "panchangam-guide",
-    label: "పంచాంగం లెక్కింపు",
-    href: "/panchangamguide",
-    icon: GraduationCap,
+    key: "rishis",
+    label: "మంత్ర ద్రష్ట ఋషులు",
+    href: "/rishis",
+    icon: User,
   },
   {
-    key: "festivals-calendar",
-    label: "పండుగల క్యాలెండర్",
-    href: "/festivals",
-    icon: Calendar,
-  },
-  {
-    key: "QUIZ",
-    label: "పరీక్ష",
-    href: "/quiz",
-    icon: Sun,
-  },
-  {
-    key: "sriharicontent",
-    label: "శ్రీహరి విశేషాలు",
-    href: "/srihari",
-    icon: FileText,
-  },
-  {
-    key: "panchangam-finder",
-    label: "మాసం & తిథి వెతకండి",
-    href: "/panchangam-finder",
-    icon: Calendar,
-  },
-  {
-    key: "శతకాలమాల",
+    key: "satakam",
     label: "శతకాలమాల",
     href: "/satakam",
     icon: GraduationCap,
   },
+  {
+    key: "srihari",
+    label: "శ్రీహరి విశేషాలు",
+    href: "/srihari",
+    icon: FileText,
+  },
+
+  /* Tests */
+  {
+    key: "selftest",
+    label: "స్వీయ పరీక్ష",
+    href: "/selftest",
+    icon: GraduationCap,
+  },
+  {
+    key: "quiz",
+    label: "పరీక్ష",
+    href: "/quiz",
+    icon: Sun,
+  },
+
+  /* User-facing utilities */
+  {
+    key: "chat",
+    label: "చాట్",
+    href: "/chat",
+    icon: Bot,
+  },
+  {
+    key: "dashboard",
+    label: "డాష్‌బోర్డ్",
+    href: "/dashboard",
+    icon: LayoutDashboard,
+  },
+  {
+    key: "dedication",
+    label: "అంకితం",
+    href: "/dedication",
+    icon: Heart,
+  },
 ];
+
+/* Backward-compatible alias */
+const PANCHANGAM_TABS = LEARNING_TABS;
 
 const FEEDBACK_HREF =
   "https://forms.gle/HmmAGobm4QVBED6X9";
 
 /* ═══════════════════════════════════════════
    TYPES
-═══════════════════════════════════════════ */
+══════════════════════════════════════════ */
 
 type DropdownKey =
   | "rituals"
@@ -170,7 +213,7 @@ const ALL_CLOSED: Record<DropdownKey, boolean> = {
 
 /* ═══════════════════════════════════════════
    NAVBAR
-═══════════════════════════════════════════ */
+══════════════════════════════════════════ */
 
 export default function NavBar() {
   const pathname = usePathname() ?? "/";
@@ -298,15 +341,12 @@ export default function NavBar() {
   /**
    * Exact path + query-string aware active check.
    *
-   * This prevents:
-   *
+   * Examples:
    * /dailyposter
-   *
-   * and
    *
    * /dailyposter?type=panchanga
    *
-   * from both appearing active.
+   * are treated as separate active routes.
    */
   const isActiveHref = useCallback(
     (href: string) => {
@@ -336,9 +376,6 @@ export default function NavBar() {
     [pathname]
   );
 
-  /**
-   * Group active state.
-   */
   const groupIsActive = useCallback(
     (tabs: { href: string }[]) =>
       tabs.some((tab) =>
@@ -444,21 +481,19 @@ export default function NavBar() {
             DESKTOP NAV
 
             ఆరంభం
-            ↓
+              ↓
             సంధ్యావందనం
-            ↓
+              ↓
             స్తోత్రాలు
-            ↓
+              ↓
             నేర్చుకోండి
-            ↓
+              ↓
             మీవి
         ══════════════════════════════════ */}
 
         <div className="hidden md:flex items-center gap-2">
 
-          {/* ─────────────────────────────
-              1. ఆరంభం
-          ───────────────────────────── */}
+          {/* 1. ఆరంభం */}
 
           {MAIN_TABS.map((tab) => (
             <Link
@@ -481,9 +516,7 @@ export default function NavBar() {
             </Link>
           ))}
 
-          {/* ─────────────────────────────
-              2. సంధ్యావందనం
-          ───────────────────────────── */}
+          {/* 2. సంధ్యావందనం */}
 
           <DesktopDropdown
             label="సంధ్యావందనం"
@@ -531,9 +564,7 @@ export default function NavBar() {
             ))}
           </DesktopDropdown>
 
-          {/* ─────────────────────────────
-              3. స్తోత్రాలు
-          ───────────────────────────── */}
+          {/* 3. స్తోత్రాలు */}
 
           <DesktopDropdown
             label="స్తోత్రాలు"
@@ -581,24 +612,25 @@ export default function NavBar() {
             ))}
           </DesktopDropdown>
 
-          {/* ─────────────────────────────
-              4. నేర్చుకోండి
-          ───────────────────────────── */}
+          {/* 4. నేర్చుకోండి */}
 
           <DesktopDropdown
             label="నేర్చుకోండి"
-            icon={<GraduationCap size={18} />}
+            icon={
+              <GraduationCap size={18} />
+            }
             open={dropdowns.panchangam}
             onToggle={() =>
               toggleDropdown("panchangam")
             }
             active={groupIsActive(
-              PANCHANGAM_TABS
+              LEARNING_TABS
             )}
-            buttonTestId="nav-panchangam-menu-button"
+            buttonTestId="nav-learning-menu-button"
             ariaLabel="నేర్చుకోండి మెనూ"
+            scrollable
           >
-            {PANCHANGAM_TABS.map((tab) => {
+            {LEARNING_TABS.map((tab) => {
               const active =
                 isActiveHref(tab.href);
 
@@ -638,9 +670,7 @@ export default function NavBar() {
             })}
           </DesktopDropdown>
 
-          {/* ─────────────────────────────
-              5. మీవి
-          ───────────────────────────── */}
+          {/* 5. మీవి */}
 
           <DesktopDropdown
             label="మీవి"
@@ -700,9 +730,7 @@ export default function NavBar() {
             })}
           </DesktopDropdown>
 
-          {/* ─────────────────────────────
-              FEEDBACK
-          ───────────────────────────── */}
+          {/* Feedback */}
 
           <a
             href={FEEDBACK_HREF}
@@ -766,9 +794,7 @@ export default function NavBar() {
           aria-label="మొబైల్ నావిగేషన్"
         >
 
-          {/* ═════════════════════════════
-              MAIN MOBILE VIEW
-          ═════════════════════════════ */}
+          {/* MAIN MOBILE VIEW */}
 
           {mobileView === "main" && (
             <div className="p-3 space-y-1">
@@ -817,7 +843,7 @@ export default function NavBar() {
                   <GraduationCap size={18} />
                 }
                 active={groupIsActive(
-                  PANCHANGAM_TABS
+                  LEARNING_TABS
                 )}
                 onClick={() =>
                   setMobileView("panchangam")
@@ -894,7 +920,10 @@ export default function NavBar() {
                     <BookOpen size={16} />
 
                     <span className="flex-1">
-                      {ritualsMantras[key]?.title}
+                      {
+                        ritualsMantras[key]
+                          ?.title
+                      }
                     </span>
 
                     {active && (
@@ -944,7 +973,10 @@ export default function NavBar() {
                     <BookOpen size={16} />
 
                     <span className="flex-1">
-                      {shuklaYajurveda[key]?.title}
+                      {
+                        shuklaYajurveda[key]
+                          ?.title
+                      }
                     </span>
 
                     {active && (
@@ -972,7 +1004,7 @@ export default function NavBar() {
                 setMobileView("main")
               }
             >
-              {PANCHANGAM_TABS.map((tab) => {
+              {LEARNING_TABS.map((tab) => {
                 const active =
                   isActiveHref(tab.href);
 
