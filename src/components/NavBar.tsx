@@ -1,9 +1,16 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+} from "react";
+
 import {
   Sun,
   Moon,
@@ -16,7 +23,8 @@ import {
   GraduationCap,
   ImageIcon,
   Calendar,
-  FileText
+  FileText,
+  ArrowLeft,
 } from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
@@ -24,58 +32,145 @@ import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 import { useThemeMode } from "@/components/ThemeModeContext";
 import OfflineModeButton from "@/components/OfflineModeButton";
 
-/* ─────────────────────────────────────────
-   CONFIG
-───────────────────────────────────────── */
+/* ═══════════════════════════════════════════
+   CONFIGURATION
+═══════════════════════════════════════════ */
+
+/**
+ * Top-level navigation order:
+ *
+ * 1. ఆరంభం
+ * 2. సంధ్యావందనం
+ * 3. స్తోత్రాలు
+ * 4. నేర్చుకోండి
+ * 5. మీవి
+ */
+
 const MAIN_TABS = [
-  { key: "aarambham", label: "ఆరంభం", href: "/", icon: Sun },
+  {
+    key: "aarambham",
+    label: "ఆరంభం",
+    href: "/",
+    icon: Sun,
+  },
 ];
+
+/* ─────────────────────────────────────────
+   మీవి
+───────────────────────────────────────── */
 
 const YOUR_TABS = [
-  { key: "pravarform",      label: "ప్రవర",          href: "/pravarform",        icon: BookOpen },
-  { key: "practicetracker",  label: "అనుష్ఠానం",      href: "/practicetracker",   icon: Clock    },
+  {
+    key: "pravarform",
+    label: "ప్రవర",
+    href: "/pravarform",
+    icon: BookOpen,
+  },
+  {
+    key: "practicetracker",
+    label: "అనుష్ఠానం",
+    href: "/practicetracker",
+    icon: Clock,
+  },
 ];
-
-/* పంచాంగము + నేర్చుకోండి (Learning) — merged into ONE combined menu
-   per request. The former separate "నేర్చుకోండి" dropdown no longer
-   exists as its own top-level menu; this array now holds every item
-   under that surviving "నేర్చుకోండి" label. క్షేత్ర సంకల్పం and
-   పరీక్ష (QUIZ) moved in here from YOUR_TABS, per request.
-   Ordered ascending by Telugu label (localeCompare('te')), not by
-   eye — verified programmatically, not guessed. */
-const PANCHANGAM_TABS = [
-  { key: "panchangam-today",  label: "ఈరోజు పంచాంగం",     href: "/panchangamu",                icon: Calendar     },
-  { key: "kshetrasankalpa",   label: "క్షేత్ర సంకల్పం",   href: "/kshetrasankalpa",            icon: Clock        },
-  { key: "daily-poster",      label: "నేటి పోస్టర్",       href: "/dailyposter",                icon: ImageIcon    },
-  { key: "panchangam-poster", label: "పంచాంగం పోస్టర్",    href: "/dailyposter?type=panchanga", icon: ImageIcon    },
-  { key: "panchangam-guide",  label: "పంచాంగం లెక్కింపు",  href: "/panchangamguide",            icon: GraduationCap },
-  { key: "festivals-calendar", label: "పండుగల క్యాలెండర్",  href: "/festivals",                  icon: Calendar     },
-  { key: "QUIZ",               label: "పరీక్ష",             href: "/quiz",                        icon: Sun          },
-  { key: "sriharicontent", label: "శ్రీహరి విశేషాలు", href: "/srihari",   icon: FileText      },
-
-  { key: "panchangam-finder", label: "మాసం & తిథి వెతకండి", href: "/panchangam-finder",           icon: Calendar     },
-  { key: "శతకాలమాల",         label: "శతకాలమాల ",          href: "/satakam",                     icon: GraduationCap },
-];
-
-const FEEDBACK_HREF = "https://forms.gle/HmmAGobm4QVBED6X9";
 
 /* ─────────────────────────────────────────
-   TYPES
+   నేర్చుకోండి
 ───────────────────────────────────────── */
 
-type DropdownKey  = "your" | "panchangam" | "rituals" | "general";
-type MobileView   = "main" | "your" | "panchangam" | "rituals" | "general";
+const PANCHANGAM_TABS = [
+  {
+    key: "panchangam-today",
+    label: "ఈరోజు పంచాంగం",
+    href: "/panchangamu",
+    icon: Calendar,
+  },
+  {
+    key: "kshetrasankalpa",
+    label: "క్షేత్ర సంకల్పం",
+    href: "/kshetrasankalpa",
+    icon: Clock,
+  },
+  {
+    key: "daily-poster",
+    label: "నేటి పోస్టర్",
+    href: "/dailyposter",
+    icon: ImageIcon,
+  },
+  {
+    key: "panchangam-poster",
+    label: "పంచాంగం పోస్టర్",
+    href: "/dailyposter?type=panchanga",
+    icon: ImageIcon,
+  },
+  {
+    key: "panchangam-guide",
+    label: "పంచాంగం లెక్కింపు",
+    href: "/panchangamguide",
+    icon: GraduationCap,
+  },
+  {
+    key: "festivals-calendar",
+    label: "పండుగల క్యాలెండర్",
+    href: "/festivals",
+    icon: Calendar,
+  },
+  {
+    key: "QUIZ",
+    label: "పరీక్ష",
+    href: "/quiz",
+    icon: Sun,
+  },
+  {
+    key: "sriharicontent",
+    label: "శ్రీహరి విశేషాలు",
+    href: "/srihari",
+    icon: FileText,
+  },
+  {
+    key: "panchangam-finder",
+    label: "మాసం & తిథి వెతకండి",
+    href: "/panchangam-finder",
+    icon: Calendar,
+  },
+  {
+    key: "శతకాలమాల",
+    label: "శతకాలమాల",
+    href: "/satakam",
+    icon: GraduationCap,
+  },
+];
+
+const FEEDBACK_HREF =
+  "https://forms.gle/HmmAGobm4QVBED6X9";
+
+/* ═══════════════════════════════════════════
+   TYPES
+═══════════════════════════════════════════ */
+
+type DropdownKey =
+  | "rituals"
+  | "general"
+  | "panchangam"
+  | "your";
+
+type MobileView =
+  | "main"
+  | "rituals"
+  | "general"
+  | "panchangam"
+  | "your";
 
 const ALL_CLOSED: Record<DropdownKey, boolean> = {
-  your: false,
-  panchangam: false,
   rituals: false,
   general: false,
+  panchangam: false,
+  your: false,
 };
 
-/* ─────────────────────────────────────────
-   COMPONENT
-───────────────────────────────────────── */
+/* ═══════════════════════════════════════════
+   NAVBAR
+═══════════════════════════════════════════ */
 
 export default function NavBar() {
   const pathname = usePathname() ?? "/";
@@ -84,82 +179,196 @@ export default function NavBar() {
   const ritualKeys = Object.keys(ritualsMantras);
   const generalKeys = Object.keys(shuklaYajurveda);
 
-  // Mobile state
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileView, setMobileView] = useState<MobileView>("main");
+  /* ── Mobile state ── */
 
-  // Desktop dropdown state
-  const [dropdowns, setDropdowns] = useState<Record<DropdownKey, boolean>>(ALL_CLOSED);
+  const [mobileOpen, setMobileOpen] =
+    useState(false);
 
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [mobileView, setMobileView] =
+    useState<MobileView>("main");
 
-  /* ── Outside-click: close all dropdowns ── */
-  const handleClickOutside = useCallback((e: MouseEvent) => {
-    if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-      setDropdowns(ALL_CLOSED);
-    }
-  }, []);
+  /* ── Desktop dropdown state ── */
 
-  /* ── Escape key: close whichever menu is open — desktop dropdown
-     first, then the mobile drawer. A "world-class" menu is keyboard-
-     operable, not just clickable; this was entirely missing before. ── */
-  const handleEscape = useCallback((e: KeyboardEvent) => {
-    if (e.key !== "Escape") return;
-    setDropdowns((prev) => {
-      const anyOpen = Object.values(prev).some(Boolean);
-      return anyOpen ? ALL_CLOSED : prev;
-    });
-    setMobileOpen(false);
-    setMobileView("main");
-  }, []);
+  const [dropdowns, setDropdowns] =
+    useState<Record<DropdownKey, boolean>>(
+      ALL_CLOSED
+    );
+
+  const containerRef =
+    useRef<HTMLDivElement>(null);
+
+  /* ═══════════════════════════════════════
+     CLOSE MENUS WHEN ROUTE CHANGES
+  ═══════════════════════════════════════ */
 
   useEffect(() => {
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [handleClickOutside, handleEscape]);
+    setDropdowns(ALL_CLOSED);
+    setMobileOpen(false);
+    setMobileView("main");
+  }, [pathname]);
 
-  /* ── Helpers ── */
-  const toggleDropdown = useCallback(
-    (key: DropdownKey) =>
-      setDropdowns((prev) => {
-        const next = { ...ALL_CLOSED };
-        next[key] = !prev[key];
-        return next;
-      }),
+  /* ═══════════════════════════════════════
+     OUTSIDE CLICK
+  ═══════════════════════════════════════ */
+
+  const handleClickOutside = useCallback(
+    (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(
+          event.target as Node
+        )
+      ) {
+        setDropdowns(ALL_CLOSED);
+      }
+    },
     []
   );
 
-  const closeAllDropdowns = () => setDropdowns(ALL_CLOSED);
+  /* ═══════════════════════════════════════
+     ESCAPE KEY
+  ═══════════════════════════════════════ */
 
-  const closeMobileMenu = () => {
+  const handleEscape = useCallback(
+    (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+
+      setDropdowns(ALL_CLOSED);
+      setMobileOpen(false);
+      setMobileView("main");
+    },
+    []
+  );
+
+  useEffect(() => {
+    document.addEventListener(
+      "mousedown",
+      handleClickOutside
+    );
+
+    document.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+    };
+  }, [
+    handleClickOutside,
+    handleEscape,
+  ]);
+
+  /* ═══════════════════════════════════════
+     HELPERS
+  ═══════════════════════════════════════ */
+
+  const toggleDropdown = useCallback(
+    (key: DropdownKey) => {
+      setDropdowns((previous) => {
+        const next = {
+          ...ALL_CLOSED,
+        };
+
+        next[key] = !previous[key];
+
+        return next;
+      });
+    },
+    []
+  );
+
+  const closeAllDropdowns = useCallback(() => {
+    setDropdowns(ALL_CLOSED);
+  }, []);
+
+  const closeMobileMenu = useCallback(() => {
     setMobileOpen(false);
     setMobileView("main");
-  };
+  }, []);
 
-  /** True if the current path matches this href, or (for query-string
-      hrefs like /dailyposter?type=panchanga) at least the same path. */
-  const isActiveHref = (href: string) => {
-    const path = href.split("?")[0];
-    return pathname === path;
-  };
+  /**
+   * Exact path + query-string aware active check.
+   *
+   * This prevents:
+   *
+   * /dailyposter
+   *
+   * and
+   *
+   * /dailyposter?type=panchanga
+   *
+   * from both appearing active.
+   */
+  const isActiveHref = useCallback(
+    (href: string) => {
+      const [hrefPath, hrefQuery] =
+        href.split("?");
 
-  /** True if the current path matches ANY item in a tab group — used
-      to highlight a dropdown's own trigger button when you're already
-      on one of its child pages, so people can see where they are
-      without having to open the dropdown first. */
-  const groupIsActive = (tabs: { href: string }[]) => tabs.some((t) => isActiveHref(t.href));
+      if (pathname !== hrefPath) {
+        return false;
+      }
+
+      if (!hrefQuery) {
+        return true;
+      }
+
+      if (typeof window === "undefined") {
+        return false;
+      }
+
+      const currentQuery =
+        window.location.search.replace(
+          /^\?/,
+          ""
+        );
+
+      return currentQuery === hrefQuery;
+    },
+    [pathname]
+  );
+
+  /**
+   * Group active state.
+   */
+  const groupIsActive = useCallback(
+    (tabs: { href: string }[]) =>
+      tabs.some((tab) =>
+        isActiveHref(tab.href)
+      ),
+    [isActiveHref]
+  );
 
   return (
-    <nav className="navbar">
-      <div className="navbar-container" ref={containerRef}>
+    <nav
+      className="navbar"
+      aria-label="ప్రధాన నావిగేషన్"
+    >
+      <div
+        className="navbar-container"
+        ref={containerRef}
+      >
 
-        {/* ── Logo + Theme Toggle ── */}
+        {/* ══════════════════════════════════
+            LOGO + THEME
+        ══════════════════════════════════ */}
+
         <div className="flex items-center gap-3">
-          <Link href="/" data-testid="nav-logo-link" className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10">
+
+          <Link
+            href="/"
+            data-testid="nav-logo-link"
+            aria-label="వాజసనేయీ సంధ్యావందనం - ఆరంభం"
+            className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 focus:outline-none focus:ring-2"
+          >
             <Image
               src="/icons/LogoStand.png"
               alt="వాజసనేయీ సంధ్యావందనం"
@@ -167,194 +376,468 @@ export default function NavBar() {
               height={44}
               priority
               className="rounded-md"
-              style={{ width: "44px", height: "44px" }}
+              style={{
+                width: "44px",
+                height: "44px",
+              }}
             />
-            <span className="font-black text-xl" style={{ color: "var(--nav-active-bg)" }}>
+
+            <span
+              className="font-black text-xl"
+              style={{
+                color:
+                  "var(--nav-active-bg)",
+              }}
+            >
               వాజసనేయీ సంధ్యావందనం
             </span>
           </Link>
 
+          {/* Theme toggle */}
+
           <button
-            onClick={() => setMode(mode === "dark" ? "light" : "dark")}
-            className="p-2 rounded-full border"
-            style={{ borderColor: "color-mix(in srgb, var(--focus-ring) 30%, transparent)" }}
-            aria-label={mode === "dark" ? "లైట్ మోడ్‌కు మార్చండి" : "డార్క్ మోడ్‌కు మార్చండి"}
-          >
-            {mode === "dark"
-              ? <Sun  className="w-5 h-5" style={{ color: "var(--focus-ring)" }} />
-              : <Moon className="w-5 h-5" style={{ color: "var(--focus-ring)" }} />
+            type="button"
+            onClick={() =>
+              setMode(
+                mode === "dark"
+                  ? "light"
+                  : "dark"
+              )
             }
+            className="p-2 rounded-full border focus:outline-none focus:ring-2"
+            style={{
+              borderColor:
+                "color-mix(in srgb, var(--focus-ring) 30%, transparent)",
+            }}
+            aria-label={
+              mode === "dark"
+                ? "లైట్ మోడ్‌కు మార్చండి"
+                : "డార్క్ మోడ్‌కు మార్చండి"
+            }
+            title={
+              mode === "dark"
+                ? "లైట్ మోడ్"
+                : "డార్క్ మోడ్"
+            }
+          >
+            {mode === "dark" ? (
+              <Sun
+                className="w-5 h-5"
+                style={{
+                  color:
+                    "var(--focus-ring)",
+                }}
+              />
+            ) : (
+              <Moon
+                className="w-5 h-5"
+                style={{
+                  color:
+                    "var(--focus-ring)",
+                }}
+              />
+            )}
           </button>
         </div>
 
         {/* ══════════════════════════════════
             DESKTOP NAV
+
+            ఆరంభం
+            ↓
+            సంధ్యావందనం
+            ↓
+            స్తోత్రాలు
+            ↓
+            నేర్చుకోండి
+            ↓
+            మీవి
         ══════════════════════════════════ */}
+
         <div className="hidden md:flex items-center gap-2">
 
-          {/* Main tabs */}
+          {/* ─────────────────────────────
+              1. ఆరంభం
+          ───────────────────────────── */}
+
           {MAIN_TABS.map((tab) => (
             <Link
               key={tab.key}
               href={tab.href}
-              data-testid={tab.key === "aarambham" ? "nav-main-aarambham" : undefined}
-              className={`nav-btn ${pathname === tab.href ? "nav-btn-active" : ""}`}
-              aria-current={pathname === tab.href ? "page" : undefined}
+              data-testid="nav-main-aarambham"
+              className={`nav-btn ${
+                pathname === tab.href
+                  ? "nav-btn-active"
+                  : ""
+              }`}
+              aria-current={
+                pathname === tab.href
+                  ? "page"
+                  : undefined
+              }
             >
               <tab.icon size={18} />
               <span>{tab.label}</span>
             </Link>
           ))}
 
-          {/* పంచాంగం dropdown — placed right after the main tab since
-             this is a core daily-use feature, not a secondary one. */}
-          <DesktopDropdown
-            label="నేర్చుకోండి"
-            icon={<Calendar size={18} />}
-            open={dropdowns.panchangam}
-            onToggle={() => toggleDropdown("panchangam")}
-            active={groupIsActive(PANCHANGAM_TABS)}
-            buttonTestId="nav-panchangam-menu-button"
-          >
-            {PANCHANGAM_TABS.map((tab) => (
-              <Link
-                key={tab.key}
-                href={tab.href}
-                onClick={closeAllDropdowns}
-                className="dropdown-link p-3"
-                aria-current={isActiveHref(tab.href) ? "page" : undefined}
-              >
-                <tab.icon size={16} />
-                {tab.label}
-              </Link>
-            ))}
-          </DesktopDropdown>
+          {/* ─────────────────────────────
+              2. సంధ్యావందనం
+          ───────────────────────────── */}
 
-          {/* మీవి (Your) dropdown */}
-          <DesktopDropdown
-            label="మీవి"
-            icon={<User size={18} />}
-            open={dropdowns.your}
-            onToggle={() => toggleDropdown("your")}
-            active={groupIsActive(YOUR_TABS)}
-            buttonTestId="nav-your-menu-button"
-          >
-            {YOUR_TABS.map((tab) => (
-              <Link
-                key={tab.key}
-                href={tab.href}
-                onClick={closeAllDropdowns}
-                data-testid={tab.key === "pravarform" ? "nav-your-pravarform" : undefined}
-                className="dropdown-link p-3"
-                aria-current={isActiveHref(tab.href) ? "page" : undefined}
-              >
-                <tab.icon size={16} />
-                {tab.label}
-              </Link>
-            ))}
-          </DesktopDropdown>
-
-          {/* సంధ్యావందనం dropdown */}
           <DesktopDropdown
             label="సంధ్యావందనం"
             icon={<Menu size={18} />}
             open={dropdowns.rituals}
-            onToggle={() => toggleDropdown("rituals")}
-            active={pathname.startsWith("/ritualsMantras")}
+            onToggle={() =>
+              toggleDropdown("rituals")
+            }
+            active={pathname.startsWith(
+              "/ritualsMantras"
+            )}
             scrollable
+            ariaLabel="సంధ్యావందనం మెనూ"
           >
-            {ritualKeys.map((k) => (
+            {ritualKeys.map((key) => (
               <Link
-                key={k}
-                href={`/ritualsMantras/${k}`}
+                key={key}
+                href={`/ritualsMantras/${key}`}
                 onClick={closeAllDropdowns}
                 className="dropdown-link p-3"
+                role="menuitem"
+                aria-current={
+                  pathname ===
+                  `/ritualsMantras/${key}`
+                    ? "page"
+                    : undefined
+                }
               >
                 <BookOpen size={16} />
-                {ritualsMantras[k].title}
+
+                <span className="flex-1">
+                  {ritualsMantras[key]?.title}
+                </span>
+
+                {pathname ===
+                  `/ritualsMantras/${key}` && (
+                  <span
+                    aria-hidden="true"
+                    className="text-xs"
+                  >
+                    ✓
+                  </span>
+                )}
               </Link>
             ))}
           </DesktopDropdown>
 
-          {/* స్తోత్రాలు dropdown */}
+          {/* ─────────────────────────────
+              3. స్తోత్రాలు
+          ───────────────────────────── */}
+
           <DesktopDropdown
             label="స్తోత్రాలు"
             icon={<BookOpen size={18} />}
             open={dropdowns.general}
-            onToggle={() => toggleDropdown("general")}
-            active={pathname.startsWith("/generalmantras")}
+            onToggle={() =>
+              toggleDropdown("general")
+            }
+            active={pathname.startsWith(
+              "/generalmantras"
+            )}
             scrollable
+            ariaLabel="స్తోత్రాల మెనూ"
           >
-            {generalKeys.map((k) => (
+            {generalKeys.map((key) => (
               <Link
-                key={k}
-                href={`/generalmantras/${k}`}
+                key={key}
+                href={`/generalmantras/${key}`}
                 onClick={closeAllDropdowns}
                 className="dropdown-link p-3"
+                role="menuitem"
+                aria-current={
+                  pathname ===
+                  `/generalmantras/${key}`
+                    ? "page"
+                    : undefined
+                }
               >
                 <BookOpen size={16} />
-                {shuklaYajurveda[k].title}
+
+                <span className="flex-1">
+                  {shuklaYajurveda[key]?.title}
+                </span>
+
+                {pathname ===
+                  `/generalmantras/${key}` && (
+                  <span
+                    aria-hidden="true"
+                    className="text-xs"
+                  >
+                    ✓
+                  </span>
+                )}
               </Link>
             ))}
           </DesktopDropdown>
 
-          {/* అభిప్రాయం (Feedback) */}
+          {/* ─────────────────────────────
+              4. నేర్చుకోండి
+          ───────────────────────────── */}
+
+          <DesktopDropdown
+            label="నేర్చుకోండి"
+            icon={<GraduationCap size={18} />}
+            open={dropdowns.panchangam}
+            onToggle={() =>
+              toggleDropdown("panchangam")
+            }
+            active={groupIsActive(
+              PANCHANGAM_TABS
+            )}
+            buttonTestId="nav-panchangam-menu-button"
+            ariaLabel="నేర్చుకోండి మెనూ"
+          >
+            {PANCHANGAM_TABS.map((tab) => {
+              const active =
+                isActiveHref(tab.href);
+
+              return (
+                <Link
+                  key={tab.key}
+                  href={tab.href}
+                  onClick={closeAllDropdowns}
+                  className={`dropdown-link p-3 ${
+                    active
+                      ? "nav-dropdown-active"
+                      : ""
+                  }`}
+                  role="menuitem"
+                  aria-current={
+                    active
+                      ? "page"
+                      : undefined
+                  }
+                >
+                  <tab.icon size={16} />
+
+                  <span className="flex-1">
+                    {tab.label}
+                  </span>
+
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="text-xs"
+                    >
+                      ✓
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </DesktopDropdown>
+
+          {/* ─────────────────────────────
+              5. మీవి
+          ───────────────────────────── */}
+
+          <DesktopDropdown
+            label="మీవి"
+            icon={<User size={18} />}
+            open={dropdowns.your}
+            onToggle={() =>
+              toggleDropdown("your")
+            }
+            active={groupIsActive(
+              YOUR_TABS
+            )}
+            buttonTestId="nav-your-menu-button"
+            ariaLabel="మీవి మెనూ"
+          >
+            {YOUR_TABS.map((tab) => {
+              const active =
+                isActiveHref(tab.href);
+
+              return (
+                <Link
+                  key={tab.key}
+                  href={tab.href}
+                  onClick={closeAllDropdowns}
+                  data-testid={
+                    tab.key === "pravarform"
+                      ? "nav-your-pravarform"
+                      : undefined
+                  }
+                  className={`dropdown-link p-3 ${
+                    active
+                      ? "nav-dropdown-active"
+                      : ""
+                  }`}
+                  role="menuitem"
+                  aria-current={
+                    active
+                      ? "page"
+                      : undefined
+                  }
+                >
+                  <tab.icon size={16} />
+
+                  <span className="flex-1">
+                    {tab.label}
+                  </span>
+
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="text-xs"
+                    >
+                      ✓
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </DesktopDropdown>
+
+          {/* ─────────────────────────────
+              FEEDBACK
+          ───────────────────────────── */}
+
           <a
             href={FEEDBACK_HREF}
             target="_blank"
             rel="noopener noreferrer"
             className="nav-btn flex items-center gap-2"
+            aria-label="అభిప్రాయం పంపండి"
           >
             <MessageCircle size={18} />
             <span>అభిప్రాయం</span>
           </a>
 
           <OfflineModeButton compact />
-
         </div>
 
-        {/* ── Mobile Hamburger ── */}
-        <button
-          className="md:hidden p-2"
-          onClick={() => { setMobileOpen(!mobileOpen); setMobileView("main"); }}
-          aria-label={mobileOpen ? "మెనూ మూసివేయండి" : "మెనూ తెరవండి"}
-          aria-expanded={mobileOpen}
-        >
-          <Menu className="w-6 h-6" />
-        </button>
+        {/* ══════════════════════════════════
+            MOBILE BUTTON
+        ══════════════════════════════════ */}
 
+        <button
+          type="button"
+          className="md:hidden p-2 rounded-lg focus:outline-none focus:ring-2"
+          onClick={() => {
+            setMobileOpen(
+              (previous) => !previous
+            );
+            setMobileView("main");
+          }}
+          aria-label={
+            mobileOpen
+              ? "మెనూ మూసివేయండి"
+              : "మెనూ తెరవండి"
+          }
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-navigation"
+        >
+          {mobileOpen ? (
+            <span
+              className="text-xl leading-none"
+              aria-hidden="true"
+            >
+              ×
+            </span>
+          ) : (
+            <Menu
+              className="w-6 h-6"
+              aria-hidden="true"
+            />
+          )}
+        </button>
       </div>
 
       {/* ══════════════════════════════════
-          MOBILE MENU (COMPACT)
+          MOBILE NAVIGATION
       ══════════════════════════════════ */}
-      {mobileOpen && (
-        <div className="md:hidden mobile-menu max-h-[75vh] overflow-y-auto">
 
-          {/* Main view */}
+      {mobileOpen && (
+        <div
+          id="mobile-navigation"
+          className="md:hidden mobile-menu max-h-[75vh] overflow-y-auto"
+          aria-label="మొబైల్ నావిగేషన్"
+        >
+
+          {/* ═════════════════════════════
+              MAIN MOBILE VIEW
+          ═════════════════════════════ */}
+
           {mobileView === "main" && (
             <div className="p-3 space-y-1">
-              <Link href="/" onClick={closeMobileMenu} className="mobile-menu-item py-2.5 px-3 block rounded-md">
-                ఆరంభం
-              </Link>
 
-              {(["panchangam", "your", "rituals", "general"] as const).map((view) => (
-                <button
-                  key={view}
-                  className="mobile-menu-item py-2.5 px-3 w-full text-left flex justify-between items-center rounded-md"
-                  onClick={() => setMobileView(view)}
-                >
-                  <span>
-                    {{
-                      panchangam: "నేర్చుకోండి",
-                      your: "మీవి",
-                      rituals: "సంధ్యావందనం",
-                      general: "స్తోత్రాలు",
-                    }[view]}
-                  </span>
-                  <span className="text-xs text-gray-400">→</span>
-                </button>
-              ))}
+              {/* 1. ఆరంభం */}
+
+              <MobileMainLink
+                href="/"
+                label="ఆరంభం"
+                icon={<Sun size={18} />}
+                active={pathname === "/"}
+                onClick={closeMobileMenu}
+              />
+
+              {/* 2. సంధ్యావందనం */}
+
+              <MobileMenuButton
+                label="సంధ్యావందనం"
+                icon={<Menu size={18} />}
+                active={pathname.startsWith(
+                  "/ritualsMantras"
+                )}
+                onClick={() =>
+                  setMobileView("rituals")
+                }
+              />
+
+              {/* 3. స్తోత్రాలు */}
+
+              <MobileMenuButton
+                label="స్తోత్రాలు"
+                icon={<BookOpen size={18} />}
+                active={pathname.startsWith(
+                  "/generalmantras"
+                )}
+                onClick={() =>
+                  setMobileView("general")
+                }
+              />
+
+              {/* 4. నేర్చుకోండి */}
+
+              <MobileMenuButton
+                label="నేర్చుకోండి"
+                icon={
+                  <GraduationCap size={18} />
+                }
+                active={groupIsActive(
+                  PANCHANGAM_TABS
+                )}
+                onClick={() =>
+                  setMobileView("panchangam")
+                }
+              />
+
+              {/* 5. మీవి */}
+
+              <MobileMenuButton
+                label="మీవి"
+                icon={<User size={18} />}
+                active={groupIsActive(
+                  YOUR_TABS
+                )}
+                onClick={() =>
+                  setMobileView("your")
+                }
+              />
+
+              {/* Feedback */}
 
               <a
                 href={FEEDBACK_HREF}
@@ -366,93 +849,224 @@ export default function NavBar() {
                 <MessageCircle size={18} />
                 <span>అభిప్రాయం</span>
               </a>
+
+              {/* Offline */}
+
               <div className="pt-2">
                 <OfflineModeButton compact />
               </div>
             </div>
           )}
 
-          {/* పంచాంగం sub-view */}
-          {mobileView === "panchangam" && (
-            <MobileSubView title="నేర్చుకోండి" onBack={() => setMobileView("main")}>
-              {PANCHANGAM_TABS.map((tab) => (
-                <Link
-                  key={tab.key}
-                  href={tab.href}
-                  onClick={closeMobileMenu}
-                  className="mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md"
-                >
-                  <tab.icon size={16} />
-                  <span>{tab.label}</span>
-                </Link>
-              ))}
-            </MobileSubView>
-          )}
+          {/* ═════════════════════════════
+              సంధ్యావందనం
+          ═════════════════════════════ */}
 
-          {/* మీవి sub-view */}
-          {mobileView === "your" && (
-            <MobileSubView title="మీవి" onBack={() => setMobileView("main")}>
-              {YOUR_TABS.map((tab) => (
-                <Link
-                  key={tab.key}
-                  href={tab.href}
-                  onClick={closeMobileMenu}
-                  className="mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md"
-                >
-                  <tab.icon size={16} />
-                  <span>{tab.label}</span>
-                </Link>
-              ))}
-            </MobileSubView>
-          )}
-
-          {/* సంధ్యావందనం sub-view */}
           {mobileView === "rituals" && (
-            <MobileSubView title="సంధ్యావందనం" onBack={() => setMobileView("main")}>
-              {ritualKeys.map((k) => (
-                <Link
-                  key={k}
-                  href={`/ritualsMantras/${k}`}
-                  onClick={closeMobileMenu}
-                  className="mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md"
-                >
-                  <BookOpen size={16} />
-                  <span>{ritualsMantras[k]?.title}</span>
-                </Link>
-              ))}
+            <MobileSubView
+              title="సంధ్యావందనం"
+              icon={<Menu size={18} />}
+              onBack={() =>
+                setMobileView("main")
+              }
+            >
+              {ritualKeys.map((key) => {
+                const active =
+                  pathname ===
+                  `/ritualsMantras/${key}`;
+
+                return (
+                  <Link
+                    key={key}
+                    href={`/ritualsMantras/${key}`}
+                    onClick={closeMobileMenu}
+                    className={`mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md ${
+                      active
+                        ? "nav-dropdown-active"
+                        : ""
+                    }`}
+                    aria-current={
+                      active
+                        ? "page"
+                        : undefined
+                    }
+                  >
+                    <BookOpen size={16} />
+
+                    <span className="flex-1">
+                      {ritualsMantras[key]?.title}
+                    </span>
+
+                    {active && (
+                      <span aria-hidden="true">
+                        ✓
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
             </MobileSubView>
           )}
 
-          {/* స్తోత్రాలు sub-view */}
+          {/* ═════════════════════════════
+              స్తోత్రాలు
+          ═════════════════════════════ */}
+
           {mobileView === "general" && (
-            <MobileSubView title="స్తోత్రాలు" onBack={() => setMobileView("main")}>
-              {generalKeys.map((k) => (
-                <Link
-                  key={k}
-                  href={`/generalmantras/${k}`}
-                  onClick={closeMobileMenu}
-                  className="mobile-menu-item py-2.5 px-3 border-b block rounded-md"
-                >
-                  {shuklaYajurveda[k].title}
-                </Link>
-              ))}
+            <MobileSubView
+              title="స్తోత్రాలు"
+              icon={<BookOpen size={18} />}
+              onBack={() =>
+                setMobileView("main")
+              }
+            >
+              {generalKeys.map((key) => {
+                const active =
+                  pathname ===
+                  `/generalmantras/${key}`;
+
+                return (
+                  <Link
+                    key={key}
+                    href={`/generalmantras/${key}`}
+                    onClick={closeMobileMenu}
+                    className={`mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md ${
+                      active
+                        ? "nav-dropdown-active"
+                        : ""
+                    }`}
+                    aria-current={
+                      active
+                        ? "page"
+                        : undefined
+                    }
+                  >
+                    <BookOpen size={16} />
+
+                    <span className="flex-1">
+                      {shuklaYajurveda[key]?.title}
+                    </span>
+
+                    {active && (
+                      <span aria-hidden="true">
+                        ✓
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
             </MobileSubView>
           )}
 
+          {/* ═════════════════════════════
+              నేర్చుకోండి
+          ═════════════════════════════ */}
+
+          {mobileView === "panchangam" && (
+            <MobileSubView
+              title="నేర్చుకోండి"
+              icon={
+                <GraduationCap size={18} />
+              }
+              onBack={() =>
+                setMobileView("main")
+              }
+            >
+              {PANCHANGAM_TABS.map((tab) => {
+                const active =
+                  isActiveHref(tab.href);
+
+                return (
+                  <Link
+                    key={tab.key}
+                    href={tab.href}
+                    onClick={closeMobileMenu}
+                    className={`mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md ${
+                      active
+                        ? "nav-dropdown-active"
+                        : ""
+                    }`}
+                    aria-current={
+                      active
+                        ? "page"
+                        : undefined
+                    }
+                  >
+                    <tab.icon size={16} />
+
+                    <span className="flex-1">
+                      {tab.label}
+                    </span>
+
+                    {active && (
+                      <span aria-hidden="true">
+                        ✓
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </MobileSubView>
+          )}
+
+          {/* ═════════════════════════════
+              మీవి
+          ═════════════════════════════ */}
+
+          {mobileView === "your" && (
+            <MobileSubView
+              title="మీవి"
+              icon={<User size={18} />}
+              onBack={() =>
+                setMobileView("main")
+              }
+            >
+              {YOUR_TABS.map((tab) => {
+                const active =
+                  isActiveHref(tab.href);
+
+                return (
+                  <Link
+                    key={tab.key}
+                    href={tab.href}
+                    onClick={closeMobileMenu}
+                    className={`mobile-menu-item py-2.5 px-3 border-b flex items-center gap-2 rounded-md ${
+                      active
+                        ? "nav-dropdown-active"
+                        : ""
+                    }`}
+                    aria-current={
+                      active
+                        ? "page"
+                        : undefined
+                    }
+                  >
+                    <tab.icon size={16} />
+
+                    <span className="flex-1">
+                      {tab.label}
+                    </span>
+
+                    {active && (
+                      <span aria-hidden="true">
+                        ✓
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </MobileSubView>
+          )}
         </div>
       )}
     </nav>
   );
 }
 
-/* ─────────────────────────────────────────
-   SUB-COMPONENTS
-───────────────────────────────────────── */
+/* ═══════════════════════════════════════════
+   DESKTOP DROPDOWN
+═══════════════════════════════════════════ */
 
-/** Desktop dropdown wrapper — now with real ARIA semantics
-    (aria-haspopup/aria-expanded) and an `active` flag so the trigger
-    itself can be highlighted when you're on one of its child pages,
-    not just when the dropdown happens to be open. */
 function DesktopDropdown({
   label,
   icon,
@@ -462,6 +1076,7 @@ function DesktopDropdown({
   scrollable = false,
   align = "left",
   buttonTestId,
+  ariaLabel,
   children,
 }: {
   label: string;
@@ -470,32 +1085,57 @@ function DesktopDropdown({
   onToggle: () => void;
   active?: boolean;
   scrollable?: boolean;
-  /** "left" (default) keeps the menu attached to its trigger's left
-      edge, extending rightward — correct for most dropdowns. Use
-      "right" only for dropdowns near the right edge of the nav bar,
-      where a left-anchored menu would run off-screen instead. */
   align?: "left" | "right";
   buttonTestId?: string;
+  ariaLabel?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="relative">
+
       <button
+        type="button"
         data-testid={buttonTestId}
-        className={`nav-btn flex items-center gap-1 ${active ? "nav-btn-active" : ""}`}
+        className={`nav-btn flex items-center gap-1 ${
+          active
+            ? "nav-btn-active"
+            : ""
+        }`}
         onClick={onToggle}
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={ariaLabel ?? label}
       >
         {icon}
+
         <span>{label}</span>
-        <ChevronDown size={16} style={{ transform: open ? "rotate(180deg)" : undefined, transition: "transform 0.15s" }} />
+
+        <ChevronDown
+          size={16}
+          aria-hidden="true"
+          style={{
+            transform: open
+              ? "rotate(180deg)"
+              : undefined,
+            transition:
+              "transform 0.15s ease",
+          }}
+        />
       </button>
 
       {open && (
         <div
           role="menu"
-          className={`dropdown-menu ${scrollable ? "max-h-80 overflow-y-auto" : ""} ${align === "right" ? "dropdown-menu--right-aligned" : ""}`}
+          aria-label={label}
+          className={`dropdown-menu ${
+            scrollable
+              ? "max-h-80 overflow-y-auto"
+              : ""
+          } ${
+            align === "right"
+              ? "dropdown-menu--right-aligned"
+              : ""
+          }`}
         >
           {children}
         </div>
@@ -504,21 +1144,148 @@ function DesktopDropdown({
   );
 }
 
-/** Mobile sub-view with compact back button */
+/* ═══════════════════════════════════════════
+   MOBILE MAIN LINK
+═══════════════════════════════════════════ */
+
+function MobileMainLink({
+  href,
+  label,
+  icon,
+  active,
+  onClick,
+}: {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+  active?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      className={`mobile-menu-item py-2.5 px-3 flex items-center gap-2 rounded-md ${
+        active
+          ? "nav-dropdown-active"
+          : ""
+      }`}
+      aria-current={
+        active ? "page" : undefined
+      }
+    >
+      {icon}
+
+      <span className="flex-1">
+        {label}
+      </span>
+
+      {active && (
+        <span aria-hidden="true">
+          ✓
+        </span>
+      )}
+    </Link>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   MOBILE MENU BUTTON
+═══════════════════════════════════════════ */
+
+function MobileMenuButton({
+  label,
+  icon,
+  active,
+  onClick,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  active?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`mobile-menu-item py-2.5 px-3 w-full text-left flex items-center gap-2 rounded-md ${
+        active
+          ? "nav-dropdown-active"
+          : ""
+      }`}
+      onClick={onClick}
+      aria-label={`${label} మెనూ తెరవండి`}
+    >
+      {icon}
+
+      <span className="flex-1">
+        {label}
+      </span>
+
+      {active && (
+        <span
+          aria-hidden="true"
+          className="mr-1"
+        >
+          ✓
+        </span>
+      )}
+
+      <span
+        className="text-sm opacity-60"
+        aria-hidden="true"
+      >
+        →
+      </span>
+    </button>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   MOBILE SUB VIEW
+═══════════════════════════════════════════ */
+
 function MobileSubView({
+  title,
+  icon,
   onBack,
   children,
 }: {
   title: string;
+  icon?: React.ReactNode;
   onBack: () => void;
   children: React.ReactNode;
 }) {
   return (
     <div className="p-3">
-      <button className="mobile-menu-item py-2 px-3 mb-2 font-medium text-sm flex items-center gap-1 text-gray-500 hover:text-gray-800 dark:hover:text-white" onClick={onBack}>
-        ← వెనక్కి
-      </button>
-      <div className="space-y-1">{children}</div>
+
+      {/* Header */}
+
+      <div className="flex items-center gap-2 mb-2">
+
+        <button
+          type="button"
+          className="mobile-menu-item p-2 rounded-md flex items-center justify-center"
+          onClick={onBack}
+          aria-label="ప్రధాన మెనూకు వెనక్కి వెళ్లండి"
+          title="వెనక్కి"
+        >
+          <ArrowLeft
+            size={18}
+            aria-hidden="true"
+          />
+        </button>
+
+        <div className="flex items-center gap-2 font-semibold">
+          {icon}
+          <span>{title}</span>
+        </div>
+      </div>
+
+      {/* Items */}
+
+      <div className="space-y-1">
+        {children}
+      </div>
     </div>
   );
 }
