@@ -27,7 +27,9 @@ type AudioItem = {
 
 const audioFiles: AudioItem[] = [
    { file: 'శ్రీ యాజ్ఞవల్క్యు సుప్రభాత స్తోత్రం.mp3', label: 'శ్రీ యాజ్ఞవల్క్యు సుప్రభాత స్తోత్రం', category: 'common' },
+  { file: 'పురుష సూక్తం.mp4', label: 'పురుష సూక్తం', category: 'common' },   
   { file: 'శుక్ల యజుర్వేద పురుష సూక్తం.mp3', label: 'శుక్ల యజుర్వేద పురుష సూక్తం', category: 'common' },
+    
   { file: '1-tejosi-eka-1.mp3', label: 'తేజోసి ఏక', category: 'morning' },
   { file: '1a-udityam-eka.mp3', label: 'ఉదిత్యం ఏక', category: 'morning' },
   { file: '1b-chitrandevanam-eka-1.mp3', label: 'చిత్రందేవానాం ఏక', category: 'morning' },
