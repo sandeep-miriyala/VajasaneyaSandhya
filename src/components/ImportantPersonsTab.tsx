@@ -37,15 +37,14 @@ const PERSONS: Person[] = [
     bio: "నిత్యం సూర్యోపాసన చేస్తూ, వేద సంప్రదాయాన్ని కాపాడుతూ, అనేకమందికి సంధ్యావందన, గాయత్రీ మంత్రోపదేశం చేసిన గురుతుల్యులు.",
     image: "/icons/srikaramu.jpeg",
   },
- {
-  id: "mudda-prabhakara-sastry",
-  name: "బ్రహ్మశ్రీ ముద్దా ప్రభాకర శాస్త్రి గారు",
-  title: "కాణ్వశాఖాశిరోమణి, మహాపౌరాణోపాసకులు & పండిత ప్రకాండులు",
-  quote: "ధర్మ ప్రచారమే ఋషి ఋణాన్ని తీర్చుకునే మార్గం.",
-  bio: "మహాపౌరాణోపాసకులు, కాణ్వభూషణులు, కాణ్వశాఖాశిరోమణి, యశోభూషణులు, తేజస్సంపన్నులు, విద్వత్ఫణి, గురువరేణ్యులు, విద్యావాచస్పతి, సువర్ణ కంకణ, గండ పెండేరాది పలు సన్మాన గ్రహీతలు, వివిధ బిరుదాంకితులు, జగద్విఖ్యాతులైన ప్రథమ శాఖ స్మార్త పురోహితులు, పండిత ప్రకాండులు బ్రహ్మశ్రీ ముద్దా ప్రభాకర శాస్త్రి గారు.\n\nబ్రహ్మశ్రీ ముద్దా సుబ్బయ్య గారు, సీతారామమ్మ గారల ద్వితీయ పుత్రరత్నం. ముద్దా వారి వంశాభరణం. సుప్రసిద్ధ వేద శాస్త్రస్మార్త పండితులు బ్రహ్మశ్రీ ముద్దా వేంకటప్పయ్య శాస్త్రి గారి శిష్యరత్నం, ముద్దుల మనవడు. జగద్విఖ్యా తసౌరో పాసకులు బ్రహ్మశ్రీ శ్రీకారం వీరరాఘవశాస్త్రి గారి ప్రియశిష్యులు. ధర్మశాస్త్ర పాండిత్యంలో, శాస్త్రవాదనలలో అపర యాజ్ఞవల్క్యులు, బహుముఖ ప్రజ్ఞాశాలి. ధర్మశాస్త్ర విషయ సముపార్జనలో ఉత్తమశోధన, సాధన, కృషి చేసిన సుజ్ఞానమూర్తి. పలుమార్లు సుప్రసిద్ధ పవిత్రక్షేత్ర యాత్రలు చేసిన, చేయించిన పుణ్యమూర్తి, సౌజన్యమూర్తి.\n\nదాదాపు అన్ని పుష్కరయాత్రలు చేసి, అరుదుగా వచ్చే మహోదయం వంటి సింధు స్నానాలు, పలు పవిత్ర జీవనదుల్లో అనేకసార్లు తీర్థస్నానాలు ఆచరించిన పవిత్రమూర్తి. పవిత్ర నదీ స్నానములతో మంత్ర, జప అనుష్ఠానముతో పవిత్రమైన దేహము వారిది. వారికి నమస్కరిస్తే త్రివేణి సంగమ స్నానం చేసినట్లే. తన మంత్రశక్తిచే ఏకపాదముతో ప్రత్యేక విశిష్ట రీతితో చేసే సూర్యనమస్కారములతో పలు కుటుంబాలకు మేలు చేసిన పరోపకారి. పలు శిష్యులకు విలువైన విద్యను నేర్పిన సద్గురుమూర్తి. తన మంత్రవిద్యను, మంత్రదీక్షను అనేక మందికి పంచిపెట్టిన మంత్రోపదేశకులు. ధర్మసూక్ష్మములను వాటి మూలములను సహేతుకంగా, సప్రమాణంగా వివరించి చెప్పి సందేహ నివృత్తి చేసే ధీశాలి.\n\nశ్రీ యాజ్ఞవల్క్య రుద్రాభిషేక సమితిని ఏర్పాటు చేసి, అనేక మందికి ప్రతి మాస శివరాత్రి రుద్రాభిషేకము చేయించి, వారి అందరిలో ఆధ్యాత్మిక చైతన్యాన్ని కలిగించిన ఈశ్వరార్చన కళా శీలురు. నిత్య చైతన్యమూర్తి. రుద్రాభిషేక సమితి ద్వారా, అలాగే అనేక వివిధ సమావేశాల ద్వారా ధర్మప్రచారం చేసి ఋషి ఋణాన్ని తీర్చుకునే గొప్ప ప్రయత్నం చేసినట్టివారు. వారి మాటలు వెలుగు బాటలు. చతుర వచో నిధి అయిన శ్రీ ప్రభాకరుని ప్రసంగాలు ప్రభా-కర దీపికలై, సుజ్ఞాన చంద్రికలై, పండిత పామర జన రంజకము గా ఉండేవి. వారి కంఠము, వారి మంత్ర పఠనము ఆపాత మధురము. సకల జన సమ్మోహనం. సహృదయ నైవేద్యం. వారి దీవెనలు, ఆశీస్సులు సకల శుభదాయకములు. అన్నిటికీ మించి మంచి మనసున్న మనిషి, మనీషి.",
-  image: "/icons/mudda-prabhakar.jpg",
-},
-  
+  {
+    id: "mudda-prabhakara-sastry",
+    name: "బ్రహ్మశ్రీ ముద్దా ప్రభాకర శాస్త్రి గారు",
+    title: "కాణ్వశాఖాశిరోమణి, మహాపౌరాణోపాసకులు & పండిత ప్రకాండులు",
+    quote: "ధర్మ ప్రచారమే ఋషి ఋణాన్ని తీర్చుకునే మార్గం.",
+    bio: "మహాపౌరాణోపాసకులు, కాణ్వభూషణులు, కాణ్వశాఖాశిరోమణి, యశోభూషణులు, తేజస్సంపన్నులు, విద్వత్ఫణి, గురువరేణ్యులు, విద్యావాచస్పతి, సువర్ణ కంకణ, గండ పెండేరాది పలు సన్మాన గ్రహీతలు, వివిధ బిరుదాంకితులు, జగద్విఖ్యాతులైన ప్రథమ శాఖ స్మార్త పురోహితులు, పండిత ప్రకాండులు బ్రహ్మశ్రీ ముద్దా ప్రభాకర శాస్త్రి గారు.\n\nబ్రహ్మశ్రీ ముద్దా సుబ్బయ్య గారు, సీతారామమ్మ గారల ద్వితీయ పుత్రరత్నం. ముద్దా వారి వంశాభరణం. సుప్రసిద్ధ వేద శాస్త్రస్మార్త పండితులు బ్రహ్మశ్రీ ముద్దా వేంకటప్పయ్య శాస్త్రి గారి శిష్యరత్నం, ముద్దుల మనవడు. జగద్విఖ్యా తసౌరో పాసకులు బ్రహ్మశ్రీ శ్రీకారం వీరరాఘవశాస్త్రి గారి ప్రియశిష్యులు. ధర్మశాస్త్ర పాండిత్యంలో, శాస్త్రవాదనలలో అపర యాజ్ఞవల్క్యులు, బహుముఖ ప్రజ్ఞాశాలి. ధర్మశాస్త్ర విషయ సముపార్జనలో ఉత్తమశోధన, సాధన, కృషి చేసిన సుజ్ఞానమూర్తి. పలుమార్లు సుప్రసిద్ధ పవిత్రక్షేత్ర యాత్రలు చేసిన, చేయించిన పుణ్యమూర్తి, సౌజన్యమూర్తి.\n\nదాదాపు అన్ని పుష్కరయాత్రలు చేసి, అరుదుగా వచ్చే మహోదయం వంటి సింధు స్నానాలు, పలు పవిత్ర జీవనదుల్లో అనేకసార్లు తీర్థస్నానాలు ఆచరించిన పవిత్రమూర్తి. పవిత్ర నదీ స్నానములతో మంత్ర, జప అనుష్ఠానముతో పవిత్రమైన దేహము వారిది. వారికి నమస్కరిస్తే త్రివేణి సంగమ స్నానం చేసినట్లే. తన మంత్రశక్తిచే ఏకపాదముతో ప్రత్యేక విశిష్ట రీతితో చేసే సూర్యనమస్కారములతో పలు కుటుంబాలకు మేలు చేసిన పరోపకారి. పలు శిష్యులకు విలువైన విద్యను నేర్పిన సద్గురుమూర్తి. తన మంత్రవిద్యను, మంత్రదీక్షను అనేక మందికి పంచిపెట్టిన మంత్రోపదేశకులు. ధర్మసూక్ష్మములను వాటి మూలములను సహేతుకంగా, సప్రమాణంగా వివరించి చెప్పి సందేహ నివృత్తి చేసే ధీశాలి.\n\nశ్రీ యాజ్ఞవల్క్య రుద్రాభిషేక సమితిని ఏర్పాటు చేసి, అనేక మందికి ప్రతి మాస శివరాత్రి రుద్రాభిషేకము చేయించి, వారి అందరిలో ఆధ్యాత్మిక చైతన్యాన్ని కలిగించిన ఈశ్వరార్చన కళా శీలురు. నిత్య చైతన్యమూర్తి. రుద్రాభిషేక సమితి ద్వారా, అలాగే అనేక వివిధ సమావేశాల ద్వారా ధర్మప్రచారం చేసి ఋషి ఋణాన్ని తీర్చుకునే గొప్ప ప్రయత్నం చేసినట్టివారు. వారి మాటలు వెలుగు బాటలు. చతుర వచో నిధి అయిన శ్రీ ప్రభాకరుని ప్రసంగాలు ప్రభా-కర దీపికలై, సుజ్ఞాన చంద్రికలై, పండిత పామర జన రంజకము గా ఉండేవి. వారి కంఠము, వారి మంత్ర పఠనము ఆపాత మధురము. సకల జన సమ్మోహనం. సహృదయ నైవేద్యం. వారి దీవెనలు, ఆశీస్సులు సకల శుభదాయకములు. అన్నిటికీ మించి మంచి మనసున్న మనిషి, మనీషి.",
+    image: "/icons/muddaprabhakar.png",
+  },
   {
     id: "kuchi-srihari",
     name: " బ్రహ్మశ్రీ కూచి శ్రీహరి గారు",
@@ -90,8 +89,8 @@ function PersonAvatar({
 
   return (
     <ButtonBase
-      onClick={() => hasImage && onOpen(person)}
-      aria-label={hasImage ? `${person.name} ఫోటో పెద్దదిగా చూడండి` : person.name}
+      onClick={() => onOpen(person)}
+      aria-label={`${person.name} వివరాలు మరియు ఫోటో చూడండి`}
       sx={{
         borderRadius: "50%",
         position: "relative",
@@ -99,7 +98,7 @@ function PersonAvatar({
         height: size,
         flexShrink: 0,
         transition: "transform 0.2s ease",
-        "&:hover": hasImage ? { transform: "scale(1.04)" } : undefined,
+        "&:hover": { transform: "scale(1.04)" },
       }}
     >
       {hasImage ? (
@@ -130,25 +129,23 @@ function PersonAvatar({
         </Avatar>
       )}
 
-      {hasImage && (
-        <Box
-          sx={{
-            position: "absolute",
-            bottom: 2,
-            right: 2,
-            width: 30,
-            height: 30,
-            borderRadius: "50%",
-            bgcolor: TEAL,
-            border: `2.5px solid ${CREAM_CARD}`,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <ZoomInRoundedIcon sx={{ fontSize: 17, color: "#fff" }} />
-        </Box>
-      )}
+      <Box
+        sx={{
+          position: "absolute",
+          bottom: 2,
+          right: 2,
+          width: 30,
+          height: 30,
+          borderRadius: "50%",
+          bgcolor: TEAL,
+          border: `2.5px solid ${CREAM_CARD}`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <ZoomInRoundedIcon sx={{ fontSize: 17, color: "#fff" }} />
+      </Box>
     </ButtonBase>
   );
 }
@@ -158,7 +155,7 @@ export default function ImportantPersonsTab() {
 
   return (
     <Box sx={{ bgcolor: CREAM, py: { xs: 4, sm: 6 }, px: { xs: 2, sm: 3 } }}>
-      {/* ── Hero header ── */}
+      {/* ── Hero Header ── */}
       <Box sx={{ maxWidth: 720, mx: "auto", textAlign: "center", mb: { xs: 4, sm: 6 } }}>
         <Box
           sx={{
@@ -196,8 +193,7 @@ export default function ImportantPersonsTab() {
             mx: "auto",
           }}
         >
-          వేద సంప్రదాయాన్ని కాపాడుతూ, తరతరాలకు జ్ఞానాన్ని అందిస్తున్న గురుతుల్యుల
-          గురించి తెలుసుకోండి.
+          వేద సంప్రదాయాన్ని కాపాడుతూ, తరతరాలకు జ్ఞానాన్ని అందిస్తున్న గురుతుల్యుల గురించి తెలుసుకోండి.
         </Typography>
 
         <Chip
@@ -215,16 +211,13 @@ export default function ImportantPersonsTab() {
         />
       </Box>
 
-      {/* ── Persons grid ── */}
-      <Grid
-        container
-        spacing={{ xs: 3, sm: 3.5 }}
-        sx={{ maxWidth: 1080, mx: "auto" }}
-      >
+      {/* ── Grid ── */}
+      <Grid container spacing={{ xs: 3, sm: 3.5 }} sx={{ maxWidth: 1080, mx: "auto" }}>
         {PERSONS.map((person, idx) => (
           <Grid size={{ xs: 12, sm: 6 }} key={person.id}>
             <Grow in timeout={400 + idx * 150}>
               <Box
+                onClick={() => setOpenPerson(person)}
                 sx={{
                   position: "relative",
                   bgcolor: CREAM_CARD,
@@ -232,6 +225,7 @@ export default function ImportantPersonsTab() {
                   borderRadius: "22px",
                   overflow: "hidden",
                   height: "100%",
+                  cursor: "pointer",
                   transition: "box-shadow 0.25s ease, transform 0.25s ease",
                   "&:hover": {
                     boxShadow: `0 8px 28px ${TEAL}1A`,
@@ -239,7 +233,6 @@ export default function ImportantPersonsTab() {
                   },
                 }}
               >
-                {/* Top accent band */}
                 <Box
                   sx={{
                     height: 5,
@@ -273,7 +266,11 @@ export default function ImportantPersonsTab() {
                             color: GOLD,
                             fontWeight: 700,
                             fontSize: "0.78rem",
-                            height: 26,
+                            height: "auto",
+                            py: 0.5,
+                            "& .MuiChip-label": {
+                              whiteSpace: "normal",
+                            },
                           }}
                         />
                       )}
@@ -317,6 +314,10 @@ export default function ImportantPersonsTab() {
                         fontSize: { xs: "0.93rem", sm: "0.96rem" },
                         lineHeight: 1.8,
                         color: "text.secondary",
+                        display: "-webkit-box",
+                        WebkitLineClamp: 3,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
                       }}
                     >
                       {person.bio}
@@ -329,89 +330,154 @@ export default function ImportantPersonsTab() {
         ))}
       </Grid>
 
-      <Fade in timeout={800}>
-        <Typography
-          sx={{
-            textAlign: "center",
-            mt: { xs: 4, sm: 5 },
-            fontSize: "0.88rem",
-            color: "text.secondary",
-            fontStyle: "italic",
-          }}
-        >
-     
-        </Typography>
-      </Fade>
-
-      {/* ── Full-image dialog ── */}
+      {/* ── Dialog ── */}
       <Dialog
         open={Boolean(openPerson)}
         onClose={() => setOpenPerson(null)}
-        maxWidth="sm"
+        maxWidth="md"
         fullWidth
+        scroll="paper"
         aria-labelledby="person-image-dialog-title"
-        PaperProps={{ sx: { borderRadius: "20px", overflow: "hidden" } }}
+        PaperProps={{
+          sx: {
+            borderRadius: "20px",
+            maxHeight: "85vh",
+            display: "flex",
+            flexDirection: "column",
+          },
+        }}
       >
+        {/* Modal Sticky Header */}
         <Box
           sx={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            px: 2.5,
-            py: 1.75,
+            px: 3,
+            py: 2,
             bgcolor: TEAL,
             color: "#fff",
+            flexShrink: 0,
           }}
         >
           <Typography
             id="person-image-dialog-title"
             fontWeight={700}
-            sx={{ fontSize: "1.05rem" }}
+            sx={{ fontSize: { xs: "1rem", sm: "1.15rem" } }}
           >
             {openPerson?.name}
           </Typography>
           <IconButton
             onClick={() => setOpenPerson(null)}
             aria-label="మూసివేయండి"
-            sx={{ color: "#fff", width: 44, height: 44 }}
+            sx={{ color: "#fff", width: 40, height: 40 }}
           >
             <CloseRoundedIcon />
           </IconButton>
         </Box>
 
-        <DialogContent sx={{ p: 0, bgcolor: "#000" }}>
+        {/* Modal Scrollable Body */}
+        <DialogContent
+          dividers
+          sx={{
+            p: { xs: 2.5, sm: 4 },
+            bgcolor: CREAM_CARD,
+            overflowY: "auto",
+          }}
+        >
           {openPerson && (
-            <Box
-              component="img"
-              src={openPerson.image}
-              alt={openPerson.name}
-              sx={{
-                width: "100%",
-                height: "auto",
-                maxHeight: "75vh",
-                objectFit: "contain",
-                display: "block",
-                mx: "auto",
-                bgcolor: "#000",
-              }}
-            />
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+              {/* Profile Image Box */}
+              {openPerson.image && (
+                <Box
+                  sx={{
+                    width: "100%",
+                    maxHeight: 400,
+                    bgcolor: "#000",
+                    borderRadius: "14px",
+                    overflow: "hidden",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                >
+                  <Box
+                    component="img"
+                    src={openPerson.image}
+                    alt={openPerson.name}
+                    sx={{
+                      maxWidth: "100%",
+                      maxHeight: 400,
+                      objectFit: "contain",
+                    }}
+                  />
+                </Box>
+              )}
+
+              {/* Title Badge */}
+              {openPerson.title && (
+                <Box>
+                  <Chip
+                    label={openPerson.title}
+                    sx={{
+                      bgcolor: `${GOLD}18`,
+                      color: GOLD,
+                      fontWeight: 700,
+                      fontSize: "0.9rem",
+                      height: "auto",
+                      py: 0.75,
+                      px: 0.5,
+                      "& .MuiChip-label": { whiteSpace: "normal" },
+                    }}
+                  />
+                </Box>
+              )}
+
+              {/* Quote Block inside Modal */}
+              {openPerson.quote && (
+                <Box
+                  sx={{
+                    display: "flex",
+                    gap: 1.5,
+                    alignItems: "flex-start",
+                    bgcolor: `${TEAL}08`,
+                    borderLeft: `4px solid ${GOLD}`,
+                    borderRadius: "8px",
+                    p: 2,
+                  }}
+                >
+                  <FormatQuoteRoundedIcon sx={{ fontSize: 26, color: GOLD, mt: 0.2 }} />
+                  <Typography
+                    sx={{
+                      fontStyle: "italic",
+                      fontWeight: 600,
+                      fontSize: "1rem",
+                      color: TEAL,
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    {openPerson.quote}
+                  </Typography>
+                </Box>
+              )}
+
+              {/* Complete Bio (Preserves Paragraph Spaces) */}
+              {openPerson.bio && (
+                <Typography
+                  component="div"
+                  sx={{
+                    fontSize: { xs: "0.98rem", sm: "1.05rem" },
+                    lineHeight: 1.9,
+                    color: "text.primary",
+                    whiteSpace: "pre-line",
+                  }}
+                >
+                  {openPerson.bio}
+                </Typography>
+              )}
+            </Box>
           )}
         </DialogContent>
-
-        {(openPerson?.title || openPerson?.bio) && (
-          <Box sx={{ p: 2.75, bgcolor: CREAM_CARD }}>
-            {openPerson?.title && (
-              <Typography sx={{ fontWeight: 700, color: GOLD, fontSize: "0.95rem", mb: 0.75 }}>
-                {openPerson.title}
-              </Typography>
-            )}
-            {openPerson?.bio && (
-              <Typography sx={{ fontSize: "0.95rem", lineHeight: 1.8, color: "text.secondary" }}>
-                {openPerson.bio}
-              </Typography>
-            )}
-          </Box>
-        )}
       </Dialog>
     </Box>
   );
