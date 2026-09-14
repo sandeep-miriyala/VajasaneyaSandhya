@@ -1,4 +1,3 @@
-
 /* ── app/page.tsx ── */
 
 "use client";
@@ -19,7 +18,8 @@ import ShowHideSection from "@/components/ShowHideSection";
 import TodayPanchangamSummary from "@/components/TodayPanchangamSummary";
 import UpcomingTithiNotices from "@/components/UpcomingTithiNotices";
 import LandingRadioHub from "@/components/LandingRadioHub";
-import rushipage from "@/components/RishisPage";
+import DownloadApkButton from "@/components/DownloadApkButton";
+import RishisPage from "@/components/RishisPage";
 
 import { Typography } from "@mui/material";
 import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
@@ -32,7 +32,6 @@ import {
   useVedhaMantraRadioAgent,
 } from "@/lib/agents/useVedhaMantraRadioAgent";
 import { RISHIS_LIST } from "@/data/rushi/rishisData";
-import RishisPage from "@/components/RishisPage";
 
 /* -------------------------------------------------------------------------- */
 /* Types                                                                      */
@@ -397,6 +396,17 @@ export default function HomePage() {
           ఆఫ్‌లైన్‌లో కూడా.
         </p>
       </header>
+
+      {/* ================================================================== */}
+      {/* DOWNLOAD APK                                                       */}
+      {/* ================================================================== */}
+
+      <section
+        aria-label="APK డౌన్‌లోడ్"
+        className="mb-6"
+      >
+        <DownloadApkButton />
+      </section>
 
       {/* ================================================================== */}
       {/* LOCATION                                                           */}

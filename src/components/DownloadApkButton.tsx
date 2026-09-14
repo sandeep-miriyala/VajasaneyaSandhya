@@ -1,64 +1,137 @@
 'use client';
 
-// DownloadApkButton.tsx
-//
-// Direct APK sideload download -- distinct from InstallAppPopup.tsx
-// (which handles the browser's native PWA install prompt). This is
-// for people who want the actual native Android app file.
+import { useState } from 'react';
+import { Download, Smartphone, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 export default function DownloadApkButton() {
+  const [hovered, setHovered] = useState(false);
+  const [clicked, setClicked] = useState(false);
+
   return (
     <div
       style={{
         maxWidth: 420,
         margin: '0 auto',
-        padding: '1.1rem 1.25rem',
-        borderRadius: 20,
+        padding: '1.5rem 1.4rem',
+        borderRadius: 22,
         background: 'var(--card-bg)',
         border: '1px solid var(--border-color)',
-        boxShadow: '0 4px 16px var(--shadow)',
+        boxShadow: '0 6px 20px var(--shadow)',
         textAlign: 'center',
       }}
     >
-      <h2 style={{ color: 'var(--nav-bg)', fontWeight: 800, fontSize: '1.05rem', margin: '0 0 .4rem' }}>
+      {/* Icon badge */}
+      <div
+        style={{
+          width: 52,
+          height: 52,
+          borderRadius: '50%',
+          background: 'var(--nav-bg)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          margin: '0 auto .8rem',
+        }}
+      >
+        <Smartphone size={26} color="var(--text-onNav)" strokeWidth={2} />
+      </div>
+
+      <h2
+        style={{
+          color: 'var(--nav-bg)',
+          fontWeight: 800,
+          fontSize: '1.1rem',
+          margin: '0 0 .4rem',
+        }}
+      >
         Android యాప్ (APK) డౌన్‌లోడ్
       </h2>
-      <p style={{ color: 'var(--text-muted)', fontSize: '.85rem', margin: '0 0 1rem', lineHeight: 1.6 }}>
+
+      <p
+        style={{
+          color: 'var(--text-muted)',
+          fontSize: '.85rem',
+          margin: '0 0 1.2rem',
+          lineHeight: 1.6,
+        }}
+      >
         ఇది నేరుగా ఇన్‌స్టాల్ చేసుకునే యాప్ ఫైల్ — Google Play అవసరం లేదు.
       </p>
 
-      <a
+      <a  
         href="/apk/VajasaneyaSandhya.apk"
         download
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onClick={() => setClicked(true)}
         style={{
-          display: 'inline-block',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '.5rem',
           width: '100%',
-          padding: '.75rem 1rem',
+          padding: '.85rem 1rem',
           borderRadius: 999,
           background: 'var(--nav-bg)',
           color: 'var(--text-onNav)',
           fontWeight: 700,
-          fontSize: '.9rem',
+          fontSize: '.92rem',
           textDecoration: 'none',
+          transform: hovered ? 'translateY(-2px)' : 'translateY(0)',
+          boxShadow: hovered
+            ? '0 6px 16px var(--shadow)'
+            : '0 2px 8px var(--shadow)',
+          transition: 'transform .18s ease, box-shadow .18s ease',
         }}
       >
-        APK డౌన్‌లోడ్ చేయండి
+        {clicked ? <CheckCircle2 size={18} /> : <Download size={18} />}
+        {clicked ? 'డౌన్‌లోడ్ ప్రారంభమైంది' : 'APK డౌన్‌లోడ్ చేయండి'}
       </a>
 
       <div
         style={{
+          marginTop: '.6rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '.35rem',
+          color: 'var(--text-muted)',
+          fontSize: '.72rem',
+        }}
+      >
+        <ShieldCheck size={14} />
+        <span>సురక్షితమైన నేరుగా డౌన్‌లోడ్</span>
+      </div>
+
+      <div
+        style={{
           marginTop: '1rem',
-          padding: '.7rem .9rem',
-          borderRadius: 12,
+          padding: '.8rem .95rem',
+          borderRadius: 14,
           background: 'var(--warning-bg)',
           border: '1px solid var(--warning)',
           textAlign: 'left',
         }}
       >
-        <p style={{ color: 'var(--warning)', fontSize: '.78rem', fontWeight: 700, margin: '0 0 .3rem' }}>
+        <p
+          style={{
+            color: 'var(--warning)',
+            fontSize: '.8rem',
+            fontWeight: 700,
+            margin: '0 0 .4rem',
+          }}
+        >
           ఇన్‌స్టాల్ చేయడం ఎలా:
         </p>
-        <ol style={{ color: 'var(--text-main)', fontSize: '.78rem', lineHeight: 1.7, margin: 0, paddingLeft: '1.1rem' }}>
+        <ol
+          style={{
+            color: 'var(--text-main)',
+            fontSize: '.8rem',
+            lineHeight: 1.75,
+            margin: 0,
+            paddingLeft: '1.1rem',
+          }}
+        >
           <li>డౌన్‌లోడ్ అయిన ఫైల్‌ను తెరవండి</li>
           <li>"తెలియని మూలాల నుండి ఇన్‌స్టాల్" అనుమతించండి అని అడిగితే, అనుమతించండి</li>
           <li>ఇన్‌స్టాల్ నొక్కండి</li>
