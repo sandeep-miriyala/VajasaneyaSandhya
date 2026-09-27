@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // 1. Enable standalone output to minimize serverless bundle size & Functions Storage
+  output: "standalone",
+
   reactStrictMode: true,
   transpilePackages: ["@yuktishaalaa/yuktai"],
   images: {
