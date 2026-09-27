@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // 1. Enable standalone output to minimize serverless bundle size & Functions Storage
-  output: "standalone",
+  // 1. Enable standalone output ONLY for non-Vercel environments (e.g., Docker / local)
+  output: process.env.VERCEL ? undefined : "standalone",
 
   reactStrictMode: true,
   transpilePackages: ["@yuktishaalaa/yuktai"],
