@@ -7,7 +7,8 @@
   ],
   "functions": {
     "api/main.py": {
-      "includeFiles": "api/books/**"
+      "includeFiles": "api/books/**",
+      "excludeFiles": "{public/**,.next/**,node_modules/**,.gradle/**,test-results/**,playwright-report/**}"
     }
   }
 }
