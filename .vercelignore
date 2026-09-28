@@ -3,3 +3,15 @@
 *.idsig
 css-audit-report.txt
 playwright-report.json
+/android/
+/gradle/
+/gradlew
+/gradlew.bat
+/build.gradle
+/settings.gradle
+/gradle.properties
+/twa-manifest.json
+/manifest-checksum.txt
+/store_icon.png
+*.keystore
+*.jks
