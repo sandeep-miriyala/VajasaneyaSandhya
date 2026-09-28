@@ -1,0 +1,5 @@
+*.apk
+*.aab
+*.idsig
+css-audit-report.txt
+playwright-report.json
