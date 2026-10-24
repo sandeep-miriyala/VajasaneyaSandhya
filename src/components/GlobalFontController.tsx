@@ -10,7 +10,7 @@ import Collapse from "@mui/material/Collapse";
 import LinearProgress from "@mui/material/LinearProgress";
 import { ExpandMoreRounded as ExpandMoreRoundedIcon } from "../lib/yuktai-icons";
 import { MenuBookRounded as MenuBookRoundedIcon } from "../lib/yuktai-icons";
-import TextFieldsRoundedIcon from "@mui/icons-material/TextFieldsRounded";
+import { TextFieldsRounded as TextFieldsRoundedIcon } from "../lib/yuktai-icons";
 import { SelfImprovementRounded as SelfImprovementRoundedIcon } from "../lib/yuktai-icons";
 import { TuneRounded as TuneRoundedIcon } from "../lib/yuktai-icons";
 import { CheckCircleRounded as CheckCircleRoundedIcon } from "../lib/yuktai-icons";

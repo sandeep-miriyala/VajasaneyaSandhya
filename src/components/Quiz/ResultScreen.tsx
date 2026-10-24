@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import html2canvas from "html2canvas";
 
 import { CheckCircle as CheckCircleIcon } from "../../lib/yuktai-icons";
-import LockOpenIcon from "@mui/icons-material/LockOpen";
+import { LockOpen as LockOpenIcon } from "../../lib/yuktai-icons";
 import { Replay as ReplayIcon } from "../../lib/yuktai-icons";
 import { EmojiEvents as EmojiEventsIcon } from "../../lib/yuktai-icons";
 import { Visibility as VisibilityIcon } from "../../lib/yuktai-icons";

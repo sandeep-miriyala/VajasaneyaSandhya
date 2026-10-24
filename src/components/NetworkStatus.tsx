@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import WifiIcon from "@mui/icons-material/Wifi";
-import WifiOffIcon from "@mui/icons-material/WifiOff";
+import { Wifi as WifiIcon } from "../lib/yuktai-icons";
+import { WifiOff as WifiOffIcon } from "../lib/yuktai-icons";
 
 export default function NetworkStatus() {
   const [online, setOnline] = useState<boolean | null>(null); // ✅ FIX

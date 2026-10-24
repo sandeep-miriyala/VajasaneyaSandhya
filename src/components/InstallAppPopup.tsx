@@ -5,7 +5,7 @@ import { Dialog } from '@mui/material';
 import { usePWAInstallPrompt } from './usePWAInstallPrompt';
 import { useInstallApp } from './InstallAppContext';
 import { InstallIcon as Smartphone, HomeIcon as Home, SparkIcon as Zap, CheckIcon as Check, ClockIcon as Clock } from "@yuktishaalaa/yuktai/icons";
-import { ArrowDown, WifiOff, MousePointerClick } from 'lucide-react';
+import { ArrowDownIcon as ArrowDown, WifiOffIcon as WifiOff, TouchIcon as MousePointerClick } from "@yuktishaalaa/yuktai/icons";
 
 interface NavigatorWithStandalone extends Navigator {
   standalone?: boolean;

@@ -11,7 +11,7 @@ import React, {
 } from "react";
 
 import { SunIcon as Sun, MoonIcon as Moon, BookIcon as BookOpen, ClockIcon as Clock, MenuIcon as Menu, PersonIcon as User, SortDownIcon as ChevronDown, ChatIcon as MessageCircle, ImageIcon as ImageIcon, CalendarIcon as Calendar, FileIcon as FileText, ArrowLeftIcon as ArrowLeft, LayoutIcon as LayoutDashboard } from "@yuktishaalaa/yuktai/icons";
-import { GraduationCap, Bot, Heart } from "lucide-react";
+import { SchoolIcon as GraduationCap, RobotIcon as Bot, HeartIcon as Heart } from "@yuktishaalaa/yuktai/icons";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";

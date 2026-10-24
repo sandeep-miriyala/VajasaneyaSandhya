@@ -14,8 +14,8 @@ import {
 } from '@mui/material';
 
 import { Download as DownloadIcon } from "../lib/yuktai-icons";
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import TelegramIcon from '@mui/icons-material/Telegram';
+import { WhatsApp as WhatsAppIcon } from "../lib/yuktai-icons";
+import { Telegram as TelegramIcon } from "../lib/yuktai-icons";
 import { Visibility as VisibilityIcon } from "../lib/yuktai-icons";
 import { Close as CloseIcon } from "../lib/yuktai-icons";
 

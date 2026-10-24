@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import { IconButton, Stack, Tooltip, CircularProgress, Snackbar, Alert } from "@mui/material";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import TelegramIcon from "@mui/icons-material/Telegram";
+import { WhatsApp as WhatsAppIcon } from "../lib/yuktai-icons";
+import { Telegram as TelegramIcon } from "../lib/yuktai-icons";
 import { Download as DownloadIcon } from "../lib/yuktai-icons";
 import html2canvas from "html2canvas";
 

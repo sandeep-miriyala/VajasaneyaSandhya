@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { HomeIcon as FiHome, BookIcon as FiBookOpen, MusicIcon as FiMusic, ImageIcon as FiImage, GridIcon as FiGrid, ChevronLeftIcon as FiChevronLeft } from "@yuktishaalaa/yuktai/icons";
-import { FiVideo } from 'react-icons/fi';
+import { MovieIcon as FiVideo } from "@yuktishaalaa/yuktai/icons";
 import { PersonIcon as FaUserTie } from "@yuktishaalaa/yuktai/icons";
 
 import { PlayArrow as PlayArrowIcon } from "../lib/yuktai-icons";
@@ -12,8 +12,8 @@ import { Close as CloseIcon } from "../lib/yuktai-icons";
 import { Download as DownloadIcon } from "../lib/yuktai-icons";
 import { ChevronLeft as ChevronLeftIcon } from "../lib/yuktai-icons";
 import { ChevronRight as ChevronRightIcon } from "../lib/yuktai-icons";
-import FullscreenIcon from '@mui/icons-material/Fullscreen';
-import FullscreenExitIcon from '@mui/icons-material/FullscreenExit';
+import { Fullscreen as FullscreenIcon } from "../lib/yuktai-icons";
+import { FullscreenExit as FullscreenExitIcon } from "../lib/yuktai-icons";
 import SpeedIcon from '@mui/icons-material/Speed';
 
 import JSZip from 'jszip';

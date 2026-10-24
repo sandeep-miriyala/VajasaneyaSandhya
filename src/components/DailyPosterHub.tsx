@@ -5,7 +5,7 @@ import { Box, Button, Stack, Typography, IconButton } from "@mui/material";
 import { ArrowBackRounded as ArrowBackRoundedIcon } from "../lib/yuktai-icons";
 import { MenuBookRounded as MenuBookRoundedIcon } from "../lib/yuktai-icons";
 import { CalendarMonthRounded as CalendarMonthRoundedIcon } from "../lib/yuktai-icons";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
+import { WhatsApp as WhatsAppIcon } from "../lib/yuktai-icons";
 
 import DailyGeetaPoster from "@/components/geeta/DailyGeetaPoster";
 import PanchangaCalendar from "@/components/PanchangaCard";

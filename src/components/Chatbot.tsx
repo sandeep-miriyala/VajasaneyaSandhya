@@ -27,7 +27,7 @@ import {
 import { SelfImprovementRounded as SelfImprovementRoundedIcon } from "../lib/yuktai-icons";
 import { Close as CloseIcon } from "../lib/yuktai-icons";
 import { Send as SendIcon } from "../lib/yuktai-icons";
-import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
+import { DeleteSweep as DeleteSweepIcon } from "../lib/yuktai-icons";
 import { ImageRounded as ImageRoundedIcon } from "../lib/yuktai-icons";
 import { ArrowForwardRounded as ArrowForwardRoundedIcon } from "../lib/yuktai-icons";
 

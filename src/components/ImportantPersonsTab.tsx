@@ -17,7 +17,7 @@ import {
 import { CloseRounded as CloseRoundedIcon } from "../lib/yuktai-icons";
 import ZoomInRoundedIcon from "@mui/icons-material/ZoomInRounded";
 import { AutoStoriesRounded as AutoStoriesRoundedIcon } from "../lib/yuktai-icons";
-import FormatQuoteRoundedIcon from "@mui/icons-material/FormatQuoteRounded";
+import { FormatQuoteRounded as FormatQuoteRoundedIcon } from "../lib/yuktai-icons";
 
 type Person = {
   id: string;

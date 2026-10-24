@@ -3,8 +3,8 @@
 import { ArrowBack as ArrowBackIcon } from "../../lib/yuktai-icons";
 import { ArrowForward as ArrowForwardIcon } from "../../lib/yuktai-icons";
 import { CheckCircle as CheckCircleIcon } from "../../lib/yuktai-icons";
-import RadioButtonCheckedIcon from "@mui/icons-material/RadioButtonChecked";
-import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
+import { RadioButtonChecked as RadioButtonCheckedIcon } from "../../lib/yuktai-icons";
+import { RadioButtonUnchecked as RadioButtonUncheckedIcon } from "../../lib/yuktai-icons";
 
 import { Question } from "@/types/quiz";
 

@@ -14,7 +14,7 @@ import {
 import { ArrowBack as ArrowBackIcon } from "../../lib/yuktai-icons";
 import { CalendarToday as CalendarTodayIcon } from "../../lib/yuktai-icons";
 import StarIcon from "@mui/icons-material/Star";
-import FormatAlignLeftIcon from "@mui/icons-material/FormatAlignLeft";
+import { FormatAlignLeft as FormatAlignLeftIcon } from "../../lib/yuktai-icons";
 import Link from "next/link";
 
 const PanchangExplanationPage = () => {

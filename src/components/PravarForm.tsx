@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { PersonOutlined, PlaceOutlined, FormatListBulletedOutlined, ContentCopyOutlined, FileDownloadOutlined, ShareOutlined, VolumeUpOutlined, StopCircleOutlined, CheckCircleOutlined, ErrorOutlineOutlined, AddOutlined, CloseOutlined, GroupsOutlined, ChevronLeftOutlined, SearchOutlined } from "../lib/yuktai-icons";
 import { HourglassEmptyOutlined, Person4Outlined } from "../lib/yuktai-icons";
-import { DeleteOutlineOutlined } from "@mui/icons-material";
+import { DeleteOutlineOutlined } from "../lib/yuktai-icons";
 import { GOTRA_GANA_MAP } from "./GotraData";
 import { usePravarAgent } from "@/lib/agents/usePravarAgent";
 

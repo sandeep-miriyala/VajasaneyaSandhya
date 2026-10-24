@@ -11,8 +11,8 @@ import {
 
 import { Today as TodayIcon } from "../lib/yuktai-icons";
 import { CalendarMonth as CalendarMonthIcon } from "../lib/yuktai-icons";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import TelegramIcon from "@mui/icons-material/Telegram";
+import { WhatsApp as WhatsAppIcon } from "../lib/yuktai-icons";
+import { Telegram as TelegramIcon } from "../lib/yuktai-icons";
 
 import CalendarDateSelect from "./CalendarDateSelect";
 
