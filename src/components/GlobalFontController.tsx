@@ -8,14 +8,14 @@ import Chip from "@mui/material/Chip";
 import Skeleton from "@mui/material/Skeleton";
 import Collapse from "@mui/material/Collapse";
 import LinearProgress from "@mui/material/LinearProgress";
-import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
-import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
+import { ExpandMoreRounded as ExpandMoreRoundedIcon } from "../lib/yuktai-icons";
+import { MenuBookRounded as MenuBookRoundedIcon } from "../lib/yuktai-icons";
 import TextFieldsRoundedIcon from "@mui/icons-material/TextFieldsRounded";
-import SelfImprovementRoundedIcon from "@mui/icons-material/SelfImprovementRounded";
-import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import CelebrationRoundedIcon from "@mui/icons-material/CelebrationRounded";
-import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import { SelfImprovementRounded as SelfImprovementRoundedIcon } from "../lib/yuktai-icons";
+import { TuneRounded as TuneRoundedIcon } from "../lib/yuktai-icons";
+import { CheckCircleRounded as CheckCircleRoundedIcon } from "../lib/yuktai-icons";
+import { CelebrationRounded as CelebrationRoundedIcon } from "../lib/yuktai-icons";
+import { ArrowForwardRounded as ArrowForwardRoundedIcon } from "../lib/yuktai-icons";
 
 import FontControlsTelugu, {
   DEFAULT_FONT,

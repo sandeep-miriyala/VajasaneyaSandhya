@@ -4,7 +4,8 @@ import { useEffect, useMemo } from 'react';
 import { Dialog } from '@mui/material';
 import { usePWAInstallPrompt } from './usePWAInstallPrompt';
 import { useInstallApp } from './InstallAppContext';
-import { Smartphone, ArrowDown, Home, Zap, WifiOff, MousePointerClick, Check, Clock } from 'lucide-react';
+import { InstallIcon as Smartphone, HomeIcon as Home, SparkIcon as Zap, CheckIcon as Check, ClockIcon as Clock } from "@yuktishaalaa/yuktai/icons";
+import { ArrowDown, WifiOff, MousePointerClick } from 'lucide-react';
 
 interface NavigatorWithStandalone extends Navigator {
   standalone?: boolean;

@@ -18,13 +18,13 @@ import {
   alpha,
 } from "@mui/material";
 
-import PauseRoundedIcon from "@mui/icons-material/PauseRounded";
-import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
-import StopRoundedIcon from "@mui/icons-material/StopRounded";
+import { PauseRounded as PauseRoundedIcon } from "../../lib/yuktai-icons";
+import { PlayArrowRounded as PlayArrowRoundedIcon } from "../../lib/yuktai-icons";
+import { StopRounded as StopRoundedIcon } from "../../lib/yuktai-icons";
 import RepeatRoundedIcon from "@mui/icons-material/RepeatRounded";
-import MicRoundedIcon from "@mui/icons-material/MicRounded";
-import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
-import PictureAsPdfRoundedIcon from "@mui/icons-material/PictureAsPdfRounded";
+import { MicRounded as MicRoundedIcon } from "../../lib/yuktai-icons";
+import { DownloadRounded as DownloadRoundedIcon } from "../../lib/yuktai-icons";
+import { PictureAsPdfRounded as PictureAsPdfRoundedIcon } from "../../lib/yuktai-icons";
 
 import ShareBarPoem from "@/components/ShareBarPoem";
 import GeetaPoster from "@/components/geeta/GeetaPoster";

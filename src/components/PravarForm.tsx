@@ -1,26 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import {
-  PersonOutlined,
-  PlaceOutlined,
-  FormatListBulletedOutlined,
-  ContentCopyOutlined,
-  FileDownloadOutlined,
-  ShareOutlined,
-  VolumeUpOutlined,
-  StopCircleOutlined,
-  DeleteOutlineOutlined,
-  CheckCircleOutlined,
-  ErrorOutlineOutlined,
-  HourglassEmptyOutlined,
-  AddOutlined,
-  CloseOutlined,
-  GroupsOutlined,
-  Person4Outlined,
-  ChevronLeftOutlined,
-  SearchOutlined,
-} from "@mui/icons-material";
+import { PersonOutlined, PlaceOutlined, FormatListBulletedOutlined, ContentCopyOutlined, FileDownloadOutlined, ShareOutlined, VolumeUpOutlined, StopCircleOutlined, CheckCircleOutlined, ErrorOutlineOutlined, AddOutlined, CloseOutlined, GroupsOutlined, ChevronLeftOutlined, SearchOutlined } from "../lib/yuktai-icons";
+import { DeleteOutlineOutlined, HourglassEmptyOutlined, Person4Outlined } from "@mui/icons-material";
 import { GOTRA_GANA_MAP } from "./GotraData";
 import { usePravarAgent } from "@/lib/agents/usePravarAgent";
 

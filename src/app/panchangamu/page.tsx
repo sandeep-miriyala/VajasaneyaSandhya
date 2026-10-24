@@ -10,8 +10,8 @@ import {
   Box,
   IconButton,
 } from "@mui/material";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import { ChevronLeft as ChevronLeftIcon } from "../../lib/yuktai-icons";
+import { ChevronRight as ChevronRightIcon } from "../../lib/yuktai-icons";
 
 export default function PanchangamuPage() {
   /* ---------------- Mount Guard ----------------

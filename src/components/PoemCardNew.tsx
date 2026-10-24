@@ -15,10 +15,10 @@ import {
   useTheme,
 } from "@mui/material";
 
-import VolumeUpRoundedIcon from "@mui/icons-material/VolumeUpRounded";
-import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
-import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
-import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
+import { VolumeUpRounded as VolumeUpRoundedIcon } from "../lib/yuktai-icons";
+import { AutoAwesomeRounded as AutoAwesomeRoundedIcon } from "../lib/yuktai-icons";
+import { ExpandMoreRounded as ExpandMoreRoundedIcon } from "../lib/yuktai-icons";
+import { ExpandLessRounded as ExpandLessRoundedIcon } from "../lib/yuktai-icons";
 
 import ShareBarPoem from "@/components/ShareBarPoem";
 import TeluguVoice from "@/components/TeluguVoice";

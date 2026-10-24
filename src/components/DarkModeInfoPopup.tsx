@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Snackbar, Alert, IconButton } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { Close as CloseIcon } from "../lib/yuktai-icons";
 
 export default function DarkModeInfoPopup() {
   const [open, setOpen] = useState(false);

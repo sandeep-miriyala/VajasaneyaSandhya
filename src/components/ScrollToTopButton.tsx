@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Fab from "@mui/material/Fab";
 import Zoom from "@mui/material/Zoom";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import { KeyboardArrowUp as KeyboardArrowUpIcon } from "../lib/yuktai-icons";
 
 const SCROLL_THRESHOLD = 300;
 

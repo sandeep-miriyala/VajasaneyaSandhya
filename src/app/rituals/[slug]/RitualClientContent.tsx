@@ -3,7 +3,7 @@
 import { RitualData } from '@/data/rituals';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeftIcon as ArrowLeft, ArrowRightIcon as ArrowRight } from "@yuktishaalaa/yuktai/icons";
 
 interface RitualClientContentProps {
   ritual: RitualData;

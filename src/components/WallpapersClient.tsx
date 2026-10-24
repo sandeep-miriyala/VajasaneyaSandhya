@@ -13,11 +13,11 @@ import {
   Dialog,
 } from '@mui/material';
 
-import DownloadIcon from '@mui/icons-material/Download';
+import { Download as DownloadIcon } from "../lib/yuktai-icons";
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import TelegramIcon from '@mui/icons-material/Telegram';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import CloseIcon from '@mui/icons-material/Close';
+import { Visibility as VisibilityIcon } from "../lib/yuktai-icons";
+import { Close as CloseIcon } from "../lib/yuktai-icons";
 
 type Props = {
   images: string[];

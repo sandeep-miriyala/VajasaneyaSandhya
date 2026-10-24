@@ -7,9 +7,9 @@ import {
   Divider,
   Stack,
 } from "@mui/material";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import CancelIcon from "@mui/icons-material/Cancel";
-import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+import { CheckCircle as CheckCircleIcon } from "../../lib/yuktai-icons";
+import { Cancel as CancelIcon } from "../../lib/yuktai-icons";
+import { HelpOutline as HelpOutlineIcon } from "../../lib/yuktai-icons";
 
 import { Question } from "@/types/quiz";
 

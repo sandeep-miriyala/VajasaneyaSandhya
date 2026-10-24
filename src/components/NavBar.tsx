@@ -10,24 +10,8 @@ import React, {
   useCallback,
 } from "react";
 
-import {
-  Sun,
-  Moon,
-  BookOpen,
-  Clock,
-  Menu,
-  User,
-  ChevronDown,
-  MessageCircle,
-  GraduationCap,
-  ImageIcon,
-  Calendar,
-  FileText,
-  ArrowLeft,
-  LayoutDashboard,
-  Bot,
-  Heart,
-} from "lucide-react";
+import { SunIcon as Sun, MoonIcon as Moon, BookIcon as BookOpen, ClockIcon as Clock, MenuIcon as Menu, PersonIcon as User, SortDownIcon as ChevronDown, ChatIcon as MessageCircle, ImageIcon as ImageIcon, CalendarIcon as Calendar, FileIcon as FileText, ArrowLeftIcon as ArrowLeft, LayoutIcon as LayoutDashboard } from "@yuktishaalaa/yuktai/icons";
+import { GraduationCap, Bot, Heart } from "lucide-react";
 
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";

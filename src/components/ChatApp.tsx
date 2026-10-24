@@ -6,17 +6,17 @@ import { db } from "@/lib/firebase";
 import { calcForDate } from "@/components/PanchangaCard";
 
 // ── MUI Icons only ────────────────────────────────────────────────────────────
-import ChatOutlinedIcon        from "@mui/icons-material/ChatOutlined";
-import CloseOutlinedIcon       from "@mui/icons-material/CloseOutlined";
-import SendOutlinedIcon        from "@mui/icons-material/SendOutlined";
-import ArrowBackOutlinedIcon   from "@mui/icons-material/ArrowBackOutlined";
-import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
-import GroupsOutlinedIcon      from "@mui/icons-material/GroupsOutlined";
+import { ChatOutlined as ChatOutlinedIcon } from "../lib/yuktai-icons";
+import { CloseOutlined as CloseOutlinedIcon } from "../lib/yuktai-icons";
+import { SendOutlined as SendOutlinedIcon } from "../lib/yuktai-icons";
+import { ArrowBackOutlined as ArrowBackOutlinedIcon } from "../lib/yuktai-icons";
+import { CalendarTodayOutlined as CalendarTodayOutlinedIcon } from "../lib/yuktai-icons";
+import { GroupsOutlined as GroupsOutlinedIcon } from "../lib/yuktai-icons";
 import AddCircleOutlineIcon    from "@mui/icons-material/AddCircleOutline";
 import LoginOutlinedIcon       from "@mui/icons-material/LoginOutlined";
 import ExitToAppOutlinedIcon   from "@mui/icons-material/ExitToAppOutlined";
-import PersonOutlinedIcon      from "@mui/icons-material/PersonOutlined";
-import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
+import { PersonOutlined as PersonOutlinedIcon } from "../lib/yuktai-icons";
+import { ErrorOutlineOutlined as ErrorOutlineOutlinedIcon } from "../lib/yuktai-icons";
 
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 const LOCATION_KEY = "vsv_location";

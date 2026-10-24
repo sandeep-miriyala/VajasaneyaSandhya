@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { IconButton, Stack, Tooltip, CircularProgress, Snackbar, Alert } from "@mui/material";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import TelegramIcon from "@mui/icons-material/Telegram";
-import DownloadIcon from "@mui/icons-material/Download";
+import { Download as DownloadIcon } from "../lib/yuktai-icons";
 import html2canvas from "html2canvas";
 
 type Props = {

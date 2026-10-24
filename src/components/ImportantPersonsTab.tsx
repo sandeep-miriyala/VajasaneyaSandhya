@@ -14,9 +14,9 @@ import {
   Grow,
   Grid,
 } from "@mui/material";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import { CloseRounded as CloseRoundedIcon } from "../lib/yuktai-icons";
 import ZoomInRoundedIcon from "@mui/icons-material/ZoomInRounded";
-import AutoStoriesRoundedIcon from "@mui/icons-material/AutoStoriesRounded";
+import { AutoStoriesRounded as AutoStoriesRoundedIcon } from "../lib/yuktai-icons";
 import FormatQuoteRoundedIcon from "@mui/icons-material/FormatQuoteRounded";
 
 type Person = {

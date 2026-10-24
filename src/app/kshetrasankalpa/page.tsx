@@ -18,12 +18,12 @@ import {
 } from "@mui/material";
 import MyLocationRoundedIcon from "@mui/icons-material/MyLocationRounded";
 import EditLocationAltRoundedIcon from "@mui/icons-material/EditLocationAltRounded";
-import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
-import PlaceRoundedIcon from "@mui/icons-material/PlaceRounded";
-import PublicRoundedIcon from "@mui/icons-material/PublicRounded";
-import TempleHinduRoundedIcon from "@mui/icons-material/TempleHinduRounded";
-import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
-import InfoRoundedIcon from "@mui/icons-material/InfoRounded";
+import { ContentCopyRounded as ContentCopyRoundedIcon } from "../../lib/yuktai-icons";
+import { PlaceRounded as PlaceRoundedIcon } from "../../lib/yuktai-icons";
+import { PublicRounded as PublicRoundedIcon } from "../../lib/yuktai-icons";
+import { TempleHinduRounded as TempleHinduRoundedIcon } from "../../lib/yuktai-icons";
+import { HelpOutlineRounded as HelpOutlineRoundedIcon } from "../../lib/yuktai-icons";
+import { InfoRounded as InfoRoundedIcon } from "../../lib/yuktai-icons";
 
 import { usePanchangaAgent } from "@/lib/agents/usePanchangaAgent";
 import { detectRegionByCoordinates, DvipaEntry } from "@/lib/sankalpa/dvipaMapping";

@@ -9,11 +9,11 @@ import {
   Alert,
   LinearProgress,
 } from "@mui/material";
-import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
-import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
-import CelebrationRoundedIcon from "@mui/icons-material/CelebrationRounded";
-import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import { DownloadRounded as DownloadRoundedIcon } from "../../lib/yuktai-icons";
+import { RefreshRounded as RefreshRoundedIcon } from "../../lib/yuktai-icons";
+import { CelebrationRounded as CelebrationRoundedIcon } from "../../lib/yuktai-icons";
+import { ArrowForwardRounded as ArrowForwardRoundedIcon } from "../../lib/yuktai-icons";
+import { CheckCircleRounded as CheckCircleRoundedIcon } from "../../lib/yuktai-icons";
 
 import GeetaPoster from "@/components/geeta/GeetaPoster";
 import { captureElementAsPngBlob, downloadBlob } from "@/lib/geeta/posterDownload";

@@ -41,10 +41,20 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
-*.apk
+/*.apk
 *.aab
 *.idsig
 css-audit-report.txt
 playwright-report.json
 *.keystore
 *.jks
+
+.gradle/
+icons-scan.csv
+icons-report.csv
+unused-report.txt
+
+.gradle/
+icons-scan.csv
+icons-report.csv
+unused-report.txt

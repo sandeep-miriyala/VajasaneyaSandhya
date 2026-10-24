@@ -7,12 +7,12 @@ import {
 } from 'react-icons/fi';
 import { FaUserTie } from 'react-icons/fa';
 
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import PauseIcon from '@mui/icons-material/Pause';
-import CloseIcon from '@mui/icons-material/Close';
-import DownloadIcon from '@mui/icons-material/Download';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import { PlayArrow as PlayArrowIcon } from "../lib/yuktai-icons";
+import { Pause as PauseIcon } from "../lib/yuktai-icons";
+import { Close as CloseIcon } from "../lib/yuktai-icons";
+import { Download as DownloadIcon } from "../lib/yuktai-icons";
+import { ChevronLeft as ChevronLeftIcon } from "../lib/yuktai-icons";
+import { ChevronRight as ChevronRightIcon } from "../lib/yuktai-icons";
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import FullscreenExitIcon from '@mui/icons-material/FullscreenExit';
 import SpeedIcon from '@mui/icons-material/Speed';

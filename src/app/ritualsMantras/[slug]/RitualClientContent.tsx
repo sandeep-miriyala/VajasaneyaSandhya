@@ -3,9 +3,7 @@
 import React, { useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import {
-  Music,
-  BookOpen} from 'lucide-react';
+import { MusicIcon as Music, BookIcon as BookOpen } from "@yuktishaalaa/yuktai/icons";
 import { ChevronLeftIcon, ChevronRightIcon } from '@yuktishaalaa/yuktai';
 import { FaPrayingHands, FaBookmark } from 'react-icons/fa';
 import { RitualData } from '@/data/ritualsMantras';

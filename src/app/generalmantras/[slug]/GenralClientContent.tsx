@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeftIcon as ArrowLeft, ArrowRightIcon as ArrowRight } from "@yuktishaalaa/yuktai/icons";
 import { FaPrayingHands, FaBookmark } from 'react-icons/fa';
 import MantraRenderer from '@/components/MantraRenderer';
 import { Typography } from '@mui/material';

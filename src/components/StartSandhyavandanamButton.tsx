@@ -3,11 +3,8 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import {
-  User, Sun, Sparkles, ArrowRight, Brain, ScrollText, BookOpen, Lock,
-  MapPin, ListChecks, Search, MessageCircle, ChevronDown, Heart,
-  Mic, Download, Calendar, ShieldCheck, WifiOff, FileText, ImageIcon,
-} from "lucide-react";
+import { PersonIcon as User, SunIcon as Sun, SparkIcon as Sparkles, ArrowRightIcon as ArrowRight, BookIcon as BookOpen, PinIcon as MapPin, SearchIcon as Search, ChatIcon as MessageCircle, SortDownIcon as ChevronDown, MicIcon as Mic, DownloadIcon as Download, CalendarIcon as Calendar, FileIcon as FileText, ImageIcon as ImageIcon } from "@yuktishaalaa/yuktai/icons";
+import { Brain, ScrollText, Lock, ListChecks, Heart, ShieldCheck, WifiOff } from "lucide-react";
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 import type { AgentResult } from "@/lib/agents/usePanchangaAgent";

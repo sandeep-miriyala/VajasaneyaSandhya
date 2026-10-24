@@ -30,11 +30,11 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Typography, CircularProgress } from "@mui/material";
-import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
-import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
-import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
+import { MenuBookRounded as MenuBookRoundedIcon } from "../lib/yuktai-icons";
+import { CalendarMonthRounded as CalendarMonthRoundedIcon } from "../lib/yuktai-icons";
+import { DownloadRounded as DownloadRoundedIcon } from "../lib/yuktai-icons";
+import { CheckCircleRounded as CheckCircleRoundedIcon } from "../lib/yuktai-icons";
+import { ErrorOutlineRounded as ErrorOutlineRoundedIcon } from "../lib/yuktai-icons";
 
 import GeetaPoster from "@/components/geeta/GeetaPoster";
 import { captureElementAsPngBlob, downloadBlob } from "@/lib/geeta/posterDownload";

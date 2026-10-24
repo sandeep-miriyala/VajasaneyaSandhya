@@ -24,12 +24,12 @@ import {
   CircularProgress,
 } from "@mui/material";
 
-import SelfImprovementRoundedIcon from "@mui/icons-material/SelfImprovementRounded";
-import CloseIcon from "@mui/icons-material/Close";
-import SendIcon from "@mui/icons-material/Send";
+import { SelfImprovementRounded as SelfImprovementRoundedIcon } from "../lib/yuktai-icons";
+import { Close as CloseIcon } from "../lib/yuktai-icons";
+import { Send as SendIcon } from "../lib/yuktai-icons";
 import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
-import ImageRoundedIcon from "@mui/icons-material/ImageRounded";
-import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import { ImageRounded as ImageRoundedIcon } from "../lib/yuktai-icons";
+import { ArrowForwardRounded as ArrowForwardRoundedIcon } from "../lib/yuktai-icons";
 
 /* =========================================================
    DATA MODEL

@@ -1,9 +1,9 @@
 "use client";
 
 import { MenuItem, ListItemIcon, ListItemText } from "@mui/material";
-import LightModeIcon from "@mui/icons-material/LightMode";
-import DarkModeIcon from "@mui/icons-material/DarkMode";
-import SettingsIcon from "@mui/icons-material/Settings";
+import { LightMode as LightModeIcon } from "../lib/yuktai-icons";
+import { DarkMode as DarkModeIcon } from "../lib/yuktai-icons";
+import { Settings as SettingsIcon } from "../lib/yuktai-icons";
 import { useThemeMode } from "@/components/ThemeModeContext";
 
 export default function ThemeToggleMenu() {

@@ -14,11 +14,11 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import { CloseRounded as CloseRoundedIcon } from "../../lib/yuktai-icons";
 import PlayCircleOutlineRoundedIcon from "@mui/icons-material/PlayCircleOutlineRounded";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import MicRoundedIcon from "@mui/icons-material/MicRounded";
-import MusicNoteRoundedIcon from "@mui/icons-material/MusicNoteRounded";
+import { CheckCircleRounded as CheckCircleRoundedIcon } from "../../lib/yuktai-icons";
+import { MicRounded as MicRoundedIcon } from "../../lib/yuktai-icons";
+import { MusicNoteRounded as MusicNoteRoundedIcon } from "../../lib/yuktai-icons";
 
 import { VoiceOption } from "@/lib/voice/types";
 import { BackgroundTrack } from "@/types/radio";

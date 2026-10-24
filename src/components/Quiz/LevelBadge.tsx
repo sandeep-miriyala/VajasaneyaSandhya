@@ -1,7 +1,7 @@
 "use client";
 
 import { Chip, Box } from "@mui/material";
-import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import { EmojiEvents as EmojiEventsIcon } from "../../lib/yuktai-icons";
 import { LEVEL_TITLES } from "@/lib/levels";
 
 interface Props {

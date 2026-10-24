@@ -11,8 +11,8 @@ import {
   CardContent,
   Button,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
+import { ArrowBack as ArrowBackIcon } from "../../lib/yuktai-icons";
+import { CalendarToday as CalendarTodayIcon } from "../../lib/yuktai-icons";
 import StarIcon from "@mui/icons-material/Star";
 import FormatAlignLeftIcon from "@mui/icons-material/FormatAlignLeft";
 import Link from "next/link";

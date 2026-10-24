@@ -2,10 +2,10 @@
 
 import React from "react";
 import { Box, IconButton, Typography, Stack } from "@mui/material";
-import FirstPageRoundedIcon from "@mui/icons-material/FirstPageRounded";
-import LastPageRoundedIcon from "@mui/icons-material/LastPageRounded";
-import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import { FirstPageRounded as FirstPageRoundedIcon } from "../../lib/yuktai-icons";
+import { LastPageRounded as LastPageRoundedIcon } from "../../lib/yuktai-icons";
+import { ChevronLeftRounded as ChevronLeftRoundedIcon } from "../../lib/yuktai-icons";
+import { ChevronRightRounded as ChevronRightRoundedIcon } from "../../lib/yuktai-icons";
 
 interface Props {
   current: number; // 1-based

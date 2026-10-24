@@ -2,9 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { Box, Button, Stack, Typography, IconButton } from "@mui/material";
-import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
-import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
-import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
+import { ArrowBackRounded as ArrowBackRoundedIcon } from "../lib/yuktai-icons";
+import { MenuBookRounded as MenuBookRoundedIcon } from "../lib/yuktai-icons";
+import { CalendarMonthRounded as CalendarMonthRoundedIcon } from "../lib/yuktai-icons";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
 import DailyGeetaPoster from "@/components/geeta/DailyGeetaPoster";

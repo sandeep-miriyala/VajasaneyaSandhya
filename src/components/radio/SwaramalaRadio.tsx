@@ -3,13 +3,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, Typography, IconButton, Slide, Snackbar, alpha } from "@mui/material";
 
-import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
-import PauseRoundedIcon from "@mui/icons-material/PauseRounded";
-import SkipPreviousRoundedIcon from "@mui/icons-material/SkipPreviousRounded";
-import SkipNextRoundedIcon from "@mui/icons-material/SkipNextRounded";
+import { PlayArrowRounded as PlayArrowRoundedIcon } from "../../lib/yuktai-icons";
+import { PauseRounded as PauseRoundedIcon } from "../../lib/yuktai-icons";
+import { SkipPreviousRounded as SkipPreviousRoundedIcon } from "../../lib/yuktai-icons";
+import { SkipNextRounded as SkipNextRoundedIcon } from "../../lib/yuktai-icons";
 import ShuffleRoundedIcon from "@mui/icons-material/ShuffleRounded";
-import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
-import GraphicEqRoundedIcon from "@mui/icons-material/GraphicEqRounded";
+import { TuneRounded as TuneRoundedIcon } from "../../lib/yuktai-icons";
+import { GraphicEqRounded as GraphicEqRoundedIcon } from "../../lib/yuktai-icons";
 
 import VoiceMusicSheet from "./VoiceMusicSheet";
 import { browserVoiceEngine } from "@/lib/voice/browserEngine";

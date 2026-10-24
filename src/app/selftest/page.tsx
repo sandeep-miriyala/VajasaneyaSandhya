@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import CancelIcon from "@mui/icons-material/Cancel";
+import { PlayArrow as PlayArrowIcon } from "../../lib/yuktai-icons";
+import { CheckCircle as CheckCircleIcon } from "../../lib/yuktai-icons";
+import { Cancel as CancelIcon } from "../../lib/yuktai-icons";
 
 /* =========================
    Types

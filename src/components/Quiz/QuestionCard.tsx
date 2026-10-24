@@ -1,8 +1,8 @@
 "use client";
 
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import { ArrowBack as ArrowBackIcon } from "../../lib/yuktai-icons";
+import { ArrowForward as ArrowForwardIcon } from "../../lib/yuktai-icons";
+import { CheckCircle as CheckCircleIcon } from "../../lib/yuktai-icons";
 import RadioButtonCheckedIcon from "@mui/icons-material/RadioButtonChecked";
 import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
 

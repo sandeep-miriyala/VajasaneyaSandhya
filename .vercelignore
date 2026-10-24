@@ -1,4 +1,4 @@
-*.apk
+/*.apk
 *.aab
 *.idsig
 css-audit-report.txt

@@ -4,7 +4,7 @@ import { useEffect, useState, useRef, } from "react";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import { Volume2, Pause } from "lucide-react";
+import { SpeakerIcon as Volume2, PauseIcon as Pause } from "@yuktishaalaa/yuktai/icons";
 
 type Props = {
   text: string;

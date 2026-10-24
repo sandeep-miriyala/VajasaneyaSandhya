@@ -7,7 +7,7 @@ import {
   Box,
   Typography,
 } from "@mui/material";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import { PlayArrow as PlayArrowIcon } from "../../lib/yuktai-icons";
 
 interface Props {
   onStart: (name: string) => void;

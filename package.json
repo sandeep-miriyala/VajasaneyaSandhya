@@ -2,7 +2,7 @@
   "name": "syssandhyavadnamu",
   "version": "0.1.0",
   "private": true,
-"scripts": {
+  "scripts": {
     "predev": "node scripts/generate-library-manifest.js",
     "dev": "next dev",
     "prebuild": "node scripts/generate-library-manifest.js",
@@ -17,7 +17,7 @@
     "@mui/material-nextjs": "^7.3.6",
     "@pdf-lib/fontkit": "^1.1.1",
     "@radix-ui/react-slot": "^1.2.3",
-    "@yuktishaalaa/yuktai": "^4.4.1",
+    "@yuktishaalaa/yuktai": "^5.3.2",
     "astronomy-engine": "^2.1.19",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

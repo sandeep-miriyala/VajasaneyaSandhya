@@ -3,7 +3,7 @@ import { Zoom } from "@mui/material";
 import { useInstallApp } from "@/components/InstallAppContext";
 import { usePWAInstallPrompt } from "@/components/usePWAInstallPrompt";
 import { useEffect } from "react";
-import { Smartphone } from "lucide-react";
+import { InstallIcon as Smartphone } from "@yuktishaalaa/yuktai/icons";
 
 export default function InstallAppFab() {
   const { openInstall } = useInstallApp();

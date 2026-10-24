@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import CloseIcon from "@mui/icons-material/Close";
+import { Close as CloseIcon } from "../../lib/yuktai-icons";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import {
   Button,

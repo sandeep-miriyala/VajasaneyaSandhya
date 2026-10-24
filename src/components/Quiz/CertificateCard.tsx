@@ -1,11 +1,11 @@
 "use client";
 
 import { forwardRef } from "react";
-import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import PersonIcon from "@mui/icons-material/Person";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import { EmojiEvents as EmojiEventsIcon } from "../../lib/yuktai-icons";
+import { CalendarToday as CalendarTodayIcon } from "../../lib/yuktai-icons";
+import { AccessTime as AccessTimeIcon } from "../../lib/yuktai-icons";
+import { Person as PersonIcon } from "../../lib/yuktai-icons";
+import { CheckCircle as CheckCircleIcon } from "../../lib/yuktai-icons";
 
 interface Props {
   name: string;
