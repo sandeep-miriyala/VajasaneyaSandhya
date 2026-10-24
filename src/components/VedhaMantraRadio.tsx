@@ -3,7 +3,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PlayIcon as Play, PauseIcon as Pause, FirstIcon as SkipBack, LastIcon as SkipForward, CloseIcon as X, DownloadIcon as Download, SpeakerIcon as Volume2, SortUpIcon as ChevronUp } from "@yuktishaalaa/yuktai/icons";
-import { ListMusic, VolumeX, Repeat, Loader2 } from 'lucide-react';
+import { MusicIcon as ListMusic } from "@yuktishaalaa/yuktai/icons";
+import { VolumeX, Repeat, Loader2 } from 'lucide-react';
 
 type Category = 'morning' | 'noon' | 'evening' | 'common';
 

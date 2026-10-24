@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Close as CloseIcon } from "../../lib/yuktai-icons";
-import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import { WarningAmber as WarningAmberIcon } from "../../lib/yuktai-icons";
 import {
   Button,
   Dialog,

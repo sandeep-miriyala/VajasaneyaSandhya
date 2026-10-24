@@ -1,8 +1,8 @@
 import React, { useRef, useState, useMemo } from "react";
 import { Stack, Paper, IconButton, TextField, Button, Typography } from "@mui/material";
 
-import PlayCircleFilledWhiteIcon from "@mui/icons-material/PlayCircleFilledWhite";
-import PauseCircleFilledIcon from "@mui/icons-material/PauseCircleFilled";
+import { PlayCircleFilledWhite as PlayCircleFilledWhiteIcon } from "../lib/yuktai-icons";
+import { PauseCircleFilled as PauseCircleFilledIcon } from "../lib/yuktai-icons";
 
 import { Syllable } from "../data/ritualsMantras";
 import ShareButtons from "./ShareBar";

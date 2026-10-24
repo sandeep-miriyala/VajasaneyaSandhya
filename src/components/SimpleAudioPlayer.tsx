@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { FiPlay, FiPause, FiMusic, FiDownload } from 'react-icons/fi';
+import { PlayIcon as FiPlay, PauseIcon as FiPause, MusicIcon as FiMusic, DownloadIcon as FiDownload } from "@yuktishaalaa/yuktai/icons";
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 

@@ -2,10 +2,9 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  FiHome, FiBookOpen, FiMusic, FiVideo, FiImage, FiGrid, FiChevronLeft,
-} from 'react-icons/fi';
-import { FaUserTie } from 'react-icons/fa';
+import { HomeIcon as FiHome, BookIcon as FiBookOpen, MusicIcon as FiMusic, ImageIcon as FiImage, GridIcon as FiGrid, ChevronLeftIcon as FiChevronLeft } from "@yuktishaalaa/yuktai/icons";
+import { FiVideo } from 'react-icons/fi';
+import { PersonIcon as FaUserTie } from "@yuktishaalaa/yuktai/icons";
 
 import { PlayArrow as PlayArrowIcon } from "../lib/yuktai-icons";
 import { Pause as PauseIcon } from "../lib/yuktai-icons";

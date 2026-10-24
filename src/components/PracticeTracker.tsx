@@ -5,13 +5,8 @@ import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import './Styles/PracticeTracker.css';
 
-import {
-  FiSunrise,
-  FiSun,
-  FiSunset,
-  FiSave,
-  FiTrash2,
-} from "react-icons/fi";
+import { SunIcon as FiSun } from "@yuktishaalaa/yuktai/icons";
+import { FiSunrise, FiSunset, FiSave, FiTrash2 } from "react-icons/fi";
 
 import type { AgentResult } from "@/lib/agents/usePanchangaAgent";
 

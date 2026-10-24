@@ -9,7 +9,7 @@ import {
   Stack,
 } from "@mui/material";
 
-import TodayIcon from "@mui/icons-material/Today";
+import { Today as TodayIcon } from "../lib/yuktai-icons";
 import { CalendarMonth as CalendarMonthIcon } from "../lib/yuktai-icons";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import TelegramIcon from "@mui/icons-material/Telegram";

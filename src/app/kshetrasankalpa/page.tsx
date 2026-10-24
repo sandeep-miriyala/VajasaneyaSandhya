@@ -16,8 +16,8 @@ import {
   ToggleButtonGroup,
   ToggleButton,
 } from "@mui/material";
-import MyLocationRoundedIcon from "@mui/icons-material/MyLocationRounded";
-import EditLocationAltRoundedIcon from "@mui/icons-material/EditLocationAltRounded";
+import { MyLocationRounded as MyLocationRoundedIcon } from "../../lib/yuktai-icons";
+import { EditLocationAltRounded as EditLocationAltRoundedIcon } from "../../lib/yuktai-icons";
 import { ContentCopyRounded as ContentCopyRoundedIcon } from "../../lib/yuktai-icons";
 import { PlaceRounded as PlaceRoundedIcon } from "../../lib/yuktai-icons";
 import { PublicRounded as PublicRoundedIcon } from "../../lib/yuktai-icons";

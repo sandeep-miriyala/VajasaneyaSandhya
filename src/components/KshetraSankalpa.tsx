@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { FiSearch, FiX, FiShare2 } from "react-icons/fi";
+import { SearchIcon as FiSearch, CloseIcon as FiX, ShareIcon as FiShare2 } from "@yuktishaalaa/yuktai/icons";
 import { YuktAIWrapper } from "@yuktishaalaa/yuktai";
 
 type Section = {

@@ -12,7 +12,7 @@ import { SendOutlined as SendOutlinedIcon } from "../lib/yuktai-icons";
 import { ArrowBackOutlined as ArrowBackOutlinedIcon } from "../lib/yuktai-icons";
 import { CalendarTodayOutlined as CalendarTodayOutlinedIcon } from "../lib/yuktai-icons";
 import { GroupsOutlined as GroupsOutlinedIcon } from "../lib/yuktai-icons";
-import AddCircleOutlineIcon    from "@mui/icons-material/AddCircleOutline";
+import { AddCircleOutline as AddCircleOutlineIcon } from "../lib/yuktai-icons";
 import LoginOutlinedIcon       from "@mui/icons-material/LoginOutlined";
 import ExitToAppOutlinedIcon   from "@mui/icons-material/ExitToAppOutlined";
 import { PersonOutlined as PersonOutlinedIcon } from "../lib/yuktai-icons";

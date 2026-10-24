@@ -15,7 +15,7 @@ import {
   useTheme,
 } from "@mui/material";
 import { CloseRounded as CloseRoundedIcon } from "../../lib/yuktai-icons";
-import PlayCircleOutlineRoundedIcon from "@mui/icons-material/PlayCircleOutlineRounded";
+import { PlayCircleOutlineRounded as PlayCircleOutlineRoundedIcon } from "../../lib/yuktai-icons";
 import { CheckCircleRounded as CheckCircleRoundedIcon } from "../../lib/yuktai-icons";
 import { MicRounded as MicRoundedIcon } from "../../lib/yuktai-icons";
 import { MusicNoteRounded as MusicNoteRoundedIcon } from "../../lib/yuktai-icons";
