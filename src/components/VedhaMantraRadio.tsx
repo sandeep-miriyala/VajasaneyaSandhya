@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PlayIcon as Play, PauseIcon as Pause, FirstIcon as SkipBack, LastIcon as SkipForward, CloseIcon as X, DownloadIcon as Download, SpeakerIcon as Volume2, SortUpIcon as ChevronUp } from "@yuktishaalaa/yuktai/icons";
 import { MusicIcon as ListMusic } from "@yuktishaalaa/yuktai/icons";
 import { VolumeOffIcon as VolumeX } from "@yuktishaalaa/yuktai/icons";
-import { Repeat, Loader2 } from 'lucide-react';
+import { RepeatIcon as Repeat, LoaderIcon as Loader2 } from "@yuktishaalaa/yuktai/icons";
 
 type Category = 'morning' | 'noon' | 'evening' | 'common';
 

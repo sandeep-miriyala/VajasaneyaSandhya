@@ -15,7 +15,7 @@ import {
   Grid,
 } from "@mui/material";
 import { CloseRounded as CloseRoundedIcon } from "../lib/yuktai-icons";
-import ZoomInRoundedIcon from "@mui/icons-material/ZoomInRounded";
+import { ZoomInRounded as ZoomInRoundedIcon } from "../lib/yuktai-icons";
 import { AutoStoriesRounded as AutoStoriesRoundedIcon } from "../lib/yuktai-icons";
 import { FormatQuoteRounded as FormatQuoteRoundedIcon } from "../lib/yuktai-icons";
 

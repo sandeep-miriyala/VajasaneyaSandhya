@@ -13,8 +13,8 @@ import { ArrowBackOutlined as ArrowBackOutlinedIcon } from "../lib/yuktai-icons"
 import { CalendarTodayOutlined as CalendarTodayOutlinedIcon } from "../lib/yuktai-icons";
 import { GroupsOutlined as GroupsOutlinedIcon } from "../lib/yuktai-icons";
 import { AddCircleOutline as AddCircleOutlineIcon } from "../lib/yuktai-icons";
-import LoginOutlinedIcon       from "@mui/icons-material/LoginOutlined";
-import ExitToAppOutlinedIcon   from "@mui/icons-material/ExitToAppOutlined";
+import { LoginOutlined as LoginOutlinedIcon } from "../lib/yuktai-icons";
+import { ExitToAppOutlined as ExitToAppOutlinedIcon } from "../lib/yuktai-icons";
 import { PersonOutlined as PersonOutlinedIcon } from "../lib/yuktai-icons";
 import { ErrorOutlineOutlined as ErrorOutlineOutlinedIcon } from "../lib/yuktai-icons";
 

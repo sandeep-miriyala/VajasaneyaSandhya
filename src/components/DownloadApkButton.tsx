@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { DownloadIcon as Download, InstallIcon as Smartphone, CheckIcon as CheckCircle2 } from "@yuktishaalaa/yuktai/icons";
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheckIcon as ShieldCheck } from "@yuktishaalaa/yuktai/icons";
 
 export default function DownloadApkButton() {
   const [hovered, setHovered] = useState(false);

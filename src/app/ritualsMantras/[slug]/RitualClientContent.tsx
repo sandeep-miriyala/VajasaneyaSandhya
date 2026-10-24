@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { MusicIcon as Music, BookIcon as BookOpen } from "@yuktishaalaa/yuktai/icons";
 import { ChevronLeftIcon, ChevronRightIcon } from '@yuktishaalaa/yuktai';
 import { BookmarkIcon as FaBookmark } from "@yuktishaalaa/yuktai/icons";
-import { FaPrayingHands } from 'react-icons/fa';
+import { NamaskarIcon as FaPrayingHands } from "@yuktishaalaa/yuktai/icons";
 import { RitualData } from '@/data/ritualsMantras';
 import MantraRenderer from '@/components/MantraRenderer';
 

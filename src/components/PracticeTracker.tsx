@@ -7,7 +7,7 @@ import './Styles/PracticeTracker.css';
 
 import { SunIcon as FiSun } from "@yuktishaalaa/yuktai/icons";
 import { DeleteIcon as FiTrash2 } from "@yuktishaalaa/yuktai/icons";
-import { FiSunrise, FiSunset, FiSave } from "react-icons/fi";
+import { SunriseIcon as FiSunrise, SunsetIcon as FiSunset, SaveIcon as FiSave } from "@yuktishaalaa/yuktai/icons";
 
 import type { AgentResult } from "@/lib/agents/usePanchangaAgent";
 

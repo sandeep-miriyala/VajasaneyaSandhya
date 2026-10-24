@@ -13,7 +13,7 @@ import {
 } from "@mui/material";
 import { ArrowBack as ArrowBackIcon } from "../../lib/yuktai-icons";
 import { CalendarToday as CalendarTodayIcon } from "../../lib/yuktai-icons";
-import StarIcon from "@mui/icons-material/Star";
+import { Star as StarIcon } from "../../lib/yuktai-icons";
 import { FormatAlignLeft as FormatAlignLeftIcon } from "../../lib/yuktai-icons";
 import Link from "next/link";
 

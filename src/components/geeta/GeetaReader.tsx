@@ -21,7 +21,7 @@ import {
 import { PauseRounded as PauseRoundedIcon } from "../../lib/yuktai-icons";
 import { PlayArrowRounded as PlayArrowRoundedIcon } from "../../lib/yuktai-icons";
 import { StopRounded as StopRoundedIcon } from "../../lib/yuktai-icons";
-import RepeatRoundedIcon from "@mui/icons-material/RepeatRounded";
+import { RepeatRounded as RepeatRoundedIcon } from "../../lib/yuktai-icons";
 import { MicRounded as MicRoundedIcon } from "../../lib/yuktai-icons";
 import { DownloadRounded as DownloadRoundedIcon } from "../../lib/yuktai-icons";
 import { PictureAsPdfRounded as PictureAsPdfRoundedIcon } from "../../lib/yuktai-icons";

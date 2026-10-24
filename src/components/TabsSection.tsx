@@ -14,7 +14,7 @@ import { ChevronLeft as ChevronLeftIcon } from "../lib/yuktai-icons";
 import { ChevronRight as ChevronRightIcon } from "../lib/yuktai-icons";
 import { Fullscreen as FullscreenIcon } from "../lib/yuktai-icons";
 import { FullscreenExit as FullscreenExitIcon } from "../lib/yuktai-icons";
-import SpeedIcon from '@mui/icons-material/Speed';
+import { Speed as SpeedIcon } from "../lib/yuktai-icons";
 
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';

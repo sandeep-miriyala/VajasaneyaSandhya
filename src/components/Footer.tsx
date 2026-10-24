@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Box, Typography, Stack, Chip, useTheme } from "@mui/material";
-import SpeedIcon from "@mui/icons-material/Speed";
+import { Speed as SpeedIcon } from "../lib/yuktai-icons";
 import { usePathname } from "next/navigation";
 
 const SANDHYA_PERIODS: { start: number; end: number; label: string }[] = [

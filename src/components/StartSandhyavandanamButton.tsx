@@ -6,7 +6,7 @@ import Image from "next/image";
 import { PersonIcon as User, SunIcon as Sun, SparkIcon as Sparkles, ArrowRightIcon as ArrowRight, BookIcon as BookOpen, PinIcon as MapPin, SearchIcon as Search, ChatIcon as MessageCircle, SortDownIcon as ChevronDown, MicIcon as Mic, DownloadIcon as Download, CalendarIcon as Calendar, FileIcon as FileText, ImageIcon as ImageIcon } from "@yuktishaalaa/yuktai/icons";
 import { FileIcon as ScrollText } from "@yuktishaalaa/yuktai/icons";
 import { BrainIcon as Brain, LockIcon as Lock, HeartIcon as Heart, WifiOffIcon as WifiOff } from "@yuktishaalaa/yuktai/icons";
-import { ListChecks, ShieldCheck } from "lucide-react";
+import { FactCheckIcon as ListChecks, ShieldCheckIcon as ShieldCheck } from "@yuktishaalaa/yuktai/icons";
 import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 import type { AgentResult } from "@/lib/agents/usePanchangaAgent";

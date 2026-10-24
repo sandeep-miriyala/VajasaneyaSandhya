@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeftIcon as ArrowLeft, ArrowRightIcon as ArrowRight } from "@yuktishaalaa/yuktai/icons";
 import { BookmarkIcon as FaBookmark } from "@yuktishaalaa/yuktai/icons";
-import { FaPrayingHands } from 'react-icons/fa';
+import { NamaskarIcon as FaPrayingHands } from "@yuktishaalaa/yuktai/icons";
 import MantraRenderer from '@/components/MantraRenderer';
 import { Typography } from '@mui/material';
 import ShowHideSection from '@/components/ShowHideSection';
