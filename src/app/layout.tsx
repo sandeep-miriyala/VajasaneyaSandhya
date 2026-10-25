@@ -14,7 +14,6 @@ import InstallAppFab from "@/components/InstallAppFab";
 import NetworkStatus from "@/components/NetworkStatus";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import SWRegister from "@/components/sw";
-
 const APP_NAME = "వాజసనేయీ సంధ్యావందనం";
 const APP_TAGLINE = "శుక్ల యజుర్వేద వాజసనేయీ సంధ్యావందనం";
 
