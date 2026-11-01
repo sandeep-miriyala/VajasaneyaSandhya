@@ -5,7 +5,9 @@ import { InstallAppProvider } from "@/components/InstallAppContext";
 import { ThemeModeProvider } from "@/components/ThemeModeContext";
 import MuiThemeProvider from "@/components/MuiThemeProvider";
 import SystemThemeSync from "@/components/SystemThemeSync";
-import { YuktAIWrapper } from "@yuktishaalaa/yuktai"; // ← add
+import { YuktAIWrapper } from "@yuktishaalaa/yuktai";
+import AskPageClient from "@/components/AskPageClient";
+
 export default function ClientProviders({
   children,
 }: {
@@ -17,15 +19,11 @@ export default function ClientProviders({
         <ThemeModeProvider>
           <MuiThemeProvider>
             <SystemThemeSync />
-             <YuktAIWrapper                                    // ← add around children
-      position="left"
-      launcher
-      
-      showRag
-      
-      engine="rust"
-    >   {children}</YuktAIWrapper>
-         
+            {/* showRag removed: the Ask page panel below replaces the old 💬 button */}
+            <YuktAIWrapper position="left" launcher engine="rust">
+              {children}
+              <AskPageClient side="right" bottom={24} />
+            </YuktAIWrapper>
           </MuiThemeProvider>
         </ThemeModeProvider>
       </InstallAppProvider>
