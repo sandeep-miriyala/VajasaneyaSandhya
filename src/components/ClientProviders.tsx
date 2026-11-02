@@ -19,11 +19,11 @@ export default function ClientProviders({
         <ThemeModeProvider>
           <MuiThemeProvider>
             <SystemThemeSync />
-            {/* showRag removed: the Ask page panel below replaces the old 💬 button */}
-            <YuktAIWrapper position="left" launcher engine="rust">
+            {/* showRag removed: the Ask page panel below replaces the old 💬    <YuktAIWrapper position="left" launcher engine="rust">
               {children}
               <AskPageClient side="right" bottom={24} />
-            </YuktAIWrapper>
+            </YuktAIWrapper>button */}
+          
           </MuiThemeProvider>
         </ThemeModeProvider>
       </InstallAppProvider>
