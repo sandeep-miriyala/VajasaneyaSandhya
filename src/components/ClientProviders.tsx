@@ -23,7 +23,7 @@ export default function ClientProviders({
               {children}
               <AskPageClient side="right" bottom={24} />
             </YuktAIWrapper>button */}
-          
+          {children}
           </MuiThemeProvider>
         </ThemeModeProvider>
       </InstallAppProvider>
