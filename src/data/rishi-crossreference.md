@@ -34,9 +34,3 @@ below is a real line pulled from the file, not inferred or guessed.
 | విశ్వామిత్ర ఋషిః | అస్య శ్రీ గాయత్రీ మహామంత్రస్య | PuranoktaGayatri_JapaLakshanam -> గాయత్రీజప | మమ జప ఉపసంహారణే వినియోగః |
 | మనసస్పత ఋషిః | దేవాగాతువిద | JapNivedanam_Gaathuvid -> జప నివేదనము | జపనివేదనే వినియోగః |
 | వామదేవ ఋషిః | ఉత్తమేత్యస్య | JapNivedanam_Gaathuvid -> జప నివేదనము (ఉద్వాసనం/గాయత్రీ విసర్జనం) | ఉద్వాసనే వినియోగః |
-
-## గమనికలు (Notes, being upfront about limits)
-
-1. **This list is exhaustive for "ఋషిః"/"ఋషి " as literal search terms** -- I grep'd the actual file text directly, not guessed. If any mantra attributes its rishi using a different word or spelling convention I didn't search for, it wouldn't appear here.
-2. **A few rishi names repeat across different mantras** -- Narayana (నారాయణ) appears 3 times (morning/noon/evening Mantrachamanam), Vishvamitra (విశ్వామిత్ర) appears 4 times across different rituals, Praskanva (ప్రస్కణ్వ) appears twice. This is normal -- the same sage is traditionally credited as the seer of multiple related mantras.
-3. **One entry (మేరుపృష్ఠ ఋషిః, near the top of the file) sits before the main named ritual keys begin** -- likely part of an earlier Aasana/seating section; I didn't have clear ritual-key context immediately above it to name precisely, so I've left its ritual attribution more general rather than guess a specific key name.
