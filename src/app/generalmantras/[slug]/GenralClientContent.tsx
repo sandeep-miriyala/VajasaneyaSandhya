@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeftIcon as ArrowLeft, ArrowRightIcon as ArrowRight } from "@yuktishaalaa/yuktai/icons";
@@ -10,6 +10,7 @@ import MantraRenderer from '@/components/MantraRenderer';
 import { Typography } from '@mui/material';
 import ShowHideSection from '@/components/ShowHideSection';
 import { RitualData } from '@/data/veda/shuklayajurveda';
+import PageActionsBar from '@/components/PageActionsBar';
 
 interface MantraClientContentProps {
   ritual: RitualData;
@@ -28,6 +29,7 @@ export const GenralMantraClientContent = ({
 }: MantraClientContentProps) => {
 
   const GLOBAL_TEST_IMAGE = "/icons/logo.jpg";
+  const contentRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className="max-w-4xl mx-auto p-4">
@@ -81,6 +83,11 @@ export const GenralMantraClientContent = ({
         </div>
       </ShowHideSection>
 
+      {/* 📄 PDF + Share */}
+      <PageActionsBar containerRef={contentRef} title={ritual.title} />
+
+      <div ref={contentRef}>
+      <div data-pdf-block>
       {/* 📿 Title */}
       <div className="flex items-center justify-center gap-3 mb-4">
         <FaPrayingHands className="text-blue-600 w-8 h-8" />
@@ -95,13 +102,14 @@ export const GenralMantraClientContent = ({
           {ritual.description}
         </p>
       )}
+      </div>
 
       {/* 📜 Main Content */}
       {Array.isArray(ritual.instructions) &&
         ritual.instructions.length > 0 && (
           <div className="mt-10 space-y-8">
             {ritual.instructions.map((inst, i) => (
-              <div key={i} className="border rounded-lg p-5">
+              <div key={i} data-pdf-block className="border rounded-lg p-5">
 
                 {/* ✅ SUBHEADING */}
                 {inst.subheading && (
@@ -151,6 +159,7 @@ export const GenralMantraClientContent = ({
             ))}
           </div>
         )}
+      </div>
 
       {/* 🔽 Bottom Nav */}
       <div className="mt-12 flex justify-between">
