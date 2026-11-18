@@ -344,11 +344,11 @@ progress {
    Telugu rendering). Font-size is now scoped OFF .MuiTypography-root
    so component-level sx={{ fontSize: ... }} works as authored.
 ────────────────────────────────────────────────────────────── */
-*:not(.navbar-wrapper, .navbar-wrapper *) {
+*:not(.navbar-wrapper, .navbar-wrapper *, .navbar, .navbar *) {
   font-family: var(--mantra-font) !important;
 }
 
-*:not(.navbar-wrapper, .navbar-wrapper *, .MuiTypography-root, .MuiTypography-root *) {
+*:not(.navbar-wrapper, .navbar-wrapper *, .navbar, .navbar *, .MuiTypography-root, .MuiTypography-root *) {
   font-size: calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
 }
 
@@ -1743,3 +1743,48 @@ select option { color: var(--text-main); background: var(--card-bg); }
 
 /* Header brand and nav links: no underline (they are buttons/brand, not text links) */
 .navbar a { text-decoration: none; }
+
+/* ══════════════════════════════════════════════════════════════════
+   Header: one steady Telugu UI font and size. The reader's font and
+   size choice (ఫాంట్ సెట్టింగ్స్) applies to the content, not to the
+   menu, so the menu never grows or wraps onto two lines.
+══════════════════════════════════════════════════════════════════ */
+.navbar, .navbar * {
+  font-family: "Mandali-Regular", "Noto Sans Telugu", sans-serif;
+}
+.navbar { font-size: 17px; padding-top: .6rem; padding-bottom: .6rem; }
+.navbar .nav-btn,
+.navbar .nav-btn * { white-space: nowrap; }
+.navbar .nav-btn { font-size: 17px; min-height: 44px; border: 1px solid rgb(255 255 255 / .14); }
+.navbar .nav-btn-active { border-color: transparent; }
+.navbar-container { gap: .75rem; }
+.navbar-container > div { min-width: 0; }
+/* Brand: no box around it; focus ring only for keyboard users */
+.navbar a[data-testid="nav-logo-link"] { border: 0; }
+.navbar a[data-testid="nav-logo-link"]:focus:not(:focus-visible) { box-shadow: none; outline: none; }
+.navbar a[data-testid="nav-logo-link"]:focus-visible { outline: 3px solid var(--nav-active-bg); outline-offset: 2px; }
+.navbar a[data-testid="nav-logo-link"] span { font-size: 1.3rem; line-height: 1.2; white-space: nowrap; }
+/* Dropdown menu items: plain text, not underlined links */
+.navbar .dropdown-menu a, .navbar [role="menu"] a { text-decoration: none; }
+/* Mid-size screens: hide button text icons' labels gracefully */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .navbar .nav-btn { padding-left: .55rem; padding-right: .55rem; font-size: 16px; }
+  .navbar a[data-testid="nav-logo-link"] span { display: none; }
+}
+
+/* ── Dropdown focus: one ring, not two ── */
+.MuiOutlinedInput-root .MuiSelect-select:focus,
+.MuiOutlinedInput-root .MuiSelect-select:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* Phone: brand name shrinks/wraps instead of running under the buttons */
+@media (max-width: 767px) {
+  .navbar a[data-testid="nav-logo-link"] { min-width: 0; padding: .25rem; }
+  .navbar a[data-testid="nav-logo-link"] span {
+    font-size: 1.05rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .navbar-container > div:first-child { flex: 1 1 auto; min-width: 0; }
+}

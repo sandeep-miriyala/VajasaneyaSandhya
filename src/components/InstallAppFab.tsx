@@ -55,7 +55,7 @@ export default function InstallAppFab() {
           }}
           className="install-fab-btn"
           role="button"
-          aria-label="Save this app to your phone"
+          aria-label="ఈ యాప్‌ను మీ ఫోన్‌లో సేవ్ చేయండి"
           style={{
             position: "fixed",
             bottom: 24,
@@ -138,7 +138,7 @@ export default function InstallAppFab() {
                   lineHeight: 1.2,
                 }}
               >
-                Save this App
+                యాప్‌ను సేవ్ చేయండి
               </span>
               <span
                 style={{
@@ -148,7 +148,7 @@ export default function InstallAppFab() {
                   lineHeight: 1.3,
                 }}
               >
-                on your phone / tablet
+                ఫోన్ / టాబ్లెట్‌లో
               </span>
             </div>
           </div>

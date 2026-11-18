@@ -38,10 +38,12 @@ export default function NetworkStatus() {
 
   return (
     <div
+      role="status"
       className="fixed z-[9999] flex items-center gap-2 px-3 py-1 rounded-full text-sm shadow-md transition-all duration-300"
       style={{
-        top: "88px",
-        left: "16px",
+        bottom: "88px",
+        left: "50%",
+        transform: "translateX(-50%)",
         background: online ? "var(--success-bg)" : "var(--error-bg)",
       }}
     >
@@ -51,7 +53,7 @@ export default function NetworkStatus() {
         <WifiOffIcon sx={{ fontSize: 18, color: "var(--error)" }} />
       )}
       <span style={{ color: online ? "var(--success)" : "var(--error)" }}>
-        {online ? "Online" : "Offline • Works Offline"}
+        {online ? "ఆన్‌లైన్" : "ఆఫ్‌లైన్ • అయినా యాప్ పనిచేస్తుంది"}
       </span>
     </div>
   );
