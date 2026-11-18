@@ -20,6 +20,7 @@ import UpcomingTithiNotices from "@/components/UpcomingTithiNotices";
 import LandingRadioHub from "@/components/LandingRadioHub";
 import DownloadApkButton from "@/components/DownloadApkButton";
 import RishisPage from "@/components/RishisPage";
+import YajnavalkyaNamavaliSection from "@/components/YajnavalkyaNamavaliSection";
 
 import { Typography } from "@mui/material";
 import { WbSunnyOutlined as WbSunnyOutlinedIcon } from "../lib/yuktai-icons";
@@ -839,6 +840,12 @@ export default function HomePage() {
           </div>
         </ShowHideSection>
       </section>
+
+      {/* ================================================================== */}
+      {/* YOGISHWARA DWADASHA NAMANI + ASHTOTTARA SHATANAMAVALI              */}
+      {/* ================================================================== */}
+
+      <YajnavalkyaNamavaliSection />
      
       {/* ================================================================== */}
       {/* LISTENING HUB                                                      */}
