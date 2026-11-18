@@ -726,6 +726,7 @@ export default function AIChatbot() {
       {!open && (
         <IconButton
           onClick={() => setOpen(true)}
+          className="fab-chat"
           aria-label="AI సంధ్యావందన సహాయకుడు తెరవండి"
           sx={{
             position: "fixed",

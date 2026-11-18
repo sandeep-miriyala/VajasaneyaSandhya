@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { Box, Typography, Stack, Chip, useTheme } from "@yuktishaalaa/yuktai/ui";
+import { Box, Typography, Stack, Chip } from "@yuktishaalaa/yuktai/ui";
 import { Speed as SpeedIcon } from "../lib/yuktai-icons";
 import { usePathname } from "next/navigation";
 
@@ -33,7 +33,6 @@ function formatLoadMs(ms: number) {
 }
 
 const Footer: React.FC = () => {
-  const theme    = useTheme();
   const pathname = usePathname();
 
   const [now,       setNow]       = useState<Date | null>(null);
@@ -103,20 +102,42 @@ const Footer: React.FC = () => {
     <Box
       component="footer"
       sx={{
-        py: 1,
+        mt: 2,
         px: 2,
-        borderTop: `1px solid ${theme.palette.divider}`,
-        opacity: 0.8,
+        pt: 2,
+        pb: 1.5,
+        borderTop: "1px solid var(--border-subtle)",
+        background: "var(--bg-subtle)",
+        color: "var(--text-main)",
+        textAlign: "center",
       }}
     >
-      <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+      {/* Brand */}
+      <Typography
+        component="p"
+        sx={{ m: 0, fontWeight: 800, fontSize: "1rem", color: "var(--primary)" }}
+      >
+        వాజసనేయీ సంధ్యావందనం
+      </Typography>
+      <Typography
+        component="p"
+        variant="caption"
+        sx={{ m: "2px 0 10px", color: "var(--text-muted)" }}
+      >
+        సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి
+      </Typography>
 
-        <Typography variant="caption" fontWeight={600}>
+      <Stack
+        direction="row"
+        spacing={1}
+        alignItems="center"
+        justifyContent="center"
+        flexWrap="wrap"
+        useFlexGap
+        sx={{ color: "var(--text-muted)" }}
+      >
+        <Typography variant="caption" fontWeight={600} sx={{ color: "var(--text-main)" }}>
           {sandhya} సంధ్య
-        </Typography>
-
-        <Typography variant="caption" color="text.disabled" aria-hidden="true">
-          ·
         </Typography>
 
         {loadLabel && (
@@ -126,18 +147,29 @@ const Footer: React.FC = () => {
             label={loadLabel}
             color={measuring || loadMs === null ? "default" : loadColor(loadMs)}
             variant="outlined"
-            sx={{ height: 20, fontSize: 11 }}
+            sx={{ height: 22, fontSize: 11 }}
             title="పేజీ లోడ్ సమయం"
-            aria-label={`page load time: ${loadLabel}`}
+            aria-label={`పేజీ లోడ్ సమయం: ${loadLabel}`}
           />
         )}
 
-        <Box flex={1} />
-
-        <Typography variant="caption" color="text.disabled">
-          © {now.getFullYear()} వాజసనేయీ
+        <Typography variant="caption">
+          © {now.getFullYear()} వాజసనేయీ సంధ్యావందనం
         </Typography>
 
+        <Typography variant="caption" aria-hidden="true">·</Typography>
+
+        <Typography variant="caption">
+          <a
+            href="https://www.npmjs.com/package/@yuktishaalaa/yuktai"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "var(--link)", fontWeight: 700 }}
+          >
+            YuktAI
+          </a>{" "}
+          తో నిర్మించబడింది
+        </Typography>
       </Stack>
     </Box>
   );

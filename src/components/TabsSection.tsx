@@ -403,7 +403,7 @@ const TabsSection: React.FC<Props> = ({ agent }) => {
       {/* MOBILE FIXED BOTTOM NAVIGATION BAR */}
       {createPortal(
         <div
-          className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-md sm:hidden z-50 flex items-center"
+          className="mobile-tab-bar fixed bottom-0 left-0 right-0 border-t shadow-md sm:hidden z-50 flex items-center"
           style={{
             height: MOBILE_TAB_BAR_HEIGHT,
             borderColor: `${TEAL_800}22`,

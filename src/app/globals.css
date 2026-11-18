@@ -1631,5 +1631,115 @@ button:where(:not([class*="Mui"])):disabled {
 .nav-dropdown-active [aria-hidden="true"] {
   color: var(--success);
 }
- 
 
+/* ══════════════════════════════════════════════════════════════════
+   YuktAI UI ↔ వాజసనేయీ brand
+   YuktAI components read these variables; here they point at the
+   site's own temple palette, so every button, grid, dialog and
+   dropdown uses the same colours in light and dark mode.
+   Declared on .content-surface too, so the light reading card that the
+   site keeps in dark mode gets light component colours.
+══════════════════════════════════════════════════════════════════ */
+:root,
+.content-surface {
+  /* YuktAI Grid (నామావళి etc.) and its ⚙ settings panel */
+  --yk-grid-bg:               var(--card-bg);
+  --yk-grid-text:             var(--text-main);
+  --yk-grid-muted:            var(--text-muted);
+  --yk-grid-border:           var(--border-subtle);
+  --yk-grid-control-border:   var(--border-color);
+  --yk-grid-control-bg:       var(--input-bg);
+  --yk-grid-control-bg-muted: var(--bg-subtle);
+  --yk-grid-control-text:     var(--text-main);
+  --yk-grid-chip-bg:          var(--bg-subtle);
+  --yk-grid-selected-bg:      var(--warning-bg);
+  --yk-grid-check-border:     var(--border-color);
+  --yk-grid-accent:           var(--primary);
+  --yk-grid-accent-text:      var(--on-primary);
+  --yk-pref-accent:           var(--primary);
+  --yk-pref-border:           var(--border-color);
+  --yk-pref-text:             var(--text-main);
+  --yk-pref-panel:            var(--card-bg);
+  --yk-pref-bg:               var(--card-bg);
+  --yk-pref-bg-field:         var(--input-bg);
+  --yk-pref-focus:            var(--focus-ring);
+
+  --primary:          var(--nav-bg);
+  --on-primary:       #ffffff;
+  --secondary:        var(--highlight);
+  --on-secondary:     #ffffff;
+  --info:             var(--link);
+  --background:       var(--bg-main);
+  --foreground:       var(--text-main);
+  --surface:          var(--bg-subtle);
+  --surface-elevated: var(--card-bg);
+  --border:           var(--border-subtle);
+  --border-strong:    var(--border-color);
+  --muted-text:       var(--text-muted);
+}
+:root[data-theme="dark"] {
+  --primary:      #e3ba52;   /* temple gold on night sky, 10.5:1 */
+  --on-primary:   #1a1204;
+  --on-secondary: #2a0a12;
+}
+/* Dark mode keeps the main reading area as a white card (see
+   .content-surface above): give YuktAI the light palette there. */
+:root[data-theme="dark"] .content-surface {
+  --bg-main:      #f7f5ef;
+  --bg-subtle:    #ece8dd;
+  --card-bg:      #fff;
+  --input-bg:     #fdfcf9;
+  --text-main:    #1b1b3a;
+  --text-muted:   #4d4d72;
+  --border-color: #5c5c86;
+  --border-subtle:#d9d5c8;
+  --focus-ring:   #a9760a;
+  --highlight:    #9b1c3c;
+  --link:         #2d2d78;
+  --warning-bg:   #fff8e6;
+  --primary:      #20204f;
+  --on-primary:   #ffffff;
+  --on-secondary: #ffffff;
+}
+/* White icons/text on filled accent buttons stay white inside that card */
+:root[data-theme="dark"] .content-surface .yk-grid button[aria-pressed="true"] *,
+:root[data-theme="dark"] .content-surface .yk-grid button[aria-label="గ్రిడ్ సెట్టింగ్‌లు"],
+:root[data-theme="dark"] .content-surface .yk-grid button[aria-label="గ్రిడ్ సెట్టింగ్‌లు"] * {
+  color: var(--on-primary) !important;
+}
+
+/* ── Dropdowns: one look for native <select> and YuktAI <Select> ── */
+select:where(:not([class*="Mui"])),
+.MuiOutlinedInput-root .MuiSelect-select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 44px;
+  border-radius: 10px;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235c5c86' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px;
+  cursor: pointer;
+}
+:root[data-theme="dark"] select:where(:not([class*="Mui"])),
+:root[data-theme="dark"] .MuiOutlinedInput-root .MuiSelect-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e3ba52' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.MuiOutlinedInput-root:has(.MuiSelect-select) { background: var(--input-bg); }
+.MuiOutlinedInput-root:has(.MuiSelect-select) .MuiSelect-icon { display: none; }
+select option { color: var(--text-main); background: var(--card-bg); }
+
+/* ── Phone: bottom tab bar never hides the footer or the round buttons ── */
+.mobile-tab-bar { background: var(--card-bg) !important; }
+@media (max-width: 639px) {
+  body:has(.mobile-tab-bar) {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  body:has(.mobile-tab-bar) .fab-chat       { bottom: 80px !important; }
+  body:has(.mobile-tab-bar) .fab-scroll-top { bottom: 148px !important; }
+  body:has(.mobile-tab-bar) .install-fab-btn { bottom: 80px !important; }
+}
+
+/* Header brand and nav links: no underline (they are buttons/brand, not text links) */
+.navbar a { text-decoration: none; }

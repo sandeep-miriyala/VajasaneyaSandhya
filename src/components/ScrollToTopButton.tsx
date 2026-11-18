@@ -39,6 +39,7 @@ export default function ScrollToTopButton() {
         color="primary"
         size="medium"
         onClick={scrollToTop}
+        className="fab-scroll-top"
         aria-label="పైకి వెళ్ళండి"
         sx={{
           position: "fixed",
