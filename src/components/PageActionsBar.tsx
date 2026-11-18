@@ -38,7 +38,7 @@ export default function PageActionsBar({ containerRef, title }: Props) {
     setMsg("PDF తయారవుతోంది…");
     try {
       const blocks = Array.from(root.querySelectorAll<HTMLElement>("[data-pdf-block]"));
-      await downloadBlocksPdf(blocks, title);
+      await downloadBlocksPdf(blocks, title.split("|")[0].trim());
       setMsg(null);
     } catch (e) {
       console.error("PDF failed:", e);

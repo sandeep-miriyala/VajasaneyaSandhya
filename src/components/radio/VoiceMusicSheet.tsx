@@ -13,7 +13,7 @@ import {
   Divider,
   useMediaQuery,
   useTheme,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 import { CloseRounded as CloseRoundedIcon } from "../../lib/yuktai-icons";
 import { PlayCircleOutlineRounded as PlayCircleOutlineRoundedIcon } from "../../lib/yuktai-icons";
 import { CheckCircleRounded as CheckCircleRoundedIcon } from "../../lib/yuktai-icons";

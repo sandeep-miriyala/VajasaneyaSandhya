@@ -1,6 +1,6 @@
 "use client";
 
-import { MenuItem, ListItemIcon, ListItemText } from "@mui/material";
+import { MenuItem, ListItemIcon, ListItemText } from "@yuktishaalaa/yuktai/ui";
 import { LightMode as LightModeIcon } from "../lib/yuktai-icons";
 import { DarkMode as DarkModeIcon } from "../lib/yuktai-icons";
 import { Settings as SettingsIcon } from "../lib/yuktai-icons";

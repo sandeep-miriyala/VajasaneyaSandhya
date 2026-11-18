@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Snackbar, Alert, IconButton } from "@mui/material";
+import { Snackbar, Alert, IconButton } from "@yuktishaalaa/yuktai/ui";
 import { Close as CloseIcon } from "../lib/yuktai-icons";
 
 export default function DarkModeInfoPopup() {

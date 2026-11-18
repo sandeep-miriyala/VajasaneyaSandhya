@@ -17,7 +17,7 @@ import {
   Slider,
   Divider,
   Alert,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 
 import { voiceEngines, voiceProviderOrder } from "@/lib/voice/registry";
 import { VoiceOption, VoiceProviderId, VoiceGender } from "@/lib/voice/types";

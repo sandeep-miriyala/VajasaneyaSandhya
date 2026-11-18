@@ -10,7 +10,7 @@ import {
   Card,
   CardContent,
   Button,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 import { ArrowBack as ArrowBackIcon } from "../../lib/yuktai-icons";
 import { CalendarToday as CalendarTodayIcon } from "../../lib/yuktai-icons";
 import { Star as StarIcon } from "../../lib/yuktai-icons";

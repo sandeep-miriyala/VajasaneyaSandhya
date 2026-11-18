@@ -8,7 +8,7 @@ import {
   CircularProgress,
   Alert,
   LinearProgress,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 import { DownloadRounded as DownloadRoundedIcon } from "../../lib/yuktai-icons";
 import { RefreshRounded as RefreshRoundedIcon } from "../../lib/yuktai-icons";
 import { CelebrationRounded as CelebrationRoundedIcon } from "../../lib/yuktai-icons";

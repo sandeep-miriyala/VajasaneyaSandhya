@@ -6,7 +6,7 @@ import {
   Button,
   Box,
   Typography,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 import { PlayArrow as PlayArrowIcon } from "../../lib/yuktai-icons";
 
 interface Props {

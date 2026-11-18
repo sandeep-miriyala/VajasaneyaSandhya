@@ -11,7 +11,7 @@ import { NamaskarIcon as FaPrayingHands } from "@yuktishaalaa/yuktai/icons";
 import { RitualData } from '@/data/ritualsMantras';
 import MantraRenderer from '@/components/MantraRenderer';
 
-import { Typography } from '@mui/material';
+import { Typography } from '@yuktishaalaa/yuktai/ui';
 import ShowHideSection from '@/components/ShowHideSection';
 
 

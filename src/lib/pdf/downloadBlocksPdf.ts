@@ -13,7 +13,6 @@ const ignore = (el: Element) =>
   el.tagName === "BUTTON" ||
   el.tagName === "VIDEO" ||
   el.tagName === "AUDIO" ||
-  el.classList.contains("MuiStack-root") ||
   el.hasAttribute("data-pdf-ignore");
 
 export async function downloadBlocksPdf(blocks: HTMLElement[], fileName: string) {
@@ -80,5 +79,17 @@ export async function downloadBlocksPdf(blocks: HTMLElement[], fileName: string)
     await new Promise((r) => setTimeout(r, 20));
   }
 
-  doc.save(fileName.endsWith(".pdf") ? fileName : `${fileName}.pdf`);
+  // ఫైల్ పేరు ఇంగ్లీష్ అక్షరాలలో: తెలుగు పేర్లను కొన్ని browsers "download" గా మార్చేస్తాయి.
+  // ఇచ్చిన పేరులో ఇంగ్లీష్ లేకపోతే పేజీ URL చివరి భాగం (ఉదా: yajnavalkyanamavali) వాడుతుంది.
+  const ascii = (t: string) => t.replace(/\.pdf$/i, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const fromUrl = ascii(decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || ""));
+  const base = ascii(fileName) || fromUrl || "vajasaneya-sandhya";
+  const url = URL.createObjectURL(doc.output("blob"));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${base}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }

@@ -22,7 +22,7 @@ import DownloadApkButton from "@/components/DownloadApkButton";
 import RishisPage from "@/components/RishisPage";
 import YajnavalkyaNamavaliSection from "@/components/YajnavalkyaNamavaliSection";
 
-import { Typography } from "@mui/material";
+import { Typography } from "@yuktishaalaa/yuktai/ui";
 import { WbSunnyOutlined as WbSunnyOutlinedIcon } from "../lib/yuktai-icons";
 
 import {

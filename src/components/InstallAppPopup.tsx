@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import { Dialog } from '@mui/material';
+import { Dialog } from '@yuktishaalaa/yuktai/ui';
 import { usePWAInstallPrompt } from './usePWAInstallPrompt';
 import { useInstallApp } from './InstallAppContext';
 import { InstallIcon as Smartphone, HomeIcon as Home, SparkIcon as Zap, CheckIcon as Check, ClockIcon as Clock } from "@yuktishaalaa/yuktai/icons";

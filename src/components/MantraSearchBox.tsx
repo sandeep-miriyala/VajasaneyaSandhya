@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { TextField, Button, Box } from "@mui/material";
+import { TextField, Button, Box } from "@yuktishaalaa/yuktai/ui";
 import ShowHideSection from "@/components/ShowHideSection";
 
 type Props = {

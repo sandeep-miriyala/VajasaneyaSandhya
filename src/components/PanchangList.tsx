@@ -7,7 +7,7 @@ import {
   Button,
   Divider,
   Stack,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 
 import { Today as TodayIcon } from "../lib/yuktai-icons";
 import { CalendarMonth as CalendarMonthIcon } from "../lib/yuktai-icons";

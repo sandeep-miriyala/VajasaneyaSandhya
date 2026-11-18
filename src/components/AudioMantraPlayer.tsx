@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, useRef, } from "react";
-import Paper from "@mui/material/Paper";
-import Typography from "@mui/material/Typography";
-import Button from "@mui/material/Button";
+import { Paper } from "@yuktishaalaa/yuktai/ui";
+import { Typography } from "@yuktishaalaa/yuktai/ui";
+import { Button } from "@yuktishaalaa/yuktai/ui";
 import { SpeakerIcon as Volume2, PauseIcon as Pause } from "@yuktishaalaa/yuktai/icons";
 
 type Props = {

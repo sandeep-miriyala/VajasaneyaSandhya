@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState, useCallback, useRef } from "react";
-import Box from "@mui/material/Box";
-import Paper from "@mui/material/Paper";
-import Typography from "@mui/material/Typography";
-import Chip from "@mui/material/Chip";
-import Skeleton from "@mui/material/Skeleton";
-import Collapse from "@mui/material/Collapse";
-import LinearProgress from "@mui/material/LinearProgress";
+import { Box } from "@yuktishaalaa/yuktai/ui";
+import { Paper } from "@yuktishaalaa/yuktai/ui";
+import { Typography } from "@yuktishaalaa/yuktai/ui";
+import { Chip } from "@yuktishaalaa/yuktai/ui";
+import { Skeleton } from "@yuktishaalaa/yuktai/ui";
+import { Collapse } from "@yuktishaalaa/yuktai/ui";
+import { LinearProgress } from "@yuktishaalaa/yuktai/ui";
 import { ExpandMoreRounded as ExpandMoreRoundedIcon } from "../lib/yuktai-icons";
 import { MenuBookRounded as MenuBookRoundedIcon } from "../lib/yuktai-icons";
 import { TextFieldsRounded as TextFieldsRoundedIcon } from "../lib/yuktai-icons";

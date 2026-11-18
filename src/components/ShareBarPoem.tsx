@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useCallback } from "react";
-import { IconButton, Stack, Tooltip } from "@mui/material";
+import { IconButton, Stack, Tooltip } from "@yuktishaalaa/yuktai/ui";
 import { WhatsApp as WhatsAppIcon } from "../lib/yuktai-icons";
 import { Download as DownloadIcon } from "../lib/yuktai-icons";
+import { PictureAsPdfRounded as PdfIcon } from "../lib/yuktai-icons";
+import { downloadBlocksPdf } from "@/lib/pdf/downloadBlocksPdf";
 import html2canvas from "html2canvas";
 
 type Props = {
@@ -126,6 +128,16 @@ export default function ShareButtons({ targetRef }: Props) {
     link.click();
   };
 
+  /* 📄 PDF: పద్యం / శ్లోకం మొత్తం */
+  const downloadPdf = async () => {
+    if (!targetRef.current) return;
+    try {
+      await downloadBlocksPdf([targetRef.current], "telugu-padyam");
+    } catch (err) {
+      console.error("PDF generation failed:", err);
+    }
+  };
+
   const share = async () => {
     const img = await generateImage("social");
     if (!img) return;
@@ -183,6 +195,12 @@ const shareOnX = async () => {
       <Tooltip title="సోషల్ డౌన్‌లోడ్">
         <IconButton color="secondary" onClick={() => download("social")} aria-label="పోస్టర్ డౌన్‌లోడ్ చేయండి">
           <DownloadIcon />
+        </IconButton>
+      </Tooltip>
+
+      <Tooltip title="PDF డౌన్‌లోడ్">
+        <IconButton color="error" onClick={downloadPdf} aria-label="PDF గా డౌన్‌లోడ్ చేయండి">
+          <PdfIcon />
         </IconButton>
       </Tooltip>
     </Stack>

@@ -1,5 +1,5 @@
 "use client";
-import { Zoom } from "@mui/material";
+import { Zoom } from "@yuktishaalaa/yuktai/ui";
 import { useInstallApp } from "@/components/InstallAppContext";
 import { usePWAInstallPrompt } from "@/components/usePWAInstallPrompt";
 import { useEffect } from "react";

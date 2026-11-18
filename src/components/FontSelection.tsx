@@ -8,7 +8,7 @@ import {
   Button,
   Snackbar,
   Alert,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 
 type Props = {
   fontFamily: string;

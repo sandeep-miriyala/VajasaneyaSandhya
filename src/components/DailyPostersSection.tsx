@@ -29,7 +29,7 @@
 //   export async function downloadPoster(dt: Date, loc?: LocationProp) { ... }
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { Typography, CircularProgress } from "@mui/material";
+import { Typography, CircularProgress } from "@yuktishaalaa/yuktai/ui";
 import { MenuBookRounded as MenuBookRoundedIcon } from "../lib/yuktai-icons";
 import { CalendarMonthRounded as CalendarMonthRoundedIcon } from "../lib/yuktai-icons";
 import { DownloadRounded as DownloadRoundedIcon } from "../lib/yuktai-icons";

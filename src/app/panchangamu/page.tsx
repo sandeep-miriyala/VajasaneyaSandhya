@@ -9,7 +9,7 @@ import {
   Typography,
   Box,
   IconButton,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 import { ChevronLeft as ChevronLeftIcon } from "../../lib/yuktai-icons";
 import { ChevronRight as ChevronRightIcon } from "../../lib/yuktai-icons";
 

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useMemo } from "react";
-import { Stack, Paper, IconButton, TextField, Button, Typography } from "@mui/material";
+import { Stack, Paper, IconButton, TextField, Button, Typography } from "@yuktishaalaa/yuktai/ui";
 
 import { PlayCircleFilledWhite as PlayCircleFilledWhiteIcon } from "../lib/yuktai-icons";
 import { PauseCircleFilled as PauseCircleFilledIcon } from "../lib/yuktai-icons";

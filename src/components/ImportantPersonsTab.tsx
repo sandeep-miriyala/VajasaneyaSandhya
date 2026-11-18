@@ -13,7 +13,7 @@ import {
   Fade,
   Grow,
   Grid,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 import { CloseRounded as CloseRoundedIcon } from "../lib/yuktai-icons";
 import { ZoomInRounded as ZoomInRoundedIcon } from "../lib/yuktai-icons";
 import { AutoStoriesRounded as AutoStoriesRoundedIcon } from "../lib/yuktai-icons";

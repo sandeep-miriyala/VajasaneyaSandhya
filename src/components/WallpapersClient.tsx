@@ -11,7 +11,7 @@ import {
   Tooltip,
   Button,
   Dialog,
-} from '@mui/material';
+} from '@yuktishaalaa/yuktai/ui';
 
 import { Download as DownloadIcon } from "../lib/yuktai-icons";
 import { WhatsApp as WhatsAppIcon } from "../lib/yuktai-icons";

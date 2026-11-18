@@ -1,4 +1,8 @@
-@tailwind base;
+/* Tailwind reset in its own cascade layer: it stays the lowest-priority rule,
+   so YuktAI UI component styles (and every rule below) win over it. */
+@layer tw-preflight {
+  @tailwind base;
+}
 @tailwind components;
 @tailwind utilities;
 
@@ -373,7 +377,7 @@ a:hover {
 /* ──────────────────────────────────────────────────────────────
    7. FORM ELEMENTS — WCAG 1.4.11 (3:1 UI contrast)
 ────────────────────────────────────────────────────────────── */
-input, textarea, select {
+input:where(:not([class*="Mui"])), textarea:where(:not([class*="Mui"])), select:where(:not([class*="Mui"])) {
   background-color: var(--input-bg);
   color:            var(--text-main);
   border:           1.5px solid var(--border-color);   /* 3.1:1+ */
@@ -384,14 +388,12 @@ input, textarea, select {
   width:            100%;
 }
 
-input:hover, textarea:hover, select:hover {
+input:where(:not([class*="Mui"])):hover, textarea:where(:not([class*="Mui"])):hover, select:where(:not([class*="Mui"])):hover {
   border-color: var(--text-muted);
 }
 
 /* WCAG focus */
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
+input:where(:not([class*="Mui"])):focus-visible, textarea:where(:not([class*="Mui"])):focus-visible, select:where(:not([class*="Mui"])):focus-visible {
   border-color: var(--focus-ring);
   box-shadow:   0 0 0 3px color-mix(in srgb, var(--focus-ring) 25%, transparent);
   outline:      none;
@@ -411,7 +413,7 @@ select:-webkit-autofill {
 }
 
 /* Buttons — base only (component overrides below) */
-button {
+button:where(:not([class*="Mui"])) {
   background-color: var(--card-bg);
   color:            var(--text-main);
   border:           1.5px solid var(--border-color);
@@ -424,11 +426,11 @@ button {
   min-width:        44px;
 }
 
-button:hover:not(:disabled) {
+button:where(:not([class*="Mui"])):hover:not(:disabled) {
   border-color: var(--text-muted);
 }
 
-button:disabled {
+button:where(:not([class*="Mui"])):disabled {
   opacity: 0.45;
   cursor:  not-allowed;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { Box, Typography, Stack, Chip, useTheme } from "@mui/material";
+import { Box, Typography, Stack, Chip, useTheme } from "@yuktishaalaa/yuktai/ui";
 import { Speed as SpeedIcon } from "../lib/yuktai-icons";
 import { usePathname } from "next/navigation";
 

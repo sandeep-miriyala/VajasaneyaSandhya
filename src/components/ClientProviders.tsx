@@ -1,9 +1,9 @@
 "use client";
 
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v14-appRouter";
+import YuktaiStylesRegistry from "@/components/YuktaiStylesRegistry";
 import { InstallAppProvider } from "@/components/InstallAppContext";
 import { ThemeModeProvider } from "@/components/ThemeModeContext";
-import MuiThemeProvider from "@/components/MuiThemeProvider";
+import UiThemeProvider from "@/components/UiThemeProvider";
 import SystemThemeSync from "@/components/SystemThemeSync";
 import { YuktAIWrapper } from "@yuktishaalaa/yuktai";
 import AskPageClient from "@/components/AskPageClient";
@@ -14,19 +14,19 @@ export default function ClientProviders({
   children: React.ReactNode;
 }) {
   return (
-    <AppRouterCacheProvider>
+    <YuktaiStylesRegistry>
       <InstallAppProvider>
         <ThemeModeProvider>
-          <MuiThemeProvider>
+          <UiThemeProvider>
             <SystemThemeSync />
             {/* showRag removed: the Ask page panel below replaces the old 💬    <YuktAIWrapper position="left" launcher engine="rust">
               {children}
               <AskPageClient side="right" bottom={24} />
             </YuktAIWrapper>button */}
           {children}
-          </MuiThemeProvider>
+          </UiThemeProvider>
         </ThemeModeProvider>
       </InstallAppProvider>
-    </AppRouterCacheProvider>
+    </YuktaiStylesRegistry>
   );
 }

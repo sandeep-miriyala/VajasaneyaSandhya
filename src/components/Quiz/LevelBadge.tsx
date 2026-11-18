@@ -1,6 +1,6 @@
 "use client";
 
-import { Chip, Box } from "@mui/material";
+import { Chip, Box } from "@yuktishaalaa/yuktai/ui";
 import { EmojiEvents as EmojiEventsIcon } from "../../lib/yuktai-icons";
 import { LEVEL_TITLES } from "@/lib/levels";
 

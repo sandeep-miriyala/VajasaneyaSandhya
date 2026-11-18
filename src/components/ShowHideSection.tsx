@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Box, Button } from "@mui/material";
+import { Box, Button } from "@yuktishaalaa/yuktai/ui";
 
 type Props = {
   id: string;

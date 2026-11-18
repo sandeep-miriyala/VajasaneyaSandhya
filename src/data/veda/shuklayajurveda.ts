@@ -43,6 +43,8 @@ export type RitualData = {
   explanation?: string;
   instructions?: AchamanamInstruction[];
   imageUrl?: string;
+  /** ప్రత్యేక view: ఈ పేజీని instructions బదులు ఈ component తో చూపు */
+  component?: "yajnavalkya-namavali";
 };
 
 
@@ -841,6 +843,7 @@ yajnopavitadharanavidhi: {
 
 yajnavalkyanamavali: {
   title: "శ్రీ యాజ్ఞవల్క్య నామావళి",
+  component: "yajnavalkya-namavali",
   description: "శ్రీ యోగీశ్వర ద్వాదశ నామాని (12) · శ్రీ యాజ్ఞవల్క్య అష్టోత్తర శతనామావళి (108) — అర్థసహితం",
   instructions: [
     { subheading: "శ్రీ యోగీశ్వర ద్వాదశ నామాని", mantra: namaRows(YOGISHWARA_DWADASHA_NAMANI) },

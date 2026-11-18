@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Box, IconButton, Typography, Stack } from "@mui/material";
+import { Box, IconButton, Typography, Stack } from "@yuktishaalaa/yuktai/ui";
 import { FirstPageRounded as FirstPageRoundedIcon } from "../../lib/yuktai-icons";
 import { LastPageRounded as LastPageRoundedIcon } from "../../lib/yuktai-icons";
 import { ChevronLeftRounded as ChevronLeftRoundedIcon } from "../../lib/yuktai-icons";

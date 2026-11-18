@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { IconButton, Stack, Tooltip, CircularProgress, Snackbar, Alert } from "@mui/material";
+import { IconButton, Stack, Tooltip, CircularProgress, Snackbar, Alert } from "@yuktishaalaa/yuktai/ui";
 import { WhatsApp as WhatsAppIcon } from "../lib/yuktai-icons";
 import { Telegram as TelegramIcon } from "../lib/yuktai-icons";
 import { Download as DownloadIcon } from "../lib/yuktai-icons";
+import { PictureAsPdfRounded as PdfIcon } from "../lib/yuktai-icons";
+import { downloadBlocksPdf } from "@/lib/pdf/downloadBlocksPdf";
 import html2canvas from "html2canvas";
 
 type Props = {
@@ -12,7 +14,7 @@ type Props = {
   shareText?: string;
 };
 
-type LoadingKey = "whatsapp" | "telegram" | "download" | null;
+type LoadingKey = "whatsapp" | "telegram" | "download" | "pdf" | null;
 
 type DeviceProfile = {
   name: "mobile" | "tablet" | "desktop";
@@ -196,6 +198,25 @@ export default function ShareButtons({ targetRef, shareText = " Vedic Mantra" }:
     }
   };
 
+  /* ================= PDF (మొత్తం కంటెంట్, ఎన్ని పేజీలైనా) ================= */
+
+  const downloadPdf = async () => {
+    if (!targetRef.current) {
+      setError("కంటెంట్ కనిపించలేదు.");
+      return;
+    }
+    setLoading("pdf");
+    try {
+      const name = (document.title || "vedic-mantra").split("|")[0].trim() || "vedic-mantra";
+      await downloadBlocksPdf([targetRef.current], name);
+    } catch (err) {
+      console.error("PDF generation failed:", err);
+      setError("PDF డౌన్‌లోడ్ విఫలమైంది. మళ్ళీ ప్రయత్నించండి.");
+    } finally {
+      setLoading(null);
+    }
+  };
+
   /* ================= Share ================= */
 
   const shareViaWebFallback = (platform: "whatsapp" | "telegram") => {
@@ -207,7 +228,7 @@ export default function ShareButtons({ targetRef, shareText = " Vedic Mantra" }:
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
-  const shareImage = async (key: Exclude<LoadingKey, "download">) => {
+  const shareImage = async (key: Exclude<LoadingKey, "download" | "pdf">) => {
     if (!key) return;
     setLoading(key);
     try {
@@ -266,6 +287,7 @@ export default function ShareButtons({ targetRef, shareText = " Vedic Mantra" }:
   return (
     <>
       <Stack
+        data-pdf-ignore
         direction="row"
         spacing={2}
         justifyContent="center"
@@ -326,6 +348,23 @@ export default function ShareButtons({ targetRef, shareText = " Vedic Mantra" }:
                 <CircularProgress size={22} sx={{ color: "#fff" }} />
               ) : (
                 <DownloadIcon />
+              )}
+            </IconButton>
+          </span>
+        </Tooltip>
+
+        <Tooltip title="PDF గా డౌన్‌లోడ్ చేయండి" arrow>
+          <span>
+            <IconButton
+              aria-label="PDF గా డౌన్‌లోడ్ చేయండి"
+              onClick={downloadPdf}
+              disabled={loading !== null}
+              sx={buttonBase("linear-gradient(135deg, #B23A48, #7A1F1F)", "rgba(178,58,72,0.45)")}
+            >
+              {loading === "pdf" ? (
+                <CircularProgress size={22} sx={{ color: "#fff" }} />
+              ) : (
+                <PdfIcon />
               )}
             </IconButton>
           </span>

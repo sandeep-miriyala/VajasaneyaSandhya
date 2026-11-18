@@ -1,18 +1,23 @@
 "use client";
 
 import { useEffect } from "react";
-import { useTheme } from "@mui/material/styles";
+import { useThemeMode } from "@/components/ThemeModeContext";
 
+// ఎంచుకున్న mode (light / dark / auto) ని <html data-theme> కి పెడుతుంది.
 export default function SystemThemeSync() {
-  const theme = useTheme();
+  const { mode } = useThemeMode();
 
   useEffect(() => {
-    const mode = theme.palette.mode; // 'light' | 'dark'
-    document.documentElement.setAttribute(
-      "data-theme",
-      mode
-    );
-  }, [theme.palette.mode]);
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const effective = mode === "auto" ? (mq.matches ? "dark" : "light") : mode;
+      document.documentElement.setAttribute("data-theme", effective);
+    };
+    apply();
+    if (mode !== "auto") return;
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [mode]);
 
   return null;
 }

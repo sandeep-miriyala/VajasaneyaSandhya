@@ -22,7 +22,7 @@ import {
   Chip,
   Stack,
   CircularProgress,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 
 import { SelfImprovementRounded as SelfImprovementRoundedIcon } from "../lib/yuktai-icons";
 import { Close as CloseIcon } from "../lib/yuktai-icons";

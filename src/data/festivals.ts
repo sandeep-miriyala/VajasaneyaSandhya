@@ -50,6 +50,7 @@ export const FESTIVALS: Festival[] = [
 
   // ── 7. ఆశ్వయుజ మాసం ──
   { key: "navaratristart", name: "శరన్నవరాత్రుల ప్రారంభం / బతుకమ్మ", masa: "ఆశ్వయుజ", paksha: "శుక్ల", tithi: "పాడ్యమి", description: "దేవీ నవరాత్రుల ఆరంభం" },
+  { key: "durgashtami", name: "దుర్గాష్టమి", masa: "ఆశ్వయుజ", paksha: "శుక్ల", tithi: "అష్టమి", description: "నవరాత్రుల్లో దుర్గాదేవి ఆరాధన" },
   { key: "pasankusa_ekadashi", name: "పాపాంకుశా ఏకాదశి", masa: "ఆశ్వయుజ", paksha: "శుక్ల", tithi: "ఏకాదశి", description: "పాపాలను అంకుశంలా నశింపజేసే ఏకాదశి" },
   { key: "vijayadashami", name: "విజయదశమి / దసరా", masa: "ఆశ్వయుజ", paksha: "శుక్ల", tithi: "దశమి", description: "శమీ (జమ్మి) పూజ" },
   { key: "rama_ekadashi", name: "రమా ఏకాదశి", masa: "ఆశ్వయుజ", paksha: "కృష్ణ", tithi: "ఏకాదశి", description: "లక్ష్మీదేవి అనుగ్రహం పొందే ఏకాదశి" },

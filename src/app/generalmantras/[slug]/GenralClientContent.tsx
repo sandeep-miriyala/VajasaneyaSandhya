@@ -7,10 +7,11 @@ import { ArrowLeftIcon as ArrowLeft, ArrowRightIcon as ArrowRight } from "@yukti
 import { BookmarkIcon as FaBookmark } from "@yuktishaalaa/yuktai/icons";
 import { NamaskarIcon as FaPrayingHands } from "@yuktishaalaa/yuktai/icons";
 import MantraRenderer from '@/components/MantraRenderer';
-import { Typography } from '@mui/material';
+import { Typography } from '@yuktishaalaa/yuktai/ui';
 import ShowHideSection from '@/components/ShowHideSection';
 import { RitualData } from '@/data/veda/shuklayajurveda';
 import PageActionsBar from '@/components/PageActionsBar';
+import NamavaliGrids from '@/components/NamavaliGrids';
 
 interface MantraClientContentProps {
   ritual: RitualData;
@@ -104,8 +105,15 @@ export const GenralMantraClientContent = ({
       )}
       </div>
 
+      {/* 📿 నామావళి: YuktAI Grid */}
+      {ritual.component === "yajnavalkya-namavali" && (
+        <div data-pdf-block className="mt-6">
+          <NamavaliGrids />
+        </div>
+      )}
+
       {/* 📜 Main Content */}
-      {Array.isArray(ritual.instructions) &&
+      {ritual.component !== "yajnavalkya-namavali" && Array.isArray(ritual.instructions) &&
         ritual.instructions.length > 0 && (
           <div className="mt-10 space-y-8">
             {ritual.instructions.map((inst, i) => (

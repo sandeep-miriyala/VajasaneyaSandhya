@@ -15,7 +15,7 @@ import {
   Tab,
   ToggleButtonGroup,
   ToggleButton,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 import { MyLocationRounded as MyLocationRoundedIcon } from "../../lib/yuktai-icons";
 import { EditLocationAltRounded as EditLocationAltRoundedIcon } from "../../lib/yuktai-icons";
 import { ContentCopyRounded as ContentCopyRoundedIcon } from "../../lib/yuktai-icons";

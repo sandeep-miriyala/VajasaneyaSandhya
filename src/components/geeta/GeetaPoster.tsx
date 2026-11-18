@@ -1,7 +1,7 @@
 "use client";
 
 import React, { forwardRef, useState } from "react";
-import { Box, Typography } from "@mui/material";
+import { Box, Typography } from "@yuktishaalaa/yuktai/ui";
 import type { GeetaSloka } from "@/types/geeta";
 
 const PALETTE = {

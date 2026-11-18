@@ -6,7 +6,7 @@ import {
   Paper,
   Divider,
   Stack,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 import { CheckCircle as CheckCircleIcon } from "../../lib/yuktai-icons";
 import { Cancel as CancelIcon } from "../../lib/yuktai-icons";
 import { HelpOutline as HelpOutlineIcon } from "../../lib/yuktai-icons";

@@ -59,3 +59,7 @@ icons-scan.csv
 icons-report.csv
 unused-report.txt
 icons-review.html
+
+# test outputs
+test-results/
+test-results.json

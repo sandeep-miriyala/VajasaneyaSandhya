@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Box, Typography, IconButton, Slide, Snackbar, alpha } from "@mui/material";
+import { Box, Typography, IconButton, Slide, Snackbar, alpha } from "@yuktishaalaa/yuktai/ui";
 
 import { PlayArrowRounded as PlayArrowRoundedIcon } from "../../lib/yuktai-icons";
 import { PauseRounded as PauseRoundedIcon } from "../../lib/yuktai-icons";

@@ -10,7 +10,7 @@ import {
   DialogContent,
   DialogActions,
   Typography,
-} from "@mui/material";
+} from "@yuktishaalaa/yuktai/ui";
 
 interface Props {
   onCancel: () => void;

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { Suspense, useEffect, useMemo, useState } from "react";
-import { Box, Typography, TextField, Button, Pagination } from "@mui/material";
+import { Box, Typography, TextField, Button, Pagination } from "@yuktishaalaa/yuktai/ui";
 import SwaramalaRadio from "@/components/radio/SwaramalaRadio";
 import PoemCardNew from "./PoemCardNew";
 import GeetaReader from "@/components/geeta/GeetaReader";
