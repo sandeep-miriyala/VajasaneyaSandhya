@@ -90,6 +90,13 @@ const mod360 = (x: number) => ((x % 360) + 360) % 360;
 function julianDay(dt: Date): number {
   return dt.getTime()/86400000+2440587.5;
 }
+// ── ADD to src/components/PanchangaCard.tsx, right after the calcForDate function ──
+// The tithi running at any moment (for jayantis: midday). calcForDate gives
+// the tithi at sunrise only.
+export function tithiAtTime(dt: Date) {
+  const t = tithiNo(julianDay(dt));
+  return { tIdx: t, tithi: TITHI_TE[t], paksha: t < 15 ? "శుక్ల పక్షం" : "కృష్ణ పక్షం" };
+}
 const jdToDate=(jd:number)=>new Date((jd-2440587.5)*86400000);
 function sunLon(jd: number): number {
   const T=(jd-2451545)/36525;

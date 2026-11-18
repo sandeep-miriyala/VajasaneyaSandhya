@@ -27,7 +27,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { calcForDate } from "@/components/PanchangaCard";
+import { calcForDate, tithiAtTime } from "@/components/PanchangaCard";
 
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 
@@ -54,11 +54,21 @@ function primaryTithi(tithiStr: string): string {
   return idx === -1 ? tithiStr : tithiStr.slice(0, idx);
 }
 
+// Which moment of the day decides the tithi:
+//  "sunrise" (ఉదయ తిథి) — for vratas like ఏకాదశి, and the plain date rows.
+//  "noon" (మధ్యాహ్న వ్యాపిని) — for జయంతులు: the day the tithi holds at
+//  midday. FIX (19 Nov 2026): Kartika Shukla దశమి began at 07:08 on Thu
+//  19 Nov and ended at 07:17 on Fri 20 Nov. The sunrise rule picked Fri
+//  20 (దశమి only 53 minutes after sunrise); the jayanti is observed on
+//  Thu 19, when దశమి holds the whole day. At noon: 19 → దశమి, 20 → ఏకాదశి.
+type TithiRule = "sunrise" | "noon";
+
 function findNextTithi(
   matchStrings: string[],
   location: LocationProp | undefined,
   scanDays = 35,
-  filter?: (p: { masa: string; paksha: string }, date: Date) => boolean
+  filter?: (p: { masa: string; paksha: string }, date: Date) => boolean,
+  rule: TithiRule = "sunrise"
 ): TithiHit | null {
   // FIXED — `new Date()` carries the EXACT current time (e.g. 3:47pm),
   // and the old code just shifted the date forward day by day while
@@ -77,6 +87,12 @@ function findNextTithi(
     d.setDate(d.getDate() + i);
     try {
       const p: any = calcForDate(d, location?.lat, location?.lng);
+      if (rule === "noon") {
+        // d is already 12:00 local time: the tithi running at midday
+        const t = tithiAtTime(d);
+        p.tithi = t.tithi;
+        p.paksha = t.paksha;
+      }
       const primary = p.tithi ? primaryTithi(p.tithi) : "";
       if (primary && matchStrings.some((m) => primary.includes(m)) && (!filter || filter(p, d))) {
         return { date: d, daysAway: i, masa: p.masa, paksha: p.paksha };
@@ -131,7 +147,8 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
         ["దశమి"],
         location,
         400,
-        (p) => !!p.masa?.includes("కార్తీక") && !!p.paksha?.includes("శుక్ల")
+        (p) => !!p.masa?.includes("కార్తీక") && !!p.paksha?.includes("శుక్ల"),
+        "noon" // జయంతి: the day దశమి holds at midday, not at sunrise
       ),
     [location]
   );
