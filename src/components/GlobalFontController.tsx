@@ -214,7 +214,7 @@ export default function GlobalFontController() {
       >
         <TuneRoundedIcon sx={{ fontSize: 18, color: TEAL }} aria-hidden="true" />
         <Typography variant="body2" sx={{ fontWeight: 700, color: TEAL }}>
-          📖 నేటి గీతా శ్లోకం & ⚙️ ఫాంట్ సెట్టింగ్‌లు
+          నేటి గీతా శ్లోకం & ఫాంట్ సెట్టింగ్‌లు
         </Typography>
         <ExpandMoreRoundedIcon
           fontSize="small"

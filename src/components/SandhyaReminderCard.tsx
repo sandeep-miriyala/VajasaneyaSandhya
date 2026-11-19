@@ -10,7 +10,7 @@ import {
 } from "react";
 
 import { calcForDate } from "@/components/PanchangaCard";
-import { SunriseIcon, SunIcon, SunsetIcon, ClockIcon, AlertIcon } from "@yuktishaalaa/yuktai/icons";
+import { SunriseIcon, SunIcon, SunsetIcon, InfoIcon, CheckIcon, ClockIcon } from "@yuktishaalaa/yuktai/icons";
 
 /** వరుసల్లో కనిపించే icons (YuktAI). notification text లో మాత్రం emoji ఉంటుంది. */
 const SANDHYA_ICON = { morning: SunriseIcon, midday: SunIcon, evening: SunsetIcon } as const;
@@ -244,7 +244,7 @@ function parseDecimalOrTimeString(
 /* Calculate today's Sandhya times                                           */
 /* -------------------------------------------------------------------------- */
 
-function computeSandhyaTimes(
+export function computeSandhyaTimes(
   location?: LocationProp
 ): Record<
   SandhyaKey,
@@ -936,297 +936,78 @@ export default function SandhyaReminderCard({
   /* Render                                                                  */
   /* ---------------------------------------------------------------------- */
 
-  return (
-    <div
-      className="content-surface"
-      aria-labelledby="reminder-card-title"
-      style={{
-        borderRadius: 20,
-        padding:
-          "1.1rem 1.25rem",
-        boxShadow:
-          "0 4px 16px var(--shadow)",
-        border:
-          "1px solid var(--border-color)",
-      }}
-    >
-      <h2
-        id="reminder-card-title"
-        style={{
-          color:
-            "var(--nav-bg)",
-          fontWeight: 800,
-          fontSize:
-            "1.05rem",
-          margin:
-            "0 0 .3rem",
-        }}
-      >
-        సంధ్యావందన గుర్తు
-      </h2>
 
-      <p
-        style={{
-          color:
-            "var(--text-muted)",
-          fontSize:
-            ".85rem",
-          margin:
-            "0 0 1rem",
-          lineHeight: 1.5,
-        }}
-      >
-        సంధ్యా సమయానికి{" "}
-        {REMINDER_LEAD_MIN}{" "}
-        నిమిషాల ముందు
-        మీకు గుర్తు చేస్తాము.
+  // వచ్చే సంధ్య (ఈరోజు ఇంకా రానిది) — ఆ వరుసకు ప్రత్యేక గుర్తు
+  const nowMs = Date.now();
+  const keys = Object.keys(SANDHYA_META) as SandhyaKey[];
+  const nextKey = keys
+    .filter((k) => sandhyaTimes[k] && sandhyaTimes[k].getTime() > nowMs)
+    .sort((a, b) => sandhyaTimes[a].getTime() - sandhyaTimes[b].getTime())[0];
+  const minsTo = (d: Date) => Math.max(0, Math.round((d.getTime() - nowMs) / 60000));
+  const inLabel = (m: number) => (m < 60 ? `${m} నిమిషాల్లో` : `${Math.floor(m / 60)} గం ${m % 60} ని లో`);
+
+  return (
+    <div className="sr-card content-surface" aria-labelledby="reminder-card-title" data-own-size>
+      <h2 id="reminder-card-title" className="sr-title">
+        <ClockIcon size={20} /> సంధ్యావందన సమయాలు
+      </h2>
+      <p className="sr-sub">
+        {location?.city ? `${location.city} · ` : ""}నొక్కితే, ఆ సంధ్యకు {REMINDER_LEAD_MIN} నిమిషాల ముందు గుర్తు వస్తుంది.
       </p>
 
-      {location?.city && (
-        <p
-          style={{
-            color:
-              "var(--text-muted)",
-            fontSize:
-              ".78rem",
-            margin:
-              "0 0 .8rem",
-          }}
-        >
-          📍{" "}
-          {location.city}
+      {(permissionState === "unsupported" || permissionState === "denied") && (
+        <p className="sr-note" role="status">
+          <InfoIcon size={16} />
+          <span>
+            {permissionState === "unsupported"
+              ? "ఈ బ్రౌజర్‌లో గుర్తుల (notifications) సదుపాయం లేదు. సమయాలు మాత్రం ఇక్కడ చూడవచ్చు."
+              : "గుర్తులు ఆపి ఉన్నాయి. కావాలంటే బ్రౌజర్ Settings → Notifications లో ఈ site కి Allow ఇవ్వండి. సమయాలు మాత్రం ఇక్కడ చూడవచ్చు."}
+          </span>
         </p>
       )}
 
-      {permissionState ===
-        "unsupported" && (
-        <p
-          role="alert"
-          style={{
-            color:
-              "var(--error)",
-            fontSize:
-              ".9rem",
-            margin:
-              "0 0 .7rem",
-          }}
-        >
-          ⚠️ మీ బ్రౌజర్‌లో
-          నోటిఫికేషన్
-          సదుపాయం లేదు.
-        </p>
-      )}
-
-      {permissionState ===
-        "denied" && (
-        <p
-          role="alert"
-          style={{
-            color:
-              "var(--error)",
-            fontSize:
-              ".9rem",
-            margin:
-              "0 0 .7rem",
-            lineHeight: 1.5,
-          }}
-        >
-          ⚠️ నోటిఫికేషన్
-          అనుమతి
-          నిరాకరించబడింది.
-          బ్రౌజర్ Settings లో
-          Notifications ను
-          Allow చేయండి.
-        </p>
-      )}
-
-      <div
-        className="flex flex-col gap-2.5"
-        role="group"
-        aria-labelledby="reminder-card-title"
-      >
-        {(
-          Object.keys(
-            SANDHYA_META
-          ) as SandhyaKey[]
-        ).map((key) => {
-          const meta =
-            SANDHYA_META[key];
-
-          const enabled =
-            prefs[key];
-
-          const time =
-            sandhyaTimes[key];
-
+      <ul className="sr-list" aria-labelledby="reminder-card-title">
+        {keys.map((key) => {
+          const meta = SANDHYA_META[key];
+          const enabled = prefs[key];
+          const time = sandhyaTimes[key];
+          const I = SANDHYA_ICON[key as keyof typeof SANDHYA_ICON];
+          const isNext = key === nextKey;
           return (
-            <button
-              key={key}
-              type="button"
-              onClick={() =>
-                toggle(key)
-              }
-              disabled={
-                isDisabled
-              }
-              aria-pressed={
-                enabled
-              }
-              aria-label={`${meta.label} ${
-                enabled
-                  ? "ఆన్"
-                  : "ఆఫ్"
-              }`}
-              className="flex items-center justify-between w-full rounded-2xl"
-              style={{
-                padding:
-                  ".9rem 1.05rem",
-                minHeight: 70,
-                background:
-                  enabled
-                    ? "color-mix(in srgb, var(--nav-active-bg) 15%, transparent)"
-                    : "var(--bg-subtle)",
-                border:
-                  enabled
-                    ? "2px solid var(--nav-active-bg)"
-                    : "1.5px solid var(--border-color)",
-                cursor:
-                  isDisabled
-                    ? "not-allowed"
-                    : "pointer",
-                opacity:
-                  isDisabled
-                    ? 0.5
-                    : 1,
-                textAlign:
-                  "left",
-              }}
-            >
-              <span className="flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  style={{
-                    fontSize:
-                      "1.55rem",
-                  }}
-                >
-                  {(() => {
-                    const I = SANDHYA_ICON[key as keyof typeof SANDHYA_ICON];
-                    return I ? <I size={26} /> : meta.icon;
-                  })()}
-                </span>
-
-                <span>
-                  <span
-                    style={{
-                      display:
-                        "block",
-                      color:
-                        "var(--text-main)",
-                      fontWeight: 700,
-                      fontSize:
-                        "1rem",
-                    }}
-                  >
-                    {
-                      meta.label
-                    }
-                  </span>
-
-                  <span
-                    style={{
-                      display:
-                        "block",
-                      color:
-                        "var(--text-muted)",
-                      fontSize:
-                        ".78rem",
-                      marginTop:
-                        ".2rem",
-                    }}
-                  >
-                    <ClockIcon size={13} style={{ verticalAlign: "-2px" }} />{" "}
-                    {formatTime(
-                      time
-                    )}
-                  </span>
-                </span>
+            <li key={key} className={`sr-row sr-${key}${isNext ? " is-next" : ""}`}>
+              <span className="sr-badge" aria-hidden="true">
+                {I ? <I size={26} strokeWidth={2.2} /> : meta.icon}
               </span>
-
-              <span
-                style={{
-                  fontWeight: 800,
-                  fontSize:
-                    ".85rem",
-                  padding:
-                    ".4rem .8rem",
-                  borderRadius:
-                    999,
-                  background:
-                    enabled
-                      ? "var(--nav-active-bg)"
-                      : "var(--border-color)",
-                  color:
-                    enabled
-                      ? "var(--nav-active-fg)"
-                      : "var(--text-onNav)",
-                  whiteSpace:
-                    "nowrap",
-                }}
+              <span className="sr-text">
+                <span className="sr-name">
+                  {meta.label}
+                  {isNext && <span className="sr-next">తదుపరి · {inLabel(minsTo(time))}</span>}
+                </span>
+                <span className="sr-time">{formatTime(time)}</span>
+              </span>
+              <button
+                type="button"
+                className={`sr-switch${enabled ? " is-on" : ""}`}
+                role="switch"
+                aria-checked={enabled}
+                aria-label={`${meta.label} గుర్తు`}
+                onClick={() => toggle(key)}
+                disabled={isDisabled}
+                title={isDisabled ? "బ్రౌజర్‌లో notifications అనుమతి లేదు" : undefined}
               >
-                {enabled
-                  ? "ఆన్ ✓"
-                  : "ఆఫ్"}
-              </span>
-            </button>
+                <span className="sr-knob" aria-hidden="true" />
+                <span className="sr-switch-text">{enabled ? "ఆన్" : "ఆఫ్"}</span>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
-      <div
-        style={{
-          marginTop:
-            ".85rem",
-          paddingTop:
-            ".7rem",
-          borderTop:
-            "1px solid var(--border-color)",
-        }}
-      >
-        <p
-          style={{
-            color:
-              "var(--text-muted)",
-            fontSize:
-              ".72rem",
-            margin: 0,
-            lineHeight: 1.5,
-          }}
-        >
-          💡 ఎంపిక చేసిన
-          సంధ్యలకు మాత్రమే
-          {REMINDER_LEAD_MIN}
-          నిమిషాల ముందు
-          గుర్తు వస్తుంది.
+      {serviceWorkerStatus === "registered" && !isDisabled && (
+        <p className="sr-ok">
+          <CheckIcon size={14} /> గుర్తుల సేవ సిద్ధంగా ఉంది
         </p>
-
-        {serviceWorkerStatus ===
-          "registered" && (
-          <p
-            style={{
-              color:
-                "var(--text-muted)",
-              fontSize:
-                ".68rem",
-              margin:
-                ".3rem 0 0",
-            }}
-          >
-            ✓ నోటిఫికేషన్ సేవ
-            సిద్ధంగా ఉంది
-          </p>
-        )}
-      </div>
+      )}
     </div>
   );
 }

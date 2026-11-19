@@ -28,6 +28,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { calcForDate, tithiAtTime } from "@/components/PanchangaCard";
+import { CalendarIcon, SunIcon } from "@yuktishaalaa/yuktai/icons";
 
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 
@@ -103,6 +104,9 @@ function findNextTithi(
   }
   return null;
 }
+
+/** ముఖ్య తిథులకు రంగు (పౌర్ణమి బంగారు, అమావాస్య ఇండిగో, ఏకాదశి ఆకుపచ్చ) */
+const KIND_CLASS: Record<string, string> = { "పూర్ణిమ": "purnima", "అమావాస్య": "amavasya", "ఏకాదశి": "ekadashi" };
 
 function dateLabel(d: Date) {
   return d.toLocaleDateString("te-IN", { weekday: "long", day: "numeric", month: "long" });
@@ -209,7 +213,8 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
       }}
       >
         <h2 id="tithi-notice-title" style={{ color: "var(--warning)", fontWeight: 800, margin: "0 0 .7rem", fontSize: "0.95rem" }}>
-          📅 రాబోయే ముఖ్యమైన తిథులు
+          <CalendarIcon size={18} style={{ verticalAlign: "-3px", marginRight: 6 }} />
+          రాబోయే ముఖ్యమైన తిథులు
         </h2>
 
         {/* యోగీశ్వర శ్రీ శ్రీ యాజ్ఞవల్క్య మహర్షి జయంతి — always pinned
@@ -242,20 +247,24 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
           </div>
         )}
 
-        <div className="flex flex-col gap-2">
+        <ul className="tn-list" data-own-size>
           {sortedRows.map((r) =>
             r.hit ? (
-              <div key={r.label} className="flex items-center justify-between" style={{ fontSize: ".88rem" }}>
-                <span style={{ color: "var(--text-main)" }}>
-                  {r.icon} {r.hit.masa} · {r.hit.paksha} {r.label}
+              <li key={r.label} className={`tn-row tn-${KIND_CLASS[r.label] ?? "plain"}`}>
+                <span className="tn-date" aria-hidden="true">
+                  <span className="tn-day">{r.hit.date.getDate()}</span>
+                  <span className="tn-mon">{r.hit.date.toLocaleDateString("te-IN", { month: "short" })}</span>
                 </span>
-                <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>
-                  {dateLabel(r.hit.date)} · {whenLabel(r.hit.daysAway)}
+                <span className="tn-text">
+                  <span className="tn-name">{r.label}</span>
+                  <span className="tn-meta">{r.hit.masa} · {r.hit.paksha} · {r.hit.date.toLocaleDateString("te-IN", { weekday: "long" })}</span>
                 </span>
-              </div>
+                <span className="tn-when">{whenLabel(r.hit.daysAway)}</span>
+                <span className="sr-only">{dateLabel(r.hit.date)}</span>
+              </li>
             ) : null
           )}
-        </div>
+        </ul>
 
         {/* Amavasya — always links to the tarpanam ritual, same pattern
             as the Purnima link below. */}
@@ -317,7 +326,7 @@ export default function UpcomingTithiNotices({ location }: { location?: Location
               paddingTop: ".6rem",
             }}
           >
-            ☀️ ఆదివారం, సప్తమి కలిసి వచ్చే విశేషమైన రోజు ({dateLabel(suryaSaptami.date)} · {whenLabel(suryaSaptami.daysAway)}) — సూర్య భగవానుని పూజకు, సూర్యనమస్కారాలకు మంచి రోజు.
+            <SunIcon size={16} style={{ verticalAlign: "-3px", marginRight: 4 }} /> ఆదివారం, సప్తమి కలిసి వచ్చే విశేషమైన రోజు ({dateLabel(suryaSaptami.date)} · {whenLabel(suryaSaptami.daysAway)}) — సూర్య భగవానుని పూజకు, సూర్యనమస్కారాలకు మంచి రోజు.
           </p>
         )}
     </div>

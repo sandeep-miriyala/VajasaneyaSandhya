@@ -4,6 +4,7 @@ import { libraryManifestQuery } from "@/lib/query/queries";
 
 import { useState, useCallback } from 'react';
 import JSZip from 'jszip';
+import { DownloadIcon } from '@yuktishaalaa/yuktai/icons';
 import { saveAs } from 'file-saver';
 
 interface QueueItem {
@@ -183,7 +184,7 @@ export default function DigitalLibraryDownloadAll({ compact = false }: { compact
             whiteSpace: 'nowrap',
           }}
         >
-          {downloading ? `${percent}%...` : '📚 ZIP డౌన్‌లోడ్'}
+          {downloading ? `${percent}%...` : 'ZIP డౌన్‌లోడ్'}
         </button>
         {downloading && (
           <p style={{ fontSize: '.68rem', color: 'var(--text-muted, #64748b)', margin: 0, maxWidth: 160, textAlign: 'right', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -213,7 +214,8 @@ export default function DigitalLibraryDownloadAll({ compact = false }: { compact
       }}
     >
       <h2 style={{ color: 'var(--nav-bg, #20204f)', fontWeight: 800, fontSize: '1.1rem', margin: '0 0 .4rem' }}>
-        📚 మొత్తం డిజిటల్ లైబ్రరీ డౌన్‌లోడ్ (ZIP)
+        <DownloadIcon size={20} style={{ verticalAlign: '-4px', marginRight: 6 }} />
+        మొత్తం డిజిటల్ లైబ్రరీ డౌన్‌లోడ్ (ZIP)
       </h2>
       <p style={{ color: 'var(--text-muted, #64748b)', fontSize: '.85rem', margin: '0 0 1.2rem' }}>
         పుస్తకాలు, ఆడియోలు, వీడియోలు — అన్నీ ఒకే ZIP ఫైల్‌గా

@@ -9,25 +9,26 @@ export default function NetworkStatus() {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const update = () => {
+    // మొదటిసారి తెరిచినప్పుడు online అయితే ఏమీ చూపం (అనవసరంగా తెరపై తేలే pill).
+    // ఇంటర్నెట్ పోయినప్పుడు (offline) మాత్రమే, తిరిగి వచ్చినప్పుడు 3 సెకన్లు చూపిస్తాం.
+    const update = (initial = false) => {
       const status = navigator.onLine;
       setOnline(status);
-      setVisible(true);
-
-      // Auto-hide only when ONLINE
-      if (status) {
+      setVisible(!initial || !status);
+      if (status && !initial) {
         setTimeout(() => setVisible(false), 3000);
       }
     };
 
-    update();
+    update(true);
+    const onChange = () => update(false);
 
-    window.addEventListener("online", update);
-    window.addEventListener("offline", update);
+    window.addEventListener("online", onChange);
+    window.addEventListener("offline", onChange);
 
     return () => {
-      window.removeEventListener("online", update);
-      window.removeEventListener("offline", update);
+      window.removeEventListener("online", onChange);
+      window.removeEventListener("offline", onChange);
     };
   }, []);
 

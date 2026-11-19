@@ -14,7 +14,7 @@
 
 import { calcForDate } from "@/components/PanchangaCard";
 import type React from "react";
-import { CalendarIcon, SunriseIcon, SunsetIcon, AlertIcon } from "@yuktishaalaa/yuktai/icons";
+import { CalendarIcon, SunriseIcon, SunsetIcon, AlertIcon, MapIcon } from "@yuktishaalaa/yuktai/icons";
 
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 
@@ -43,7 +43,7 @@ export default function TodayPanchangamSummary({ location }: { location?: Locati
             </h2>
             <p style={{ color: "var(--text-muted)", fontSize: ".82rem", margin: ".15rem 0 0" }}>
               {now.toLocaleDateString("te-IN", { weekday: "long", day: "numeric", month: "long" })}
-              {location?.city ? ` · 📍 ${location.city}` : ""}
+              {location?.city ? <> · <MapIcon size={13} style={{ verticalAlign: "-2px" }} /> {location.city}</> : null}
             </p>
           </div>
           <span

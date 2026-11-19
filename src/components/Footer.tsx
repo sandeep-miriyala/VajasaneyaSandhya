@@ -2,14 +2,20 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Speed as SpeedIcon } from "../lib/yuktai-icons";
+import { SunriseIcon, SunIcon, SunsetIcon, MoonIcon } from "@yuktishaalaa/yuktai/icons";
 import { usePathname } from "next/navigation";
 
-const SANDHYA_PERIODS: { start: number; end: number; label: string }[] = [
-  { start: 4,  end: 11, label: "🌅 ప్రాతః" },
-  { start: 11, end: 16, label: "☀️ మాధ్యాహ్నిక" },
-  { start: 16, end: 20, label: "🌇 సాయంత్ర" },
-  { start: 20, end: 4,  label: "🌙 రాత్రి" }, // wraps past midnight
+const SANDHYA_PERIODS: { start: number; end: number; label: string; Icon: React.ComponentType<{ size?: number }> }[] = [
+  { start: 4,  end: 11, label: "ప్రాతః", Icon: SunriseIcon },
+  { start: 11, end: 16, label: "మాధ్యాహ్నిక", Icon: SunIcon },
+  { start: 16, end: 20, label: "సాయంత్ర", Icon: SunsetIcon },
+  { start: 20, end: 4,  label: "రాత్రి", Icon: MoonIcon }, // wraps past midnight
 ];
+
+function getSandhyaPeriod(date: Date) {
+  const h = date.getHours();
+  return SANDHYA_PERIODS.find(({ start, end }) => (start < end ? h >= start && h < end : h >= start || h < end));
+}
 
 function getSandhyaLabel(date: Date) {
   const h = date.getHours();
@@ -143,7 +149,9 @@ const Footer: React.FC = () => {
             </p>
           )}
           <p className="site-footer-row">
-            <span>{sandhya} సంధ్య</span>
+            <span className="site-footer-sandhya">
+              {now && (() => { const P = getSandhyaPeriod(now); return P ? <P.Icon size={15} /> : null; })()} {sandhya} సంధ్య
+            </span>
             {loadLabel && (
               <span
                 className={`site-footer-load is-${measuring || loadMs === null ? "default" : loadColor(loadMs)}`}

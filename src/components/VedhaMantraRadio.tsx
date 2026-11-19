@@ -388,7 +388,7 @@ export default function VedhaMantraRadio() {
         </div>
       ) : (
         <div
-          className="fixed bottom-16 left-0 right-0 z-40 sm:bottom-0 border-t border-[var(--border-color)] bg-[var(--card-bg)]/95 backdrop-blur supports-[backdrop-filter]:bg-[var(--card-bg)]/80 shadow-[0_-4px_16px_rgba(78,52,46,0.08)] sm:pb-[env(safe-area-inset-bottom)]"
+          className="fixed bottom-0 left-0 right-0 z-40 pb-[env(safe-area-inset-bottom)] border-t border-[var(--border-color)] bg-[var(--card-bg)]/95 backdrop-blur supports-[backdrop-filter]:bg-[var(--card-bg)]/80 shadow-[0_-4px_16px_rgba(78,52,46,0.08)] sm:pb-[env(safe-area-inset-bottom)]"
         >
           <div className="max-w-3xl mx-auto px-3 py-2.5">
 

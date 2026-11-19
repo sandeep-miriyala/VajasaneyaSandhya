@@ -1232,7 +1232,7 @@ button:where(:not([class*="Mui"])):disabled {
 /* Card బయట: పాత నియమమే (light mode కోసం రాసిన స్థిర రంగులు ముదురు నేపథ్యంపై కనబడకుండా పోకుండా).
    తెల్ల card లోపల: specificity 0 — tokens అక్కడ light, కాబట్టి components తమ సొంత రంగు
    (ఉదా: రేడియో panel లో తెల్ల అక్షరాలు) ఇస్తే అదే గెలవాలి. */
-:root[data-theme="dark"] body *:not(.content-surface, .content-surface *) { color: inherit; }
+:root[data-theme="dark"] *:where(:not(body, .content-surface, .content-surface *)) { color: inherit; }
 :where(:root[data-theme="dark"] .content-surface) * { color: inherit; }
 
 :root[data-theme="dark"] body {
@@ -2033,7 +2033,7 @@ select option { color: var(--text-main); background: var(--card-bg); }
 .home-loc-text { margin: .2rem 0 0; font-size: .8rem; line-height: 1.4; color: var(--text-muted); }
 .home-loc-btn { flex: none; padding: .55rem .95rem; border: none; border-radius: 999px; font-weight: 700; font-size: .9rem; cursor: pointer; }
 .home-loc-btn:disabled { opacity: .5; }
-.home-loc-error { margin: .5rem .25rem 0; color: var(--error); font-size: .8rem; line-height: 1.5; }
+.home-loc-error { display: flex; align-items: flex-start; gap: .4rem; margin: .5rem .25rem 0; color: var(--error); font-size: .8rem; line-height: 1.5; }
 
 .home-more-note { margin: -.4rem 0 .75rem; font-size: .85rem; color: var(--text-muted); }
 .home-more-list { display: flex; flex-direction: column; gap: .6rem; max-width: 900px; }
@@ -2157,3 +2157,127 @@ select option { color: var(--text-main); background: var(--card-bg); }
 .home-gayatri-title { display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 .9rem; font-size: 1.15rem; font-weight: 800; color: #f2d488; }
 .home-gayatri-text { margin: 0; font-size: 1.35rem; line-height: 1.9; font-weight: 700; color: #ffffff; letter-spacing: .01em; }
 @media (min-width: 900px) { .home-gayatri-text { font-size: 1.6rem; } }
+
+/* ══════════════ సంధ్యావందన సమయాలు (SandhyaReminderCard) ══════════════ */
+.sr-card { border-radius: 20px; padding: 1.1rem 1.15rem 1rem; border: 1px solid var(--border-color); box-shadow: 0 4px 16px var(--shadow); }
+.sr-title { display: flex; align-items: center; gap: .5rem; margin: 0 0 .25rem; font-size: 1.1rem; font-weight: 800; color: var(--nav-bg); }
+.sr-sub { margin: 0 0 .9rem; font-size: .85rem; line-height: 1.5; color: var(--text-muted); }
+.sr-note { display: flex; gap: .5rem; align-items: flex-start; margin: 0 0 .9rem; padding: .6rem .75rem; border-radius: 12px; background: #fdf3e2; color: #6b4206; font-size: .85rem; line-height: 1.5; }
+.sr-note svg { margin-top: .15rem; }
+.sr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
+.sr-row { display: flex; align-items: center; gap: .85rem; padding: .75rem .85rem; border-radius: 16px; background: var(--card-bg); border: 1px solid var(--border-color); }
+.sr-row.is-next { border: 2px solid var(--sr-c); box-shadow: 0 4px 14px color-mix(in srgb, var(--sr-c) 18%, transparent); }
+.sr-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 50%; color: var(--sr-c); background: var(--sr-bg); }
+/* ప్రతి సంధ్యకు తన రంగు: ఉదయం కుంకుమ, మధ్యాహ్నం బంగారు, సాయంత్రం ఇండిగో */
+.sr-morning { --sr-c: #c2410c; --sr-bg: #fff0e3; }
+.sr-midday  { --sr-c: #a16207; --sr-bg: #fef6d8; }
+.sr-evening { --sr-c: #4338ca; --sr-bg: #eceefe; }
+.sr-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1rem; }
+.sr-name { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; font-size: 1rem; font-weight: 800; color: var(--text-main); }
+.sr-next { padding: .05rem .5rem; border-radius: 999px; background: var(--sr-bg); color: var(--sr-c); font-size: .75rem; font-weight: 800; }
+.sr-time { font-size: 1.15rem; font-weight: 700; color: var(--sr-c); letter-spacing: .01em; }
+
+/* ఆన్ / ఆఫ్: నిజమైన switch రూపం */
+.sr-switch { flex: none; position: relative; display: inline-flex; align-items: center; justify-content: flex-end; width: 4.4rem; height: 2.1rem; padding: 0 .55rem; border-radius: 999px; border: 1.5px solid #8a86a6; background: #f4f3f8; color: #4d4d72; font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; transition: background .2s, border-color .2s; }
+.sr-switch .sr-knob { position: absolute; left: .2rem; top: 50%; width: 1.55rem; height: 1.55rem; border-radius: 50%; background: #8a86a6; transform: translateY(-50%); transition: left .2s, background .2s; }
+.sr-switch.is-on { justify-content: flex-start; background: #157a46; border-color: #157a46; color: #fff; }
+.sr-switch.is-on .sr-knob { left: calc(100% - 1.75rem); background: #fff; }
+.sr-switch:disabled { cursor: not-allowed; background: #f4f3f8; border-style: dashed; }
+.sr-switch:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.sr-ok { display: flex; align-items: center; gap: .35rem; margin: .8rem 0 0; font-size: .8rem; color: var(--success); }
+
+/* ══════════════ గ్రంథాలయం & గురువులు tabs ══════════════ */
+.tabs-seg { display: flex; gap: .3rem; max-width: 30rem; margin: 0 0 1rem; padding: .3rem; border-radius: 999px; background: color-mix(in srgb, var(--nav-bg) 8%, transparent); }
+.tabs-seg-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.75rem; padding: .4rem 1rem; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); font: inherit; font-weight: 700; cursor: pointer; }
+.tabs-seg-btn.is-on { background: var(--card-bg); color: var(--nav-bg); box-shadow: 0 1px 3px var(--shadow); }
+.tabs-seg-btn:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
+/* ══════════════ శ్రవణ వేదిక ══════════════ */
+.radio-hub { padding: 1rem 1.1rem 1.1rem; border-radius: 20px; border: 1px solid var(--border-color); background: var(--card-bg); }
+.radio-hub-head { display: flex; gap: .85rem; align-items: center; margin-bottom: .9rem; }
+.radio-hub-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 50%; background: #eceefe; color: #4338ca; }
+.radio-hub-title { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--nav-bg); }
+.radio-hub-sub { margin: .15rem 0 0; font-size: .85rem; line-height: 1.5; color: var(--text-muted); }
+.radio-hub-seg { display: flex; gap: .3rem; margin: 0 0 .9rem; padding: .3rem; border-radius: 999px; background: color-mix(in srgb, var(--nav-bg) 8%, transparent); }
+.radio-hub-seg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.75rem; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
+.radio-hub-seg button.is-on { background: var(--card-bg); color: var(--nav-bg); box-shadow: 0 1px 3px var(--shadow); }
+.radio-hub-suggest { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .35rem; margin: 0 0 .75rem; font-size: .9rem; color: var(--text-muted); }
+.radio-hub-suggest strong { color: var(--text-main); }
+
+/* ══════════════ రాబోయే ముఖ్యమైన తిథులు ══════════════ */
+.tn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.tn-row { display: flex; align-items: center; gap: .75rem; padding: .55rem .7rem; border-radius: 14px; background: var(--card-bg); border: 1px solid var(--border-subtle); }
+.tn-date { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 3.1rem; height: 3.1rem; border-radius: 12px; background: var(--tn-bg, #f1f0f6); color: var(--tn-c, #3d3d66); line-height: 1.05; }
+.tn-day { font-size: 1.25rem; font-weight: 800; }
+.tn-mon { font-size: .7rem; font-weight: 700; }
+.tn-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tn-name { font-size: 1rem; font-weight: 800; color: var(--text-main); }
+.tn-meta { font-size: .78rem; color: var(--text-muted); }
+.tn-when { flex: none; padding: .15rem .55rem; border-radius: 999px; background: var(--tn-bg, #f1f0f6); color: var(--tn-c, #3d3d66); font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.tn-purnima  { --tn-c: #8a5a00; --tn-bg: #fdf1d3; }
+.tn-amavasya { --tn-c: #3730a3; --tn-bg: #eceefe; }
+.tn-ekadashi { --tn-c: #166534; --tn-bg: #e7f6ec; }
+.site-footer-sandhya { display: inline-flex; align-items: center; gap: .3rem; }
+
+/* ══════════════ హోమ్ hero = "ఈరోజు" (2026-11 v3) ══════════════
+   ఒకే ప్రధాన పని (సంధ్యావందనం) + నేటి సమాచారం. desktop: రెండు వరుసలు, ఫోన్: ఒకదాని కింద ఒకటి. */
+.hh { max-width: 1180px; margin: 0 auto 1.75rem; }
+.hh-jayanti { display: flex; width: 100%; align-items: center; justify-content: center; gap: .5rem; margin: 0 0 .6rem; padding: .6rem 1rem; border: 0; border-radius: 14px; background: linear-gradient(90deg, #7a1424, #9b2335); color: #f7dc8a; font: inherit; font-size: .95rem; font-weight: 700; text-align: center; cursor: pointer; }
+.hh-jayanti u { text-underline-offset: 3px; }
+.hh-jayanti:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.hh-main { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 1.4rem 1.2rem; border-radius: 24px; color: #fff;
+  background: radial-gradient(120% 90% at 0% 100%, #6b2f4f 0%, transparent 55%), linear-gradient(150deg, #1b1b44 0%, #26245a 55%, #2f2558 100%);
+  box-shadow: 0 10px 30px rgba(20, 20, 60, .22); }
+@media (min-width: 900px) { .hh-main { grid-template-columns: 1.1fr 1fr; gap: 2.25rem; padding: 2.2rem 2.4rem; } }
+.hh-title { margin: 0; font-size: 1.75rem; line-height: 1.25; font-weight: 800; color: #f2c94c; }
+@media (min-width: 900px) { .hh-title { font-size: 2.4rem; } }
+.hh-sub { margin: .6rem 0 1.2rem; font-size: 1rem; line-height: 1.65; color: #e1def5; }
+.hh-cta { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3.3rem; padding: .8rem 1.5rem; border-radius: 999px; background: #e3ad1d; color: #1b1b44; font-size: 1.1rem; font-weight: 800; text-decoration: none; box-shadow: 0 6px 18px rgba(227, 173, 29, .35); transition: transform .15s, box-shadow .15s; }
+.hh-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(227, 173, 29, .45); }
+.hh-cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (max-width: 899px) { .hh-cta { width: 100%; } }
+.hh-motto { margin: .9rem 0 0; font-size: .85rem; color: #cfcaee; }
+
+.hh-today { padding: 1rem 1.1rem 1.05rem; border-radius: 18px; background: #fffdf8; color: #1b1b3a; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); }
+.hh-today-h { margin: 0 0 .7rem; font-size: .95rem; font-weight: 800; color: #20204f; }
+.hh-next { display: flex; align-items: center; gap: .75rem; padding: .7rem .8rem; border-radius: 14px; background: #fff3e4; }
+.hh-next-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #fde0bf; color: #b33a0a; }
+.hh-next-label { display: block; font-size: .85rem; font-weight: 700; color: #7a3b06; }
+.hh-next-time { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .55rem; font-size: 1.4rem; font-weight: 800; color: #20204f; }
+.hh-next-when { padding: .05rem .55rem; border-radius: 999px; background: #20204f; color: #fff; font-size: .75rem; font-weight: 700; }
+.hh-facts { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem .9rem; margin: .9rem 0 .75rem; }
+.hh-facts dt { font-size: .75rem; font-weight: 700; color: #5c5c86; }
+.hh-facts dd { margin: .05rem 0 0; font-size: 1rem; font-weight: 800; color: #1b1b3a; line-height: 1.35; }
+.hh-facts dd small { display: block; font-size: .72rem; font-weight: 600; color: #5c5c86; }
+.hh-more { display: inline-flex; align-items: center; gap: .3rem; font-weight: 800; color: #20204f; text-decoration: underline; text-underline-offset: 3px; }
+.hh-loc { display: flex; align-items: center; gap: .3rem; margin: .5rem 0 0; font-size: .75rem; color: #5c5c86; }
+.hh-loading { margin: 0; color: #5c5c86; }
+
+/* "అన్ని సేవలు" */
+.home-all { margin-top: .75rem; border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg); }
+.home-all summary { cursor: pointer; padding: .8rem 1rem; font-weight: 800; color: var(--nav-bg); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+.home-all summary::after { content: "▾"; font-size: 1rem; transition: transform .2s; }
+.home-all[open] summary::after { transform: rotate(180deg); }
+.home-all summary::-webkit-details-marker { display: none; }
+.home-all-list { list-style: none; margin: 0; padding: 0 .75rem .9rem; display: grid; gap: .4rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .home-all-list { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.home-all-list a { display: flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: .45rem .65rem; border-radius: 10px; background: var(--bg-subtle); color: var(--text-main); font-size: .9rem; font-weight: 700; text-decoration: none; }
+.home-all-list a svg { color: var(--nav-bg); }
+.home-all-list a:hover { background: color-mix(in srgb, var(--nav-bg) 10%, var(--bg-subtle)); }
+
+/* గాయత్రీ: cards తర్వాత, చిన్నగా */
+.home-gayatri { margin-top: 1.75rem; padding: 1.1rem 1.2rem; }
+.home-gayatri-title { margin-bottom: .55rem; font-size: 1rem; }
+.home-gayatri-text { font-size: 1.15rem; line-height: 1.85; }
+@media (min-width: 900px) { .home-gayatri-text { font-size: 1.3rem; } }
+/* గాయత్రీ: ఫోన్‌లో 4 పంక్తులు, పెద్ద తెరపై 2 */
+.home-gayatri-text .gl { display: block; }
+.home-gayatri-text .gl-br { display: none; }
+@media (min-width: 900px) {
+  .home-gayatri-text .gl { display: inline; }
+  .home-gayatri-text .gl:nth-of-type(1)::after { content: " ·"; }
+  .home-gayatri-text .gl-br { display: inline; }
+}
+/* సంధ్యా సమయాలు: ప్రాంతం పట్టీ పైన, మూడు సంధ్యలు desktop పై పక్కపక్కనే */
+.home-times { display: flex; flex-direction: column; gap: .75rem; }
+@media (min-width: 900px) { .home-times .sr-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } }

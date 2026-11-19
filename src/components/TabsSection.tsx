@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { HomeIcon as FiHome, BookIcon as FiBookOpen, MusicIcon as FiMusic, ImageIcon as FiImage, GridIcon as FiGrid, ChevronLeftIcon as FiChevronLeft } from "@yuktishaalaa/yuktai/icons";
+import { BookIcon as FiBookOpen, MusicIcon as FiMusic, ImageIcon as FiImage, GridIcon as FiGrid, ChevronLeftIcon as FiChevronLeft } from "@yuktishaalaa/yuktai/icons";
 import { MovieIcon as FiVideo } from "@yuktishaalaa/yuktai/icons";
 import { PersonIcon as FaUserTie } from "@yuktishaalaa/yuktai/icons";
 
@@ -23,7 +23,6 @@ import DownloadFile from './DownloadFile';
 import YagnavalkyaInfo from './YagnavalkyaInfo';
 import SimpleAudioPlayer from './SimpleAudioPlayer';
 import VideoGallery from './VideoGallery';
-import StartSandhyavandanamButton from './StartSandhyavandanamButton';
 import WallpapersSection from './WallpapersSection';
 import ImportantPersonsTab from './ImportantPersonsTab';
 import type { AgentResult } from '@/lib/agents/usePanchangaAgent';
@@ -37,7 +36,7 @@ type PeopleView = 'yagnavalkya' | 'important';
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 
 type Props = {
-  agent: AgentResult;
+  agent?: AgentResult;
   location?: LocationProp;
 };
 
@@ -49,7 +48,7 @@ const TEAL_900 = 'var(--link-hover)';
 /* ================= CONFIG ================= */
 
 const TABS: { key: TabName; label: string; icon: React.ReactNode }[] = [
-  { key: 'home', label: 'ఆరంభం', icon: <FiHome /> },
+  // "ఆరంభం" tab తీసేశాం: అది హోమ్ పైభాగాన్నే (సంధ్యావందనం button, అవే tiles) మళ్ళీ చూపేది.
   { key: 'library', label: 'గ్రంథాలయం', icon: <FiBookOpen /> },
   { key: 'people', label: 'గురువులు', icon: <FaUserTie /> },
 ];
@@ -82,8 +81,8 @@ const SLIDE_DURATION_LABELS = ['1x', '0.75x', '0.5x', '0.35x'];
 
 /* ================= COMPONENT ================= */
 
-const TabsSection: React.FC<Props> = ({ agent }) => {
-  const [activeTab, setActiveTab] = useState<TabName>('home');
+const TabsSection: React.FC<Props> = () => {
+  const [activeTab, setActiveTab] = useState<TabName>('library');
   const [libraryItem, setLibraryItem] = useState<LibraryItem | null>(null);
   const [peopleView, setPeopleView] = useState<PeopleView>('yagnavalkya');
   const [isMounted, setIsMounted] = useState(false);
@@ -244,31 +243,26 @@ const TabsSection: React.FC<Props> = ({ agent }) => {
 
   return (
     <section
-      className="mt-4 sm:mt-8 px-3 sm:px-4 max-w-4xl mx-auto pb-20 sm:pb-12"
-      style={{ ['--tabbar-h' as string]: `${MOBILE_TAB_BAR_HEIGHT}px` }}
+      className="tabs-section max-w-5xl mx-auto pb-6"
     >
-      {/* DESKTOP TABS */}
-      <div className="hidden sm:flex justify-center border-b mb-8" style={{ borderColor: 'var(--border-color)' }}>
+      {/* గ్రంథాలయం | గురువులు — అన్ని తెరలపై ఒకే రకం tabs (ఫోన్ కింద అతుక్కునే bar ఇక లేదు) */}
+      <div className="tabs-seg" role="tablist" aria-label="గ్రంథాలయం, గురువులు">
         {TABS.map((tab) => {
           const active = activeTab === tab.key;
           return (
             <button
               key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => setActiveTab(tab.key)}
-              className="px-4 py-2 font-bold flex gap-2 items-center transition-colors border-b-2"
-              style={{
-                color: active ? TEAL_800 : 'var(--text-muted)',
-                borderColor: active ? TEAL_800 : 'transparent',
-              }}
+              className={active ? 'tabs-seg-btn is-on' : 'tabs-seg-btn'}
             >
               {tab.icon} {tab.label}
             </button>
           );
         })}
       </div>
-
-      {/* HOME TAB */}
-      {activeTab === 'home' && <StartSandhyavandanamButton showLogo agent={agent} />}
 
       {/* LIBRARY TAB */}
       {activeTab === 'library' && (
@@ -398,38 +392,6 @@ const TabsSection: React.FC<Props> = ({ agent }) => {
 
           {peopleView === 'yagnavalkya' ? <YagnavalkyaInfo /> : <ImportantPersonsTab />}
         </div>
-      )}
-
-      {/* MOBILE FIXED BOTTOM NAVIGATION BAR */}
-      {createPortal(
-        <div
-          className="mobile-tab-bar fixed bottom-0 left-0 right-0 border-t shadow-md sm:hidden z-50 flex items-center"
-          style={{
-            height: MOBILE_TAB_BAR_HEIGHT,
-            borderColor: `${TEAL_800}22`,
-            paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-          }}
-        >
-          <div className="flex justify-around w-full">
-            {TABS.map((tab) => {
-              const active = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  onClick={() => setActiveTab(tab.key)}
-                  className="flex flex-col items-center text-[11px] gap-0.5 py-1 px-3"
-                  style={{ color: active ? TEAL_800 : 'var(--text-muted)', fontWeight: active ? 700 : 500 }}
-                  aria-label={tab.label}
-                  aria-current={active ? 'page' : undefined}
-                >
-                  <div className="text-base">{tab.icon}</div>
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>,
-        document.body
       )}
 
       {/* SLIDESHOW MODAL */}

@@ -20,6 +20,15 @@ import { useEffect, useState } from "react";
 import VedhaMantraRadio from "@/components/VedhaMantraRadio";
 import SwaramalaRadio from "@/components/radio/SwaramalaRadio";
 import type { GeetaChapterResponse } from "@/types/geeta";
+import { HeadphonesIcon, MusicIcon, BookIcon, SunriseIcon, SunIcon, SunsetIcon, MoonIcon } from "@yuktishaalaa/yuktai/icons";
+
+/** సూచన వాక్యం నుంచి సమయానికి తగిన icon (emoji బదులు) */
+function suggestionIcon(label: string) {
+  if (/ప్రాత|ఉదయ/.test(label)) return SunriseIcon;
+  if (/మధ్యాహ్న|మాధ్యాహ్నిక/.test(label)) return SunIcon;
+  if (/సాయం|సాయంత్ర/.test(label)) return SunsetIcon;
+  return MoonIcon;
+}
 
 const CHAPTER_COUNT = 12;
 
@@ -68,51 +77,32 @@ export default function LandingRadioHub({
     };
   }, [radioType, chapterKey]);
 
+  const SIcon = suggestionIcon(radioSuggestion.label);
+
   return (
-    <div>
-      {/* ── Segmented toggle — same pill pattern already used for the
-          "మీవి" and Yagnavalkya/important-persons toggles elsewhere
-          in the app, so it doesn't introduce a new visual language. ── */}
-      <div
-        className="flex justify-center gap-1 mb-4 rounded-full p-1 max-w-md mx-auto"
-        style={{ background: "color-mix(in srgb, var(--nav-bg) 8%, transparent)" }}
-      >
-        <button
-          type="button"
-          onClick={() => setRadioType("vedha")}
-          aria-pressed={radioType === "vedha"}
-          className="flex-1 rounded-full px-3 py-2 text-sm font-semibold transition"
-          style={
-            radioType === "vedha"
-              ? { background: "var(--card-bg)", color: "var(--nav-bg)", boxShadow: "0 1px 2px var(--shadow)" }
-              : { color: "var(--text-muted)", background: "transparent", border: "none" }
-          }
-        >
-          📻 వేద మంత్రాలు
+    <div className="radio-hub" data-own-size>
+      <div className="radio-hub-head">
+        <span className="radio-hub-icon" aria-hidden="true"><HeadphonesIcon size={26} /></span>
+        <div>
+          <p className="radio-hub-title">శ్రవణ వేదిక</p>
+          <p className="radio-hub-sub">వేద మంత్రాలు, గీతా శ్లోకాలు — స్వరంతో వినండి. ఫోన్ lock చేసినా వినిపిస్తుంది.</p>
+        </div>
+      </div>
+
+      <div className="radio-hub-seg" role="tablist" aria-label="ఏది వినాలి">
+        <button type="button" role="tab" aria-selected={radioType === "vedha"} onClick={() => setRadioType("vedha")} className={radioType === "vedha" ? "is-on" : ""}>
+          <MusicIcon size={18} /> వేద మంత్రాలు
         </button>
-        <button
-          type="button"
-          onClick={() => setRadioType("geeta")}
-          aria-pressed={radioType === "geeta"}
-          className="flex-1 rounded-full px-3 py-2 text-sm font-semibold transition"
-          style={
-            radioType === "geeta"
-              ? { background: "var(--card-bg)", color: "var(--nav-bg)", boxShadow: "0 1px 2px var(--shadow)" }
-              : { color: "var(--text-muted)", background: "transparent", border: "none" }
-          }
-        >
-          📖 గీతా శ్లోకాలు
+        <button type="button" role="tab" aria-selected={radioType === "geeta"} onClick={() => setRadioType("geeta")} className={radioType === "geeta" ? "is-on" : ""}>
+          <BookIcon size={18} /> గీతా శ్లోకాలు
         </button>
       </div>
 
       {/* ── వేద మంత్రాలు ── */}
       {radioType === "vedha" && (
         <div>
-          <p
-            className="text-center text-sm mb-2"
-            style={{ color: "var(--text-muted)" }}
-          >
-            {radioSuggestion.icon} {radioSuggestion.label}
+          <p className="radio-hub-suggest">
+            <SIcon size={18} /> ఇప్పుడు సూచన: <strong>{radioSuggestion.label}</strong>
           </p>
           <VedhaMantraRadio />
         </div>

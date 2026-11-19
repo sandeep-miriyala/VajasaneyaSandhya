@@ -15,7 +15,6 @@ import SandhyaWeatherPill from "@/components/SandhyaWeatherPill";
 import SandhyaReminderCard from "@/components/SandhyaReminderCard";
 import DailyPostersSection from "@/components/DailyPostersSection";
 import ShowHideSection from "@/components/ShowHideSection";
-import TodayPanchangamSummary from "@/components/TodayPanchangamSummary";
 import UpcomingTithiNotices from "@/components/UpcomingTithiNotices";
 import LandingRadioHub from "@/components/LandingRadioHub";
 import DownloadApkButton from "@/components/DownloadApkButton";
@@ -26,12 +25,8 @@ import HeroBanner from "@/components/HeroBanner";
 import { Typography } from "@yuktishaalaa/yuktai/ui";
 import {
   SunriseIcon, CalendarIcon, GridIcon, TempleIcon, BookIcon, BarChartIcon, NamaskarIcon, HeadphonesIcon,
-  MapIcon, QuoteIcon, ImageIcon, RadioIcon, UsersIcon, ClockIcon,
+  MapIcon, QuoteIcon, ImageIcon, UsersIcon, ClockIcon, AlertIcon,
 } from "@yuktishaalaa/yuktai/icons";
-
-import {
-  usePanchangaAgent,
-} from "@/lib/agents/usePanchangaAgent";
 
 import {
   useVedhaMantraRadioAgent,
@@ -75,16 +70,45 @@ const YAJNAVALKYA_ASHTAKAM: string[] = [
 ];
 
 /** ముఖ్య సేవలు: మొదటిసారి వచ్చినవారికి "ఇక్కడ ఏముంది" అని ఒక్క చూపులో */
-const HOME_CARDS: { href: string; Icon: React.ComponentType<{ size?: number }>; title: string; desc: string }[] = [
-  { href: "/ritualsMantras/YajnavalkyaPrarthana", Icon: SunriseIcon, title: "సంధ్యావందనం", desc: "స్వరాలతో పూర్తి మంత్రాలు, అడుగడుగునా" },
-  { href: "/panchangamu", Icon: CalendarIcon, title: "నేటి పంచాంగం", desc: "తిథి, నక్షత్రం, రాహుకాలం, వర్జ్యం" },
-  { href: "/calendar", Icon: GridIcon, title: "10 సం. క్యాలెండర్", desc: "2026–2035 ప్రతి రోజు తిథి" },
-  { href: "/festivals", Icon: TempleIcon, title: "పండుగలు", desc: "ఏకాదశి, పౌర్ణమి, పండుగ తేదీలు" },
-  { href: "/generalmantras/yajnavalkyanamavali", Icon: BookIcon, title: "నామావళి, స్తోత్రాలు", desc: "యాజ్ఞవల్క్య నామాలు అర్థంతో" },
-  { href: "/practicetracker", Icon: BarChartIcon, title: "సాధన ట్రాకర్", desc: "రోజూ జపం లెక్క, చిత్రాలుగా" },
-  { href: "/pravarform", Icon: NamaskarIcon, title: "ప్రవర", desc: "గోత్రం ఇస్తే ప్రవర, సంకల్పం" },
-  { href: "/satakam", Icon: HeadphonesIcon, title: "శ్రవణం", desc: "శ్లోకాలు, శతకాలు వినండి" },
+const HOME_CARDS: { href: string; Icon: React.ComponentType<{ size?: number }>; title: string; desc: string; key?: string }[] = [
+  { href: "/panchangamu", Icon: CalendarIcon, title: "పంచాంగం", desc: "నేటి పంచాంగం, 10 సం. క్యాలెండర్, పండుగలు" },
+  { href: "/generalmantras/yajnavalkyanamavali", Icon: BookIcon, title: "నామావళి, స్తోత్రాలు", desc: "యాజ్ఞవల్క్య నామాలు అర్థంతో, అష్టకం" },
+  { href: "/practicetracker", Icon: BarChartIcon, title: "సాధన ట్రాకర్", desc: "రోజూ జపం లెక్క, చిత్రాలుగా", key: "tracker" },
+  { href: "/kutumbam", Icon: UsersIcon, title: "కుటుంబం", desc: "ఆబ్దీకం తేదీలు, ఫోన్ calendar, backup" },
 ];
+
+/** "అన్ని సేవలు": చిన్న links — మొదటి చూపులో అన్నీ సమాన ప్రాధాన్యంతో కాకుండా */
+const ALL_SERVICES: { href: string; Icon: React.ComponentType<{ size?: number }>; label: string }[] = [
+  { href: "/calendar", Icon: GridIcon, label: "10 సం. క్యాలెండర్" },
+  { href: "/festivals", Icon: TempleIcon, label: "పండుగల క్యాలెండర్" },
+  { href: "/pravarform", Icon: NamaskarIcon, label: "ప్రవర" },
+  { href: "/kshetrasankalpa", Icon: MapIcon, label: "క్షేత్ర సంకల్పం" },
+  { href: "/satakam", Icon: HeadphonesIcon, label: "శతకాలు, శ్రవణం" },
+  { href: "/dailyposter", Icon: ImageIcon, label: "నేటి పోస్టర్" },
+  { href: "/rishis", Icon: UsersIcon, label: "మంత్ర ద్రష్ట ఋషులు" },
+  { href: "/quiz", Icon: QuoteIcon, label: "యాజ్ఞవల్క్య క్విజ్" },
+  { href: "/MasaTithiFinder", Icon: CalendarIcon, label: "మాసం & తిథి వెతకండి" },
+  { href: "/panchangamguide", Icon: BookIcon, label: "పంచాంగం ఎలా లెక్కిస్తారు" },
+];
+
+/** ఈ వారం ఎన్ని రోజులు సాధన (చిన్న ప్రోత్సాహం మాత్రమే; data ఈ పరికరంలోనే) */
+function weekPractice(): number | null {
+  try {
+    const s = JSON.parse(localStorage.getItem("sandyam_practice_sessions") || "null");
+    if (!s || typeof s !== "object") return null;
+    const t = new Date();
+    let n = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - i);
+      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const v = s[k];
+      if (v && Object.values(v).some((x) => Number(x) > 0)) n++;
+    }
+    return n;
+  } catch {
+    return null;
+  }
+}
 
 /* -------------------------------------------------------------------------- */
 /* Local storage                                                              */
@@ -329,65 +353,70 @@ export default function HomePage() {
   /* Agents                                                                  */
   /* ---------------------------------------------------------------------- */
 
-  const agent =
-    usePanchangaAgent(
-      location
-    );
-
   const radioSuggestion =
     useVedhaMantraRadioAgent(
       location
     );
+
+  // సాధన ట్రాకర్ card పై "ఈ వారం 3/7" (పరికరంలోని data నుంచి, తెరిచాకే)
+  const [week, setWeek] = useState<number | null>(null);
+  useEffect(() => setWeek(weekPractice()), []);
 
   /* ---------------------------------------------------------------------- */
   /* Render                                                                  */
   /* ---------------------------------------------------------------------- */
 
   return (
-    <div
-      className="home"
-      data-testid="home-aarambham-hero"
-    >
-      {/* 1. ఈ site ఏమిటి */}
-      <HeroBanner />
+    <div className="home" data-testid="home-aarambham-hero">
+      {/* 1. ఈరోజు: ఒకే ప్రధాన పని + నేటి సమాచారం */}
+      <HeroBanner location={location} />
 
-      {/* యాజ్ఞవల్క్య గాయత్రీ మంత్రం */}
-      <section className="home-gayatri" aria-labelledby="gayatri-title" data-own-size>
-        <h2 id="gayatri-title" className="home-gayatri-title">
-          <NamaskarIcon size={22} /> యాజ్ఞవల్క్య గాయత్రీ మంత్రం
-        </h2>
-        <p className="home-gayatri-text" lang="sa">
-          ఓం వాజసనేయాయ విద్మహే
-          <br />
-          శుక్లయజుర్వేదాయ ధీమహి
-          <br />
-          తన్నో యాజ్ఞవల్క్యః
-          <br />
-          ప్రచోదయాత్ ॥
-        </p>
-      </section>
-
-      {/* 2. ఇక్కడ ఏముంది — ఒక్క చూపులో */}
+      {/* 2. ముఖ్య సేవలు (4) + మిగతావి చిన్న links */}
       <section className="home-block" aria-labelledby="home-what-title" data-own-size>
-        <h2 id="home-what-title" className="home-h2">ఇక్కడ ఏముంది</h2>
+        <h2 id="home-what-title" className="home-h2">ముఖ్య సేవలు</h2>
         <ul className="home-cards">
           {HOME_CARDS.map((c) => (
             <li key={c.href}>
               <Link href={c.href} className="home-card">
                 <span className="home-card-icon" aria-hidden="true"><c.Icon size={26} /></span>
                 <span className="home-card-title">{c.title}</span>
-                <span className="home-card-desc">{c.desc}</span>
+                <span className="home-card-desc">
+                  {c.key === "tracker" && week !== null && week > 0 ? `ఈ వారం ${week}/7 రోజులు సాధన` : c.desc}
+                </span>
               </Link>
             </li>
           ))}
         </ul>
+        <details className="home-all">
+          <summary>అన్ని సేవలు ({ALL_SERVICES.length})</summary>
+          <ul className="home-all-list">
+            {ALL_SERVICES.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href}><l.Icon size={18} /> {l.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </details>
       </section>
 
-      {/* 3. ఈరోజు: ప్రాంతం + పంచాంగం | సంధ్యా సమయాలు */}
-      <section className="home-block" aria-labelledby="today-title">
-        <h2 id="today-title" className="home-h2" data-own-size><CalendarIcon size={22} /> ఈరోజు</h2>
-        <div className="home-today">
-          <div className="home-today-main">
+      {/* 3. యాజ్ఞవల్క్య గాయత్రీ మంత్రం */}
+      <section className="home-gayatri" aria-labelledby="gayatri-title" data-own-size>
+        <h2 id="gayatri-title" className="home-gayatri-title">
+          <NamaskarIcon size={20} /> యాజ్ఞవల్క్య గాయత్రీ మంత్రం
+        </h2>
+        <p className="home-gayatri-text" lang="sa">
+          <span className="gl">ఓం వాజసనేయాయ విద్మహే</span>{" "}
+          <span className="gl">శుక్లయజుర్వేదాయ ధీమహి</span>
+          <br className="gl-br" />
+          <span className="gl">తన్నో యాజ్ఞవల్క్యః</span>{" "}
+          <span className="gl">ప్రచోదయాత్ ॥</span>
+        </p>
+      </section>
+
+      {/* 4. సంధ్యా సమయాలు, గుర్తులు, ప్రాంతం */}
+      <section className="home-block" aria-labelledby="reminder-card-title">
+        <div className="home-times">
+          <div>
             <div className="home-loc" data-own-size>
               <div style={{ minWidth: 0 }}>
                 <p id="location-title" className="home-loc-title"><MapIcon size={16} /> మీ ప్రాంతం</p>
@@ -401,7 +430,7 @@ export default function HomePage() {
                 className="home-loc-btn"
                 style={{ background: TEAL_800, color: "var(--text-onNav)" }}
               >
-                {locLoading ? "⏳ చూస్తున్నాం…" : location ? "మార్చు" : "నా స్థానం"}
+                {locLoading ? "చూస్తున్నాం…" : location ? "మార్చు" : "నా స్థానం"}
               </button>
             </div>
             {location && (
@@ -410,34 +439,16 @@ export default function HomePage() {
               </div>
             )}
             {locError && (
-              <p role="alert" className="home-loc-error">⚠️ {locError}</p>
+              <p role="alert" className="home-loc-error"><AlertIcon size={15} /> {locError}</p>
             )}
-            <div className="mt-3">
-              <TodayPanchangamSummary location={location} />
-            </div>
           </div>
-
-          <div className="home-today-side">
-            <ShowHideSection
-              id="sandhya-reminder"
-              closedLabel={<span className="home-tog"><ClockIcon size={18} />సంధ్యావందన గుర్తులు</span>}
-              openLabel={<span className="home-tog"><ClockIcon size={18} />గుర్తులు దాచు</span>}
-              defaultOpen={true}
-              align="center"
-            >
-              <div className="mt-3">
-                <SandhyaReminderCard location={location} />
-              </div>
-            </ShowHideSection>
-          </div>
+          <SandhyaReminderCard location={location} />
         </div>
       </section>
 
-      {/* 4. మరిన్ని — అవసరమైతే తెరవండి */}
+      {/* 5. మరిన్ని — అవసరమైతే తెరవండి */}
       <section className="home-block home-more" aria-labelledby="home-more-title">
         <h2 id="home-more-title" className="home-h2" data-own-size>మరిన్ని</h2>
-        <p className="home-more-note" data-own-size>నొక్కితే తెరుచుకుంటుంది.</p>
-
         <div className="home-more-list">
           <ShowHideSection id="tithi-notices" closedLabel={<span className="home-tog"><CalendarIcon size={18} />రాబోయే ముఖ్యమైన తిథులు</span>} openLabel={<span className="home-tog"><CalendarIcon size={18} />తిథుల వివరాలు దాచు</span>} defaultOpen={false} align="center">
             <div className="mt-3"><UpcomingTithiNotices location={location} /></div>
@@ -459,7 +470,7 @@ export default function HomePage() {
             <div className="mt-3"><DailyPostersSection location={location} /></div>
           </ShowHideSection>
 
-          <ShowHideSection id="listening-hub" closedLabel={<span className="home-tog"><RadioIcon size={18} />శ్రవణ వేదిక</span>} openLabel={<span className="home-tog"><RadioIcon size={18} />శ్రవణ వేదిక దాచు</span>} defaultOpen={false} align="center">
+          <ShowHideSection id="listening-hub" closedLabel={<span className="home-tog"><HeadphonesIcon size={18} />శ్రవణ వేదిక</span>} openLabel={<span className="home-tog"><HeadphonesIcon size={18} />శ్రవణ వేదిక దాచు</span>} defaultOpen={false} align="center">
             <div className="mt-3"><LandingRadioHub radioSuggestion={radioSuggestion} /></div>
           </ShowHideSection>
 
@@ -469,12 +480,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. గ్రంథాలయం, గురువులు */}
-      <section className="home-block" aria-label="గ్రంథాలయం, గురువులు">
-        <TabsSection agent={agent} location={location} />
+      {/* 6. గ్రంథాలయం, గురువులు */}
+      <section className="home-block" aria-labelledby="home-lib-title">
+        <h2 id="home-lib-title" className="home-h2" data-own-size><BookIcon size={22} /> గ్రంథాలయం & గురువులు</h2>
+        <TabsSection location={location} />
       </section>
 
-      {/* 6. Android app */}
+      {/* 7. Android app */}
       <section className="home-block home-apk" aria-label="APK డౌన్‌లోడ్">
         <DownloadApkButton />
       </section>
