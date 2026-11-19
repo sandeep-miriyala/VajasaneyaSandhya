@@ -1,4 +1,6 @@
 'use client';
+import { useQueryClient } from "@tanstack/react-query";
+import { libraryManifestQuery } from "@/lib/query/queries";
 
 // VideoGallery.tsx
 //
@@ -24,6 +26,7 @@ import { getCachedVideos, setCachedVideos, type VideoItem } from './libraryCache
 const DOWNLOAD_STAGGER_MS = 800;
 
 export default function VideoGallery() {
+  const queryClient = useQueryClient();
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [fromCache, setFromCache] = useState(false);
@@ -53,8 +56,8 @@ export default function VideoGallery() {
         // the real file list. Derives the {file, label} shape this
         // component expects from the plain filename (manifest only
         // has filenames, not pre-made labels).
-        const manifestRes = await fetch('/library-manifest.json');
-        const manifestData: Record<string, string[]> = await manifestRes.json();
+        // TanStack Query cache (ఒకే manifest అన్ని components కి)
+        const manifestData = (await queryClient.fetchQuery(libraryManifestQuery())) as Record<string, string[]>;
         const videoFiles = manifestData.video || [];
         const data: VideoItem[] = videoFiles.map((file) => ({
           file,

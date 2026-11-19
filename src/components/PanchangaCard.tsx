@@ -4,6 +4,7 @@ import {
   AlertIcon, CalendarIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, DownloadIcon, FileIcon,
   PinIcon, ShareIcon, SparkIcon, StarIcon, SunIcon, SunriseIcon, SunsetIcon,
 } from "@yuktishaalaa/yuktai/icons";
+import { getPanchangWasm, wasmNewMoons } from "@/lib/panchang/wasm";
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 const VARA_SHORT   = ["ఆది","సోమ","మంగళ","బుధ","గురు","శుక్ర","శని"];
 const VARA_FULL    = ["ఆదివారం","సోమవారం","మంగళవారం","బుధవారం","గురువారం","శుక్రవారం","శనివారం"];
@@ -98,13 +99,16 @@ export function tithiAtTime(dt: Date) {
   return { tIdx: t, tithi: TITHI_TE[t], paksha: t < 15 ? "శుక్ల పక్షం" : "కృష్ణ పక్షం" };
 }
 const jdToDate=(jd:number)=>new Date((jd-2440587.5)*86400000);
+// Rust/WASM engine (rust/panchang) సిద్ధమైతే అదే; లేకపోతే కింది TS సూత్రాలు (ఫలితం ఒకటే).
 function sunLon(jd: number): number {
+  const w=getPanchangWasm(); if(w)return w.sun_lon(jd);
   const T=(jd-2451545)/36525;
   const L0=mod360(280.46646+36000.76983*T);
   const M=mod360(357.52911+35999.05029*T), Mr=toRad(M);
   return mod360(L0+(1.914602-0.004817*T)*Math.sin(Mr)+0.019993*Math.sin(2*Mr)+0.000289*Math.sin(3*Mr));
 }
 function moonLon(jd: number): number {
+  const w=getPanchangWasm(); if(w)return w.moon_lon(jd);
   const T=(jd-2451545)/36525,T2=T*T,T3=T2*T,T4=T3*T;
   const Lp=mod360(218.3164477+481267.88123421*T-0.0015786*T2+T3/538841-T4/65194000);
   const D=mod360(297.8501921+445267.1114034*T-0.0018819*T2+T3/545868-T4/113065000);
@@ -186,6 +190,8 @@ function getNewMoonList(): number[] {
   if(_nmCache)return _nmCache;
   const startJD=julianDay(new Date(2025,10,1));
   const endJD  =julianDay(new Date(2031,2,1));
+  const w=getPanchangWasm();
+  if(w){_nmCache=wasmNewMoons(w,startJD,endJD);return _nmCache;}
   const list:number[]=[];
   let prev=mod360(moonLon(startJD)-sunLon(startJD));
   for(let jd=startJD+1;jd<endJD;jd+=1){
@@ -266,6 +272,8 @@ const tithiNo=(jd:number)=>{const{s,m}=sid(jd);return Math.floor(mod360(m-s)/12)
 const nakNo  =(jd:number)=>Math.floor(sid(jd).m/(360/27));
 const yogaNo =(jd:number)=>{const{s,m}=sid(jd);return Math.floor(mod360(s+m)/(360/27));};
 function findChange(startJD:number,fn:(jd:number)=>number):number{
+  const w=getPanchangWasm();
+  if(w){const kind=fn===tithiNo?0:fn===nakNo?1:fn===yogaNo?2:-1; if(kind>=0)return w.find_change(startJD,kind);}
   const v0=fn(startJD);let lo=startJD,hi=startJD;
   for(let i=0;i<120;i++){hi=lo+1/48;if(fn(hi)!==v0)break;lo=hi;}   // 30-min steps, up to 60 h
   for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(fn(mid)===v0)lo=mid;else hi=mid;}

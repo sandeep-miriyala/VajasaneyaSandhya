@@ -1,0 +1,18 @@
+[package]
+name = "vs-panchang"
+version = "0.1.0"
+edition = "2021"
+description = "వాజసనేయీ సంధ్యావందనం పంచాంగ engine (Rust → WebAssembly)"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+libm = "0.2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+panic = "abort"
+codegen-units = 1

@@ -1,6 +1,8 @@
 "use client";
+import { useQuery } from "@tanstack/react-query";
+import { dailyGeetaQuery } from "@/lib/query/queries";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Box,
   Typography,
@@ -63,35 +65,21 @@ function formatTeluguDate(iso: string): string {
 }
 
 export default function DailyGeetaPoster() {
-  const [data, setData] = useState<DailyGeetaData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // TanStack Query: font panel, posters తో అదే cache
+  const geetaQ = useQuery(dailyGeetaQuery());
+  const data = (geetaQ.data ?? null) as DailyGeetaData | null;
+  const loading = geetaQ.isPending;
+  const [downloadError, setError] = useState<string | null>(null);
+  const error =
+    downloadError ??
+    (geetaQ.isError && !geetaQ.data ? "నేటి గీత శ్లోకం లోడ్ చేయడంలో సమస్య వచ్చింది." : null);
   const [downloading, setDownloading] = useState(false);
 
   const posterRef = useRef<HTMLDivElement | null>(null);
 
-  const load = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/geeta/daily");
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json?.error || "నేటి గీత శ్లోకం లోడ్ చేయడంలో సమస్య వచ్చింది.");
-      }
-      setData(json as DailyGeetaData);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "నేటి గీత శ్లోకం లోడ్ చేయడంలో సమస్య వచ్చింది."
-      );
-    } finally {
-      setLoading(false);
-    }
+  const load = () => {
+    void geetaQ.refetch();
   };
-
-  useEffect(() => {
-    load();
-  }, []);
 
   const handleDownload = async () => {
     if (!posterRef.current || !data) return;

@@ -39,11 +39,11 @@ export default function NetworkStatus() {
   return (
     <div
       role="status"
+      data-net-status=""
       className="fixed z-[9999] flex items-center gap-2 px-3 py-1 rounded-full text-sm shadow-md transition-all duration-300"
       style={{
-        bottom: "88px",
-        left: "50%",
-        transform: "translateX(-50%)",
+        bottom: "16px",
+        left: "16px",
         background: online ? "var(--success-bg)" : "var(--error-bg)",
       }}
     >

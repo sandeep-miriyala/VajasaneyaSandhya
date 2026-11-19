@@ -27,6 +27,27 @@ export default function PanchangamuPage() {
   /* ---------------- Date State ---------------- */
   const [selectedDate, setSelectedDate] = useState(new Date());
 
+  /* ---------------- URL sync ----------------
+     ఎంచుకున్న తేదీ URL లో ?date=YYYY-MM-DD గా ఉంటుంది. ఆ link పంపితే
+     అవతలివారికీ అదే రోజు పంచాంగం తెరుచుకుంటుంది. */
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("date");
+    const m = q && /^(\d{4})-(\d{2})-(\d{2})$/.exec(q);
+    if (m) {
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (!Number.isNaN(d.getTime())) setSelectedDate(d);
+    }
+  }, []);
+  useEffect(() => {
+    if (!mounted) return;
+    const y = selectedDate.getFullYear();
+    const mo = String(selectedDate.getMonth() + 1).padStart(2, "0");
+    const da = String(selectedDate.getDate()).padStart(2, "0");
+    const url = new URL(window.location.href);
+    url.searchParams.set("date", `${y}-${mo}-${da}`);
+    window.history.replaceState(window.history.state, "", url);
+  }, [selectedDate, mounted]);
+
   const changeDay = (delta: number) => {
     setSelectedDate((d) => {
       const next = new Date(d);

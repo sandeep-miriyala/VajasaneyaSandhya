@@ -1,4 +1,6 @@
 'use client';
+import { useQueryClient } from "@tanstack/react-query";
+import { libraryManifestQuery } from "@/lib/query/queries";
 
 // DownloadFile.tsx (books)
 //
@@ -15,6 +17,7 @@ type FileItem = {
 };
 
 export default function DownloadFile() {
+  const queryClient = useQueryClient();
   const [books, setBooks] = useState<FileItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [fromCache, setFromCache] = useState(false);
@@ -37,8 +40,8 @@ export default function DownloadFile() {
         // whose fs.readdirSync() always found the books folder empty,
         // since that folder is deliberately excluded from function
         // bundles. Now reads the static build-time manifest instead.
-        const manifestRes = await fetch('/library-manifest.json');
-        const manifestData: Record<string, string[]> = await manifestRes.json();
+        // TanStack Query cache (ఒకే manifest అన్ని components కి)
+        const manifestData = (await queryClient.fetchQuery(libraryManifestQuery())) as Record<string, string[]>;
         const data: string[] = manifestData.books || [];
         if (!cancelled) {
           setBooks(data.map((name: string) => ({ name })));

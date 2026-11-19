@@ -17,6 +17,7 @@ import { ritualsMantras } from "@/data/ritualsMantras";
 import { shuklaYajurveda } from "@/data/veda/shuklayajurveda";
 import { useThemeMode } from "@/components/ThemeModeContext";
 import OfflineModeButton from "@/components/OfflineModeButton";
+import NavColorPicker from "@/components/NavColorPicker";
 
 /* ═══════════════════════════════════════════
    TOP-LEVEL NAVIGATION
@@ -93,6 +94,12 @@ const LEARNING_TABS = [
     key: "festivals-calendar",
     label: "పండుగల క్యాలెండర్",
     href: "/festivals",
+    icon: Calendar,
+  },
+  {
+    key: "ten-year-calendar",
+    label: "10 సంవత్సరాల క్యాలెండర్",
+    href: "/calendar",
     icon: Calendar,
   },
 
@@ -407,7 +414,7 @@ export default function NavBar() {
               className="font-black text-xl"
               style={{
                 color:
-                  "var(--nav-active-bg)",
+                  "var(--nav-brand, var(--nav-active-bg))",
               }}
             >
               వాజసనేయీ సంధ్యావందనం
@@ -459,6 +466,9 @@ export default function NavBar() {
               />
             )}
           </button>
+
+          {/* Menu colour */}
+          <NavColorPicker />
         </div>
 
         {/* ══════════════════════════════════

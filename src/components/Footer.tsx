@@ -170,6 +170,14 @@ const Footer: React.FC = () => {
           </a>{" "}
           తో నిర్మించబడింది
         </Typography>
+
+        <Typography variant="caption" aria-hidden="true">·</Typography>
+
+        <Typography variant="caption">
+          <a href="/techstack" style={{ color: "var(--link)", fontWeight: 700 }}>
+            సాంకేతికత
+          </a>
+        </Typography>
       </Stack>
     </Box>
   );

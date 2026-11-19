@@ -7,6 +7,8 @@ import { downloadBlocksPdf } from "@/lib/pdf/downloadBlocksPdf";
 type Props = {
   containerRef: React.RefObject<HTMLDivElement | null>;
   title: string;
+  /** ఈ పేజీకి ప్రత్యేక text PDF (ఉదా: నామావళి పట్టిక). లేకపోతే పేజీ text నుంచి. */
+  textPdf?: () => Promise<void>;
 };
 
 const btn: React.CSSProperties = {
@@ -23,7 +25,7 @@ const btn: React.CSSProperties = {
   textDecoration: "none",
 };
 
-export default function PageActionsBar({ containerRef, title }: Props) {
+export default function PageActionsBar({ containerRef, title, textPdf }: Props) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -38,7 +40,22 @@ export default function PageActionsBar({ containerRef, title }: Props) {
     setMsg("PDF తయారవుతోంది…");
     try {
       const blocks = Array.from(root.querySelectorAll<HTMLElement>("[data-pdf-block]"));
-      await downloadBlocksPdf(blocks, title.split("|")[0].trim());
+      const name = title.split("|")[0].trim();
+      // 1) Typst (Rust/WASM): select చేయగల తెలుగు text PDF
+      // 2) కుదరకపోతే (offline, స్వర చిహ్నాలు, పాత browser): చిత్ర PDF
+      let done = false;
+      try {
+        const typst = await import("@/lib/pdf/typstPdf");
+        if (textPdf) {
+          await textPdf();
+          done = true;
+        } else {
+          done = await typst.blocksTextPdf(blocks, name);
+        }
+      } catch (e) {
+        console.warn("Text PDF కుదరలేదు, చిత్ర PDF కి మారుతున్నాం:", e);
+      }
+      if (!done) await downloadBlocksPdf(blocks, name);
       setMsg(null);
     } catch (e) {
       console.error("PDF failed:", e);
@@ -72,7 +89,7 @@ export default function PageActionsBar({ containerRef, title }: Props) {
           href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ ...btn, background: "#128C7E" }}
+          style={{ ...btn, background: "#075E54" }}
         >
           WhatsApp
         </a>
@@ -80,7 +97,7 @@ export default function PageActionsBar({ containerRef, title }: Props) {
           href={`https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(title)}`}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ ...btn, background: "#0088CC" }}
+          style={{ ...btn, background: "#0369A1" }}
         >
           Telegram
         </a>

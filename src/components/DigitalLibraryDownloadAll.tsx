@@ -1,4 +1,6 @@
 'use client';
+import { useQueryClient } from "@tanstack/react-query";
+import { libraryManifestQuery } from "@/lib/query/queries";
 
 import { useState, useCallback } from 'react';
 import JSZip from 'jszip';
@@ -17,6 +19,7 @@ interface FailedFile {
 }
 
 export default function DigitalLibraryDownloadAll({ compact = false }: { compact?: boolean } = {}) {
+  const queryClient = useQueryClient();
   const [downloading, setDownloading] = useState(false);
   const [currentLabel, setCurrentLabel] = useState('');
   const [progress, setProgress] = useState(0);
@@ -43,10 +46,12 @@ export default function DigitalLibraryDownloadAll({ compact = false }: { compact
       // STATIC manifest generated once at build time — a plain JSON
       // file served by Vercel's CDN, no function involved at all, so
       // the exclusion setting can never conflict with this again.
-      const manifestRes = await fetch('/library-manifest.json');
-      if (!manifestRes.ok) throw new Error('ఫైళ్ల జాబితా పొందడంలో విఫలమైంది');
-
-      const manifestData: Record<string, string[]> = await manifestRes.json();
+      // TanStack Query cache: videos, books తో ఒకే manifest, ఒక్కసారే తెస్తుంది
+      const manifestData = (await queryClient
+        .fetchQuery(libraryManifestQuery())
+        .catch(() => {
+          throw new Error('ఫైళ్ల జాబితా పొందడంలో విఫలమైంది');
+        })) as Record<string, string[]>;
       const queue: QueueItem[] = [];
 
       Object.entries(manifestData).forEach(([folder, files]) => {

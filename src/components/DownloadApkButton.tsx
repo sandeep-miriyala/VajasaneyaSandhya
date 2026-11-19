@@ -104,7 +104,7 @@ export default function DownloadApkButton() {
         <span>సురక్షితమైన నేరుగా డౌన్‌లోడ్</span>
       </div>
 
-      <div
+      <details
         style={{
           marginTop: '1rem',
           padding: '.8rem .95rem',
@@ -114,16 +114,16 @@ export default function DownloadApkButton() {
           textAlign: 'left',
         }}
       >
-        <p
+        <summary
           style={{
             color: 'var(--warning)',
             fontSize: '.8rem',
             fontWeight: 700,
-            margin: '0 0 .4rem',
+            cursor: 'pointer',
           }}
         >
-          ఇన్‌స్టాల్ చేయడం ఎలా:
-        </p>
+          ఇన్‌స్టాల్ చేయడం ఎలా?
+        </summary>
         <ol
           style={{
             color: 'var(--text-main)',
@@ -137,7 +137,7 @@ export default function DownloadApkButton() {
           <li>"తెలియని మూలాల నుండి ఇన్‌స్టాల్" అనుమతించండి అని అడిగితే, అనుమతించండి</li>
           <li>ఇన్‌స్టాల్ నొక్కండి</li>
         </ol>
-      </div>
+      </details>
     </div>
   );
 }

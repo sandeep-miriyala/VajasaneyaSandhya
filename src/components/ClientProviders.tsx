@@ -7,6 +7,7 @@ import UiThemeProvider from "@/components/UiThemeProvider";
 import SystemThemeSync from "@/components/SystemThemeSync";
 import { YuktAIWrapper } from "@yuktishaalaa/yuktai";
 import AskPageClient from "@/components/AskPageClient";
+import QueryProvider from "@/lib/query/QueryProvider";
 
 export default function ClientProviders({
   children,
@@ -15,6 +16,7 @@ export default function ClientProviders({
 }) {
   return (
     <YuktaiStylesRegistry>
+     <QueryProvider>
       <InstallAppProvider>
         <ThemeModeProvider>
           <UiThemeProvider>
@@ -27,6 +29,7 @@ export default function ClientProviders({
           </UiThemeProvider>
         </ThemeModeProvider>
       </InstallAppProvider>
+     </QueryProvider>
     </YuktaiStylesRegistry>
   );
 }

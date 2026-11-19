@@ -42,6 +42,7 @@ export const GenralMantraClientContent = ({
           {prevSlug ? (
             <Link
               href={`/generalmantras/${prevSlug}`}
+              aria-label="మునుపటి మంత్రం"
               className="p-2 rounded-full bg-indigo-700 text-white"
             >
               <ArrowLeft size={20} />
@@ -55,6 +56,7 @@ export const GenralMantraClientContent = ({
           {nextSlug ? (
             <Link
               href={`/generalmantras/${nextSlug}`}
+              aria-label="తదుపరి మంత్రం"
               className="p-2 rounded-full bg-indigo-700 text-white"
             >
               <ArrowRight size={20} />
@@ -85,7 +87,15 @@ export const GenralMantraClientContent = ({
       </ShowHideSection>
 
       {/* 📄 PDF + Share */}
-      <PageActionsBar containerRef={contentRef} title={ritual.title} />
+      <PageActionsBar
+        containerRef={contentRef}
+        title={ritual.title}
+        textPdf={
+          ritual.component === "yajnavalkya-namavali"
+            ? () => import("@/lib/pdf/typstPdf").then((m) => m.yajnavalkyaNamavaliPdf())
+            : undefined
+        }
+      />
 
       <div ref={contentRef}>
       <div data-pdf-block>
@@ -174,6 +184,7 @@ export const GenralMantraClientContent = ({
         {prevSlug ? (
           <Link
             href={`/generalmantras/${prevSlug}`}
+            aria-label="మునుపటి మంత్రం"
             className="p-3 rounded-full bg-indigo-700 text-white"
           >
             <ArrowLeft size={22} />
@@ -183,6 +194,7 @@ export const GenralMantraClientContent = ({
         {nextSlug ? (
           <Link
             href={`/generalmantras/${nextSlug}`}
+            aria-label="తదుపరి మంత్రం"
             className="p-3 rounded-full bg-indigo-700 text-white"
           >
             <ArrowRight size={22} />

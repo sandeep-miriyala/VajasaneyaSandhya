@@ -183,12 +183,13 @@ export default function FontControlsTelugu({
       >
         {/* Font Selector */}
         <Box display="flex" alignItems="center" gap={1} flex={1}>
-          <Typography sx={{ fontSize: "0.9rem", whiteSpace: "nowrap" }}>
+          <Typography id="vs-font-label" sx={{ fontSize: "0.9rem", whiteSpace: "nowrap" }}>
             తెలుగు ఫాంట్
           </Typography>
 
           <Select
             size="small"
+            aria-labelledby="vs-font-label"
             value={selectValue}
             onChange={(e) => setFontFamily(e.target.value as string)}
             sx={{

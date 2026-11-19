@@ -1,4 +1,6 @@
 "use client";
+import { useQuery } from "@tanstack/react-query";
+import { dailyGeetaQuery } from "@/lib/query/queries";
 
 // DailyPostersSection.tsx
 //
@@ -28,7 +30,7 @@
 // function must be exported:
 //   export async function downloadPoster(dt: Date, loc?: LocationProp) { ... }
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useRef, useState, useCallback } from "react";
 import { Typography, CircularProgress } from "@yuktishaalaa/yuktai/ui";
 import { MenuBookRounded as MenuBookRoundedIcon } from "../lib/yuktai-icons";
 import { CalendarMonthRounded as CalendarMonthRoundedIcon } from "../lib/yuktai-icons";
@@ -57,29 +59,12 @@ type ActionState = "idle" | "loading" | "done" | "partial" | "error";
 const IDLE: Record<ActionKey, ActionState> = { geeta: "idle", panchanga: "idle", combo: "idle" };
 
 export default function DailyPostersSection({ location }: { location?: LocationProp }) {
-  const [geetaData, setGeetaData] = useState<DailyGeetaData | null>(null);
+  // TanStack Query: font panel తో అదే cache, ఒక్కసారే తెస్తుంది
+  const geetaQ = useQuery(dailyGeetaQuery());
+  const geetaData = (geetaQ.data ?? null) as DailyGeetaData | null;
   const [state, setState] = useState<Record<ActionKey, ActionState>>(IDLE);
   const posterRef = useRef<HTMLDivElement | null>(null);
 
-  // Fetch today's Geeta śloka quietly in the background so the Geeta
-  // poster (alone or combined) is ready the moment a button is pressed.
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch("/api/geeta/daily");
-        const json = await res.json();
-        if (!cancelled && res.ok && json?.success) {
-          setGeetaData(json as DailyGeetaData);
-        }
-      } catch {
-        // Silent — surfaced as an error only if/when a Geeta download is tried.
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const setOne = (key: ActionKey, value: ActionState) =>
     setState((prev) => ({ ...prev, [key]: value }));

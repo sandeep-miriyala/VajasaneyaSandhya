@@ -27,7 +27,7 @@
 ప్రవర, అనుష్ఠాన లెక్కలు వంటి వ్యక్తిగత సమాచారం మీ పరికరంలోనే. సర్వర్‌కు వెళ్ళదు.
 
 ## సాంకేతికత
-Next.js 16 · [YuktAI](https://www.npmjs.com/package/@yuktishaalaa/yuktai) 6 (UI, icons, grid, accessibility) · PWA · Offline First · Local Storage · AI పంచాంగం, వాతావరణ ఏజెంట్లు · స్వర చిహ్నాల కోసం అక్షర-స్థాయి OCR డేటా నిర్మాణం.
+Next.js 16 · [YuktAI](https://www.npmjs.com/package/@yuktishaalaa/yuktai) 6 (UI, icons, grid, accessibility) · **Rust → WebAssembly పంచాంగ engine** (`rust/panchang`) · **TanStack Query / Store** · **Typst** తో select చేయగల తెలుగు PDF · PWA · Offline First · Local Storage · AI పంచాంగం, వాతావరణ ఏజెంట్లు · స్వర చిహ్నాల కోసం అక్షర-స్థాయి OCR డేటా నిర్మాణం.
 కోడ్ పూర్తిగా AI సహాయంతో (వైబ్ కోడింగ్) రాయబడింది.
 
 ```bash
@@ -36,6 +36,8 @@ npm run dev        # http://localhost:3000
 npm run build
 npm test           # unit tests
 npm run test:e2e   # Playwright
+npm run test:rust  # పంచాంగ engine: తెలిసిన తేదీల tests
+npm run build:wasm # Rust → public/wasm/vs_panchang.wasm (rustup target add wasm32-unknown-unknown)
 ```
 
 **స్థితి:** కొత్త ఫీచర్ల అభివృద్ధి నిలిపివేయబడింది; పండుగ, జయంతి నవీకరణలు, సవరణలు అప్పుడప్పుడు వస్తాయి. ఉన్న ఫీచర్లు యథావిధిగా పనిచేస్తాయి.

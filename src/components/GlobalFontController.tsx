@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState, useCallback, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { dailyGeetaQuery } from "@/lib/query/queries";
+import { hydrateSettings, settingsStore, updateSettings } from "@/lib/settings/store";
 import { Box } from "@yuktishaalaa/yuktai/ui";
 import { Paper } from "@yuktishaalaa/yuktai/ui";
 import { Typography } from "@yuktishaalaa/yuktai/ui";
@@ -49,6 +52,8 @@ interface DailyGeetaSummary {
 
 const TEAL = "#0F4C43";
 const GOLD = "#C59B27";
+// తెల్లటి నేపథ్యంపై చిన్న అక్షరాలకు ముదురు బంగారు (4.5:1 పైన)
+const GOLD_TEXT = "#8A6510";
 
 function formatTeluguDate(iso?: string): string {
   if (!iso) return "";
@@ -68,6 +73,7 @@ export default function GlobalFontController() {
 
   // Panels expanded by default
   const [panelOpen, setPanelOpen] = useState(true);
+  const panelBoxRef = useRef<HTMLDivElement | null>(null);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [dailyRetry, setDailyRetry] = useState(0);
 
@@ -77,42 +83,26 @@ export default function GlobalFontController() {
   const [dailyExpanded, setDailyExpanded] = useState(true);
   const [fontPanelExpanded, setFontPanelExpanded] = useState(true);
 
+  // TanStack Query: ఒకే cache (font panel, posters, daily poster పంచుకుంటాయి), offline లో నిన్నటిది
+  const geetaQ = useQuery({ ...dailyGeetaQuery(), enabled: panelOpen });
   useEffect(() => {
-    if (!panelOpen || hasLoadedOnce) return;
-
-    let cancelled = false;
-    setDailyLoading(true);
-    setDailyError(false);
-
-    fetch("/api/geeta/daily")
-      .then((res) => {
-        if (!res.ok) throw new Error("HTTP error " + res.status);
-        return res.json();
-      })
-      .then((json) => {
-        if (cancelled) return;
-        if (!json.success) throw new Error(json.error || "failed");
-        setDaily({
-          date: json.date,
-          chapterNumber: json.chapterNumber,
-          sloka: json.sloka,
-          progress: json.progress,
-        });
-        setHasLoadedOnce(true); // Only mark true on success
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setDailyError(true);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setDailyLoading(false);
+    const json = geetaQ.data;
+    if (json) {
+      setDaily({
+        date: json.date,
+        chapterNumber: json.chapterNumber,
+        sloka: json.sloka as DailyGeetaSummary["sloka"],
+        progress: json.progress as unknown as DailyProgress,
       });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [panelOpen, dailyRetry, hasLoadedOnce]);
+      setHasLoadedOnce(true);
+    }
+    setDailyLoading(geetaQ.isFetching && !json);
+    setDailyError(geetaQ.isError && !json);
+  }, [geetaQ.data, geetaQ.isFetching, geetaQ.isError]);
+  useEffect(() => {
+    if (dailyRetry > 0) void geetaQ.refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dailyRetry]);
 
   const applyFontSettings = useCallback((family: string, size: number) => {
     if (typeof document === "undefined") return;
@@ -121,13 +111,12 @@ export default function GlobalFontController() {
     root.style.setProperty("--mantra-size", `${size}rem`);
   }, []);
 
+  // TanStack Store నుంచి సేవ్ చేసిన ఫాంట్, పరిమాణం
   useEffect(() => {
-    const savedFamily = localStorage.getItem("mantraFontFamily");
-    const savedSize = localStorage.getItem("mantraFontSize");
-    const parsedSize = savedSize ? parseFloat(savedSize) : NaN;
-
+    hydrateSettings();
+    const { fontFamily: savedFamily, fontSize: savedSize } = settingsStore.state;
     if (savedFamily && isKnownFont(savedFamily)) setFontFamily(savedFamily);
-    if (Number.isFinite(parsedSize)) setFontSize(parsedSize);
+    if (savedSize != null && Number.isFinite(savedSize)) setFontSize(savedSize);
   }, []);
 
   useEffect(() => {
@@ -148,10 +137,7 @@ export default function GlobalFontController() {
     setFontFamily(family);
     setFontSize(size);
     applyFontSettings(family, size);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("mantraFontFamily", family);
-      localStorage.setItem("mantraFontSize", String(size));
-    }
+    updateSettings({ fontFamily: family, fontSize: size });
   };
 
   // Progress Percentages
@@ -167,8 +153,35 @@ export default function GlobalFontController() {
       )
     : 0;
 
+  /* 15 సెకన్లు ఏ స్పర్శ, టైపింగ్, scroll లేకపోతే panel దానంతట అదే మూసుకుంటుంది.
+     Panel లోపల ఏదైనా చేస్తే (నొక్కడం, టైప్ చేయడం, mouse కదపడం, scroll)
+     మళ్ళీ 15 సెకన్లు మొదలు. Panel లో focus / mouse ఉన్నప్పుడు మూసుకోదు. */
+  useEffect(() => {
+    if (!panelOpen) return;
+    const box = panelBoxRef.current;
+    if (!box) return;
+    const IDLE_MS = 15000;
+    let timer = 0;
+    const arm = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const busy =
+          box.contains(document.activeElement) || box.matches(":hover");
+        if (busy) arm();
+        else setPanelOpen(false);
+      }, IDLE_MS);
+    };
+    const events = ["pointerdown", "pointermove", "keydown", "focusin", "wheel", "touchstart", "input", "change", "scroll"];
+    events.forEach((e) => box.addEventListener(e, arm, { passive: true, capture: true }));
+    arm();
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((e) => box.removeEventListener(e, arm, { capture: true }));
+    };
+  }, [panelOpen]);
+
   return (
-    <Box sx={{ maxWidth: 900, mx: "auto", px: 2, pt: 1, pb: 1.5 }}>
+    <Box ref={panelBoxRef} sx={{ maxWidth: 900, mx: "auto", px: 2, pt: 1, pb: 1.5 }}>
       {/* Trigger Button */}
       <Box
         component="button"
@@ -208,6 +221,16 @@ export default function GlobalFontController() {
           }}
         />
       </Box>
+
+      {panelOpen && (
+        <Typography
+          component="p"
+          variant="caption"
+          sx={{ textAlign: "center", color: "text.secondary", mt: 0.5, mb: 0 }}
+        >
+          15 సెకన్లు ఏమీ చేయకపోతే ఇది దానంతట అదే మూసుకుంటుంది
+        </Typography>
+      )}
 
       <Collapse in={panelOpen}>
         <Paper
@@ -347,7 +370,7 @@ export default function GlobalFontController() {
                           <Typography variant="body2" sx={{ fontWeight: 700, color: TEAL }}>
                             అధ్యాయము {daily.chapterNumber} పురోగతి
                           </Typography>
-                          <Typography variant="caption" sx={{ fontWeight: 600, color: GOLD }}>
+                          <Typography variant="caption" sx={{ fontWeight: 600, color: GOLD_TEXT }}>
                             {daily.progress.chapterSlokaPosition} / {daily.progress.chapterTotalSlokas} శ్లోకాలు
                           </Typography>
                         </Box>
@@ -355,6 +378,7 @@ export default function GlobalFontController() {
                         <LinearProgress
                           variant="determinate"
                           value={chapterPct}
+                          aria-label={`అధ్యాయము ${daily.chapterNumber} పురోగతి`}
                           sx={{
                             height: 6,
                             borderRadius: 3,
@@ -400,7 +424,7 @@ export default function GlobalFontController() {
                           <Typography variant="body2" sx={{ fontWeight: 700, color: TEAL }}>
                             గీత మొత్తం పురోగతి
                           </Typography>
-                          <Typography variant="caption" sx={{ fontWeight: 600, color: GOLD }}>
+                          <Typography variant="caption" sx={{ fontWeight: 600, color: GOLD_TEXT }}>
                             {daily.progress.daysCompletedInCycle} / {daily.progress.totalDaysInCycle} శ్లోకాలు
                           </Typography>
                         </Box>
@@ -408,6 +432,7 @@ export default function GlobalFontController() {
                         <LinearProgress
                           variant="determinate"
                           value={cyclePct}
+                          aria-label="గీత మొత్తం పురోగతి"
                           sx={{
                             height: 6,
                             borderRadius: 3,

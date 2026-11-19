@@ -21,9 +21,9 @@ import LandingRadioHub from "@/components/LandingRadioHub";
 import DownloadApkButton from "@/components/DownloadApkButton";
 import RishisPage from "@/components/RishisPage";
 import YajnavalkyaNamavaliSection from "@/components/YajnavalkyaNamavaliSection";
+import HeroBanner from "@/components/HeroBanner";
 
 import { Typography } from "@yuktishaalaa/yuktai/ui";
-import { WbSunnyOutlined as WbSunnyOutlinedIcon } from "../lib/yuktai-icons";
 
 import {
   usePanchangaAgent,
@@ -338,78 +338,7 @@ export default function HomePage() {
       {/* HERO                                                               */}
       {/* ================================================================== */}
 
-      <header
-        className="text-center mb-6"
-      >
-        <div
-          className="inline-flex items-center justify-center rounded-full mb-3"
-          style={{
-            width: 58,
-            height: 58,
-            background:
-              "color-mix(in srgb, var(--nav-bg) 9%, transparent)",
-            color:
-              TEAL_800,
-          }}
-        >
-          <WbSunnyOutlinedIcon
-            aria-hidden="true"
-            fontSize="large"
-          />
-        </div>
-
-        <Typography
-          id="page-title"
-          component="h1"
-          variant="h4"
-          style={{
-            color:
-              TEAL_800,
-            fontWeight: 800,
-            lineHeight: 1.25,
-          }}
-        >
-          వాజసనేయీ
-          <br className="sm:hidden" />
-          {" "}సంధ్యావందనం
-        </Typography>
-
-        <Typography
-          component="p"
-          variant="body1"
-          style={{
-            marginTop:
-              ".55rem",
-            color:
-              "var(--text-main)",
-            fontWeight: 600,
-          }}
-        >
-          సంధ్యావందనం చేయండి —
-          చేయించండి —
-          ఉపదేశించండి.
-        </Typography>
-
-        <p
-          style={{
-            color:
-              "var(--text-muted)",
-            fontSize:
-              ".82rem",
-            lineHeight: 1.6,
-            maxWidth:
-              560,
-            margin:
-              ".45rem auto 0",
-          }}
-        >
-          యోగీశ్వర శ్రీ యాజ్ఞవల్క్య
-          మహర్షి బోధించిన శుక్ల
-          యజుర్వేద సంప్రదాయం —
-          తెలుగులో, సులభంగా,
-          ఆఫ్‌లైన్‌లో కూడా.
-        </p>
-      </header>
+      <HeroBanner />
 
       {/* ================================================================== */}
       {/* DOWNLOAD APK                                                       */}
