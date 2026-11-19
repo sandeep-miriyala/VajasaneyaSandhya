@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { Box, Typography, Stack, Chip } from "@yuktishaalaa/yuktai/ui";
 import { Speed as SpeedIcon } from "../lib/yuktai-icons";
 import { usePathname } from "next/navigation";
 
@@ -18,6 +17,27 @@ function getSandhyaLabel(date: Date) {
     start < end ? h >= start && h < end : h >= start || h < end
   );
   return period?.label ?? "";
+}
+
+const FOOTER_LINKS = [
+  { href: "/ritualsMantras/YajnavalkyaPrarthana", label: "సంధ్యావందనం" },
+  { href: "/panchangamu", label: "నేటి పంచాంగం" },
+  { href: "/calendar", label: "10 సం. క్యాలెండర్" },
+  { href: "/festivals", label: "పండుగలు" },
+  { href: "/practicetracker", label: "సాధన ట్రాకర్" },
+  { href: "/pravarform", label: "ప్రవర" },
+];
+
+/** Build సమయం (next.config.js) — Vercel లో ప్రతి deploy కి మారుతుంది */
+const BUILD_TIME = process.env.NEXT_PUBLIC_BUILD_TIME ?? "";
+
+function formatPublished(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const date = d.toLocaleDateString("te-IN", { day: "numeric", month: "long", year: "numeric" });
+  const h = d.getHours();
+  const suf = h < 4 ? "రా" : h < 12 ? "ఉ" : h < 16 ? "మ" : h < 19 ? "సా" : "రా";
+  return `${date}, ${suf} ${String(h % 12 || 12).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
 const LOAD_THRESHOLDS_MS = { fast: 500, ok: 1500 };
@@ -89,6 +109,8 @@ const Footer: React.FC = () => {
   }, [measuring]);
 
   const sandhya = useMemo(() => (now ? getSandhyaLabel(now) : ""), [now]);
+  // పరికర సమయ మండలంలో చూపించాలి కాబట్టి mount అయ్యాకే
+  const published = useMemo(() => (now && BUILD_TIME ? formatPublished(BUILD_TIME) : ""), [now]);
 
   const loadLabel = measuring
     ? "…"
@@ -99,87 +121,44 @@ const Footer: React.FC = () => {
   if (!now) return null;
 
   return (
-    <Box
-      component="footer"
-      sx={{
-        mt: 2,
-        px: 2,
-        pt: 2,
-        pb: 1.5,
-        borderTop: "1px solid var(--border-subtle)",
-        background: "var(--bg-subtle)",
-        color: "var(--text-main)",
-        textAlign: "center",
-      }}
-    >
-      {/* Brand */}
-      <Typography
-        component="p"
-        sx={{ m: 0, fontWeight: 800, fontSize: "1rem", color: "var(--primary)" }}
-      >
-        వాజసనేయీ సంధ్యావందనం
-      </Typography>
-      <Typography
-        component="p"
-        variant="caption"
-        sx={{ m: "2px 0 10px", color: "var(--text-muted)" }}
-      >
-        సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి
-      </Typography>
+    <footer className="site-footer" data-own-size>
+      <div className="site-footer-inner">
+        <div className="site-footer-brand">
+          <p className="site-footer-name">వాజసనేయీ సంధ్యావందనం</p>
+          <p className="site-footer-motto">సంధ్యావందనం చేయండి — చేయించండి — ఉపదేశించండి</p>
+          <p className="site-footer-free">ఉచితం · ప్రకటనలు లేవు · మీ వివరాలు మీ పరికరంలోనే</p>
+        </div>
 
-      <Stack
-        direction="row"
-        spacing={1}
-        alignItems="center"
-        justifyContent="center"
-        flexWrap="wrap"
-        useFlexGap
-        sx={{ color: "var(--text-muted)" }}
-      >
-        <Typography variant="caption" fontWeight={600} sx={{ color: "var(--text-main)" }}>
-          {sandhya} సంధ్య
-        </Typography>
+        <nav className="site-footer-links" aria-label="ముఖ్య పేజీలు">
+          {FOOTER_LINKS.map((l) => (
+            <a key={l.href} href={l.href}>{l.label}</a>
+          ))}
+        </nav>
 
-        {loadLabel && (
-          <Chip
-            size="small"
-            icon={<SpeedIcon sx={{ fontSize: 13 }} />}
-            label={loadLabel}
-            color={measuring || loadMs === null ? "default" : loadColor(loadMs)}
-            variant="outlined"
-            sx={{ height: 22, fontSize: 11 }}
-            title="పేజీ లోడ్ సమయం"
-            aria-label={`పేజీ లోడ్ సమయం: ${loadLabel}`}
-          />
-        )}
-
-        <Typography variant="caption">
-          © {now.getFullYear()} వాజసనేయీ సంధ్యావందనం
-        </Typography>
-
-        <Typography variant="caption" aria-hidden="true">·</Typography>
-
-        <Typography variant="caption">
-          <a
-            href="https://www.npmjs.com/package/@yuktishaalaa/yuktai"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "var(--link)", fontWeight: 700 }}
-          >
-            YuktAI
-          </a>{" "}
-          తో నిర్మించబడింది
-        </Typography>
-
-        <Typography variant="caption" aria-hidden="true">·</Typography>
-
-        <Typography variant="caption">
-          <a href="/techstack" style={{ color: "var(--link)", fontWeight: 700 }}>
-            సాంకేతికత
-          </a>
-        </Typography>
-      </Stack>
-    </Box>
+        <div className="site-footer-meta">
+          {published && (
+            <p>
+              చివరి నవీకరణ: <time dateTime={BUILD_TIME}>{published}</time>
+            </p>
+          )}
+          <p className="site-footer-row">
+            <span>{sandhya} సంధ్య</span>
+            {loadLabel && (
+              <span
+                className={`site-footer-load is-${measuring || loadMs === null ? "default" : loadColor(loadMs)}`}
+                title="ఈ పేజీ తెరుచుకోవడానికి పట్టిన సమయం"
+                aria-label={`పేజీ లోడ్ సమయం: ${loadLabel}`}
+              >
+                <SpeedIcon sx={{ fontSize: 13 }} /> {loadLabel}
+              </span>
+            )}
+          </p>
+          <p>
+            © {now.getFullYear()} · <a href="https://www.npmjs.com/package/@yuktishaalaa/yuktai" target="_blank" rel="noopener noreferrer">YuktAI</a> తో నిర్మించబడింది · <a href="/techstack">సాంకేతికత</a>
+          </p>
+        </div>
+      </div>
+    </footer>
   );
 };
 

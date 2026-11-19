@@ -53,8 +53,17 @@ export default function InstallAppFab() {
             trackEvent("pwa_install_click");
             openInstall(canInstall);
           }}
-          className="install-fab-btn"
+          className="install-fab-btn install-fab"
+          data-own-size
           role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              trackEvent("pwa_install_click");
+              openInstall(canInstall);
+            }
+          }}
           aria-label="ఈ యాప్‌ను మీ ఫోన్‌లో సేవ్ చేయండి"
           style={{
             position: "fixed",

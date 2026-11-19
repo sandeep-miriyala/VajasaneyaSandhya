@@ -39,6 +39,7 @@
   padding: 0 0.25rem 2rem;
 }
 
+
 /* ── Selected date label ── */
 .selected-date-text {
   font-size: 0.95rem;
@@ -539,3 +540,11 @@ input.input-field[type="text"]:not([inputmode="numeric"]) {
 
 /* Dark mode లో కూడా ట్రాకర్ తెల్లటి card లో ఉంటుంది: అక్కడి light --link తోనే accent */
 :root[data-theme="dark"] .content-surface .container { --pt-accent-fg: var(--link); }
+
+/* Desktop: తెర వెడల్పు వాడుకోవాలి — సాధన చిత్రం వెడల్పుగా, నెలల గడులు ఒకే వరుసలో ఎక్కువ */
+@media (min-width: 1024px) {
+  .container { max-width: 60rem; }
+  .sc-year { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sc-stats { grid-template-columns: 1.4fr repeat(3, 1fr); }
+  .sc-ring { grid-column: auto; }
+}

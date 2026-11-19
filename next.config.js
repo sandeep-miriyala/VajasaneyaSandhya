@@ -1,5 +1,11 @@
+// ప్రతి build (Vercel deploy) సమయం: footer లో "చివరి నవీకరణ", service worker cache పేరు
+const BUILD_TIME = new Date().toISOString();
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    NEXT_PUBLIC_BUILD_TIME: BUILD_TIME,
+  },
   // 1. Enable standalone output ONLY for non-Vercel environments (e.g., Docker / local)
   output: process.env.VERCEL ? undefined : "standalone",
 
@@ -30,7 +36,7 @@ const nextConfig = {
         source: "/wasm/:path*",
         headers: [
           { key: "Content-Type", value: "application/wasm" },
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
         ],
       },
     ];

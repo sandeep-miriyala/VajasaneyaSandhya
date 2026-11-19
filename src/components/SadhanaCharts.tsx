@@ -83,7 +83,7 @@ export default function SadhanaCharts({
 
   if (stats.days === 0 && days30 === 0) {
     return (
-      <section className="sc-wrap" aria-labelledby="sc-h">
+      <section className="sc-wrap" aria-labelledby="sc-h" data-own-size>
         <h2 id="sc-h" className="sc-h">{year} సాధన చిత్రం</h2>
         <p className="sc-empty">ఇంకా నమోదు లేదు. కింద జపాల లెక్క సేవ్ చేస్తే, ఇక్కడ మీ రోజులు చిత్రంగా కనిపిస్తాయి.</p>
       </section>
@@ -91,7 +91,7 @@ export default function SadhanaCharts({
   }
 
   return (
-    <section className="sc-wrap" aria-labelledby="sc-h">
+    <section className="sc-wrap" aria-labelledby="sc-h" data-own-size>
       <h2 id="sc-h" className="sc-h">{year} సాధన చిత్రం</h2>
 
       {/* 1. ముఖ్య సంఖ్యలు */}

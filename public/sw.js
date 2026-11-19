@@ -22,10 +22,13 @@
    CONFIGURATION
    ============================================================ */
 
-const BUILD_TIME = new Date()
-  .toISOString()
-  .slice(0, 13)
-  .replace(/[-:T]/g, "");
+// Version = deploy (build) సమయం, register చేసేటప్పుడు ?v= గా వస్తుంది.
+// ముందు ఇది new Date() (worker మొదలైన గంట) — browser worker ని ఆపి మళ్ళీ మొదలుపెట్టిన
+// ప్రతిసారీ cache పేరు మారిపోయి, offline లో పాత pages దొరకకపోయేవి.
+const BUILD_TIME =
+  (new URL(self.location.href).searchParams.get("v") || "v1")
+    .replace(/[^0-9A-Za-z]/g, "")
+    .slice(0, 14);
 
 const CACHE_NAME =
   `vajasaneya-${BUILD_TIME}`;

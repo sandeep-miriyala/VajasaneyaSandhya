@@ -72,7 +72,8 @@ export default function GlobalFontController() {
   const debounceRef = useRef<number | null>(null);
 
   // Panels expanded by default
-  const [panelOpen, setPanelOpen] = useState(true);
+  // మూసి ఉంటుంది: పేజీ అసలు విషయం (హోమ్‌లో hero) ముందు కనిపించాలి. నొక్కితే తెరుచుకుంటుంది.
+  const [panelOpen, setPanelOpen] = useState(false);
   const panelBoxRef = useRef<HTMLDivElement | null>(null);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [dailyRetry, setDailyRetry] = useState(0);

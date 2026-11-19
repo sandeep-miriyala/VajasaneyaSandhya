@@ -348,7 +348,9 @@ progress {
   font-family: var(--mantra-font) !important;
 }
 
-*:not(.navbar-wrapper, .navbar-wrapper *, .navbar, .navbar *, .hero-banner, .hero-banner *, .MuiTypography-root, .MuiTypography-root *) {
+/* data-own-size: తమ సొంత పరిమాణాలతో design చేసిన భాగాలు (హోమ్ cards, footer, చిత్రాలు).
+   svg: చిత్రాల్లోని అక్షరాలు viewBox ప్రకారం పెరుగుతాయి — ఇక్కడ 18px ఇస్తే desktop పై రాక్షస పరిమాణం. */
+*:not(.navbar-wrapper, .navbar-wrapper *, .navbar, .navbar *, .hero-banner, .hero-banner *, .MuiTypography-root, .MuiTypography-root *, [data-own-size], [data-own-size] *, svg, svg *) {
   font-size: calc(var(--mantra-size) * var(--mantra-size-multiplier)) !important;
 }
 
@@ -1493,7 +1495,7 @@ button:where(:not([class*="Mui"])):disabled {
 /* ── Telugu core ── */
 @font-face { font-family:NTR-Regular;       src:url("/Fonts/NTR-Regular.ttf")          format("truetype"); font-display:swap; }
 
-@font-face { font-family:Gurajada-Regular;  src:url("/Fonts/Gurajada-Regular.ttf")      format("truetype"); font-display:swap; }
+@font-face { font-family:Gurajada-Regular;  src:url("/Fonts/Gurajada-Regular.woff2") format("woff2"), url("/Fonts/Gurajada-Regular.ttf") format("truetype"); font-display:swap; }
 
 @font-face { font-family:Veturi;            src:url("/Fonts/Veturi.ttf")                format("truetype"); font-display:swap; }
 
@@ -1554,9 +1556,9 @@ button:where(:not([class*="Mui"])):disabled {
 @font-face { font-family:KanakaDurga-Italic; src:url("/Fonts/KanakaDurga-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
 
 /* ── Mandali family ── */
-@font-face { font-family:Mandali-Regular;    src:url("/Fonts/Mandali-Regular.otf")     format("opentype"); font-display:swap; }
+@font-face { font-family:Mandali-Regular;    src:url("/Fonts/Mandali-Regular.woff2") format("woff2"), url("/Fonts/Mandali-Regular.otf") format("opentype"); font-display:swap; }
 
-@font-face { font-family:Mandali-Bold;       src:url("/Fonts/Mandali-Bold.otf")        format("opentype"); font-weight:700; font-display:swap; }
+@font-face { font-family:Mandali-Bold;       src:url("/Fonts/Mandali-Bold.woff2") format("woff2"), url("/Fonts/Mandali-Bold.otf") format("opentype"); font-weight:700; font-display:swap; }
 
 @font-face { font-family:Mandali-Italic;     src:url("/Fonts/Mandali-Italic.otf")      format("opentype"); font-style:italic; font-display:swap; }
 
@@ -1588,7 +1590,7 @@ button:where(:not([class*="Mui"])):disabled {
 @font-face { font-family:"Sree Krushnadevaraya-Italic"; src:url("/Fonts/Sree Krushnadevaraya-Italic.otf") format("opentype"); font-style:italic; font-display:swap; }
 
 /* ── Suranna family ── */
-@font-face { font-family:"Suranna Regular";    src:url("/Fonts/Suranna Regular.otf")     format("opentype"); font-display:swap; }
+@font-face { font-family:"Suranna Regular";    src:url("/Fonts/Suranna Regular.woff2") format("woff2"), url("/Fonts/Suranna Regular.otf") format("opentype"); font-display:swap; }
 
 @font-face { font-family:"Suranna Bold";       src:url("/Fonts/Suranna Bold.otf")        format("opentype"); font-weight:700; font-display:swap; }
 
@@ -1793,7 +1795,7 @@ select option { color: var(--text-main); background: var(--card-bg); }
 ══════════════════════════════════════════════════════════════════ */
 .hero-banner {
   margin: 0 auto 1.5rem;
-  max-width: 880px;
+  max-width: 1180px;
   border-radius: 24px;
   overflow: hidden;
   border: 2px solid #d4a017;
@@ -1999,3 +2001,82 @@ select option { color: var(--text-main); background: var(--card-bg); }
   .pg-card { padding: 1rem !important; }
   .pg-card .pg-label { width: 92px !important; padding-right: .5rem; }
 }
+
+
+/* ══════════════════════════════════════════════════════════════
+   హోమ్ పేజీ (2026-11 పునర్నిర్మాణం)
+   ఒక్క చూపులో: ఏమిటి (hero) → ఇక్కడ ఏముంది (cards) → ఈరోజు → మరిన్ని
+   ══════════════════════════════════════════════════════════════ */
+.home { max-width: 1180px; margin: 0 auto; padding: .5rem 0 6rem; }
+.home-block { margin-top: 2rem; }
+.home-h2 { margin: 0 0 .75rem; font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+
+.home-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .home-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.home-card { display: flex; flex-direction: column; gap: .2rem; height: 100%; padding: 1rem 1rem .9rem; border-radius: 16px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); text-decoration: none; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.home-card:hover { border-color: var(--nav-bg); transform: translateY(-2px); box-shadow: 0 6px 18px color-mix(in srgb, var(--nav-bg) 14%, transparent); }
+.home-card:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.home-card-icon { font-size: 1.6rem; line-height: 1.2; }
+.home-card-title { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+.home-card-desc { font-size: .85rem; line-height: 1.45; color: var(--text-muted); }
+
+.home-today { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1024px) { .home-today { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+.home-today-main, .home-today-side { min-width: 0; }
+.home-loc { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1rem; border-radius: 16px; background: var(--bg-subtle); border: 1px solid var(--border-color); }
+.home-loc-title { margin: 0; font-weight: 800; font-size: .95rem; color: var(--text-main); }
+.home-loc-text { margin: .2rem 0 0; font-size: .8rem; line-height: 1.4; color: var(--text-muted); }
+.home-loc-btn { flex: none; padding: .55rem .95rem; border: none; border-radius: 999px; font-weight: 700; font-size: .9rem; cursor: pointer; }
+.home-loc-btn:disabled { opacity: .5; }
+.home-loc-error { margin: .5rem .25rem 0; color: var(--error); font-size: .8rem; line-height: 1.5; }
+
+.home-more-note { margin: -.4rem 0 .75rem; font-size: .85rem; color: var(--text-muted); }
+.home-more-list { display: flex; flex-direction: column; gap: .6rem; max-width: 900px; }
+.home-more-list > * { margin: 0 !important; }
+
+.home-ashtakam { padding: 1.1rem 1.2rem; border-radius: 20px; background: var(--card-bg); border: 1px solid var(--border-color); }
+.home-ashtakam-kicker { margin: 0 0 .3rem; text-align: center; font-weight: 800; color: var(--text-muted); }
+.home-ashtakam-title { margin: 0 0 1rem; text-align: center; font-weight: 800; color: var(--nav-bg); }
+.home-ashtakam-lines { display: flex; flex-direction: column; gap: .9rem; }
+.home-ashtakam-lines p { margin: 0; text-align: center; line-height: 1.9; color: var(--text-main); }
+.home-apk { max-width: 900px; }
+
+/* ── సాధన చిత్రం: desktop పై కూడా చిత్రం మితంగా ── */
+.sc-bars { max-width: 640px; max-height: 260px; }
+
+/* ── "యాప్‌ను సేవ్ చేయండి": ఫోన్/టాబ్లెట్ కోసం; desktop పై footer ని కప్పకుండా ── */
+@media (min-width: 1024px) { .install-fab { display: none !important; } }
+.install-fab { animation-iteration-count: 3 !important; }
+
+/* ── Footer ── */
+.site-footer { margin-top: 2rem; border-top: 1px solid var(--border-subtle); background: var(--bg-subtle); color: var(--text-main); }
+.site-footer-inner { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 5.5rem; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); text-align: center; }
+@media (min-width: 900px) { .site-footer-inner { grid-template-columns: 1.2fr 1fr 1.2fr; text-align: left; padding-bottom: 1.75rem; } }
+.site-footer p { margin: 0; }
+.site-footer-name { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+.site-footer-motto { margin-top: .2rem !important; font-size: .85rem; color: var(--text-muted); }
+.site-footer-free { margin-top: .5rem !important; font-size: .8rem; color: var(--text-muted); }
+.site-footer-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; justify-content: center; align-content: start; }
+@media (min-width: 900px) { .site-footer-links { justify-content: flex-start; } }
+.site-footer-links a, .site-footer-meta a { color: var(--link); font-weight: 700; font-size: .88rem; text-decoration: none; }
+.site-footer-links a:hover, .site-footer-meta a:hover { text-decoration: underline; }
+.site-footer-meta { display: flex; flex-direction: column; gap: .35rem; font-size: .82rem; color: var(--text-muted); }
+.site-footer-meta time { font-weight: 700; color: var(--text-main); }
+.site-footer-row { display: flex; gap: .6rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+@media (min-width: 900px) { .site-footer-row { justify-content: flex-start; } }
+.site-footer-load { display: inline-flex; align-items: center; gap: .25rem; padding: 0 .5rem; height: 22px; border-radius: 999px; border: 1px solid currentColor; font-size: .75rem; font-weight: 700; }
+.site-footer-load.is-success { color: var(--success); }
+.site-footer-load.is-warning { color: var(--warning); }
+.site-footer-load.is-error { color: var(--error); }
+
+/* "మరిన్ని": ఒకే రకమైన వరుస బటన్లు (desktop పై 3 వరుసలుగా). తెరిచినది పూర్తి వెడల్పు తీసుకుంటుంది. */
+.home-more-list { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); max-width: none; }
+@media (min-width: 720px) { .home-more-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .home-more-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.home-more-list > *:has(button[aria-expanded="true"]) { grid-column: 1 / -1; }
+.home-more-list button[aria-controls] {
+  width: 100%; justify-content: flex-start !important; text-align: left;
+  min-height: 3.1rem; padding: .7rem 1rem !important; border-radius: 14px !important;
+  font-weight: 700 !important; background: var(--card-bg) !important;
+}
+.home-more-list button[aria-controls][aria-expanded="true"] { border-color: var(--nav-bg) !important; }

@@ -2,43 +2,41 @@
 
 import { useEffect } from "react";
 
+// Deploy సమయం (next.config.js) — ప్రతి కొత్త deploy కి కొత్త service worker
+const VERSION = process.env.NEXT_PUBLIC_BUILD_TIME ?? "v1";
+
 export default function SWRegister() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
 
-    window.addEventListener("load", async () => {
+    // మొదటిసారి వచ్చినవారికి ఇప్పటికే తాజా పేజీ ఉంది: reload అవసరం లేదు.
+    // (ముందు మొదటి visit లోనే పేజీ రెండుసార్లు load అయ్యేది — నెమ్మదికి ఇదే ముఖ్య కారణం.)
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloaded = false;
+
+    const register = async () => {
       try {
-        const reg = await navigator.serviceWorker.register("/sw.js", {
-          updateViaCache: "none", // sw.js ని never cache చేయకు
+        const reg = await navigator.serviceWorker.register(`/sw.js?v=${encodeURIComponent(VERSION)}`, {
+          updateViaCache: "none",
         });
 
-        console.log("✅ SW registered");
-
-        // New SW వచ్చినప్పుడు auto reload
-        reg.addEventListener("updatefound", () => {
-          const newWorker = reg.installing;
-          if (!newWorker) return;
-          newWorker.addEventListener("statechange", () => {
-            if (newWorker.state === "activated" && navigator.serviceWorker.controller) {
-              window.location.reload();
-            }
-          });
-        });
-
-        // SW message వస్తే reload
+        // కొత్త deploy వచ్చినప్పుడు మాత్రమే (ఇంతకుముందు పాత worker ఉంటే) ఒక్కసారి reload
         navigator.serviceWorker.addEventListener("message", (event) => {
-          if (event.data?.type === "SW_UPDATED") {
+          if (event.data?.type === "SW_UPDATED" && hadController && !reloaded) {
+            reloaded = true;
             window.location.reload();
           }
         });
 
-        // Every 15 minutes update check
-        setInterval(() => reg.update(), 15 * 60 * 1000);
-
+        // ప్రతి 30 నిమిషాలకు కొత్త version ఉందేమో చూడడం
+        setInterval(() => reg.update(), 30 * 60 * 1000);
       } catch (err) {
-        console.error("❌ SW failed", err);
+        console.error("SW నమోదు కాలేదు", err);
       }
-    });
+    };
+
+    if (document.readyState === "complete") register();
+    else window.addEventListener("load", register, { once: true });
   }, []);
 
   return null;

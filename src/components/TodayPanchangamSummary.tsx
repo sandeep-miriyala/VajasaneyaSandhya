@@ -72,8 +72,10 @@ export default function TodayPanchangamSummary({ location }: { location?: Locati
           <span style={{ color: "var(--error)", fontWeight: 600, fontSize: ".85rem" }}>{p.rahuKaal}</span>
         </div>
 
-        <p style={{ color: "var(--text-muted)", fontSize: ".72rem", margin: ".7rem 0 0", textAlign: "center" }}>
-          పూర్తి వివరాలు — యోగం, కరణం, వర్జ్యము, రాశులు — కింద “క్యాలెండర్” ట్యాబ్‌లో చూడండి 👇
+        <p style={{ margin: ".8rem 0 0", textAlign: "center" }}>
+          <a href="/panchangamu" style={{ color: "var(--link)", fontWeight: 700, fontSize: ".85rem" }}>
+            పూర్తి పంచాంగం: యోగం, కరణం, వర్జ్యం, అమృతకాలం →
+          </a>
         </p>
     </div>
   );

@@ -375,11 +375,11 @@ export default function PravarForm() {
         style={{ background: "linear-gradient(135deg, var(--nav-bg), var(--link-hover))" }}
         role="banner"
       >
-          <p className="text-[var(--link)] text-xs font-medium mb-1">
+          <p className="text-xs font-medium mb-1" style={{ color: "#f2d488" }}>
           శ్రీ యాజ్ఞవల్క్య గురుభ్యో నమః
         </p>
         <h1 className="text-white font-bold text-2xl">ప్రవర వివరాలు</h1>
-        <p className="text-[var(--link)] text-sm mt-1">
+        <p className="text-sm mt-1" style={{ color: "#dcd9f2" }}>
           మీ గోత్రం &amp; ప్రవర తెలుసుకోండి
         </p>
 

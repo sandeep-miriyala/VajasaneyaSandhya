@@ -70,6 +70,18 @@ const YAJNAVALKYA_ASHTAKAM: string[] = [
   "గుర్వష్టకమిదం పుణ్యం కృతం రాజేంద్రశాస్త్రిణా । పఠనాద్శ్రవణాద్వాపి । ప్రాప్నువంతి యశస్సుభం ॥",
 ];
 
+/** ముఖ్య సేవలు: మొదటిసారి వచ్చినవారికి "ఇక్కడ ఏముంది" అని ఒక్క చూపులో */
+const HOME_CARDS: { href: string; icon: string; title: string; desc: string }[] = [
+  { href: "/ritualsMantras/YajnavalkyaPrarthana", icon: "☀️", title: "సంధ్యావందనం", desc: "స్వరాలతో పూర్తి మంత్రాలు, అడుగడుగునా" },
+  { href: "/panchangamu", icon: "🗓️", title: "నేటి పంచాంగం", desc: "తిథి, నక్షత్రం, రాహుకాలం, వర్జ్యం" },
+  { href: "/calendar", icon: "📆", title: "10 సం. క్యాలెండర్", desc: "2026–2035 ప్రతి రోజు తిథి" },
+  { href: "/festivals", icon: "🎊", title: "పండుగలు", desc: "ఏకాదశి, పౌర్ణమి, పండుగ తేదీలు" },
+  { href: "/generalmantras/yajnavalkyanamavali", icon: "📿", title: "నామావళి, స్తోత్రాలు", desc: "యాజ్ఞవల్క్య నామాలు అర్థంతో" },
+  { href: "/practicetracker", icon: "📊", title: "సాధన ట్రాకర్", desc: "రోజూ జపం లెక్క, చిత్రాలుగా" },
+  { href: "/pravarform", icon: "📜", title: "ప్రవర", desc: "గోత్రం ఇస్తే ప్రవర, సంకల్పం" },
+  { href: "/satakam", icon: "🎧", title: "శ్రవణం", desc: "శ్లోకాలు, శతకాలు వినండి" },
+];
+
 /* -------------------------------------------------------------------------- */
 /* Local storage                                                              */
 /* -------------------------------------------------------------------------- */
@@ -328,493 +340,125 @@ export default function HomePage() {
   /* ---------------------------------------------------------------------- */
 
   return (
-    <main
-      role="main"
-      aria-labelledby="page-title"
-      className="max-w-3xl mx-auto mt-6 sm:mt-10 px-4 pb-28"
+    <div
+      className="home"
       data-testid="home-aarambham-hero"
     >
-      {/* ================================================================== */}
-      {/* HERO                                                               */}
-      {/* ================================================================== */}
-
+      {/* 1. ఈ site ఏమిటి */}
       <HeroBanner />
 
-      {/* ================================================================== */}
-      {/* DOWNLOAD APK                                                       */}
-      {/* ================================================================== */}
+      {/* 2. ఇక్కడ ఏముంది — ఒక్క చూపులో */}
+      <section className="home-block" aria-labelledby="home-what-title" data-own-size>
+        <h2 id="home-what-title" className="home-h2">ఇక్కడ ఏముంది</h2>
+        <ul className="home-cards">
+          {HOME_CARDS.map((c) => (
+            <li key={c.href}>
+              <Link href={c.href} className="home-card">
+                <span className="home-card-icon" aria-hidden="true">{c.icon}</span>
+                <span className="home-card-title">{c.title}</span>
+                <span className="home-card-desc">{c.desc}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      <section
-        aria-label="APK డౌన్‌లోడ్"
-        className="mb-6"
-      >
+      {/* 3. ఈరోజు: ప్రాంతం + పంచాంగం | సంధ్యా సమయాలు */}
+      <section className="home-block" aria-labelledby="today-title">
+        <h2 id="today-title" className="home-h2" data-own-size>🕉️ ఈరోజు</h2>
+        <div className="home-today">
+          <div className="home-today-main">
+            <div className="home-loc" data-own-size>
+              <div style={{ minWidth: 0 }}>
+                <p id="location-title" className="home-loc-title">📍 మీ ప్రాంతం</p>
+                <p className="home-loc-text">{location?.city || DEFAULT_LOCATION_MESSAGE}</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleLocate}
+                disabled={locLoading}
+                aria-label={location ? "స్థానాన్ని మార్చు" : "నా స్థానం తెలుసుకో"}
+                className="home-loc-btn"
+                style={{ background: TEAL_800, color: "var(--text-onNav)" }}
+              >
+                {locLoading ? "⏳ చూస్తున్నాం…" : location ? "మార్చు" : "నా స్థానం"}
+              </button>
+            </div>
+            {location && (
+              <div className="mt-2" aria-label="వాతావరణ సమాచారం">
+                <SandhyaWeatherPill location={location} />
+              </div>
+            )}
+            {locError && (
+              <p role="alert" className="home-loc-error">⚠️ {locError}</p>
+            )}
+            <div className="mt-3">
+              <TodayPanchangamSummary location={location} />
+            </div>
+          </div>
+
+          <div className="home-today-side">
+            <ShowHideSection
+              id="sandhya-reminder"
+              closedLabel="🔔 సంధ్యావందన గుర్తులు"
+              openLabel="🔔 గుర్తులు దాచు"
+              defaultOpen={true}
+              align="center"
+            >
+              <div className="mt-3">
+                <SandhyaReminderCard location={location} />
+              </div>
+            </ShowHideSection>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. మరిన్ని — అవసరమైతే తెరవండి */}
+      <section className="home-block home-more" aria-labelledby="home-more-title">
+        <h2 id="home-more-title" className="home-h2" data-own-size>మరిన్ని</h2>
+        <p className="home-more-note" data-own-size>నొక్కితే తెరుచుకుంటుంది.</p>
+
+        <div className="home-more-list">
+          <ShowHideSection id="tithi-notices" closedLabel="📅 రాబోయే ముఖ్యమైన తిథులు" openLabel="📅 తిథుల వివరాలు దాచు" defaultOpen={false} align="center">
+            <div className="mt-3"><UpcomingTithiNotices location={location} /></div>
+          </ShowHideSection>
+
+          <YajnavalkyaNamavaliSection />
+
+          <ShowHideSection id="yajnavalkya-ashtakam" closedLabel="📜 శ్రీ జగద్గురు యాజ్ఞవల్క్యాష్టకం" openLabel="📜 యాజ్ఞవల్క్యాష్టకం దాచు" defaultOpen={false} align="center">
+            <div className="mt-3 home-ashtakam">
+              <p className="home-ashtakam-kicker">నమో గురుభ్యోన్నమః</p>
+              <h3 id="ashtakam-title" className="home-ashtakam-title">శ్రీ జగద్గురు యాజ్ఞవల్క్యాష్టకం</h3>
+              <div className="home-ashtakam-lines">
+                {YAJNAVALKYA_ASHTAKAM.map((line, idx) => <p key={idx}>{line}</p>)}
+              </div>
+            </div>
+          </ShowHideSection>
+
+          <ShowHideSection id="daily-posters" closedLabel="🖼️ నేటి పోస్టర్లు" openLabel="🖼️ పోస్టర్లు దాచు" defaultOpen={false} align="center">
+            <div className="mt-3"><DailyPostersSection location={location} /></div>
+          </ShowHideSection>
+
+          <ShowHideSection id="listening-hub" closedLabel="🎧 శ్రవణ వేదిక" openLabel="🎧 శ్రవణ వేదిక దాచు" defaultOpen={false} align="center">
+            <div className="mt-3"><LandingRadioHub radioSuggestion={radioSuggestion} /></div>
+          </ShowHideSection>
+
+          <ShowHideSection id="rishis-page" closedLabel="🕉️ ఋషుల జాబితా" openLabel="🕉️ ఋషుల జాబితా దాచు" defaultOpen={false} align="center">
+            <div className="mt-3"><RishisPage /></div>
+          </ShowHideSection>
+        </div>
+      </section>
+
+      {/* 5. గ్రంథాలయం, గురువులు */}
+      <section className="home-block" aria-label="గ్రంథాలయం, గురువులు">
+        <TabsSection agent={agent} location={location} />
+      </section>
+
+      {/* 6. Android app */}
+      <section className="home-block home-apk" aria-label="APK డౌన్‌లోడ్">
         <DownloadApkButton />
       </section>
-
-      {/* ================================================================== */}
-      {/* LOCATION                                                           */}
-      {/* ================================================================== */}
-
-      <section
-        aria-labelledby="location-title"
-        className="mb-6"
-      >
-        <div
-          className="rounded-3xl"
-          style={{
-            padding:
-              "1rem 1.1rem",
-            background:
-              "var(--bg-subtle)",
-            border:
-              "1px solid var(--border-color)",
-          }}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div
-              style={{
-                minWidth: 0,
-              }}
-            >
-              <p
-                id="location-title"
-                style={{
-                  margin: 0,
-                  fontWeight: 800,
-                  fontSize:
-                    ".95rem",
-                  color:
-                    "var(--text-main)",
-                }}
-              >
-                📍 మీ ప్రాంతం
-              </p>
-
-              <p
-                style={{
-                  margin:
-                    ".25rem 0 0",
-                  color:
-                    "var(--text-muted)",
-                  fontSize:
-                    ".78rem",
-                  lineHeight: 1.4,
-                }}
-              >
-                {location?.city ||
-                  DEFAULT_LOCATION_MESSAGE}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={
-                handleLocate
-              }
-              disabled={
-                locLoading
-              }
-              aria-label={
-                location
-                  ? "స్థానాన్ని మార్చు"
-                  : "నా స్థానం తెలుసుకో"
-              }
-              className="shrink-0 rounded-full font-bold transition disabled:opacity-50"
-              style={{
-                padding:
-                  ".65rem .9rem",
-                background:
-                  TEAL_800,
-                color:
-                  "var(--text-onNav)",
-                border:
-                  "none",
-              }}
-            >
-              {locLoading
-                ? "⏳ చూస్తున్నాం…"
-                : location
-                  ? "మార్చు"
-                  : "నా స్థానం"}
-            </button>
-          </div>
-
-          {location && (
-            <div
-              className="mt-3"
-              aria-label="వాతావరణ సమాచారం"
-            >
-              <SandhyaWeatherPill
-                location={
-                  location
-                }
-              />
-            </div>
-          )}
-        </div>
-
-        {locError && (
-          <p
-            role="alert"
-            style={{
-              color:
-                "var(--error)",
-              fontSize:
-                ".78rem",
-              margin:
-                ".5rem .25rem 0",
-              lineHeight: 1.5,
-            }}
-          >
-            ⚠️ {locError}
-          </p>
-        )}
-      </section>
-
-      {/* ================================================================== */}
-      {/* TODAY — PRIMARY ACTION                                             */}
-      {/* ================================================================== */}
-
-      <section
-        aria-labelledby="today-title"
-        className="mb-6"
-      >
-        <div
-          className="rounded-3xl"
-          style={{
-            overflow:
-              "hidden",
-            border:
-              "1px solid var(--border-color)",
-          }}
-        >
-          <div
-            style={{
-              padding:
-                ".85rem 1rem",
-              background:
-                "color-mix(in srgb, var(--nav-bg) 8%, transparent)",
-              borderBottom:
-                "1px solid var(--border-color)",
-            }}
-          >
-            <h2
-              id="today-title"
-              style={{
-                margin: 0,
-                fontSize:
-                  "1rem",
-                fontWeight: 800,
-                color:
-                  TEAL_800,
-              }}
-            >
-              🕉️ ఈరోజు
-            </h2>
-
-            <p
-              style={{
-                margin:
-                  ".2rem 0 0",
-                fontSize:
-                  ".75rem",
-                color:
-                  "var(--text-muted)",
-              }}
-            >
-              మీ రోజువారీ
-              సంధ్యావందనానికి
-              అవసరమైన సమాచారం
-            </p>
-          </div>
-
-          <div
-            style={{
-              padding:
-                ".75rem",
-            }}
-          >
-            <TodayPanchangamSummary
-              location={
-                location
-              }
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================================== */}
-      {/* SANDHYA REMINDERS                                                  */}
-      {/* ================================================================== */}
-
-      <section
-        aria-labelledby="reminder-section-title"
-        className="mb-6"
-      >
-        <ShowHideSection
-          id="sandhya-reminder"
-          closedLabel="🔔 సంధ్యావందన గుర్తులు"
-          openLabel="🔔 గుర్తులు దాచు"
-          defaultOpen={true}
-          align="center"
-        >
-          <div className="mt-3">
-            <SandhyaReminderCard
-              location={
-                location
-              }
-            />
-          </div>
-        </ShowHideSection>
-      </section>
-
-      {/* ================================================================== */}
-      {/* IMPORTANT TITHIS                                                   */}
-      {/* ================================================================== */}
-
-      <section
-        aria-labelledby="tithi-section-title"
-        className="mb-6"
-      >
-        <ShowHideSection
-          id="tithi-notices"
-          closedLabel="📅 ముఖ్యమైన తిథులు"
-          openLabel="📅 తిథుల వివరాలు దాచు"
-          defaultOpen={false}
-          align="center"
-        >
-          <div className="mt-3">
-            <UpcomingTithiNotices
-              location={
-                location
-              }
-            />
-          </div>
-        </ShowHideSection>
-      </section>
-
-      {/* ================================================================== */}
-      {/* FESTIVALS                                                          */}
-      {/* ================================================================== */}
-
-      <Link
-        href="/festivals"
-        className="block mb-6 rounded-3xl transition"
-        aria-label="పండుగల క్యాలెండర్ తెరవండి"
-        style={{
-          padding:
-            "1rem 1.1rem",
-          background:
-            "var(--nav-bg)",
-          color:
-            "var(--text-onNav)",
-          textDecoration:
-            "none",
-        }}
-      >
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <div
-              style={{
-                fontWeight: 800,
-                fontSize:
-                  "1rem",
-              }}
-            >
-              🎊 పండుగల క్యాలెండర్
-            </div>
-
-            <div
-              style={{
-                fontSize:
-                  ".76rem",
-                opacity:
-                  0.88,
-                marginTop:
-                  ".25rem",
-                lineHeight: 1.45,
-              }}
-            >
-              పండుగలు,
-              పూర్ణిమ,
-              అమావాస్య,
-              మాస శివరాత్రి
-              మరియు మరిన్ని
-            </div>
-          </div>
-
-          <span
-            aria-hidden="true"
-            style={{
-              fontSize:
-                "1.4rem",
-            }}
-          >
-            →
-          </span>
-        </div>
-      </Link>
-
-      {/* ================================================================== */}
-      {/* DAILY POSTERS                                                      */}
-      {/* ================================================================== */}
-
-      <section
-        aria-labelledby="posters-section-title"
-        className="mb-6"
-      >
-        <ShowHideSection
-          id="daily-posters"
-          closedLabel="🖼️ నేటి పోస్టర్లు"
-          openLabel="🖼️ పోస్టర్లు దాచు"
-          defaultOpen={false}
-          align="center"
-        >
-          <div className="mt-3">
-            <DailyPostersSection
-              location={
-                location
-              }
-            />
-          </div>
-        </ShowHideSection>
-      </section>
-
-{/* ================================================================== */}
-      {/* RISHIS SECTION                                                     */}
-      {/* ================================================================== */}
-
-      <section aria-labelledby="rishis-title" className="mb-6">
-        <ShowHideSection
-          id="rishis-page"
-          closedLabel="🕉️ ఋషుల జాబితా"
-          openLabel="🕉️ ఋషుల జాబితా దాచు"
-          defaultOpen={false}
-          align="center"
-        >
-          <div className="mt-3">
-            <RishisPage />
-          </div>
-        </ShowHideSection>
-      </section>
-
-      {/* ================================================================== */}
-      {/* YAJNAVALKYA ASHTAKAM                                               */}
-      {/* ================================================================== */}
-
-      <section aria-labelledby="ashtakam-title" className="mb-6">
-        <ShowHideSection
-          id="yajnavalkya-ashtakam"
-          closedLabel="📜 శ్రీ జగద్గురు యాజ్ఞవల్క్యాష్టకం"
-          openLabel="📜 యాజ్ఞవల్క్యాష్టకం దాచు"
-          defaultOpen={false}
-          align="center"
-        >
-          <div
-            className="mt-3 rounded-3xl"
-            style={{
-              padding: "1.1rem 1.2rem",
-              background: "var(--card-bg)",
-              border: "1px solid var(--border-color)",
-              boxShadow: "0 4px 16px var(--shadow)",
-            }}
-          >
-            <p
-              style={{
-                textAlign: "center",
-                fontWeight: 800,
-                fontSize: ".85rem",
-                color: "var(--text-muted)",
-                margin: "0 0 .3rem",
-              }}
-            >
-              నమో గురుభ్యోన్నమః
-            </p>
-
-            <h3
-              id="ashtakam-title"
-              style={{
-                textAlign: "center",
-                fontWeight: 800,
-                fontSize: "1.05rem",
-                color: TEAL_800,
-                margin: "0 0 1rem",
-              }}
-            >
-              శ్రీ జగద్గురు యాజ్ఞవల్క్యాష్టకం
-            </h3>
-
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: ".9rem",
-              }}
-            >
-              {YAJNAVALKYA_ASHTAKAM.map((line, idx) => (
-                <p
-                  key={idx}
-                  style={{
-                    margin: 0,
-                    color: "var(--text-main)",
-                    fontSize: ".92rem",
-                    lineHeight: 1.9,
-                    textAlign: "center",
-                  }}
-                >
-                  {line}
-                </p>
-              ))}
-            </div>
-          </div>
-        </ShowHideSection>
-      </section>
-
-      {/* ================================================================== */}
-      {/* YOGISHWARA DWADASHA NAMANI + ASHTOTTARA SHATANAMAVALI              */}
-      {/* ================================================================== */}
-
-      <YajnavalkyaNamavaliSection />
-     
-      {/* ================================================================== */}
-      {/* LISTENING HUB                                                      */}
-      {/* ================================================================== */}
-
-      <section
-        aria-labelledby="radio-section-title"
-        className="mb-8"
-      >
-        <ShowHideSection
-          id="listening-hub"
-          closedLabel="🎧 శ్రవణ వేదిక"
-          openLabel="🎧 శ్రవణ వేదిక దాచు"
-          defaultOpen={false}
-          align="center"
-        >
-          <div className="mt-3">
-            <LandingRadioHub
-              radioSuggestion={
-                radioSuggestion
-              }
-            />
-          </div>
-        </ShowHideSection>
-      </section>
-
-      {/* ================================================================== */}
-      {/* ALL FEATURES                                                       */}
-      {/* ================================================================== */}
-
-      <section
-        aria-label="అన్ని సేవలు"
-      >
-        <TabsSection
-          agent={agent}
-          location={
-            location
-          }
-        />
-      </section>
-    </main>
+    </div>
   );
+
 }
