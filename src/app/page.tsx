@@ -24,6 +24,10 @@ import YajnavalkyaNamavaliSection from "@/components/YajnavalkyaNamavaliSection"
 import HeroBanner from "@/components/HeroBanner";
 
 import { Typography } from "@yuktishaalaa/yuktai/ui";
+import {
+  SunriseIcon, CalendarIcon, GridIcon, TempleIcon, BookIcon, BarChartIcon, NamaskarIcon, HeadphonesIcon,
+  MapIcon, QuoteIcon, ImageIcon, RadioIcon, UsersIcon, ClockIcon,
+} from "@yuktishaalaa/yuktai/icons";
 
 import {
   usePanchangaAgent,
@@ -71,15 +75,15 @@ const YAJNAVALKYA_ASHTAKAM: string[] = [
 ];
 
 /** ముఖ్య సేవలు: మొదటిసారి వచ్చినవారికి "ఇక్కడ ఏముంది" అని ఒక్క చూపులో */
-const HOME_CARDS: { href: string; icon: string; title: string; desc: string }[] = [
-  { href: "/ritualsMantras/YajnavalkyaPrarthana", icon: "☀️", title: "సంధ్యావందనం", desc: "స్వరాలతో పూర్తి మంత్రాలు, అడుగడుగునా" },
-  { href: "/panchangamu", icon: "🗓️", title: "నేటి పంచాంగం", desc: "తిథి, నక్షత్రం, రాహుకాలం, వర్జ్యం" },
-  { href: "/calendar", icon: "📆", title: "10 సం. క్యాలెండర్", desc: "2026–2035 ప్రతి రోజు తిథి" },
-  { href: "/festivals", icon: "🎊", title: "పండుగలు", desc: "ఏకాదశి, పౌర్ణమి, పండుగ తేదీలు" },
-  { href: "/generalmantras/yajnavalkyanamavali", icon: "📿", title: "నామావళి, స్తోత్రాలు", desc: "యాజ్ఞవల్క్య నామాలు అర్థంతో" },
-  { href: "/practicetracker", icon: "📊", title: "సాధన ట్రాకర్", desc: "రోజూ జపం లెక్క, చిత్రాలుగా" },
-  { href: "/pravarform", icon: "📜", title: "ప్రవర", desc: "గోత్రం ఇస్తే ప్రవర, సంకల్పం" },
-  { href: "/satakam", icon: "🎧", title: "శ్రవణం", desc: "శ్లోకాలు, శతకాలు వినండి" },
+const HOME_CARDS: { href: string; Icon: React.ComponentType<{ size?: number }>; title: string; desc: string }[] = [
+  { href: "/ritualsMantras/YajnavalkyaPrarthana", Icon: SunriseIcon, title: "సంధ్యావందనం", desc: "స్వరాలతో పూర్తి మంత్రాలు, అడుగడుగునా" },
+  { href: "/panchangamu", Icon: CalendarIcon, title: "నేటి పంచాంగం", desc: "తిథి, నక్షత్రం, రాహుకాలం, వర్జ్యం" },
+  { href: "/calendar", Icon: GridIcon, title: "10 సం. క్యాలెండర్", desc: "2026–2035 ప్రతి రోజు తిథి" },
+  { href: "/festivals", Icon: TempleIcon, title: "పండుగలు", desc: "ఏకాదశి, పౌర్ణమి, పండుగ తేదీలు" },
+  { href: "/generalmantras/yajnavalkyanamavali", Icon: BookIcon, title: "నామావళి, స్తోత్రాలు", desc: "యాజ్ఞవల్క్య నామాలు అర్థంతో" },
+  { href: "/practicetracker", Icon: BarChartIcon, title: "సాధన ట్రాకర్", desc: "రోజూ జపం లెక్క, చిత్రాలుగా" },
+  { href: "/pravarform", Icon: NamaskarIcon, title: "ప్రవర", desc: "గోత్రం ఇస్తే ప్రవర, సంకల్పం" },
+  { href: "/satakam", Icon: HeadphonesIcon, title: "శ్రవణం", desc: "శ్లోకాలు, శతకాలు వినండి" },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -347,6 +351,22 @@ export default function HomePage() {
       {/* 1. ఈ site ఏమిటి */}
       <HeroBanner />
 
+      {/* యాజ్ఞవల్క్య గాయత్రీ మంత్రం */}
+      <section className="home-gayatri" aria-labelledby="gayatri-title" data-own-size>
+        <h2 id="gayatri-title" className="home-gayatri-title">
+          <NamaskarIcon size={22} /> యాజ్ఞవల్క్య గాయత్రీ మంత్రం
+        </h2>
+        <p className="home-gayatri-text" lang="sa">
+          ఓం వాజసనేయాయ విద్మహే
+          <br />
+          శుక్లయజుర్వేదాయ ధీమహి
+          <br />
+          తన్నో యాజ్ఞవల్క్యః
+          <br />
+          ప్రచోదయాత్ ॥
+        </p>
+      </section>
+
       {/* 2. ఇక్కడ ఏముంది — ఒక్క చూపులో */}
       <section className="home-block" aria-labelledby="home-what-title" data-own-size>
         <h2 id="home-what-title" className="home-h2">ఇక్కడ ఏముంది</h2>
@@ -354,7 +374,7 @@ export default function HomePage() {
           {HOME_CARDS.map((c) => (
             <li key={c.href}>
               <Link href={c.href} className="home-card">
-                <span className="home-card-icon" aria-hidden="true">{c.icon}</span>
+                <span className="home-card-icon" aria-hidden="true"><c.Icon size={26} /></span>
                 <span className="home-card-title">{c.title}</span>
                 <span className="home-card-desc">{c.desc}</span>
               </Link>
@@ -365,12 +385,12 @@ export default function HomePage() {
 
       {/* 3. ఈరోజు: ప్రాంతం + పంచాంగం | సంధ్యా సమయాలు */}
       <section className="home-block" aria-labelledby="today-title">
-        <h2 id="today-title" className="home-h2" data-own-size>🕉️ ఈరోజు</h2>
+        <h2 id="today-title" className="home-h2" data-own-size><CalendarIcon size={22} /> ఈరోజు</h2>
         <div className="home-today">
           <div className="home-today-main">
             <div className="home-loc" data-own-size>
               <div style={{ minWidth: 0 }}>
-                <p id="location-title" className="home-loc-title">📍 మీ ప్రాంతం</p>
+                <p id="location-title" className="home-loc-title"><MapIcon size={16} /> మీ ప్రాంతం</p>
                 <p className="home-loc-text">{location?.city || DEFAULT_LOCATION_MESSAGE}</p>
               </div>
               <button
@@ -400,8 +420,8 @@ export default function HomePage() {
           <div className="home-today-side">
             <ShowHideSection
               id="sandhya-reminder"
-              closedLabel="🔔 సంధ్యావందన గుర్తులు"
-              openLabel="🔔 గుర్తులు దాచు"
+              closedLabel={<span className="home-tog"><ClockIcon size={18} />సంధ్యావందన గుర్తులు</span>}
+              openLabel={<span className="home-tog"><ClockIcon size={18} />గుర్తులు దాచు</span>}
               defaultOpen={true}
               align="center"
             >
@@ -419,13 +439,13 @@ export default function HomePage() {
         <p className="home-more-note" data-own-size>నొక్కితే తెరుచుకుంటుంది.</p>
 
         <div className="home-more-list">
-          <ShowHideSection id="tithi-notices" closedLabel="📅 రాబోయే ముఖ్యమైన తిథులు" openLabel="📅 తిథుల వివరాలు దాచు" defaultOpen={false} align="center">
+          <ShowHideSection id="tithi-notices" closedLabel={<span className="home-tog"><CalendarIcon size={18} />రాబోయే ముఖ్యమైన తిథులు</span>} openLabel={<span className="home-tog"><CalendarIcon size={18} />తిథుల వివరాలు దాచు</span>} defaultOpen={false} align="center">
             <div className="mt-3"><UpcomingTithiNotices location={location} /></div>
           </ShowHideSection>
 
           <YajnavalkyaNamavaliSection />
 
-          <ShowHideSection id="yajnavalkya-ashtakam" closedLabel="📜 శ్రీ జగద్గురు యాజ్ఞవల్క్యాష్టకం" openLabel="📜 యాజ్ఞవల్క్యాష్టకం దాచు" defaultOpen={false} align="center">
+          <ShowHideSection id="yajnavalkya-ashtakam" closedLabel={<span className="home-tog"><QuoteIcon size={18} />శ్రీ జగద్గురు యాజ్ఞవల్క్యాష్టకం</span>} openLabel={<span className="home-tog"><QuoteIcon size={18} />యాజ్ఞవల్క్యాష్టకం దాచు</span>} defaultOpen={false} align="center">
             <div className="mt-3 home-ashtakam">
               <p className="home-ashtakam-kicker">నమో గురుభ్యోన్నమః</p>
               <h3 id="ashtakam-title" className="home-ashtakam-title">శ్రీ జగద్గురు యాజ్ఞవల్క్యాష్టకం</h3>
@@ -435,15 +455,15 @@ export default function HomePage() {
             </div>
           </ShowHideSection>
 
-          <ShowHideSection id="daily-posters" closedLabel="🖼️ నేటి పోస్టర్లు" openLabel="🖼️ పోస్టర్లు దాచు" defaultOpen={false} align="center">
+          <ShowHideSection id="daily-posters" closedLabel={<span className="home-tog"><ImageIcon size={18} />నేటి పోస్టర్లు</span>} openLabel={<span className="home-tog"><ImageIcon size={18} />పోస్టర్లు దాచు</span>} defaultOpen={false} align="center">
             <div className="mt-3"><DailyPostersSection location={location} /></div>
           </ShowHideSection>
 
-          <ShowHideSection id="listening-hub" closedLabel="🎧 శ్రవణ వేదిక" openLabel="🎧 శ్రవణ వేదిక దాచు" defaultOpen={false} align="center">
+          <ShowHideSection id="listening-hub" closedLabel={<span className="home-tog"><RadioIcon size={18} />శ్రవణ వేదిక</span>} openLabel={<span className="home-tog"><RadioIcon size={18} />శ్రవణ వేదిక దాచు</span>} defaultOpen={false} align="center">
             <div className="mt-3"><LandingRadioHub radioSuggestion={radioSuggestion} /></div>
           </ShowHideSection>
 
-          <ShowHideSection id="rishis-page" closedLabel="🕉️ ఋషుల జాబితా" openLabel="🕉️ ఋషుల జాబితా దాచు" defaultOpen={false} align="center">
+          <ShowHideSection id="rishis-page" closedLabel={<span className="home-tog"><UsersIcon size={18} />ఋషుల జాబితా</span>} openLabel={<span className="home-tog"><UsersIcon size={18} />ఋషుల జాబితా దాచు</span>} defaultOpen={false} align="center">
             <div className="mt-3"><RishisPage /></div>
           </ShowHideSection>
         </div>

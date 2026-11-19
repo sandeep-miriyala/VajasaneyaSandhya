@@ -168,7 +168,10 @@ export default function GlobalFontController() {
       timer = window.setTimeout(() => {
         const busy =
           box.contains(document.activeElement) || box.matches(":hover");
-        if (busy) arm();
+        // పాఠకుడు panel దాటి కిందకు scroll చేసి చదువుతుంటే మూయకూడదు: మూస్తే కింది పేజీ
+        // మొత్తం ఒక్కసారిగా పైకి జరిగి "పేజీ refresh అయినట్టు" అనిపిస్తుంది (నివేదించిన bug).
+        const scrolledPast = box.getBoundingClientRect().top < 0;
+        if (busy || scrolledPast) arm();
         else setPanelOpen(false);
       }, IDLE_MS);
     };

@@ -4,14 +4,15 @@
 
 import ShowHideSection from "@/components/ShowHideSection";
 import NamavaliGrids from "@/components/NamavaliGrids";
+import { BookmarkIcon } from "@yuktishaalaa/yuktai/icons";
 
 export default function YajnavalkyaNamavaliSection() {
   return (
     <section aria-label="శ్రీ యాజ్ఞవల్క్య నామావళి" className="mb-6">
       <ShowHideSection
         id="yajnavalkya-namavali"
-        closedLabel="📿 శ్రీ యాజ్ఞవల్క్య నామావళి (12 · 108)"
-        openLabel="📿 నామావళి దాచు"
+        closedLabel={<span className="home-tog"><BookmarkIcon size={18} />శ్రీ యాజ్ఞవల్క్య నామావళి (12 · 108)</span>}
+        openLabel={<span className="home-tog"><BookmarkIcon size={18} />నామావళి దాచు</span>}
         defaultOpen={false}
         align="center"
       >

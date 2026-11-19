@@ -13,6 +13,8 @@
 // TabsSection, where PanchangaCalendar already renders it in full.
 
 import { calcForDate } from "@/components/PanchangaCard";
+import type React from "react";
+import { CalendarIcon, SunriseIcon, SunsetIcon, AlertIcon } from "@yuktishaalaa/yuktai/icons";
 
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 
@@ -36,7 +38,8 @@ export default function TodayPanchangamSummary({ location }: { location?: Locati
               id="today-panchangam-title"
               style={{ color: "var(--nav-bg)", fontWeight: 800, fontSize: "1.05rem", margin: 0 }}
             >
-              🗓️ ఈరోజు పంచాంగం
+              <CalendarIcon size={18} style={{ verticalAlign: "-3px", marginRight: 6 }} />
+              ఈరోజు పంచాంగం
             </h2>
             <p style={{ color: "var(--text-muted)", fontSize: ".82rem", margin: ".15rem 0 0" }}>
               {now.toLocaleDateString("te-IN", { weekday: "long", day: "numeric", month: "long" })}
@@ -60,15 +63,15 @@ export default function TodayPanchangamSummary({ location }: { location?: Locati
         <div className="grid grid-cols-2 gap-2.5">
           <SummaryTile label="తిథి" value={p.tithi} />
           <SummaryTile label="నక్షత్రం" value={p.nak} />
-          <SummaryTile label="సూర్యోదయం" value={p.sunrise} icon="🌅" />
-          <SummaryTile label="సూర్యాస్తమయం" value={p.sunset} icon="🌇" />
+          <SummaryTile label="సూర్యోదయం" value={p.sunrise} Icon={SunriseIcon} />
+          <SummaryTile label="సూర్యాస్తమయం" value={p.sunset} Icon={SunsetIcon} />
         </div>
 
         <div
           className="mt-2.5 flex items-center justify-between rounded-xl px-3.5 py-2.5"
           style={{ background: "var(--error-bg)", border: "1px solid var(--error)" }}
         >
-          <span style={{ color: "var(--error)", fontWeight: 700, fontSize: ".85rem" }}>⚠ రాహుకాలము</span>
+          <span style={{ color: "var(--error)", fontWeight: 700, fontSize: ".85rem", display: "inline-flex", alignItems: "center", gap: 6 }}><AlertIcon size={15} /> రాహుకాలము</span>
           <span style={{ color: "var(--error)", fontWeight: 600, fontSize: ".85rem" }}>{p.rahuKaal}</span>
         </div>
 
@@ -81,7 +84,7 @@ export default function TodayPanchangamSummary({ location }: { location?: Locati
   );
 }
 
-function SummaryTile({ label, value, icon }: { label: string; value: string; icon?: string }) {
+function SummaryTile({ label, value, Icon }: { label: string; value: string; Icon?: React.ComponentType<{ size?: number; style?: React.CSSProperties }> }) {
   return (
     <div
       style={{
@@ -91,7 +94,7 @@ function SummaryTile({ label, value, icon }: { label: string; value: string; ico
       }}
     >
       <div style={{ color: "var(--text-muted)", fontSize: ".7rem", fontWeight: 700 }}>
-        {icon ? `${icon} ` : ""}
+        {Icon ? <Icon size={13} style={{ verticalAlign: "-2px", marginRight: 4 }} /> : null}
         {label}
       </div>
       <div style={{ color: "var(--text-main)", fontWeight: 800, fontSize: ".95rem", marginTop: 2 }}>{value}</div>

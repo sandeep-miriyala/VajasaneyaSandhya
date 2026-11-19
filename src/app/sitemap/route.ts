@@ -14,6 +14,7 @@ export async function GET() {
     "/quiz",
     "/techstack",
     "/calendar",
+    "/kutumbam",
   ];
 
   const ritualKeys = Object.keys(ritualsMantras);

@@ -10,6 +10,10 @@ import {
 } from "react";
 
 import { calcForDate } from "@/components/PanchangaCard";
+import { SunriseIcon, SunIcon, SunsetIcon, ClockIcon, AlertIcon } from "@yuktishaalaa/yuktai/icons";
+
+/** వరుసల్లో కనిపించే icons (YuktAI). notification text లో మాత్రం emoji ఉంటుంది. */
+const SANDHYA_ICON = { morning: SunriseIcon, midday: SunIcon, evening: SunsetIcon } as const;
 import { useServiceWorker } from "@/hooks/useServiceWorker";
 
 /* -------------------------------------------------------------------------- */
@@ -958,7 +962,7 @@ export default function SandhyaReminderCard({
             "0 0 .3rem",
         }}
       >
-        🔔 సంధ్యావందన గుర్తు
+        సంధ్యావందన గుర్తు
       </h2>
 
       <p
@@ -1106,9 +1110,10 @@ export default function SandhyaReminderCard({
                       "1.55rem",
                   }}
                 >
-                  {
-                    meta.icon
-                  }
+                  {(() => {
+                    const I = SANDHYA_ICON[key as keyof typeof SANDHYA_ICON];
+                    return I ? <I size={26} /> : meta.icon;
+                  })()}
                 </span>
 
                 <span>
@@ -1140,7 +1145,7 @@ export default function SandhyaReminderCard({
                         ".2rem",
                     }}
                   >
-                    🕐{" "}
+                    <ClockIcon size={13} style={{ verticalAlign: "-2px" }} />{" "}
                     {formatTime(
                       time
                     )}

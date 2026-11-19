@@ -4,6 +4,7 @@
 // జయంతి ribbon: 19 నవంబర్ 2026 00:00 నుంచి 20 నవంబర్ 2026 23:59 వరకు (పరికర సమయం).
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { BookmarkIcon, QuoteIcon, SunriseIcon, CalendarIcon } from "@yuktishaalaa/yuktai/icons";
 
 type JayantiState = "today" | "yesterday" | null;
 
@@ -41,10 +42,10 @@ export default function HeroBanner() {
           </p>
           <div className="hero-jayanti-actions">
             <button type="button" onClick={() => openSection("yajnavalkya-namavali")}>
-              📿 నామావళి (12 · 108)
+              <BookmarkIcon size={16} /> నామావళి (12 · 108)
             </button>
             <button type="button" onClick={() => openSection("yajnavalkya-ashtakam")}>
-              📜 అష్టకం
+              <QuoteIcon size={16} /> అష్టకం
             </button>
           </div>
         </div>
@@ -68,10 +69,10 @@ export default function HeroBanner() {
 
         <div className="hero-actions">
           <Link href="/ritualsMantras/YajnavalkyaPrarthana" className="hero-btn hero-btn-primary">
-            ☀ సంధ్యావందనం ప్రారంభించండి
+            <SunriseIcon size={18} /> సంధ్యావందనం ప్రారంభించండి
           </Link>
           <a href="#today-title" className="hero-btn hero-btn-ghost">
-            🗓️ ఈరోజు పంచాంగం
+            <CalendarIcon size={18} /> ఈరోజు పంచాంగం
           </a>
         </div>
       </div>

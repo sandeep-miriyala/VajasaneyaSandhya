@@ -7,8 +7,8 @@ import { Box, Button } from "@yuktishaalaa/yuktai/ui";
 type Props = {
   id: string;
   children: React.ReactNode;
-  closedLabel?: string;   // button text when hidden
-  openLabel?: string;     // button text when shown
+  closedLabel?: React.ReactNode;   // button text when hidden (icon + text కూడా)
+  openLabel?: React.ReactNode;     // button text when shown
   defaultOpen?: boolean;
   align?: "left" | "right" | "center";
 };

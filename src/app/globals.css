@@ -200,6 +200,11 @@ ul, ol, li, p, span, label {
 }
 
 svg { color: inherit; fill: currentColor; }
+/* YuktAI outline icons గీతలతో గీస్తాయి (fill="none"). పై నియమం (MUI కాలం నాటిది) వాటిని నింపేసి
+   నల్లటి ఆకారాలుగా మార్చేది — site మొత్తం, menu తో సహా. Outline icons కి గీతలే ఉండాలి. */
+svg[data-variant="outline"] { fill: none; }
+/* Tailwind preflight svg ని block చేస్తుంది; అక్షరాల మధ్య వచ్చే icons వరుసలోనే ఉండాలి */
+svg[data-variant] { display: inline-block; vertical-align: middle; flex: none; }
 
 /* ── Native checkbox/radio/range tint — matches the focus-ring accent ── */
 input[type="checkbox"],
@@ -2080,3 +2085,75 @@ select option { color: var(--text-main); background: var(--card-bg); }
   font-weight: 700 !important; background: var(--card-bg) !important;
 }
 .home-more-list button[aria-controls][aria-expanded="true"] { border-color: var(--nav-bg) !important; }
+
+/* ══════════════ కుటుంబం (/kutumbam) ══════════════ */
+.fam { max-width: 980px; margin: 0 auto; padding: .5rem 0 4rem; font-size: 1rem; }
+.fam-title { margin: .5rem 0 .25rem; text-align: center; font-size: 1.7rem; font-weight: 800; color: var(--primary); }
+.fam-lead { margin: 0 auto 1.5rem; max-width: 640px; text-align: center; color: var(--text-muted); line-height: 1.6; }
+.fam-card { margin-bottom: 1.25rem; padding: 1.1rem 1.2rem 1.2rem; border: 1px solid var(--border-color); border-radius: 18px; background: var(--card-bg); }
+.fam-h2 { margin: 0 0 .3rem; font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+.fam-h3 { margin: 0 0 .5rem; font-size: 1rem; font-weight: 800; color: var(--text-main); }
+.fam-help { margin: 0 0 1rem; color: var(--text-muted); line-height: 1.55; }
+.fam-small { margin: .75rem 0 0; font-size: .85rem; color: var(--text-muted); line-height: 1.55; }
+
+.fam-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; }
+.fam-field { display: flex; flex-direction: column; gap: .25rem; min-width: 8.5rem; flex: 1 1 8.5rem; }
+.fam-field.fam-wide { flex: 2 1 14rem; }
+.fam-field span, .fam-checks legend { font-size: .85rem; font-weight: 700; color: var(--text-muted); }
+.fam-field input, .fam-field select { font: inherit; font-size: 1rem; min-height: 2.75rem; padding: .4rem .6rem; border: 1px solid var(--border-color); border-radius: 10px; background: var(--input-bg); color: var(--text-main); }
+.fam-checks { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0; padding: 0; border: 0; flex: 2 1 16rem; }
+.fam-checks legend { width: 100%; margin-bottom: .25rem; }
+.fam-check { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.25rem; cursor: pointer; }
+.fam-check input { width: 1.2rem; height: 1.2rem; accent-color: var(--nav-bg); }
+
+.fam-btn { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 2.75rem; padding: .45rem 1.1rem; border-radius: 999px; border: 1px solid var(--nav-bg); background: var(--card-bg); color: var(--nav-bg); font: inherit; font-weight: 700; cursor: pointer; }
+.fam-btn:disabled { opacity: .45; cursor: default; }
+.fam-btn.fam-primary { background: var(--nav-bg); color: #fff; }
+.fam-btn.fam-danger { background: var(--error); border-color: var(--error); color: #fff; min-height: 2.25rem; padding: .3rem .8rem; }
+.fam-btn:focus-visible, .fam-icon-btn:focus-visible, .fam-link:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.fam-icon-btn { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); cursor: pointer; font-size: 1rem; }
+.fam-link { margin-top: .5rem; padding: .25rem 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: 700; cursor: pointer; }
+
+.fam-details { margin-top: 1rem; padding: .75rem 1rem; border-radius: 12px; background: var(--bg-subtle); }
+.fam-details summary { cursor: pointer; font-weight: 700; color: var(--link); }
+.fam-details[open] summary { margin-bottom: .75rem; }
+.fam-found { margin: .75rem 0 0; padding: .6rem .8rem; border-radius: 10px; background: var(--success-bg); color: var(--success); line-height: 1.5; }
+.fam-warn { margin: .5rem 0 0; padding: .5rem .75rem; border-radius: 10px; background: var(--error-bg); color: var(--error); font-size: .9rem; line-height: 1.5; }
+.fam-warn-inline { color: var(--error); font-size: .8rem; }
+
+.fam-list { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .fam-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fam-entry { padding: .9rem 1rem; border-radius: 14px; border: 1px solid var(--border-color); border-left: 5px solid #b45309; background: var(--card-bg); }
+.fam-entry-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+.fam-entry-name { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--text-main); }
+.fam-entry-tithi { margin: .1rem 0 0; color: var(--text-muted); }
+.fam-del-confirm { display: inline-flex; gap: .4rem; }
+.fam-next { margin: .6rem 0 0; line-height: 1.6; }
+.fam-next strong { color: var(--primary); }
+.fam-in { display: inline-block; margin-left: .5rem; padding: 0 .55rem; border-radius: 999px; background: #fdf3e2; color: #7a4b06; font-size: .85rem; font-weight: 700; }
+.fam-table { width: 100%; margin-top: .5rem; border-collapse: collapse; font-size: .95rem; }
+.fam-table th, .fam-table td { padding: .4rem .5rem; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+.fam-table th { font-size: .8rem; color: var(--text-muted); }
+.fam-table tr.is-next td { background: #fdf3e2; font-weight: 700; }
+.fam-table a { color: var(--link); }
+
+.fam-two { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .fam-two { grid-template-columns: 1fr 1fr; } }
+.fam-bullets { margin: 0 0 .75rem; padding-left: 1.2rem; line-height: 1.7; }
+.fam-pending { margin-top: .75rem; padding: .75rem 1rem; border-radius: 12px; background: var(--bg-subtle); }
+.fam-pending p { margin: 0 0 .4rem; }
+
+/* ── హోమ్: YuktAI icons తో ── */
+.home-h2, .home-loc-title { display: flex; align-items: center; gap: .45rem; }
+.home-card-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; border-radius: 12px; background: color-mix(in srgb, var(--nav-bg) 9%, transparent); color: var(--nav-bg); }
+.home-tog { display: inline-flex; align-items: center; gap: .55rem; }
+.home-tog svg { flex: none; color: var(--nav-bg); }
+.hero-jayanti-actions button, .hero-btn { display: inline-flex; align-items: center; gap: .4rem; }
+
+/* ── యాజ్ఞవల్క్య గాయత్రీ మంత్రం ── */
+.home-gayatri { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1.25rem 1.5rem; border-radius: 22px; text-align: center;
+  background: linear-gradient(160deg, #1d1d44 0%, #2a2552 60%, #3a2a4a 100%); color: #fff; border: 1px solid #d4a01780;
+  box-shadow: 0 8px 24px rgba(20, 20, 50, .18); }
+.home-gayatri-title { display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 .9rem; font-size: 1.15rem; font-weight: 800; color: #f2d488; }
+.home-gayatri-text { margin: 0; font-size: 1.35rem; line-height: 1.9; font-weight: 700; color: #ffffff; letter-spacing: .01em; }
+@media (min-width: 900px) { .home-gayatri-text { font-size: 1.6rem; } }
