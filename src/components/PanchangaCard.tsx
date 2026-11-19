@@ -37,25 +37,36 @@ const YAMA_SLOT   = [5,4,3,2,1,7,6];
 const GULIKA_SLOT = [7,6,5,4,3,2,1];
 // Varjyam offsets (hours after sunrise) — verified vs ఆంజనేయశాస్త్రి.కొంపెల్ల reference Jun 24 2026
 // చిత్త(13)=17.13 → sr+17.13=22:38 ✅  అమృత చిత్త=4.45 → sr+4.45=9:57 ✅
-const VARJYA_OFF  = [3.50,4.25,5.00,5.75,6.50,7.25,8.00,2.75,3.50,4.25,5.00,5.75,6.50,17.13,3.00,3.75,4.50,5.25,6.00,6.75,7.50,2.25,3.00,3.75,4.50,5.25,6.00];
-const AMRITA_OFF  = [7.00,7.75,8.50,9.25,10.00,4.75,5.50,6.25,7.00,7.75,8.50,9.25,10.00,4.45,5.20,5.95,6.70,7.45,8.20,8.95,9.70,4.45,5.20,5.95,6.70,7.45,8.20];
+// వర్జ్యం / అమృతకాలం: నక్షత్రం మొదలైన తర్వాత ఎన్ని ఘటికలకు (60 ఘటికలు = ఆ నక్షత్రం మొత్తం నిడివి).
+// నిడివి 4 ఘటికలు. అశ్విని నుంచి రేవతి వరకు. (పాత version సూర్యోదయం నుంచి స్థిర గంటలు కలిపేది — తప్పు.)
+const VARJYA_GHATI = [50,24,30,40,14,11,30,20,32,30,20,18,21,20,14,14,10,14,20,24,20,10,10,18,16,24,30];
+const AMRITA_GHATI = [42,48,54,52,38,35,54,44,56,54,44,42,45,44,38,38,34,38,44,48,44,34,34,42,40,48,54];
 
-type DurmuhuRule = { offsets: number[]; dur: number; extraFromSunset?: number };
+type DurmuhuRule = { day: number[]; night?: number };
+// దుర్ముహూర్తం: పగలు 15 ముహూర్తాలు (సూర్యోదయం–సూర్యాస్తమయం / 15). వారానికి ఏ ముహూర్తం(లు) (0 నుంచి లెక్క).
+// పాత పట్టిక "గంట.నిమిషం" (8.48 = 8గం 48ని) ని దశాంశ గంటలుగా (8.48గం) వాడింది, రోజు నిడివినీ పట్టించుకోలేదు.
 const DURMUHU_TABLE: DurmuhuRule[] = [
-  { offsets: [10.24],       dur: 0.80 },                    // Sunday
-  { offsets: [6.24, 8.48],  dur: 0.80 },                    // Monday
-  { offsets: [2.24],        dur: 0.80, extraFromSunset: 5.36 }, // Tuesday
-  { offsets: [5.36],        dur: 0.80 },                    // Wednesday (only one)
-  { offsets: [4.00, 8.48],  dur: 0.80 },                    // Thursday
-  { offsets: [2.24, 8.48],  dur: 0.80 },                    // Friday
-  { offsets: [0],           dur: 1.36 },                    // Saturday (starts at sunrise)
+  { day: [13] },          // ఆదివారం: 14వ
+  { day: [8, 11] },       // సోమవారం: 9, 12
+  { day: [3], night: 6 }, // మంగళవారం: 4వ + రాత్రి 7వ
+  { day: [7] },           // బుధవారం: 8వ
+  { day: [5, 11] },       // గురువారం: 6, 12
+  { day: [3, 8] },        // శుక్రవారం: 4, 9
+  { day: [0, 1] },        // శనివారం: 1, 2
 ];
 function durmuhurtamRanges(sr: number, ss: number, vIdx: number): [number, number][] {
   const rule = DURMUHU_TABLE[vIdx];
-  const ranges: [number, number][] = rule.offsets.map(o => [sr + o, sr + o + rule.dur]);
-  if (rule.extraFromSunset != null) {
-    ranges.push([ss + rule.extraFromSunset, ss + rule.extraFromSunset + rule.dur]);
+  const dm = (ss - sr) / 15;
+  const nm = (24 - (ss - sr)) / 15;
+  const ranges: [number, number][] = [];
+  // వరుస ముహూర్తాలు (శనివారం 1, 2) ఒకే సమయంగా
+  for (const i of rule.day) {
+    const last = ranges[ranges.length - 1];
+    const st = sr + i * dm;
+    if (last && Math.abs(last[1] - st) < 1e-6) last[1] = st + dm;
+    else ranges.push([st, st + dm]);
   }
+  if (rule.night != null) ranges.push([ss + rule.night * nm, ss + (rule.night + 1) * nm]);
   return ranges;
 }
 
@@ -259,10 +270,12 @@ function getSunriseSunset(dt: Date,userLat=17.385,userLon=78.486):{sr:number;ss:
 }
 
 // ── Time helpers ──────────────────────────────────────────────────────────
+/** తెలుగు పంచాంగ పద్ధతి: ఉ = ఉదయం (4–12), మ = మధ్యాహ్నం (12–4), సా = సాయంత్రం (4–7), రా = రాత్రి */
+function teSuffix(h:number):string{return h<4?"రా":h<12?"ఉ":h<16?"మ":h<19?"సా":"రా";}
 function slotTime(sr:number,ss:number,slot:number):string{
   const h=(ss-sr)/8,s=sr+(slot-1)*h,e=s+h;
   // FIX: ముందు మొత్తం నిమిషాలకు round చేస్తాం ("11:60" రాకుండా)
-  const fmt=(v:number)=>{const t=Math.round(v*60),H=Math.floor(t/60)%24,mm=t%60;return`${H>=18?"రా":H>=12?"సా":"ఉ"} ${String(H%12||12).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;};
+  const fmt=(v:number)=>{const t=Math.round(v*60),H=Math.floor(t/60)%24,mm=t%60;return`${teSuffix(H)} ${String(H%12||12).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;};
   return`${fmt(s)} - ${fmt(e)}`;
 }
 // FIX: real end time. The old version added an average length to Date.now(), so the time
@@ -279,9 +292,32 @@ function findChange(startJD:number,fn:(jd:number)=>number):number{
   for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(fn(mid)===v0)lo=mid;else hi=mid;}
   return hi;
 }
+/** ఈ రోజు సూర్యోదయం నుంచి రేపు సూర్యోదయం లోపు వచ్చే వర్జ్యం, అమృతకాలం (నక్షత్ర నిడివి ప్రకారం) */
+function varjyaAmrita(srJd:number,base:Date){
+  // ప్రస్తుత నక్షత్రం మొదలు, ముగింపు; తర్వాతి నక్షత్రం ముగింపు
+  let start=srJd-1.2,end=findChange(start,nakNo);
+  for(let i=0;i<4&&end<=srJd;i++){start=end;end=findChange(end+1e-5,nakNo);}
+  const next=findChange(end+1e-5,nakNo);
+  const n0=nakNo((start+end)/2),spans:[number,number,number][]=[[n0,start,end],[(n0+1)%27,end,next]];
+  const day0=srJd,day1=srJd+1;
+  const pick=(tbl:number[])=>{
+    const out:string[]=[];
+    for(const[n,a,b]of spans){
+      const len=b-a,s0=a+(tbl[n]/60)*len,e0=s0+(4/60)*len;
+      if(e0>day0&&s0<day1)out.push(`${jdLabel(s0,base)} - ${jdLabel(e0,base)} వరకు`);
+    }
+    return out.length?out.join(" మరియు "):"లేదు";
+  };
+  return{varjyam:pick(VARJYA_GHATI),amritakalam:pick(AMRITA_GHATI)};
+}
+function jdLabel(jd:number,base:Date):string{
+  const d=jdToDate(jd),h=d.getHours(),m=d.getMinutes();
+  const t=`${teSuffix(h)} ${String(h%12||12).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
+  return d.toDateString()===base.toDateString()?t:`${d.getDate()} ${MONTH_TE[d.getMonth()]} ${t}`;
+}
 function endLabel(end:Date,base:Date):string{
   const h=end.getHours(),m=end.getMinutes();
-  const t=`${h>=18||h<4?"రా":h>=12?"సా":"ఉ"} ${String(h%12||12).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
+  const t=`${teSuffix(h)} ${String(h%12||12).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
   const same=end.toDateString()===base.toDateString();
   return same?`${t} వరకు`:`${end.getDate()} ${MONTH_TE[end.getMonth()]} ${t} వరకు`;
 }
@@ -293,7 +329,7 @@ function fmtT(h:number):string{
   const t=((Math.round(h*60)%1440)+1440)%1440,hh24=Math.floor(t/60),mm=t%60;
   // FIX: pre-dawn hours (4:00–5:59) now show ఉ (morning) instead of రా (night) —
   // matters now that Saturday's durmuhurtam can start right at sunrise (~5:30am)
-  const suf=hh24>=18?"రా":hh24>=12?"సా":hh24>=4?"ఉ":"రా";
+  const suf=teSuffix(hh24);
   return`${suf} ${String(hh24%12||12).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
 }
 function fmtRange(s:number,e:number):string{return`${fmtT(s)} - ${fmtT(e)} వరకు`;}
@@ -327,7 +363,7 @@ export function calcForDate(dt:Date,userLat?:number,userLon?:number){
   const solarMIdx=Math.floor(mod360(sunLon(noonJD)-ayanamsa(noonJD))/30)%12;
   const mIdx=getTeluguMasaIdx(dt);
   const vIdx=dt.getDay();
-  const varjyaS=sr+VARJYA_OFF[nIdx],amritaS=sr+AMRITA_OFF[nIdx];
+  const {varjyam,amritakalam}=varjyaAmrita(jd,dt);
   // ── FIX 4: durmuhurtam now uses the corrected weekday table (see DURMUHU_TABLE) ──
   const durmuhuRanges=durmuhurtamRanges(sr,ss,vIdx);
   // FIX: ఉత్తరాయణం = సూర్యుడు మకరం నుంచి మిథునం వరకు (మకర సంక్రాంతి నుంచి), నెల నుంచి కాదు
@@ -351,8 +387,7 @@ export function calcForDate(dt:Date,userLat?:number,userLon?:number){
     rahuKaal:slotTime(sr,ss,RAHU_SLOT[vIdx]),
     yamaGanda:slotTime(sr,ss,YAMA_SLOT[vIdx]),
     guliKaal:slotTime(sr,ss,GULIKA_SLOT[vIdx]),
-    varjyam:fmtRange(varjyaS,varjyaS+1.8),
-    amritakalam:fmtRange(amritaS,amritaS+1.6),
+    varjyam,amritakalam,
     durmuhurtam:durmuhuRanges.map(([s,e])=>fmtRange(s,e)).join(" మరియు "),
   };
 }

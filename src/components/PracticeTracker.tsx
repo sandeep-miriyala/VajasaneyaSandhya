@@ -10,6 +10,7 @@ import { DeleteIcon as FiTrash2 } from "@yuktishaalaa/yuktai/icons";
 import { SunriseIcon as FiSunrise, SunsetIcon as FiSunset, SaveIcon as FiSave } from "@yuktishaalaa/yuktai/icons";
 
 import type { AgentResult } from "@/lib/agents/usePanchangaAgent";
+import SadhanaCharts from "@/components/SadhanaCharts";
 
 /* ================= CONSTANTS ================= */
 
@@ -384,19 +385,19 @@ function PersonTracker({
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 my-3">
         <div className="rounded-xl px-3 py-2" style={{ background: "#0F4C430D" }}>
-          <p className="text-xs" style={{ color: "#0F4C43aa" }}>ఈ రోజు</p>
+          <p className="text-xs" style={{ color: "#2f5f58" }}>ఈ రోజు</p>
           <p className="text-lg font-bold" style={{ color: "#0F4C43" }}>{dayTotal}</p>
         </div>
         <div className="rounded-xl px-3 py-2" style={{ background: "#0F4C430D" }}>
-          <p className="text-xs" style={{ color: "#0F4C43aa" }}>ఈ నెల</p>
+          <p className="text-xs" style={{ color: "#2f5f58" }}>ఈ నెల</p>
           <p className="text-lg font-bold" style={{ color: "#0F4C43" }}>{monthTotal}</p>
         </div>
         <div className="rounded-xl px-3 py-2" style={{ background: "#0F4C430D" }}>
-          <p className="text-xs" style={{ color: "#0F4C43aa" }}>ఈ సంవత్సరం</p>
+          <p className="text-xs" style={{ color: "#2f5f58" }}>ఈ సంవత్సరం</p>
           <p className="text-lg font-bold" style={{ color: "#0F4C43" }}>{yearTotal}</p>
         </div>
         <div className="rounded-xl px-3 py-2" style={{ background: streak > 0 ? "#0F4C4318" : "#0F4C430D" }}>
-          <p className="text-xs" style={{ color: "#0F4C43aa" }}>స్ట్రీక్</p>
+          <p className="text-xs" style={{ color: "#2f5f58" }}>స్ట్రీక్</p>
           <p className="text-lg font-bold" style={{ color: "#0F4C43" }}>{streak} రోజులు</p>
         </div>
       </div>
@@ -466,6 +467,12 @@ function PersonTracker({
           <FiTrash2 /> ఈ రోజు తొలగించు
         </button>
       </div>
+
+      <SadhanaCharts
+        sessions={sessions}
+        year={selectedDate.getFullYear()}
+        onPickDate={onSelectedDateChange}
+      />
 
       {hasAnyHistory && (
         <button
@@ -630,7 +637,7 @@ export default function PracticeTracker({ agent, getPanchangamForDate }: Props) 
           style={
             mode === "self"
               ? { background: "#fff", color: "#0F4C43", boxShadow: "0 1px 2px rgba(0,0,0,0.08)" }
-              : { color: "#0F4C43aa" }
+              : { color: "#2f5f58" }
           }
         >
           మీ సాధన
@@ -644,7 +651,7 @@ export default function PracticeTracker({ agent, getPanchangamForDate }: Props) 
           style={
             mode === "family"
               ? { background: "#fff", color: "#0F4C43", boxShadow: "0 1px 2px rgba(0,0,0,0.08)" }
-              : { color: "#0F4C43aa" }
+              : { color: "#2f5f58" }
           }
         >
           కుటుంబం
@@ -724,7 +731,7 @@ export default function PracticeTracker({ agent, getPanchangamForDate }: Props) 
                             <p className="text-sm font-semibold truncate w-full" style={{ color: "#3e2723" }}>
                               {m.name}
                             </p>
-                            <p className="text-xs" style={{ color: "#8d6e63" }}>
+                            <p className="text-xs" style={{ color: "#6d4c41" }}>
                               {total} జపాలు మొత్తం
                             </p>
                           </button>
@@ -743,7 +750,7 @@ export default function PracticeTracker({ agent, getPanchangamForDate }: Props) 
                   </div>
 
                   {visibleMembers.length === 0 && (
-                    <p className="text-center text-sm py-6" style={{ color: "#8d6e63" }}>
+                    <p className="text-center text-sm py-6" style={{ color: "#6d4c41" }}>
                       ఎవరూ కనిపించలేదు
                     </p>
                   )}

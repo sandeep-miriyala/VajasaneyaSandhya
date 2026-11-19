@@ -13,6 +13,9 @@ import {
 import { ChevronLeft as ChevronLeftIcon } from "../../lib/yuktai-icons";
 import { ChevronRight as ChevronRightIcon } from "../../lib/yuktai-icons";
 
+const isoDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 export default function PanchangamuPage() {
   /* ---------------- Mount Guard ----------------
      Kept — still needed, but for a different reason than before.
@@ -80,7 +83,7 @@ export default function PanchangamuPage() {
     { label: "మాసం / పక్షం", value: `${p.masa} మాసము, ${p.paksha}` },
     { label: "తిథి", value: `${p.tithi} — ${p.tithiEnd}`, sub: `తదుపరి: ${p.tithiNext}` },
     { label: "నక్షత్రం", value: `${p.nak} — ${p.nakEnd}`, sub: `తదుపరి: ${p.nakNext}` },
-    { label: "యోగం", value: p.yoga, sub: `తదుపరి: ${p.yogaNext}` },
+    { label: "యోగం", value: `${p.yoga} — ${p.yogaEnd}`, sub: `తదుపరి: ${p.yogaNext}` },
     { label: "కరణం", value: `${p.karana} → ${p.karana2}` },
     { label: "సూర్యరాశి", value: p.sunRashi },
     { label: "చంద్రరాశి", value: p.moonRashi },
@@ -98,10 +101,10 @@ export default function PanchangamuPage() {
   ];
 
   return (
-    <Container maxWidth="md" sx={{ mt: 4 }}>
-      <Paper elevation={3} sx={{ p: 4 }}>
+    <Container maxWidth="md" sx={{ mt: 4 }} className="pg-wrap">
+      <Paper elevation={3} sx={{ p: 4 }} className="pg-card">
         {/* Title */}
-        <Typography variant="h4" align="center" gutterBottom sx={{ fontWeight: "bold" }}>
+        <Typography component="h1" variant="h4" align="center" gutterBottom sx={{ fontWeight: "bold" }}>
           📅 పంచాంగము
         </Typography>
 
@@ -118,6 +121,26 @@ export default function PanchangamuPage() {
           </IconButton>
         </Box>
 
+        {/* ఏ తేదీకైనా నేరుగా + ఈరోజు */}
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 3, flexWrap: "wrap" }}>
+          <label className="pg-date">
+            <span>తేదీ</span>
+            <input
+              type="date"
+              value={isoDate(selectedDate)}
+              onChange={(e) => {
+                const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.target.value);
+                if (m) setSelectedDate(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+              }}
+            />
+          </label>
+          {isoDate(selectedDate) !== isoDate(new Date()) && (
+            <button type="button" className="pg-today" onClick={() => setSelectedDate(new Date())}>
+              ఈరోజు
+            </button>
+          )}
+        </Box>
+
         {/* Panchang rows */}
         <Box sx={{ display: "flex", flexDirection: "column" }}>
           {rows.map((r, i) => (
@@ -131,11 +154,13 @@ export default function PanchangamuPage() {
                 borderBottom: i < rows.length - 1 ? "1px solid var(--border-subtle)" : "none",
               }}
             >
-              <Typography sx={{ color: "var(--text-muted)", fontWeight: 600, width: 140, flexShrink: 0 }}>
+              <Typography className="pg-label" sx={{ color: "var(--text-muted)", fontWeight: 600, width: 140, flexShrink: 0 }}>
                 {r.label}
               </Typography>
               <Box sx={{ textAlign: "right" }}>
-                <Typography sx={{ color: "var(--text-main)", fontWeight: 700 }}>{r.value}</Typography>
+                {r.value.split(" మరియు ").map((v, j) => (
+                  <Typography key={j} sx={{ color: "var(--text-main)", fontWeight: 700 }}>{v}</Typography>
+                ))}
                 {r.sub && (
                   <Typography sx={{ color: "var(--link)", fontSize: "0.78rem", mt: 0.3 }}>{r.sub}</Typography>
                 )}
@@ -170,7 +195,7 @@ export default function PanchangamuPage() {
         </Box>
 
         <Typography align="center" sx={{ mt: 3, fontSize: "0.75rem", color: "var(--text-muted)" }}>
-          * AI generated — DrikPanchang తో verify చేయండి
+          * హైదరాబాద్ సూర్యోదయం, లాహిరి అయనాంశ ఆధారంగా ఈ పరికరంలోనే లెక్కించినది. ముఖ్యమైన కార్యాలకు మీ పురోహితుని / స్థానిక పంచాంగాన్ని సంప్రదించండి.
         </Typography>
       </Paper>
     </Container>

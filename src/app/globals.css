@@ -1989,3 +1989,13 @@ select option { color: var(--text-main); background: var(--card-bg); }
   .cal-nak { grid-column: 3; }
   .cal-special li { flex-direction: column; gap: 0; }
 }
+
+/* పంచాంగం పేజీ: తేదీ ఎంపిక */
+.pg-date { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--text-muted); }
+.pg-date input { font: inherit; padding: .3rem .5rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--input-bg); color: var(--text-main); }
+.pg-today { padding: .35rem .9rem; border-radius: 999px; border: 1px solid var(--nav-bg); background: var(--nav-bg); color: #fff; font-weight: 700; cursor: pointer; }
+@media (max-width: 600px) {
+  .pg-wrap { margin-top: 1rem !important; padding-left: 0 !important; padding-right: 0 !important; }
+  .pg-card { padding: 1rem !important; }
+  .pg-card .pg-label { width: 92px !important; padding-right: .5rem; }
+}
