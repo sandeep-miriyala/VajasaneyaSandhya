@@ -25,13 +25,15 @@ test.describe("Full module route coverage", () => {
     test(`should load ${route.path}`, async ({ page }) => {
       await page.goto(route.path);
       await page.waitForLoadState("networkidle");
-      await expect(page).toHaveURL(new RegExp(`${route.path.replace(/\//g, "\\/")}$`));
+      // పేజీలు తమ స్థితిని link లో పెడతాయి (ఉదా: /panchangamu?date=…), కాబట్టి query ఉన్నా సరే
+      await expect(page).toHaveURL(new RegExp(`${route.path.replace(/\//g, "\\/")}(\\?.*)?$`));
 
       const body = page.locator("body");
       await expect(body).toBeVisible();
 
       if (route.label) {
-        const labelLocator = page.locator(`text=${route.label}`);
+        // కనిపించే దాన్నే చూడాలి (ఉదా: మధ్య size తెరలపై menu లో brand పేరు దాచి, banner లో చూపిస్తాం)
+        const labelLocator = page.locator(`text=${route.label} >> visible=true`);
         if ((await labelLocator.count()) > 0) {
           await expect(labelLocator.first()).toBeVisible({ timeout: 10000 });
         }

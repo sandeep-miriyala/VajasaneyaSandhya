@@ -536,3 +536,6 @@ input.input-field[type="text"]:not([inputmode="numeric"]) {
 .sc-hb-track { height: 8px; border-radius: 4px; background: #0F4C4314; overflow: hidden; }
 .sc-hb-fill { display: block; height: 100%; border-radius: 4px; background: #0F4C43; }
 .sc-hb-v { text-align: right; font-weight: 700; color: var(--text-main); }
+
+/* Dark mode లో కూడా ట్రాకర్ తెల్లటి card లో ఉంటుంది: అక్కడి light --link తోనే accent */
+:root[data-theme="dark"] .content-surface .container { --pt-accent-fg: var(--link); }

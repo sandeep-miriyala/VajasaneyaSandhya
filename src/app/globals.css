@@ -439,7 +439,7 @@ button:where(:not([class*="Mui"])):disabled {
 :root[data-theme="dark"] input,
 :root[data-theme="dark"] textarea,
 :root[data-theme="dark"] select,
-:root[data-theme="dark"] button {
+:root[data-theme="dark"] button:not([style*="background"], [data-on-dark] *) {   /* సొంత నేపథ్య రంగు ఉన్న buttons తమ అక్షర రంగే ఉంచుకోవాలి */
   background-color: var(--input-bg);
   color:            var(--text-main);
   border-color:     var(--border-color);
@@ -475,13 +475,9 @@ button:where(:not([class*="Mui"])):disabled {
   color:            #1b1b3a;   /* 17.5:1 on white ✅ */
 }
 
-:root[data-theme="dark"] .content-surface * {
-  color: #1b1b3a !important;
-}
-
-:root[data-theme="dark"] .content-surface strong {
-  color: #9b1c3c !important;   /* highlight on white: 8.1:1 ✅ */
-}
+/* Dark mode లో కూడా content card తెల్లగానే ఉంటుంది. ముందు ఇక్కడ "ప్రతి element కీ ముదురు అక్షరం !important"
+   అనే నియమం ఉండేది — అది ముదురు buttons, ముదురు panels (రేడియో, అశుభ కాలాలు) పై అక్షరాలను కనబడకుండా చేసింది.
+   ఇప్పుడు కింద (YuktAI ↔ brand విభాగంలో) card లోపల light tokens మళ్ళీ ఇస్తాం; రంగులు వాటి నుంచే వస్తాయి. */
 
 /* Forms inside dark content surface → stay light */
 :root[data-theme="dark"] .content-surface input,
@@ -492,15 +488,8 @@ button:where(:not([class*="Mui"])):disabled {
   border-color:     #5c5c86;
 }
 
-:root[data-theme="dark"] .content-surface button {
-  background-color: #fff;
-  color:            #1b1b3a;
-  border-color:     #5c5c86;
-}
-
-:root[data-theme="dark"] .content-surface button:hover:not(:disabled) {
-  background-color: #f7f5ef;
-}
+/* card లోపలి సాధారణ buttons: పై "button:where(:not([class*=Mui]))" నియమం light tokens తో తెల్లగానే వస్తాయి.
+   సొంత నేపథ్యం ఉన్న buttons (ఉదా: ఆకుపచ్చ "నా ప్రదేశం") తమ రంగులే ఉంచుకుంటాయి. */
 
 /* ──────────────────────────────────────────────────────────────
    9. SEMANTIC ALERT SURFACES
@@ -555,13 +544,10 @@ button:where(:not([class*="Mui"])):disabled {
 }
 
 /* Typography */
+/* రంగు parent నుంచి వస్తుంది (ముదురు panel లో తెల్లగా, మామూలుగా --text-main).
+   YuktAI కి మారాక ఇక్కడి స్థిర రంగు component రంగుల్ని దాటి, ముదురు నేపథ్యంపై ముదురు అక్షరాలు వచ్చాయి. */
 .MuiTypography-root {
   font-family: var(--mantra-font) !important;
-  color:       var(--text-main);
-}
-
-:root[data-theme="dark"] .content-surface .MuiTypography-root {
-  color: #1b1b3a !important;
 }
 
 /* Divider */
@@ -574,36 +560,37 @@ button:where(:not([class*="Mui"])):disabled {
 }
 
 /* Buttons */
-.MuiButton-root   { color: var(--text-main) !important; }
+/* contained buttons కి YuktAI తమ నేపథ్యానికి సరిపడే అక్షర రంగు ఇస్తుంది — దాన్ని దాటకూడదు */
+.MuiButton-root:not(.MuiButton-contained) { color: var(--text-main) !important; }
 .MuiButton-outlined { border-color: var(--border-color); }
 
-:root[data-theme="dark"] .content-surface .MuiButton-root {
+:root[data-theme="dark"] .content-surface .MuiButton-root:not([data-on-dark] *) {
   background-color: #fff !important;
   color:            #1b1b3a !important;
   border-color:     #5c5c86 !important;
 }
 
-:root[data-theme="dark"] .content-surface .MuiButton-root:hover {
+:root[data-theme="dark"] .content-surface .MuiButton-root:not([data-on-dark] *):hover {
   background-color: #f7f5ef !important;
 }
 
 /* Icons */
 .MuiSvgIcon-root { color: currentColor; fill: currentColor; }
-:root[data-theme="dark"] .content-surface .MuiSvgIcon-root { color: #1b1b3a !important; }
+:root[data-theme="dark"] .content-surface .MuiSvgIcon-root:not([data-on-dark] *) { color: #1b1b3a !important; }
 
 /* Icon Button */
 .MuiIconButton-root { color: var(--text-main); min-width: 44px; min-height: 44px; } /* WCAG touch target */
-:root[data-theme="dark"] .content-surface .MuiIconButton-root {
+:root[data-theme="dark"] .content-surface .MuiIconButton-root:not([data-on-dark] *) {
   color:            #1b1b3a !important;
   background-color: #f3ecd8 !important;
   border:           1px solid #5c5c86 !important;
 }
 
-:root[data-theme="dark"] .content-surface .MuiIconButton-root:hover {
+:root[data-theme="dark"] .content-surface .MuiIconButton-root:not([data-on-dark] *):hover {
   background-color: #f7f5ef !important;
 }
 
-:root[data-theme="dark"] .content-surface .MuiIconButton-root.Mui-disabled {
+:root[data-theme="dark"] .content-surface .MuiIconButton-root:not([data-on-dark] *).Mui-disabled {
   color:            #5c5c86 !important;   /* 5.9:1 on the bg below — was 2.98:1 */
   background-color: #eceaf5 !important;
   border-color:     #7f78ab !important;
@@ -1235,7 +1222,11 @@ button:where(:not([class*="Mui"])):disabled {
 /* ──────────────────────────────────────────────────────────────
    15. DARK MODE SAFETY NET  (must stay last)
 ────────────────────────────────────────────────────────────── */
-:root[data-theme="dark"] * { color: inherit; }
+/* Card బయట: పాత నియమమే (light mode కోసం రాసిన స్థిర రంగులు ముదురు నేపథ్యంపై కనబడకుండా పోకుండా).
+   తెల్ల card లోపల: specificity 0 — tokens అక్కడ light, కాబట్టి components తమ సొంత రంగు
+   (ఉదా: రేడియో panel లో తెల్ల అక్షరాలు) ఇస్తే అదే గెలవాలి. */
+:root[data-theme="dark"] body *:not(.content-surface, .content-surface *) { color: inherit; }
+:where(:root[data-theme="dark"] .content-surface) * { color: inherit; }
 
 :root[data-theme="dark"] body {
   background-color: var(--bg-main);
@@ -1414,7 +1405,8 @@ button:where(:not([class*="Mui"])):disabled {
   color: var(--text-main);
 }
 
-.text-gray-500 {
+.text-gray-500,
+.text-gray-400 {   /* gray-400 తెల్లపై 2.5:1 మాత్రమే — muted token కి */
   color: var(--text-muted);
 }
 
@@ -1700,6 +1692,13 @@ button:where(:not([class*="Mui"])):disabled {
   --primary:      #20204f;
   --on-primary:   #ffffff;
   --on-secondary: #ffffff;
+  --link-hover:   #14143a;
+  --success:      #155e3a;
+  --success-bg:   #eefaf1;
+  --warning:      #7a4b06;
+  --error:        #8f1d3a;
+  --error-bg:     #fdf0f3;
+  color:          var(--text-main);
 }
 /* White icons/text on filled accent buttons stay white inside that card */
 :root[data-theme="dark"] .content-surface .yk-grid button[aria-pressed="true"] *,
@@ -1857,6 +1856,7 @@ select option { color: var(--text-main); background: var(--card-bg); }
 /* Dark mode: bottom tab bar matches the white reading card (its text is dark there) */
 :root[data-theme="dark"] .mobile-tab-bar,
 :root[data-theme="dark"] .mobile-tab-bar button { background: #fff !important; }
+:root[data-theme="dark"] .mobile-tab-bar { --text-main: #1b1b3a; --text-muted: #4d4d72; }
 
 /* ── Menu: active item keeps its own colours on hover / while open ──
    (was: hover painted the translucent white over the gold pill,

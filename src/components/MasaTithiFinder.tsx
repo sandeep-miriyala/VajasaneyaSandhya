@@ -238,6 +238,7 @@ export default function MasaTithiFinder({ location }: { location?: LocationProp 
 
       <div className="flex flex-col gap-2.5 mb-3">
         <select
+          aria-label="సంవత్సరం"
           value={samvatsara}
           onChange={(e) => setSamvatsara(e.target.value)}
           style={{
@@ -256,6 +257,7 @@ export default function MasaTithiFinder({ location }: { location?: LocationProp 
         </select>
 
         <select
+          aria-label="మాసం"
           value={masa}
           onChange={(e) => setMasa(e.target.value)}
           style={{
@@ -297,6 +299,7 @@ export default function MasaTithiFinder({ location }: { location?: LocationProp 
         )}
 
         <select
+          aria-label="తిథి"
           value={tithi}
           onChange={(e) => setTithi(e.target.value)}
           style={{

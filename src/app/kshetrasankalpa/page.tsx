@@ -384,7 +384,7 @@ function StandardSankalpaTab() {
   return (
     <Box>
       {/* Inline guide for seniors */}
-      <Box sx={{ bgcolor: `${GOLD}12`, border: `1.5px solid ${GOLD}`, borderRadius: "12px", p: 2, mb: 3 }}>
+      <Box sx={{ bgcolor: "color-mix(in srgb, var(--focus-ring) 7%, transparent)", border: `1.5px solid ${GOLD}`, borderRadius: "12px", p: 2, mb: 3 }}>
         <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
           <HelpOutlineRoundedIcon sx={{ color: GOLD }} />
           <Typography sx={{ fontWeight: 800, color: GOLD, fontSize: "1rem" }}>
@@ -516,14 +516,14 @@ export default function SankalpamPage() {
             severity="info"
             sx={{
               mt: 4,
-              bgcolor: `${GOLD}10`,
+              bgcolor: "color-mix(in srgb, var(--focus-ring) 6%, transparent)",
               color: "text.primary",
               border: `1.5px solid ${BORDER}`,
               borderRadius: "14px",
               "& .MuiAlert-message": { fontSize: "0.92rem", lineHeight: 1.7 },
             }}
           >
-            <Typography sx={{ fontWeight: 800, color: GOLD, fontSize: "0.95rem", mb: 0.3 }}>
+            <Typography sx={{ fontWeight: 800, color: "var(--warning)", fontSize: "0.95rem", mb: 0.3 }}>
               ముఖ్య గమనిక:
             </Typography>
             మీ ఇంట్లో పూజలు చేసేటప్పుడు మీ పంతులుగారు (ఆచార్యులు) చెప్పే విధానాన్ని లేదా మీ కుటుంబ సాంప్రదాయాన్ని కూడా అనుసరించగలరు.

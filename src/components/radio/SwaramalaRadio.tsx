@@ -393,6 +393,7 @@ export default function SwaramalaRadio({ tracks }: Props) {
     <>
       <Box
         ref={cardRef}
+        data-on-dark
         sx={{
           maxWidth: 680,
           mx: "auto",

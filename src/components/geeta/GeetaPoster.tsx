@@ -9,7 +9,7 @@ const PALETTE = {
   card: "#FFFDF8",
   green: "#164E43",
   greenSoft: "#3D6E5F",
-  gold: "#A66A2C",
+  gold: "#8A5520", // తెలుపుపై చిన్న అక్షరాలకు 4.5:1 పైన (పాతది #A66A2C = 4.37)
   goldSoft: "#C79A5C",
   text: "#2A342F",
   textSoft: "#5B6963",

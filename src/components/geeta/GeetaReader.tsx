@@ -48,7 +48,7 @@ const CHAPTER_COUNT = 12;
 const PALETTE = {
   green: "#164E43",
   greenSoft: "#2D6A5A",
-  gold: "#A66A2C",
+  gold: "#8A5520", // తెల్లటి నేపథ్యంపై చిన్న అక్షరాలకు 4.5:1 పైన (పాతది #A66A2C = 4.44)
   text: "#24332F",
   border: "#D6C7A8",
 };
