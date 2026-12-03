@@ -1,28 +1,28 @@
 "use client";
 
-// కుటుంబం: ఆబ్దీకం తేదీలు · ఫోన్ calendar లోకి (.ics) · backup / restore.
+// మన తిథులు: పుట్టినరోజు, పెళ్ళిరోజు, పెద్దల స్మరణ, ఇతర శుభదినాలు — తెలుగు తిథి ప్రకారం
+// ఏ సంవత్సరం నుంచైనా ఎన్ని సంవత్సరాలకైనా తేదీలు · ఫోన్ calendar లోకి (.ics) · backup / restore.
 // అన్నీ ఈ పరికరంలోనే — పేర్లు, తేదీలు ఏ server కీ వెళ్ళవు.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { calcForDate, tithiAtTime } from "@/components/PanchangaCard";
 import { loadPanchangWasm } from "@/lib/panchang/wasm";
 import {
-  MASAS, PAKSHAS, TITHIS_15, tithiName, abdikamDates, tithiFromDeath,
+  MASAS, PAKSHAS, TITHIS_15, KINDS, KIND_ORDER, tithiName, tithiDates, tithiFromDate, kindOf,
   savedLocation, loadEntries, saveEntries,
-  type AbdikamEntry, type AbdikamDate, type Loc,
-} from "@/lib/family/abdikam";
+  type TithiEntry, type TithiDate, type TithiKind, type Loc,
+} from "@/lib/family/tithulu";
 import { buildIcs, downloadText, type IcsEvent } from "@/lib/family/ics";
 import { backupSummary, makeBackup, readBackup, applyBackup, type BackupFile } from "@/lib/family/backup";
 
-const FIRST = 2026;
-const LAST = 2035;
-const YEARS = Array.from({ length: LAST - FIRST + 1 }, (_, i) => FIRST + i);
 const WEEK = ["ఆదివారం", "సోమవారం", "మంగళవారం", "బుధవారం", "గురువారం", "శుక్రవారం", "శనివారం"];
 const MONTHS = ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"];
+/** ఎన్ని సంవత్సరాలు చూపించాలి */
+const SPANS = [1, 5, 10, 20, 30];
 
 const fmtDate = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${WEEK[d.getDay()]}`;
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const entryLabel = (e: Pick<AbdikamEntry, "masa" | "paksha" | "tithi">) =>
+const entryLabel = (e: Pick<TithiEntry, "masa" | "paksha" | "tithi">) =>
   `${MASAS[e.masa]} ${PAKSHAS[e.paksha]} ${tithiName(e.paksha, e.tithi)}`;
 const daysUntil = (d: Date) => {
   const t = new Date();
@@ -31,11 +31,18 @@ const daysUntil = (d: Date) => {
 /** లెక్క పూర్తయ్యేలోపు పేజీ బిగుసుకోకుండా */
 const later = <T,>(fn: () => T) => new Promise<T>((res) => setTimeout(() => res(fn()), 20));
 
-export default function FamilyPage() {
+type Range = { from: number; span: number };
+const rangeEnd = (r: Range) => r.from + r.span - 1;
+const rangeLabel = (r: Range) => (r.span === 1 ? `${r.from}` : `${r.from}–${rangeEnd(r)}`);
+
+export default function TithuluPage() {
   const [ready, setReady] = useState(false);
   const [loc, setLoc] = useState<Loc>(null);
-  const [entries, setEntries] = useState<AbdikamEntry[]>([]);
-  const [dates, setDates] = useState<Record<string, AbdikamDate[]>>({});
+  const [entries, setEntries] = useState<TithiEntry[]>([]);
+  // ఈ సంవత్సరం నుంచి 10 సంవత్సరాలు; ఏ సంవత్సరం నుంచైనా మార్చుకోవచ్చు
+  const [range, setRange] = useState<Range>(() => ({ from: new Date().getFullYear(), span: 10 }));
+  const [dates, setDates] = useState<Record<string, TithiDate[]>>({});
+  const rangeKey = `${range.from}+${range.span}`;
 
   useEffect(() => {
     setLoc(savedLocation());
@@ -43,90 +50,134 @@ export default function FamilyPage() {
     loadPanchangWasm().finally(() => setReady(true));
   }, []);
 
-  // ప్రతి entry కి 10 సంవత్సరాల తేదీలు (ఒక్కొక్కటిగా, పేజీ బిగుసుకోకుండా)
+  // ప్రతి తిథికి ఎంచుకున్న కాలంలో తేదీలు (ఒక్కొక్కటిగా, పేజీ బిగుసుకోకుండా)
   useEffect(() => {
     if (!ready) return;
     let stop = false;
     (async () => {
       for (const e of entries) {
         if (stop) return;
-        if (dates[e.id]) continue;
-        const list = await later(() => abdikamDates(e, FIRST, LAST, loc));
-        if (!stop) setDates((m) => ({ ...m, [e.id]: list }));
+        const k = `${e.id}@${rangeKey}`;
+        if (dates[k]) continue;
+        const list = await later(() => tithiDates(e, range.from, rangeEnd(range), loc));
+        if (!stop) setDates((m) => ({ ...m, [k]: list }));
       }
     })();
     return () => { stop = true; };
-  }, [ready, entries, loc, dates]);
+  }, [ready, entries, loc, dates, range, rangeKey]);
 
-  const update = (list: AbdikamEntry[]) => {
+  const update = (list: TithiEntry[]) => {
     setEntries(list);
     saveEntries(list);
   };
+  const datesOf = (e: TithiEntry) => dates[`${e.id}@${rangeKey}`];
 
   return (
     <div className="fam" data-own-size>
-      <h1 className="fam-title">👨‍👩‍👧 కుటుంబం</h1>
+      <h1 className="fam-title">🌼 మన తిథులు</h1>
       <p className="fam-lead">
-        ఆబ్దీకం తేదీలు, ఫోన్ calendar లోకి గుర్తులు, మీ వివరాల backup — అన్నీ మీ ఫోన్‌లోనే.
-        పేర్లు, తేదీలు ఏ server కీ వెళ్ళవు.
+        పుట్టినరోజు, పెళ్ళిరోజు, పెద్దల స్మరణ — తెలుగు తిథి ప్రకారం ప్రతి సంవత్సరం ఏ తేదీకి వస్తుందో తెలుసుకోండి.
+        ఫోన్ calendar లోకి గుర్తులు, backup కూడా. పేర్లు, తేదీలు ఏ server కీ వెళ్ళవు.
       </p>
 
-      <AbdikamSection ready={ready} loc={loc} entries={entries} dates={dates} onChange={update} />
-      <CalendarSection ready={ready} loc={loc} entries={entries} dates={dates} />
+      <RangePicker range={range} onChange={setRange} />
+      <TithiSection ready={ready} loc={loc} range={range} entries={entries} datesOf={datesOf} onChange={update} />
+      <CalendarSection ready={ready} loc={loc} range={range} entries={entries} datesOf={datesOf} />
       <BackupSection changeKey={entries.length} />
     </div>
   );
 }
 
-/* ───────────── 1. ఆబ్దీకం ───────────── */
+/* ───────────── కాలం: ఏ సంవత్సరం నుంచి, ఎన్ని సంవత్సరాలు ───────────── */
 
-function AbdikamSection({
-  ready, loc, entries, dates, onChange,
+function RangePicker({ range, onChange }: { range: Range; onChange: (r: Range) => void }) {
+  const ids = useId();
+  const now = new Date().getFullYear();
+  // గతం (పాత తేదీలు సరిచూసుకోవడానికి) నుంచి భవిష్యత్తు వరకు
+  const years = useMemo(() => Array.from({ length: 81 }, (_, i) => now - 30 + i), [now]);
+  return (
+    <div className="fam-range" role="group" aria-labelledby={`${ids}-l`}>
+      <span id={`${ids}-l`} className="fam-range-label">ఏ కాలానికి:</span>
+      <label className="fam-field">
+        <span>నుంచి</span>
+        <select value={range.from} onChange={(e) => onChange({ ...range, from: Number(e.target.value) })}>
+          {years.map((y) => <option key={y} value={y}>{y}{y === now ? " (ఈ ఏడాది)" : ""}</option>)}
+        </select>
+      </label>
+      <label className="fam-field">
+        <span>ఎన్ని సంవత్సరాలు</span>
+        <select value={range.span} onChange={(e) => onChange({ ...range, span: Number(e.target.value) })}>
+          {SPANS.map((n) => <option key={n} value={n}>{n}</option>)}
+        </select>
+      </label>
+      {range.from !== now && (
+        <button type="button" className="fam-btn" onClick={() => onChange({ ...range, from: now })}>ఈ ఏడాది నుంచి</button>
+      )}
+    </div>
+  );
+}
+
+/* ───────────── 1. మన తిథులు ───────────── */
+
+function TithiSection({
+  ready, loc, range, entries, datesOf, onChange,
 }: {
-  ready: boolean; loc: Loc; entries: AbdikamEntry[];
-  dates: Record<string, AbdikamDate[]>; onChange: (l: AbdikamEntry[]) => void;
+  ready: boolean; loc: Loc; range: Range; entries: TithiEntry[];
+  datesOf: (e: TithiEntry) => TithiDate[] | undefined; onChange: (l: TithiEntry[]) => void;
 }) {
   const ids = useId();
+  const [kind, setKind] = useState<TithiKind>("janma");
   const [name, setName] = useState("");
-  const [masa, setMasa] = useState(7);
+  const [masa, setMasa] = useState(0);
   const [paksha, setPaksha] = useState(0);
   const [tithi, setTithi] = useState(0);
-  const [deathDate, setDeathDate] = useState("");
-  const [deathTime, setDeathTime] = useState("");
-  const [found, setFound] = useState<string | null>(null);
+  const [fromDate, setFromDate] = useState("");
+  const [fromTime, setFromTime] = useState("");
+  const [found, setFound] = useState<{ label: string; adhika: boolean } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
+  const K = KINDS[kind];
 
   const add = () => {
-    const e: AbdikamEntry = { id: Date.now().toString(36), name: name.trim() || "పెద్దలు", masa, paksha, tithi };
+    const e: TithiEntry = { id: Date.now().toString(36), name: name.trim() || K.short, kind, masa, paksha, tithi };
     onChange([...entries, e]);
     setName("");
     setFound(null);
   };
 
   const findTithi = () => {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(deathDate);
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fromDate);
     if (!m) return;
     const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-    const t = /^(\d{2}):(\d{2})$/.exec(deathTime);
-    const r = tithiFromDeath(d, t ? Number(t[1]) + Number(t[2]) / 60 : null, loc);
+    const t = /^(\d{2}):(\d{2})$/.exec(fromTime);
+    const r = tithiFromDate(d, t ? Number(t[1]) + Number(t[2]) / 60 : null, loc, kind);
     setMasa(r.masa);
     setPaksha(r.paksha);
     setTithi(r.tithi);
-    setFound(entryLabel(r));
+    setFound({ label: entryLabel(r), adhika: r.adhika });
   };
 
   return (
     <section className="fam-card" aria-labelledby={`${ids}-h`}>
-      <h2 id={`${ids}-h`} className="fam-h2">🪔 ఆబ్దీకం (తద్దినం) తేదీలు</h2>
+      <h2 id={`${ids}-h`} className="fam-h2">📿 తిథి జోడించండి</h2>
       <p className="fam-help">
-        మాసం, పక్షం, తిథి ఒక్కసారి ఇవ్వండి — {FIRST} నుంచి {LAST} వరకు ప్రతి సంవత్సరం ఏ తేదీకి వస్తుందో చూపిస్తుంది.
+        మాసం, పక్షం, తిథి ఒక్కసారి ఇవ్వండి — {rangeLabel(range)} లో ప్రతి సంవత్సరం ఏ తేదీకి వస్తుందో చూపిస్తుంది.
       </p>
+
+      <fieldset className="fam-kinds">
+        <legend>ఏ తిథి</legend>
+        {KIND_ORDER.map((k) => (
+          <label key={k} className={`fam-kind${kind === k ? " is-on" : ""}`}>
+            <input type="radio" name={`${ids}-kind`} value={k} checked={kind === k} onChange={() => { setKind(k); setFound(null); }} />
+            <span aria-hidden="true">{KINDS[k].icon}</span> {KINDS[k].label}
+          </label>
+        ))}
+      </fieldset>
 
       <div className="fam-form">
         <label className="fam-field fam-wide">
           <span>ఎవరి కోసం (ఐచ్ఛికం)</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="ఉదా: తాతగారు" maxLength={40} />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={K.whoHint} maxLength={40} />
         </label>
         <label className="fam-field">
           <span>మాసం</span>
@@ -152,40 +203,44 @@ function AbdikamSection({
       </div>
 
       <details className="fam-details">
-        <summary>తిథి తెలియదా? మరణించిన తేదీ నుంచి కనుక్కోండి</summary>
+        <summary>తిథి తెలియదా? {K.fromDate} నుంచి కనుక్కోండి</summary>
         <div className="fam-form">
           <label className="fam-field">
-            <span>తేదీ</span>
-            <input type="date" value={deathDate} onChange={(e) => setDeathDate(e.target.value)} max={iso(new Date())} />
+            <span>{K.fromDate}</span>
+            <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} min="1900-01-01" max={iso(new Date())} />
           </label>
           <label className="fam-field">
             <span>సమయం (తెలిస్తే)</span>
-            <input type="time" value={deathTime} onChange={(e) => setDeathTime(e.target.value)} />
+            <input type="time" value={fromTime} onChange={(e) => setFromTime(e.target.value)} />
           </label>
-          <button type="button" className="fam-btn" onClick={findTithi} disabled={!ready || !deathDate}>
+          <button type="button" className="fam-btn" onClick={findTithi} disabled={!ready || !fromDate}>
             తిథి కనుక్కో
           </button>
         </div>
         {found && (
           <p className="fam-found" role="status">
-            ఆ సమయంలో తిథి: <strong>{found}</strong> — పైన నింపాను, సరిచూసుకుని &quot;జోడించు&quot; నొక్కండి.
+            ఆ సమయంలో తిథి: <strong>{found.label}</strong>
+            {found.adhika && " (అధిక మాసం — ప్రతి ఏడాది నిజ మాసంలో వస్తుంది)"} — పైన నింపాను, సరిచూసుకుని &quot;జోడించు&quot; నొక్కండి.
           </p>
         )}
-        <p className="fam-small">సమయం ఇవ్వకపోతే ఆ రోజు మధ్యాహ్నం 12 గంటల తిథి తీసుకుంటాను.</p>
+        <p className="fam-small">
+          సమయం ఇవ్వకపోతే {K.rule === "udaya" ? "ఆ రోజు సూర్యోదయ సమయంలో ఉన్న" : "ఆ రోజు మధ్యాహ్నం 12 గంటల"} తిథి తీసుకుంటాను.
+        </p>
       </details>
 
       {entries.length > 0 && (
         <ul className="fam-list">
           {entries.map((e) => {
-            const list = dates[e.id];
+            const k = KINDS[kindOf(e)];
+            const list = datesOf(e);
             const next = list?.find((x) => x.date && daysUntil(x.date) >= 0);
             const n = next?.date ? daysUntil(next.date) : null;
             return (
               <li key={e.id} className="fam-entry">
                 <div className="fam-entry-head">
                   <div>
-                    <p className="fam-entry-name">{e.name}</p>
-                    <p className="fam-entry-tithi">{entryLabel(e)}</p>
+                    <p className="fam-entry-name"><span aria-hidden="true">{k.icon}</span> {e.name}</p>
+                    <p className="fam-entry-tithi">{k.short} · {entryLabel(e)}</p>
                   </div>
                   {confirmDel === e.id ? (
                     <span className="fam-del-confirm">
@@ -204,13 +259,15 @@ function AbdikamSection({
                     తదుపరి: <strong>{fmtDate(next.date)}</strong>
                     <span className="fam-in">{n === 0 ? "ఈరోజే" : n === 1 ? "రేపు" : `${n} రోజుల్లో`}</span>
                   </p>
-                ) : null}
+                ) : (
+                  <p className="fam-small">{rangeLabel(range)} లో రాబోయే తేదీ లేదు.</p>
+                )}
                 {next?.note && <p className="fam-warn">⚠ {next.note}</p>}
 
-                {list && (
+                {list && list.length > 0 && (
                   <>
                     <button type="button" className="fam-link" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>
-                      {open === e.id ? "▲ దాచు" : `▼ ${FIRST}–${LAST} అన్ని తేదీలు`}
+                      {open === e.id ? "▲ దాచు" : `▼ ${rangeLabel(range)} అన్ని తేదీలు`}
                     </button>
                     {open === e.id && (
                       <table className="fam-table">
@@ -239,7 +296,8 @@ function AbdikamSection({
       )}
 
       <p className="fam-small">
-        నియమం: ఆ తిథి <strong>అపరాహ్ణ కాలంలో</strong> (పగలు 5 భాగాల్లో 4వది) ఉన్న రోజు; రెండు రోజులూ ఉంటే ఎక్కువ సేపు ఉన్న రోజు.
+        నియమం: జన్మ, వివాహ, ఇతర తిథులు <strong>సూర్యోదయ తిథి</strong> ప్రకారం (రెండు రోజులూ ఉంటే మొదటి రోజు).
+        పెద్దల స్మరణ తిథి <strong>అపరాహ్ణ కాలంలో</strong> (పగలు 5 భాగాల్లో 4వది) ఉన్న రోజు; రెండు రోజులూ ఉంటే ఎక్కువ సేపు ఉన్న రోజు.
         అధిక మాసం వస్తే నిజ మాసంలోనే. {loc?.city ? `${loc.city} ఆధారంగా` : "హైదరాబాద్ సూర్యోదయం ఆధారంగా"} లెక్కించినది —
         మీ కుటుంబ సంప్రదాయం, పురోహితుని నిర్ణయమే ప్రధానం.
       </p>
@@ -249,16 +307,16 @@ function AbdikamSection({
 
 /* ───────────── 2. ఫోన్ calendar (.ics) ───────────── */
 
-type Kind = "abdikam" | "ekadashi" | "purnima" | "amavasya";
-const KIND_TE: Record<Exclude<Kind, "abdikam">, string> = { ekadashi: "ఏకాదశి", purnima: "పౌర్ణమి", amavasya: "అమావాస్య" };
-
-const TARGETS: Record<Exclude<Kind, "abdikam">, number[]> = { ekadashi: [10, 25], purnima: [14], amavasya: [29] };
+type Extra = "ekadashi" | "purnima" | "amavasya";
+type CalKind = "tithulu" | Extra;
+const KIND_TE: Record<Extra, string> = { ekadashi: "ఏకాదశి", purnima: "పౌర్ణమి", amavasya: "అమావాస్య" };
+const TARGETS: Record<Extra, number[]> = { ekadashi: [10, 25], purnima: [14], amavasya: [29] };
 
 /**
  * సూర్యోదయ తిథి ప్రకారం (10 సం. క్యాలెండర్ లాగే). రెండు సూర్యోదయాల్లో వస్తే మొదటి రోజు.
  * ఏ సూర్యోదయాన్నీ తాకని తిథి (క్షయం) ని వదలకుండా, అది నడిచిన రోజున "తిథి క్షయం" అని చూపిస్తాం.
  */
-function tithiDays(year: number, kinds: Exclude<Kind, "abdikam">[], loc: Loc): IcsEvent[] {
+function tithiDays(year: number, kinds: Extra[], loc: Loc): IcsEvent[] {
   const out: IcsEvent[] = [];
   const srIdx = (d: Date) => {
     const p = calcForDate(d, loc?.lat, loc?.lng) as { srH: number; masa: string };
@@ -292,28 +350,37 @@ function tithiDays(year: number, kinds: Exclude<Kind, "abdikam">[], loc: Loc): I
   return out;
 }
 
-function CalendarSection({ ready, loc, entries, dates }: { ready: boolean; loc: Loc; entries: AbdikamEntry[]; dates: Record<string, AbdikamDate[]> }) {
+function CalendarSection({ ready, loc, range, entries, datesOf }: {
+  ready: boolean; loc: Loc; range: Range; entries: TithiEntry[]; datesOf: (e: TithiEntry) => TithiDate[] | undefined;
+}) {
   const ids = useId();
-  const [year, setYear] = useState<number | "all">(() => Math.min(Math.max(new Date().getFullYear(), FIRST), LAST));
-  const [kinds, setKinds] = useState<Record<Kind, boolean>>({ abdikam: true, ekadashi: true, purnima: false, amavasya: false });
+  const years = useMemo(() => Array.from({ length: range.span }, (_, i) => range.from + i), [range]);
+  const [year, setYear] = useState<number | "all">("all");
+  const [kinds, setKinds] = useState<Record<CalKind, boolean>>({ tithulu: true, ekadashi: true, purnima: false, amavasya: false });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const abdikamReady = entries.every((e) => dates[e.id]);
+  const tithuluReady = entries.every((e) => datesOf(e));
+
+  // కాలం మారితే ఎంచుకున్న సంవత్సరం ఆ కాలంలో లేకపోతే "అన్నీ"
+  useEffect(() => {
+    if (year !== "all" && !years.includes(year)) setYear("all");
+  }, [years, year]);
 
   const make = async () => {
     setBusy(true);
     setMsg(null);
-    const yrs = year === "all" ? YEARS : [year];
+    const yrs = year === "all" ? years : [year];
     const events: IcsEvent[] = [];
-    if (kinds.abdikam) {
+    if (kinds.tithulu) {
       for (const e of entries) {
-        for (const x of dates[e.id] ?? []) {
+        const k = KINDS[kindOf(e)];
+        for (const x of datesOf(e) ?? []) {
           if (!x.date || !yrs.includes(x.date.getFullYear())) continue;
           events.push({
-            uid: `abdikam-${e.id}-${iso(x.date)}`,
+            uid: `tithi-${e.id}-${iso(x.date)}`,
             date: x.date,
-            title: `🪔 ${e.name} ఆబ్దీకం (${entryLabel(e)})`,
-            description: x.note ? x.note : "అపరాహ్ణ తిథి ప్రకారం — వాజసనేయీ సంధ్యావందనం",
+            title: `${k.icon} ${k.title(e.name)} (${entryLabel(e)})`,
+            description: x.note ? x.note : `${k.rule === "udaya" ? "సూర్యోదయ" : "అపరాహ్ణ"} తిథి ప్రకారం — వాజసనేయీ సంధ్యావందనం`,
             remindDayBefore: true,
           });
         }
@@ -325,13 +392,13 @@ function CalendarSection({ ready, loc, entries, dates }: { ready: boolean; loc: 
     if (!events.length) {
       setMsg("ఎంచుకున్న వాటిలో ఏ తేదీలూ లేవు.");
     } else {
-      downloadText(buildIcs(events), `vajasaneya-${year === "all" ? `${FIRST}-${LAST}` : year}.ics`, "text/calendar;charset=utf-8");
+      downloadText(buildIcs(events), `vajasaneya-tithulu-${year === "all" ? rangeLabel(range) : year}.ics`, "text/calendar;charset=utf-8");
       setMsg(`${events.length} గుర్తులతో file తయారైంది. దాన్ని తెరిస్తే మీ calendar లోకి చేరుతాయి.`);
     }
     setBusy(false);
   };
 
-  const box = (k: Kind, label: string) => (
+  const box = (k: CalKind, label: string) => (
     <label className="fam-check">
       <input type="checkbox" checked={kinds[k]} onChange={(e) => setKinds({ ...kinds, [k]: e.target.checked })} />
       {label}
@@ -347,24 +414,24 @@ function CalendarSection({ ready, loc, entries, dates }: { ready: boolean; loc: 
         <label className="fam-field">
           <span>సంవత్సరం</span>
           <select value={year} onChange={(e) => setYear(e.target.value === "all" ? "all" : Number(e.target.value))}>
-            {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-            <option value="all">{FIRST}–{LAST} అన్నీ</option>
+            {years.length > 1 && <option value="all">{rangeLabel(range)} అన్నీ</option>}
+            {years.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
         </label>
         <fieldset className="fam-checks">
           <legend>ఏవి</legend>
-          {box("abdikam", `ఆబ్దీకాలు (${entries.length})`)}
+          {box("tithulu", `మన తిథులు (${entries.length})`)}
           {box("ekadashi", "ఏకాదశులు")}
           {box("purnima", "పౌర్ణమిలు")}
           {box("amavasya", "అమావాస్యలు")}
         </fieldset>
-        <button type="button" className="fam-btn fam-primary" onClick={make} disabled={!ready || busy || (kinds.abdikam && !abdikamReady)}>
+        <button type="button" className="fam-btn fam-primary" onClick={make} disabled={!ready || busy || (kinds.tithulu && !tithuluReady)}>
           {busy ? "తయారవుతోంది…" : "⬇ calendar file"}
         </button>
       </div>
       {msg && <p className="fam-found" role="status">{msg}</p>}
       <p className="fam-small">
-        ఆబ్దీకాలకు ముందు రోజు సాయంత్రం గుర్తు వస్తుంది. ఏకాదశి / పౌర్ణమి / అమావాస్య సూర్యోదయ తిథి ప్రకారం;
+        మన తిథులకు ముందు రోజు సాయంత్రం గుర్తు వస్తుంది. ఏకాదశి / పౌర్ణమి / అమావాస్య సూర్యోదయ తిథి ప్రకారం;
         వ్రత నిర్ణయానికి <Link href="/festivals">పండుగల క్యాలెండర్</Link> చూడండి.
       </p>
     </section>
@@ -380,7 +447,7 @@ function BackupSection({ changeKey }: { changeKey: number }) {
   const [pending, setPending] = useState<BackupFile | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  // ఈ పేజీలో ఆబ్దీకం జోడించినా / వేరే tab లో మార్చినా జాబితా తాజాగా
+  // ఈ పేజీలో తిథి జోడించినా / వేరే tab లో మార్చినా జాబితా తాజాగా
   useEffect(() => {
     const refresh = () => setSummary(backupSummary());
     refresh();

@@ -13,7 +13,7 @@ const LABELS: [RegExp, string][] = [
   [/^sankalpam_location/, "క్షేత్ర సంకల్పం ప్రాంతం"],
   [/^swaramala_|^vsv_radio/, "రేడియో ఎంపికలు"],
   [/pravar|gotra/i, "ప్రవర, గోత్రం"],
-  [/^vs-abdikam$/, "ఆబ్దీకం జాబితా"],
+  [/^vs-abdikam$/, "మన తిథుల జాబితా"],
   [/^vsv_location$/, "మీ ప్రాంతం"],
   [/^mantraFont|^vs-nav-color$|^theme-mode$/, "ఫాంట్, రంగు, theme సెట్టింగ్స్"],
   [/^chat_/, "కుటుంబ chat పేరు / room"],

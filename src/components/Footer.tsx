@@ -32,7 +32,7 @@ const FOOTER_LINKS = [
   { href: "/festivals", label: "పండుగలు" },
   { href: "/practicetracker", label: "సాధన ట్రాకర్" },
   { href: "/pravarform", label: "ప్రవర" },
-  { href: "/kutumbam", label: "కుటుంబం" },
+  { href: "/tithulu", label: "మన తిథులు" },
 ];
 
 /** Build సమయం (next.config.js) — Vercel లో ప్రతి deploy కి మారుతుంది */

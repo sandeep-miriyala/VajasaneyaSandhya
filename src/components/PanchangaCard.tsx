@@ -194,15 +194,14 @@ function getTeluguMasaIdx(dt: Date): number {
 }
 
 // ══════════════════════════════════════════════
-// NEW MOON CACHE — scan Nov 2025 → Mar 2031 once (క్యాలెండర్ 2030 డిసెంబర్ వరకు)
+// NEW MOONS — ఏ సంవత్సరానికైనా. ముందు Nov 2025 → Mar 2031 మాత్రమే లెక్కించేవాళ్ళం;
+// ఆ బయట మాసం (అధిక / నిజ) తప్పుగా వచ్చేది. ఇప్పుడు అడిగిన తేదీ చుట్టూ ఉన్న అమావాస్యలు
+// (≈ 70 రోజులు ముందు నుంచి 40 రోజులు తర్వాత వరకు) లెక్కించి, 29 రోజుల గుంపులుగా గుర్తుంచుకుంటాం.
 // ══════════════════════════════════════════════
-let _nmCache: number[]|null=null;
-function getNewMoonList(): number[] {
-  if(_nmCache)return _nmCache;
-  const startJD=julianDay(new Date(2025,10,1));
-  const endJD  =julianDay(new Date(2031,2,1));
+const _nmWindows=new Map<number,number[]>();
+function scanNewMoons(startJD:number,endJD:number):number[]{
   const w=getPanchangWasm();
-  if(w){_nmCache=wasmNewMoons(w,startJD,endJD);return _nmCache;}
+  if(w)return wasmNewMoons(w,startJD,endJD);
   const list:number[]=[];
   let prev=mod360(moonLon(startJD)-sunLon(startJD));
   for(let jd=startJD+1;jd<endJD;jd+=1){
@@ -217,7 +216,16 @@ function getNewMoonList(): number[] {
     }
     prev=diff;
   }
-  _nmCache=list;
+  return list;
+}
+/** jd కి ముందు కనీసం రెండు, తర్వాత ఒక అమావాస్య ఉండే జాబితా */
+function newMoonsNear(jd:number):number[]{
+  const key=Math.floor(jd/29);
+  const hit=_nmWindows.get(key);
+  if(hit)return hit;
+  const list=scanNewMoons(key*29-70,key*29+69);
+  if(_nmWindows.size>400)_nmWindows.clear(); // మెమరీ పరిమితి (≈ 30 సంవత్సరాలు)
+  _nmWindows.set(key,list);
   return list;
 }
 function rashiAt(jd: number): number {
@@ -234,7 +242,7 @@ function rashiAt(jd: number): number {
 // ══════════════════════════════════════════════
 function masaInfo(dt: Date): { idx: number; label: string } | null {
   const jd=julianDay(new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12,0,0));
-  const nms=getNewMoonList();
+  const nms=newMoonsNear(jd);
   for(let i=1;i<nms.length;i++){
     if(jd>nms[i-1]&&jd<=nms[i]){
       const r0=rashiAt(nms[i-1]),r1=rashiAt(nms[i]);

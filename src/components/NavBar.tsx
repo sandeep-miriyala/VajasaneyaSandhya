@@ -56,9 +56,9 @@ const YOUR_TABS = [
     icon: Clock,
   },
   {
-    key: "kutumbam",
-    label: "కుటుంబం (ఆబ్దీకం)",
-    href: "/kutumbam",
+    key: "tithulu",
+    label: "మన తిథులు",
+    href: "/tithulu",
     icon: Users,
   },
 ];

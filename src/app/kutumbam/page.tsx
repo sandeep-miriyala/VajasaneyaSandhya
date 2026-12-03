@@ -1,12 +1,6 @@
-import type { Metadata } from "next";
-import FamilyPage from "@/components/FamilyPage";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "కుటుంబం",
-  description:
-    "ఆబ్దీకం (తద్దినం) తేదీలు 2026–2035 అపరాహ్ణ తిథి నియమంతో, ఫోన్ calendar లోకి గుర్తులు, మీ వివరాల backup / restore — అన్నీ మీ పరికరంలోనే.",
-};
-
+// పాత పేరు "కుటుంబం" — ఇప్పుడు "మన తిథులు" (/tithulu). పాత links, bookmarks పని చేస్తూనే ఉంటాయి.
 export default function KutumbamPage() {
-  return <FamilyPage />;
+  permanentRedirect("/tithulu");
 }

@@ -2086,7 +2086,7 @@ select option { color: var(--text-main); background: var(--card-bg); }
 }
 .home-more-list button[aria-controls][aria-expanded="true"] { border-color: var(--nav-bg) !important; }
 
-/* ══════════════ కుటుంబం (/kutumbam) ══════════════ */
+/* ══════════════ మన తిథులు (/tithulu) ══════════════ */
 .fam { max-width: 980px; margin: 0 auto; padding: .5rem 0 4rem; font-size: 1rem; }
 .fam-title { margin: .5rem 0 .25rem; text-align: center; font-size: 1.7rem; font-weight: 800; color: var(--primary); }
 .fam-lead { margin: 0 auto 1.5rem; max-width: 640px; text-align: center; color: var(--text-muted); line-height: 1.6; }
@@ -2105,6 +2105,17 @@ select option { color: var(--text-main); background: var(--card-bg); }
 .fam-checks legend { width: 100%; margin-bottom: .25rem; }
 .fam-check { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.25rem; cursor: pointer; }
 .fam-check input { width: 1.2rem; height: 1.2rem; accent-color: var(--nav-bg); }
+
+/* కాలం (ఏ సంవత్సరం నుంచి, ఎన్ని సంవత్సరాలు) */
+.fam-range { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin: 0 0 1.25rem; padding: .85rem 1rem; border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg); }
+.fam-range-label { flex: 1 0 100%; font-weight: 800; color: var(--primary); }
+/* ఏ తిథి: జన్మ / వివాహ / స్మరణ / ఇతర */
+.fam-kinds { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; padding: 0; border: 0; }
+.fam-kinds legend { width: 100%; margin-bottom: .35rem; font-size: .85rem; font-weight: 700; color: var(--text-muted); }
+.fam-kind { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: .45rem .85rem; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-subtle, transparent); color: var(--text-main); font-weight: 700; cursor: pointer; }
+.fam-kind input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fam-kind.is-on { border-color: var(--nav-bg); box-shadow: inset 0 0 0 1px var(--nav-bg); color: var(--primary); }
+.fam-kind:focus-within { outline: 3px solid var(--nav-bg); outline-offset: 2px; }
 
 .fam-btn { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 2.75rem; padding: .45rem 1.1rem; border-radius: 999px; border: 1px solid var(--nav-bg); background: var(--card-bg); color: var(--nav-bg); font: inherit; font-weight: 700; cursor: pointer; }
 .fam-btn:disabled { opacity: .45; cursor: default; }

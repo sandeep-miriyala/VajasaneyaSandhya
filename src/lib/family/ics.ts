@@ -41,7 +41,7 @@ export function buildIcs(events: IcsEvent[], calName = "వాజసనేయీ
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//vajasaneyasandhya//kutumbam//TE",
+    "PRODID:-//vajasaneyasandhya//tithulu//TE",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${esc(calName)}`,

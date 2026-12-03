@@ -74,7 +74,7 @@ const HOME_CARDS: { href: string; Icon: React.ComponentType<{ size?: number }>; 
   { href: "/panchangamu", Icon: CalendarIcon, title: "పంచాంగం", desc: "నేటి పంచాంగం, 10 సం. క్యాలెండర్, పండుగలు" },
   { href: "/generalmantras/yajnavalkyanamavali", Icon: BookIcon, title: "నామావళి, స్తోత్రాలు", desc: "యాజ్ఞవల్క్య నామాలు అర్థంతో, అష్టకం" },
   { href: "/practicetracker", Icon: BarChartIcon, title: "సాధన ట్రాకర్", desc: "రోజూ జపం లెక్క, చిత్రాలుగా", key: "tracker" },
-  { href: "/kutumbam", Icon: UsersIcon, title: "కుటుంబం", desc: "ఆబ్దీకం తేదీలు, ఫోన్ calendar, backup" },
+  { href: "/tithulu", Icon: UsersIcon, title: "మన తిథులు", desc: "పుట్టినరోజు, పెళ్ళిరోజు తిథులు, ఫోన్ calendar, backup" },
 ];
 
 /** "అన్ని సేవలు": చిన్న links — మొదటి చూపులో అన్నీ సమాన ప్రాధాన్యంతో కాకుండా */
