@@ -4,6 +4,7 @@ const routes = [
   { path: "/", label: "వాజసనేయీ సంధ్యావందనం" },
   { path: "/dashboard", label: "వాజసనేయీ సంధ్యావందనం" },
   { path: "/panchangamu", label: "పంచాంగము" },
+  { path: "/panchangam", label: "పంచాంగం" },
   { path: "/panchangcalcaution", label: "పంచాంగ" },
   { path: "/pravarform", label: "ప్రవర" },
   { path: "/practicetracker", label: "అనుష్ఠానం" },

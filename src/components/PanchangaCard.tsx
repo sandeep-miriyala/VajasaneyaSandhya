@@ -400,6 +400,26 @@ export function calcForDate(dt:Date,userLat?:number,userLon?:number){
   };
 }
 
+/** అయనాంశ తీసివేసిన సూర్య రేఖాంశం (రోజు మధ్యాహ్నం) — సంక్రమణం కనుక్కోవడానికి (/panchangam) */
+export function sunSiderealNoon(dt: Date): number {
+  const jd=julianDay(new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12,0,0));
+  return mod360(sunLon(jd)-ayanamsa(jd));
+}
+
+/** గైడ్ కోసం: సూర్యోదయం దగ్గర ముడి సంఖ్యలు — JD, సాయన / నిరయన రేఖాంశాలు, అయనాంశ (/panchangam) */
+export function rawAtSunrise(dt: Date, userLat?: number, userLon?: number) {
+  const{sr}=getSunriseSunset(dt,userLat,userLon);
+  const srDt=new Date(new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()).getTime()+sr*3600000);
+  const jd=julianDay(srDt),ay=ayanamsa(jd);
+  const sunT=sunLon(jd),moonT=moonLon(jd);
+  const s=mod360(sunT-ay),m=mod360(moonT-ay);
+  return{jd,ay,sunT,moonT,sunSid:s,moonSid:m,diff:mod360(m-s),yogaSum:mod360(s+m)};
+}
+
+export type DayPanchang = ReturnType<typeof calcForDate>;
+export const MONTH_NAMES_TE = MONTH_TE;
+export const VARA_NAMES_TE = VARA_FULL;
+
 // ══════════════════════════════════════════════
 // HELPERS
 // ══════════════════════════════════════════════

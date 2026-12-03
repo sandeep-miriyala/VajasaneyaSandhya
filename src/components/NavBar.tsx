@@ -73,6 +73,12 @@ const YOUR_TABS = [
 const LEARNING_TABS = [
   /* Panchangam */
   {
+    key: "panchangam-month",
+    label: "పంచాంగం (నెల క్యాలెండర్)",
+    href: "/panchangam",
+    icon: Calendar,
+  },
+  {
     key: "panchangam-today",
     label: "ఈరోజు పంచాంగం",
     href: "/panchangamu",
