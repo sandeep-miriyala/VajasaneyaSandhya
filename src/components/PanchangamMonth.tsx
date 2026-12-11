@@ -28,22 +28,10 @@ import {
 import { calcForDate, rawAtSunrise, MONTH_NAMES_TE as MONTH_TE, VARA_NAMES_TE as VARA_FULL } from "@/components/PanchangaCard";
 import { monthDays, type CalDay, type Mark } from "@/lib/panchang/month";
 import { savedLocation, type Loc } from "@/lib/family/tithulu";
+import { ALL_PLACES, INDIA_PLACES, isIndiaTime, placesForDevice } from "@/lib/panchang/places";
 
-/** సూర్యోదయం ఊరిని బట్టి మారుతుంది — ముఖ్యమైన ఊర్లు */
-const CITIES: { city: string; lat: number; lng: number }[] = [
-  { city: "హైదరాబాద్", lat: 17.385, lng: 78.486 },
-  { city: "విజయవాడ", lat: 16.506, lng: 80.648 },
-  { city: "విశాఖపట్నం", lat: 17.686, lng: 83.218 },
-  { city: "తిరుపతి", lat: 13.628, lng: 79.419 },
-  { city: "వరంగల్", lat: 17.968, lng: 79.594 },
-  { city: "రాజమహేంద్రవరం", lat: 17.0, lng: 81.804 },
-  { city: "నెల్లూరు", lat: 14.443, lng: 79.986 },
-  { city: "కర్నూలు", lat: 15.828, lng: 78.037 },
-  { city: "బెంగళూరు", lat: 12.972, lng: 77.594 },
-  { city: "చెన్నై", lat: 13.083, lng: 80.271 },
-  { city: "ముంబై", lat: 19.076, lng: 72.878 },
-  { city: "ఢిల్లీ", lat: 28.614, lng: 77.209 },
-];
+/** ఊర్లు: భారత్ + విదేశాల్లో తెలుగువారు ఉండే నగరాలు (lib/panchang/places.ts — రత్నాలబాలలోనూ ఇదే) */
+const CITIES = INDIA_PLACES;
 /** హోమ్ పేజీ "నా స్థానం" వాడే అదే key — ఒకచోట మార్చితే అన్ని పంచాంగ పేజీలకూ */
 function saveLocation(l: Loc) {
   try {
@@ -164,19 +152,29 @@ export default function PanchangamMonth() {
             <PinIcon size={18} aria-hidden="true" />
             <span className="sr-only">ఊరు (సూర్యోదయం దీన్ని బట్టి)</span>
             <select
-              value={loc?.city && CITIES.some((c) => c.city === loc.city) ? loc.city : loc ? "__me" : "హైదరాబాద్"}
+              value={loc?.city && ALL_PLACES.some((c) => c.city === loc.city) ? loc.city : loc ? "__me" : "హైదరాబాద్"}
               onChange={(e) => {
                 if (e.target.value === "__me") return myLocation();
-                const c = CITIES.find((x) => x.city === e.target.value);
-                changeLoc(c && c.city !== "హైదరాబాద్" ? c : null);
+                const c = ALL_PLACES.find((x) => x.city === e.target.value);
+                changeLoc(c && !(isIndiaTime() && c.city === "హైదరాబాద్") ? { city: c.city, lat: c.lat, lng: c.lng } : null);
               }}
             >
-              {CITIES.map((c) => <option key={c.city} value={c.city}>{c.city}</option>)}
-              <option value="__me">{loc && !CITIES.some((c) => c.city === loc.city) ? "మీ ప్రదేశం ✓" : "నా ప్రదేశం వాడండి"}</option>
+              {!isIndiaTime() && placesForDevice().length > 0 && (
+                <optgroup label="మీ ప్రాంతం">
+                  {placesForDevice().map((c) => <option key={c.city} value={c.city}>{c.city}</option>)}
+                </optgroup>
+              )}
+              <optgroup label={isIndiaTime() ? "ఊర్లు" : "భారత్ (మీ ఫోన్ గడియారంలో)"}>
+                {CITIES.map((c) => <option key={c.city} value={c.city}>{c.city}</option>)}
+              </optgroup>
+              <option value="__me">{loc && !ALL_PLACES.some((c) => c.city === loc.city) ? "మీ ప్రదేశం ✓" : "నా ప్రదేశం వాడండి"}</option>
             </select>
           </label>
         </div>
       </div>
+      {geo !== "wait" && loc?.guess && (
+        <p className="vs-pan-note" role="status">మీ ఫోన్ సమయం ప్రకారం {loc.city} అనుకుని లెక్కించాం. ఖచ్చితమైన సూర్యోదయం కోసం &quot;నా ప్రదేశం వాడండి&quot; ఎంచుకోండి.</p>
+      )}
       {geo === "wait" && <p className="vs-pan-note" role="status">మీ ప్రదేశం కనుక్కుంటోంది…</p>}
       {geo === "no" && <p className="vs-pan-note is-warn" role="alert">ప్రదేశం దొరకలేదు. జాబితాలోంచి దగ్గరి ఊరు ఎంచుకోండి.</p>}
 

@@ -5,6 +5,7 @@ import {
   PinIcon, ShareIcon, SparkIcon, StarIcon, SunIcon, SunriseIcon, SunsetIcon,
 } from "@yuktishaalaa/yuktai/icons";
 import { getPanchangWasm, wasmNewMoons } from "@/lib/panchang/wasm";
+import { defaultPlace } from "@/lib/panchang/places";
 type LocationProp = { lat: number; lng: number; city?: string } | null;
 const VARA_SHORT   = ["ఆది","సోమ","మంగళ","బుధ","గురు","శుక్ర","శని"];
 const VARA_FULL    = ["ఆదివారం","సోమవారం","మంగళవారం","బుధవారం","గురువారం","శుక్రవారం","శనివారం"];
@@ -261,7 +262,9 @@ function getMasaIndex(dt: Date, mIdx?: number): number {
 }
 
 // ── Sunrise / Sunset ──────────────────────────────────────────────────────
-function getSunriseSunset(dt: Date,userLat=17.385,userLon=78.486):{sr:number;ss:number}{
+function getSunriseSunset(dt: Date,userLat?:number,userLon?:number):{sr:number;ss:number}{
+  // ప్రదేశం ఇవ్వకపోతే: భారత్‌లో హైదరాబాద్ (ముందులాగే); విదేశాల్లో ఫోన్ time zone లోని నగరం (lib/panchang/places.ts)
+  if(userLat==null||userLon==null){const d=defaultPlace(dt);userLat=d.lat;userLon=d.lng;}
   const tz=-dt.getTimezoneOffset()/60;
   const noon=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12,0,0);
   const jd=julianDay(noon),n=jd-2451545.0;

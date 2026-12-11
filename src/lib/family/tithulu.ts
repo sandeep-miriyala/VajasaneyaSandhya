@@ -8,6 +8,7 @@
 //    ఉంటే ఎక్కువ సేపు ఉన్న రోజు.
 // రెండిట్లోనూ అధిక మాసంలో కాదు, నిజ మాసంలోనే. లెక్కలన్నీ ఈ పరికరంలోనే (Rust engine / TS).
 import { calcForDate, tithiAtTime } from "@/components/PanchangaCard";
+import { guessPlace } from "@/lib/panchang/places";
 
 export const MASAS = ["చైత్ర", "వైశాఖ", "జ్యేష్ఠ", "ఆషాఢ", "శ్రావణ", "భాద్రపద", "ఆశ్వయుజ", "కార్తీక", "మార్గశిర", "పుష్య", "మాఘ", "ఫాల్గుణ"];
 export const TITHIS_15 = ["పాడ్యమి", "విదియ", "తదియ", "చవితి", "పంచమి", "షష్ఠి", "సప్తమి", "అష్టమి", "నవమి", "దశమి", "ఏకాదశి", "ద్వాదశి", "త్రయోదశి", "చతుర్దశి"];
@@ -42,7 +43,7 @@ export const KINDS: Record<TithiKind, {
 };
 export const KIND_ORDER: TithiKind[] = ["janma", "vivaha", "smarana", "itara"];
 
-export type Loc = { lat: number; lng: number; city?: string } | null;
+export type Loc = { lat: number; lng: number; city?: string; /** ఫోన్ time zone నుంచి ఊహించినది (ఎంచుకోలేదు) */ guess?: boolean } | null;
 
 export type TithiEntry = {
   id: string;
@@ -198,13 +199,15 @@ export function tithiFromDate(
   return { masa: Math.max(0, m.idx), paksha: t < 15 ? 0 : 1, tithi: t % 15, adhika: m.adhika };
 }
 
-/** సేవ్ చేసిన ప్రాంతం (హోమ్ పేజీ "నా స్థానం") — లేకపోతే హైదరాబాద్ */
+/** సేవ్ చేసిన ప్రాంతం (హోమ్ పేజీ "నా స్థానం"). లేకపోతే: భారత కాలమానంలో null (హైదరాబాద్); విదేశాల్లో ఫోన్ time zone నుంచి ఊహించిన ఊరు (guess: true) — రత్నాలబాలలోనూ ఇదే */
 export function savedLocation(): Loc {
   try {
     const v = JSON.parse(localStorage.getItem("vsv_location") || "null");
     if (v && typeof v.lat === "number" && typeof v.lng === "number") return v;
   } catch {}
-  return null;
+  if (typeof window === "undefined") return null;
+  const g = guessPlace();
+  return g ? { lat: g.lat, lng: g.lng, city: g.city, guess: true } : null;
 }
 
 // పాత "కుటుంబం" పేజీ దాచిన జాబితా ఇదే key లో ఉంది — మార్చకుండా ఉంచాం, కాబట్టి ఎవరి వివరాలూ పోవు.
