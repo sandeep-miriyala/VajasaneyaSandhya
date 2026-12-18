@@ -2013,7 +2013,9 @@ select option { color: var(--text-main); background: var(--card-bg); }
    ఒక్క చూపులో: ఏమిటి (hero) → ఇక్కడ ఏముంది (cards) → ఈరోజు → మరిన్ని
    ══════════════════════════════════════════════════════════════ */
 .home { max-width: 1180px; margin: 0 auto; padding: .5rem 0 6rem; }
-.home-block { margin-top: 2rem; }
+/* గమనిక: విభాగాల మధ్య ఖాళీ పెంచాం (2rem→2.75rem) — ఇంతకుముందు చాలా బాక్స్‌లు ఒకదాని వెంట
+   ఒకటి దాదాపు తాకుతూ ఉండి "packed/cluttered" గా కనిపించేవి. */
+.home-block { margin-top: 2.75rem; }
 .home-h2 { margin: 0 0 .75rem; font-size: 1.25rem; font-weight: 800; color: var(--primary); }
 
 .home-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2028,7 +2030,10 @@ select option { color: var(--text-main); background: var(--card-bg); }
 .home-today { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 1024px) { .home-today { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
 .home-today-main, .home-today-side { min-width: 0; }
-.home-loc { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1rem; border-radius: 16px; background: var(--bg-subtle); border: 1px solid var(--border-color); }
+/* గమనిక: బార్డర్ తీసేశాం — ఇలాంటి స్టాటిక్ సమాచార-పట్టీలకు బ్యాక్‌గ్రౌండ్ టింట్ ఒక్కటే చాలు;
+   పేజీలో ప్రతిచోటా బ్యాక్‌గ్రౌండ్ + బార్డర్ రెండూ వాడితే అన్నీ ఒకేలా "బాక్స్ ర్యాష్"గా కనిపిస్తాయి —
+   బార్డర్‌ను ఇంటరాక్టివ్/ప్రాధాన్య కార్డులకే (home-card, sr-row.is-next వగైరా) పరిమితం చేశాం. */
+.home-loc { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1rem; border-radius: 16px; background: var(--bg-subtle); }
 .home-loc-title { margin: 0; font-weight: 800; font-size: .95rem; color: var(--text-main); }
 .home-loc-text { margin: .2rem 0 0; font-size: .8rem; line-height: 1.4; color: var(--text-muted); }
 .home-loc-btn { flex: none; padding: .55rem .95rem; border: none; border-radius: 999px; font-weight: 700; font-size: .9rem; cursor: pointer; }
@@ -2162,7 +2167,10 @@ select option { color: var(--text-main); background: var(--card-bg); }
 .hero-jayanti-actions button, .hero-btn { display: inline-flex; align-items: center; gap: .4rem; }
 
 /* ── యాజ్ఞవల్క్య గాయత్రీ మంత్రం ── */
-.home-gayatri { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1.25rem 1.5rem; border-radius: 22px; text-align: center;
+/* గమనిక: ఇంతకుముందు ఈ ముదురు-రంగు బాక్స్‌కు పైన స్పష్టమైన margin లేదు (కేవలం mobile media query
+   లో మాత్రమే ఉండేది) — అందుకే పైన ఉన్న తేలికపాటి సెక్షన్‌ను దాదాపు తాకుతూ, అకస్మాత్తుగా ఊడిపడ్డట్టు
+   కనిపించేది. ఇప్పుడు పైన/కింద స్పష్టమైన ఖాళీ ఇచ్చాం — ఇది ఒక ప్రత్యేక "విరామ క్షణం"లా కనిపించేలా. */
+.home-gayatri { max-width: 1180px; margin: 2.75rem auto; padding: 1.4rem 1.25rem 1.5rem; border-radius: 22px; text-align: center;
   background: linear-gradient(160deg, #1d1d44 0%, #2a2552 60%, #3a2a4a 100%); color: #fff; border: 1px solid #d4a01780;
   box-shadow: 0 8px 24px rgba(20, 20, 50, .18); }
 .home-gayatri-title { display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 .9rem; font-size: 1.15rem; font-weight: 800; color: #f2d488; }
@@ -2176,7 +2184,10 @@ select option { color: var(--text-main); background: var(--card-bg); }
 .sr-note { display: flex; gap: .5rem; align-items: flex-start; margin: 0 0 .9rem; padding: .6rem .75rem; border-radius: 12px; background: #fdf3e2; color: #6b4206; font-size: .85rem; line-height: 1.5; }
 .sr-note svg { margin-top: .15rem; }
 .sr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
-.sr-row { display: flex; align-items: center; gap: .85rem; padding: .75rem .85rem; border-radius: 16px; background: var(--card-bg); border: 1px solid var(--border-color); }
+/* గమనిక: బార్డర్ తీసేసి, bg ను --card-bg (ఇది sr-card తో సేమ్ రంగు, కాబట్టి బార్డర్ లేకుండా
+   కనిపించకుండా పోయేది) నుంచి --bg-subtle కు మార్చాం — ఇప్పుడు బార్డర్ లేకుండానే ఈ అడ్డు-వరుస
+   తన కంటైనర్ (sr-card) నుంచి స్పష్టంగా వేరుగా కనిపిస్తుంది. */
+.sr-row { display: flex; align-items: center; gap: .85rem; padding: .75rem .85rem; border-radius: 16px; background: var(--bg-subtle); }
 .sr-row.is-next { border: 2px solid var(--sr-c); box-shadow: 0 4px 14px color-mix(in srgb, var(--sr-c) 18%, transparent); }
 .sr-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 50%; color: var(--sr-c); background: var(--sr-bg); }
 /* ప్రతి సంధ్యకు తన రంగు: ఉదయం కుంకుమ, మధ్యాహ్నం బంగారు, సాయంత్రం ఇండిగో */
