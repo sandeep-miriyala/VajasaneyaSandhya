@@ -10,7 +10,10 @@ type LocationProp = { lat: number; lng: number; city?: string } | null;
 const VARA_SHORT   = ["ఆది","సోమ","మంగళ","బుధ","గురు","శుక్ర","శని"];
 const VARA_FULL    = ["ఆదివారం","సోమవారం","మంగళవారం","బుధవారం","గురువారం","శుక్రవారం","శనివారం"];
 const VARA_TE_LONG = ["భాను వాసరే","సోమ వాసరే","మంగళ వాసరే","బుధ వాసరే","గురు వాసరే","శుక్ర వాసరే","శని వాసరే"];
-const VARA_CLR     = ["#f59e0b","#3b82f6","#ef4444","#10b981","#8b5cf6","#ec4899","#6b7280"];
+// WCAG AA (≥4.5:1) against every light cell background this renders on (white, cream, sun/sat/today/ugadi
+// tints) — the earlier lighter Tailwind-500 shades (amber/blue/red/green/violet/pink/gray) fell as low as
+// 1.9:1 on some cells, which fails for this bold 14px day-name/day-number text.
+const VARA_CLR     = ["#92400e","#1e40af","#b91c1c","#065f46","#5b21b6","#9d174d","#4b5563"];
 const TITHI_TE     = [
   "పాడ్యమి","విదియ","తదియ","చవితి","పంచమి","షష్ఠి","సప్తమి","అష్టమి","నవమి","దశమి",
   "ఏకాదశి","ద్వాదశి","త్రయోదశి","చతుర్దశి","పౌర్ణమి",
@@ -778,8 +781,8 @@ function triggerPDF(loc?:LocationProp){
 .cell.ugd{border:2px solid #f59e0b;background:#fef3c7}.cell.purn{border-left:3px solid #3b82f6}
 .cell.amav{border-left:3px solid #6b7280}.cell.ek{border-left:3px solid #22c55e}.cell.emp{border:none;background:transparent}
 .dn{font-size:12pt;font-weight:900;line-height:1;margin-bottom:1px}.ti{font-size:7.5pt;font-weight:700;line-height:1.3}
-.nk{font-size:6.5pt;color:#6b7280;line-height:1.3}.yo{font-size:6pt;color:#9ca3af;line-height:1.2}
-.rh{font-size:6pt;color:#dc2626;position:absolute;bottom:2px;left:3px}.dot{position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%}
+.nk{font-size:6.5pt;color:#4b5563;line-height:1.3}.yo{font-size:6pt;color:#4b5563;line-height:1.2}
+.rh{font-size:6pt;color:#b91c1c;position:absolute;bottom:2px;left:3px}.dot{position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%}
 .foot{background:#7c2d12;color:#fde68a;font-size:7pt;text-align:center;padding:3px;border-radius:5px;margin-top:4px}
 @media print{.page{page-break-after:always}}
 </style></head><body>`;
