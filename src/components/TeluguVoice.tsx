@@ -412,10 +412,16 @@ export default function TeluguVoice({ initialText }: TeluguVoiceProps) {
             <span style={{
               position:"absolute",bottom:10,right:12,
               fontSize:11,fontWeight:600,pointerEvents:"none",
-              color:charsLeft<=0?"#ef4444":charsLeft<=50?"#f59e0b":C.textHint,
+              /* WCAG: తెలుపు నేపథ్యంపై ఈ చిన్న (11px) కౌంటర్ టెక్స్ట్‌కు మునుపటి #ef4444/#f59e0b
+                 కేవలం 3.76:1 / 2.15:1 మాత్రమే — AA (4.5:1) తప్పుతుంది. అదే రంగు-గుర్తింపుతో
+                 ముదురు షేడ్‌లకు మార్చాం (6.47:1 / 5.02:1). */
+              /* గమనిక: డిఫాల్ట్ స్థితిలో C.textHint (#9ca3af, 2.5:1) బదులు C.textMuted వాడాం —
+                 ఇది disabled కాని, ఎప్పుడూ కనిపించే లైవ్ టెక్స్ట్ కాబట్టి (C.textHint disabled
+                 బటన్ కోసమే ఉద్దేశించింది, కింద unaffected గా వదిలాం). */
+              color:charsLeft<=0?"#b91c1c":charsLeft<=50?"#b45309":C.textMuted,
             }}>{text.length}/{MAX}</span>
           </div>
-          {over && <p style={{color:"#ef4444",fontSize:12,margin:"4px 0 0"}}>అక్షర పరిమితి మించింది</p>}
+          {over && <p style={{color:"#b91c1c",fontSize:12,margin:"4px 0 0"}}>అక్షర పరిమితి మించింది</p>}
         </div>
 
         {/* ── Format chips ── */}

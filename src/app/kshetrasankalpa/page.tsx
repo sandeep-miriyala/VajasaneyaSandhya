@@ -32,7 +32,11 @@ import { FAMOUS_PLACES, DEFAULT_FAMOUS_PLACE_ID } from "@/lib/sankalpa/famousPla
 import KshetraSankalpa from "@/components/KshetraSankalpa";
 
 const TEAL = "var(--nav-bg)";
-const TEAL_SOFT = "var(--link-hover)";
+// గమనిక: TEAL_SOFT ఇక్కడ బటన్ hover *నేపథ్యం* (bgcolor) గా వాడతారు, తెలుపు అక్షరంతో పాటు.
+// `var(--link-hover)` dark mode లో ప్రకాశవంతమైన బంగారు accent టోకెన్ (#f6d580) — bg గా వాడితే
+// hover అయినప్పుడు తెలుపు అక్షరం దాదాపు కనిపించకుండా పోతుంది. `var(--nav-border)` కు మార్చాం —
+// రెండు మోడ్‌లలోనూ ముదురు chrome టోకెన్, తెలుపు అక్షరంతో సురక్షితం.
+const TEAL_SOFT = "var(--nav-border)";
 const GOLD = "var(--focus-ring)";
 const CREAM = "var(--bg-main)";
 const CREAM_CARD = "var(--card-bg)";

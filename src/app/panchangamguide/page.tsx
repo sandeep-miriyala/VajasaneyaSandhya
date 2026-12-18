@@ -27,7 +27,11 @@ const COLOR = {
   ink: "var(--text-main)",
   inkMuted: "var(--text-muted)",
   maroon: "var(--nav-bg)",
-  maroonDeep: "var(--link-hover)",
+  // గమనిక: ఇంతకు ముందు ఇక్కడ `var(--link-hover)` ఉండేది — అది dark mode లో ప్రకాశవంతమైన బంగారు
+  // accent టోకెన్ (#f6d580), bg టోకెన్ కాదు. దీన్ని header gradient-stop గా వాడితే dark mode లో
+  // ఆ చివర తెలుపు/బంగారు అక్షరం (h1, var(--link) ఉపశీర్షికలు) దాదాపు కనిపించకుండా పోయేది
+  // (1:1 కాంట్రాస్ట్ దాకా). `var(--nav-border)` కు మార్చాం — రెండు మోడ్‌లలోనూ ముదురు chrome టోకెన్.
+  maroonDeep: "var(--nav-border)",
   onMaroon: "var(--text-onNav)",
   gold: "var(--focus-ring)",
   goldSoft: "var(--warning-bg)",

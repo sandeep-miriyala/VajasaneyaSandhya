@@ -100,7 +100,11 @@ export default function SandhyaBanner({ agent }: { agent: AgentResult }) {
       {/* Sandhya active banner */}
       {agent.displayMode === "sandhya_active" && (
         <div className="w-full px-4 py-2.5 flex items-center gap-3"
-          style={{ background: "linear-gradient(135deg, var(--nav-bg), var(--link-hover))" }}>
+          /* గమనిక: `--link-hover` dark mode లో ప్రకాశవంతమైన బంగారు accent టోకెన్ (bg టోకెన్ కాదు) —
+             gradient-stop గా వాడితే dark mode లో ఈ బ్యానర్‌పై తెలుపు అక్షరం కనిపించకుండా పోతుంది
+             (1:1 కాంట్రాస్ట్ దాకా). `--nav-border` కు మార్చాం — ఇది రెండు మోడ్‌లలోనూ ముదురుగా
+             ఉండే chrome టోకెన్ (8.6:1+ dark, 10.5:1+ light). */
+          style={{ background: "linear-gradient(135deg, var(--nav-bg), var(--nav-border))" }}>
           <div className="flex-1 min-w-0">
             <div className="flex items-baseline gap-2">
               <span className="text-white font-bold text-sm">{agent.label} సంధ్యావందనం</span>

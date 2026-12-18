@@ -372,7 +372,13 @@ export default function PravarForm() {
       {/* ── HEADER ── */}
       <div
         className="rounded-3xl px-6 pt-6 pb-5 mb-4"
-        style={{ background: "linear-gradient(135deg, var(--nav-bg), var(--link-hover))" }}
+        /* గమనిక: ఇంతకు ముందు రెండవ gradient-stop గా `--link-hover` వాడేవారు — అది dark mode లో
+           ప్రకాశవంతమైన బంగారు రంగు (#f6d580) accent టోకెన్, bg టోకెన్ కాదు. దాని వల్ల dark mode లో
+           ఈ హెడర్ gradient ముదురు నుంచి ప్రకాశవంతమైన బంగారానికి మారి, దాని మీద తెలుపు/లేత అక్షరాలు
+           (1:1 కాంట్రాస్ట్ దాకా) కనిపించకుండా పోయేవి. బదులుగా `--nav-border` (రెండు మోడ్‌లలోనూ
+           ముదురు "chrome" టోకెన్) వాడితే rich-indigo gradient అలాగే కనిపిస్తుంది, కానీ WCAG సురక్షితం
+           (dark mode లో 8.6:1+, light mode లో 10.5:1+). */
+        style={{ background: "linear-gradient(135deg, var(--nav-bg), var(--nav-border))" }}
         role="banner"
       >
           <p className="text-xs font-medium mb-1" style={{ color: "#f2d488" }}>

@@ -371,7 +371,7 @@ export default function ChatApp() {
                   // System
                   if (msg.type === "system") return (
                     <div key={msg.id} style={{ textAlign:"center" }}>
-                      <span style={{ fontSize:"10px", color:"#a1887f", background:"rgba(78,52,46,.07)", padding:"3px 10px", borderRadius:"20px" }}>{msg.text}</span>
+                      <span style={{ fontSize:"10px", color:"#6d4c41", background:"rgba(78,52,46,.07)", padding:"3px 10px", borderRadius:"20px" }}>{msg.text}</span>
                     </div>
                   );
 
@@ -382,7 +382,7 @@ export default function ChatApp() {
                         <div style={{ width:28, height:28, borderRadius:"50%", background:"#fde68a", display:"flex", alignItems:"center", justifyContent:"center" }}>
                           <CalendarTodayOutlinedIcon sx={{ color:"#4e342e", fontSize:14 }} />
                         </div>
-                        <span style={{ fontSize:"9px", color:"#a1887f" }}>agent</span>
+                        <span style={{ fontSize:"9px", color:"#6d4c41" }}>agent</span>
                       </div>
                       <div style={{ flex:1, maxWidth:"82%" }}>
                         <div style={{ background:"#fff", border:"0.5px solid #e8d5c4", borderRadius:"12px 12px 12px 3px", overflow:"hidden" }}>
@@ -399,7 +399,7 @@ export default function ChatApp() {
                             ))}
                           </div>
                         </div>
-                        <p style={{ fontSize:"9px", color:"#a1887f", margin:"2px 0 0 2px" }}>{fmtTime(msg.timestamp)}</p>
+                        <p style={{ fontSize:"9px", color:"#6d4c41", margin:"2px 0 0 2px" }}>{fmtTime(msg.timestamp)}</p>
                       </div>
                     </div>
                   );
@@ -412,7 +412,7 @@ export default function ChatApp() {
                         <div style={{ width:28, height:28, borderRadius:"50%", background: isMe ? "#fde68a" : clr.bg, display:"flex", alignItems:"center", justifyContent:"center", fontSize:"11px", fontWeight:500, color: isMe ? "#4e342e" : clr.text }}>
                           {initials(msg.sender)}
                         </div>
-                        <span style={{ fontSize:"9px", color:"#a1887f", maxWidth:36, textAlign:"center", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+                        <span style={{ fontSize:"9px", color:"#6d4c41", maxWidth:36, textAlign:"center", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
                           {isMe ? "నేను" : msg.sender}
                         </span>
                       </div>
@@ -420,7 +420,7 @@ export default function ChatApp() {
                         <div style={{ padding:"8px 11px", borderRadius: isMe ? "12px 12px 3px 12px" : "12px 12px 12px 3px", fontSize:"12px", lineHeight:1.5, background: isMe ? "#3e2723" : "#fff", color: isMe ? "#fde68a" : "#3e2723", border: isMe ? "none" : "0.5px solid #e8d5c4" }}>
                           {msg.text}
                         </div>
-                        <p style={{ fontSize:"9px", color:"#a1887f", margin:"2px 0 0" }}>{fmtTime(msg.timestamp)}</p>
+                        <p style={{ fontSize:"9px", color:"#6d4c41", margin:"2px 0 0" }}>{fmtTime(msg.timestamp)}</p>
                       </div>
                     </div>
                   );
