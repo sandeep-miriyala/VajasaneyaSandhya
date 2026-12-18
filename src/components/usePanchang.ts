@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { formatTeluguTime } from "@/lib/teluguTime";
 
 export interface PanchangData {
   Day?: string;
@@ -40,11 +41,7 @@ declare global {
 
 const formatTime = (date?: Date) => {
   if (!date) return "–";
-  return new Date(date).toLocaleTimeString("te-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
+  return formatTeluguTime(new Date(date));
 };
 
 const loadPanchangScript = (): Promise<void> =>

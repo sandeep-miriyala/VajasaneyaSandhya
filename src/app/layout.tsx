@@ -21,8 +21,13 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://vajasaneyasandhya.vercel.app"),
   applicationName: APP_NAME,
 
+  // గమనిక: ఇంతకు ముందు ఇక్కడ `${APP_NAME} | వాజసనేయీ సంధ్యావందనం` అని ఉండేది —
+  // APP_NAME అంటే "వాజసనేయీ సంధ్యావందనం" కావడంతో బ్రౌజర్ ట్యాబ్/Google శోధనలో
+  // "వాజసనేయీ సంధ్యావందనం | వాజసనేయీ సంధ్యావందనం" అని పేరు రెండుసార్లు పునరావృతం అయ్యేది.
+  // హోమ్ పేజీ టైటిల్‌కు సైట్ పేరు ఒక్కసారే సరిపోతుంది; ఉప-పేజీలు ఇప్పటికీ template తో
+  // "పేజీ పేరు | వాజసనేయీ సంధ్యావందనం" గా కనిపిస్తాయి.
   title: {
-    default: `${APP_NAME} | వాజసనేయీ సంధ్యావందనం`,
+    default: APP_NAME,
     template: `%s | ${APP_NAME}`,
   },
 

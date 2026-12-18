@@ -9,6 +9,7 @@ import Link from "next/link";
 import { SunriseIcon, SunIcon, SunsetIcon, MoonIcon, NamaskarIcon, ArrowRightIcon, MapIcon } from "@yuktishaalaa/yuktai/icons";
 import { calcForDate } from "@/components/PanchangaCard";
 import { computeSandhyaTimes } from "@/components/SandhyaReminderCard";
+import { formatTeluguTime } from "@/lib/teluguTime";
 
 type Loc = { lat: number; lng: number; city?: string } | null;
 type JayantiState = "today" | "yesterday" | null;
@@ -36,7 +37,7 @@ const SANDHYA = [
   { key: "evening", label: "సాయంత్ర సంధ్య", Icon: SunsetIcon },
 ] as const;
 
-const fmt = (d: Date) => d.toLocaleTimeString("te-IN", { hour: "numeric", minute: "2-digit", hour12: true });
+const fmt = (d: Date) => formatTeluguTime(d);
 const inLabel = (m: number) => (m < 60 ? `${m} నిమిషాల్లో` : `${Math.floor(m / 60)} గం ${m % 60} ని లో`);
 
 type Today = {

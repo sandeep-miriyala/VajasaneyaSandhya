@@ -15,6 +15,7 @@ import { SunriseIcon, SunIcon, SunsetIcon, InfoIcon, CheckIcon, ClockIcon } from
 /** వరుసల్లో కనిపించే icons (YuktAI). notification text లో మాత్రం emoji ఉంటుంది. */
 const SANDHYA_ICON = { morning: SunriseIcon, midday: SunIcon, evening: SunsetIcon } as const;
 import { useServiceWorker } from "@/hooks/useServiceWorker";
+import { formatTeluguTime } from "@/lib/teluguTime";
 
 /* -------------------------------------------------------------------------- */
 /* Types                                                                      */
@@ -168,14 +169,7 @@ function getLocalDateKey(
 function formatTime(
   date: Date
 ): string {
-  return date.toLocaleTimeString(
-    [],
-    {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    }
-  );
+  return formatTeluguTime(date);
 }
 
 /* -------------------------------------------------------------------------- */
